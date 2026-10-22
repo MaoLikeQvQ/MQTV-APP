@@ -1,0 +1,4652 @@
+[
+  {
+    "key": "pool_a5b4075f4a3c3e6d6bace3c7",
+    "name": "🌸┃番茶┃动漫 · 🚀游魂┃多多",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7c57ae9f8669901bd6a1a7d9",
+    "name": "咕噜映画 | APP · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/oPJvI9/Appfox.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8b4296b45ef80d54f589818d",
+    "name": "🚀秋天┃秒播 · 嗷呜",
+    "api": "csp_NewGrV2Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_efd79d7c675d6d1d72b8179e",
+    "name": "🍚┃干饭┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppDrama2",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c327797994b59a4539fcf3c6",
+    "name": "🌟┃星芽┃短剧 · 🚀游魂┃多多",
+    "api": "csp_Xydj",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_0c8c9590f3d8",
+    "name": "红牛",
+    "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"www.hongniuzy2.com\": No address associated with hostname",
+    "elapsedMs": 10158
+  },
+  {
+    "key": "pool_443290e3f8f2986247e16634",
+    "name": "🦉咕咕┃动漫 · 🚀游魂┃饭太硬",
+    "api": "csp_AppSxGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_45972b0a27f38b9a7e0764b0",
+    "name": "🎭┃戏曲┃合集 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/js/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_48d34329b4ef0713d436f095",
+    "name": "河马 • 短剧 · 🚀游魂┃潇洒线路",
+    "api": "csp_ShortHema",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_14ed0de6a1dc",
+    "name": "量子",
+    "api": "https://cj.lziapi.com/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_6ea80d046866f40e6e14f684",
+    "name": "青麦 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/ae21421b9e2ae3f513f4518db5ca030c.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7dc46c0d6e7008dc40b05bad",
+    "name": "😌┃行动┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppDrama2",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_756599bfb3916f5c33f328c7",
+    "name": "百酷 • 搜索 · 🚀游魂┃潇洒线路",
+    "api": "csp_Baiku",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4fdf09d24fdd393e8f20b1a6",
+    "name": "🀄️emby┃4K🀄️ · 🚀游魂┃王二小线路",
+    "api": "csp_WexembyGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_66d20e87a7f20df50151ead1",
+    "name": "金牌影视[js] · 🚀游魂┃香雅情线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6c44c7cb3ce65016ade95533",
+    "name": "美剧迷 • 磁力 · 🚀游魂┃潇洒线路",
+    "api": "csp_MeijuMi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b026961525a86c7457b16c11",
+    "name": "Emby · 🚀游魂┃哈基米线路",
+    "api": "https://17264.kstore.space/Emby.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_221a4f75445c62c5ad20347c",
+    "name": "动漫巴士M · 🚀游魂┃哈基米线路",
+    "api": "https://py.doube.eu.org/v2/spider?site=6b5899d243816bacb8712de7ab6ceb89",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b143748066c36c193976e846",
+    "name": "SeedHub|磁 · 🚀游魂┃PG",
+    "api": "csp_SeedHub",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6d88f5f4fe7b38027ce9fb31",
+    "name": "腾云驾雾[js] · 香雅情",
+    "api": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_90ccf3aea8bbef6534a615aa",
+    "name": "🫎剧圈┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_App99",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ab01ea78bf8034693fb379e1",
+    "name": "枫叶 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_FengYe",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_baca5737acb2dc2d20471a98",
+    "name": "AGE动漫(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e21f026d9d5ade4747ec361b",
+    "name": "😀┃A站┃平台 · 🚀游魂┃多多",
+    "api": "https://fastlink.cokey.xyz/f/XB4Oik/Acfun.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_04e7fa6f88c002d6df905bc2",
+    "name": "🌸樱花动漫(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_31ba05a10085a1370ce05372",
+    "name": "🎻戏曲多多 · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_15a3b3a0419c35b53b01d34f",
+    "name": "🌍爱瓜┃墙外 · 嗷呜",
+    "api": "csp_AiGuaAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_083abcd13a99d1cc167b6733",
+    "name": "💥星奇 · 小盒子",
+    "api": "csp_AppMao",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e0b930f385314adbfdf0a7d4",
+    "name": "🔥骚火电影VIP(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_979cbadf1a48c5303c4765c9",
+    "name": "💓多多┃4K💓 · 🚀游魂┃王二小线路",
+    "api": "csp_WexduoduoziyuanGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a523274e09bedccacbfdb592",
+    "name": "山木 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/p6rZcj/%E5%B1%B1%E6%9C%89%E6%9C%A8%E5%85%AE.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6085ed5e225c8c6bdb3f37e2",
+    "name": "豆瓣 · 🚀游魂┃哈基米线路",
+    "api": "https://meow.668yun.top/api/s/MMpQwoycF4anEkz5K1ZfMO0mqIDjObj5/豆瓣.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_bfefd479994520d355d4f02a",
+    "name": "🌾文才快看 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/0LYlCj/%E6%96%87%E6%89%8D%E5%BD%B1%E8%A7%86.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d5e06412c78f8b9314242464",
+    "name": "🛎风铃动漫(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7393ab57ff4852c137475403",
+    "name": "闪电 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f8f6e6065be7d781af6894d9",
+    "name": "⚡┃闪电┃优汐 · 🚀游魂┃肥猫",
+    "api": "csp_Duopan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_b5bc651ac983",
+    "name": "豪华",
+    "api": "https://hhzyapi.com/api.php/provide/vod",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"hhzyapi.com\": No address associated with hostname",
+    "elapsedMs": 10122
+  },
+  {
+    "key": "pool_7b714adaab83bf03a2e18315",
+    "name": "🏭厂长 · 小盒子",
+    "api": "csp_Czsapp",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b779a08b198d6bead765a9e3",
+    "name": "🔎┃海音┃搜索 · 🚀游魂┃多多",
+    "api": "csp_HaiYin",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0d373423e37950b038449093",
+    "name": "Acfun · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/XB4Oik/Acfun.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b3f88b6102efee3f599f3221",
+    "name": "鬼片之家 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/nL1Acm/%E9%AC%BC%E7%89%87%E4%B9%8B%E5%AE%B6.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_db40134696164de16f95371b",
+    "name": "蓝鸟 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppQi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_07d5023d0dcaf20e26111532",
+    "name": "🔍兄弟｜搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_XiongDiPan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ab278210b3ba29b5248ed426",
+    "name": "💓无名┃4K💓 · 🚀游魂┃王二小线路",
+    "api": "csp_WexnullnameGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_27077edf1b646786cb54d11a",
+    "name": "立播 · dxawi",
+    "api": "csp_Libvio",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3f1f8e7b5bae9542e16a9fc3",
+    "name": "🎇爱看┃采集🎇 · 🚀游魂┃王二小线路",
+    "api": "csp_WexikanbotGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_317657e40f3805680b6dfc58",
+    "name": "还行 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.29o.cn/down.php/58019eaac174bc33efa304e43e2898fb.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9e2a268c5d42131cde74c6de",
+    "name": "酷狗 · 🚀游魂┃PG",
+    "api": "csp_Kugou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cf2626d33212feebaf0b63c5",
+    "name": "👒原创┃不卡 · 🚀游魂┃饭太硬",
+    "api": "csp_YCyzGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_84b0e87a8edfe549a727a772",
+    "name": "🎭短剧 · 小盒子",
+    "api": "csp_Duanju",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d78e6226f9e55b4cfb5e0273",
+    "name": "百忙无果[js] · 香雅情",
+    "api": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f09fca4faf78f087938df70c",
+    "name": "🐷八戒┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_Tounimabi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1ea314f7dfb137645efefefa",
+    "name": "苹果 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppDrama",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e8797aaa73784c99e8cd4026",
+    "name": "⭐杜北┃秒播 · 嗷呜",
+    "api": "csp_DubkAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_516c9d126620ffeab829619e",
+    "name": "Emby · 真心",
+    "api": "csp_Emby",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9680f16ceceed0642f07c0ca",
+    "name": "🍊柚子资源 · 香雅情",
+    "api": "https://api.yzzy-api.com/inc/api.php",
+    "type": 0,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"api.yzzy-api.com\": No address associated with hostname",
+    "elapsedMs": 10124
+  },
+  {
+    "key": "pool_f287e370b1a7caca2441ee66",
+    "name": "💢骚火 · 小盒子",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_daaba88cca62199764614dea",
+    "name": "🍫┃电影┃云集 · 🚀游魂┃多多",
+    "api": "csp_Dyyj",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b94ef339ccd20c8ce3abd8cd",
+    "name": "围观 • 短剧 · 🚀游魂┃潇洒线路",
+    "api": "csp_ShortWeiguan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_291526de755813f8ffec409d",
+    "name": "索尼  · 🚀游魂┃PG",
+    "api": "http://127.0.0.1:10079/p/0/proxy/https://suoniapi.com/api.php/provide/vod?",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.ConnectException: Failed to connect to /127.0.0.1:10079",
+    "elapsedMs": 132
+  },
+  {
+    "key": "pool_b766f9f66dace45854ff223e",
+    "name": "🎇｜酷酷｜解析 · 东篱",
+    "api": "https://pan.vma.cc/pan/down.php/ec67b9045d393737f073d2c9365533f0.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_740c5ca786fca74a5582d952",
+    "name": "腾云驾雾[js] · 🚀游魂┃香雅情线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_de37bda6edec46f41f0d8c20",
+    "name": "🌼卧龙┃影视🌼 · 🚀游魂┃哈基米线路",
+    "api": "https://wolongzyw.com/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_cf6204eb330bbf916a5cd9de",
+    "name": "⭐橘汁┃快速 · 嗷呜",
+    "api": "csp_Woshinidie",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9c4595be3ab0e040c57d3af8",
+    "name": "弹幕测试. · 🚀游魂┃哈基米线路",
+    "api": "csp_SecureDanmu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e17674e4c28bd6d376a56e58",
+    "name": "甜圈短剧 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.29o.cn/down.php/e9c44ed748739aeb4abfdb3408631302.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_65738a54fc891bf46e27c53a",
+    "name": "七味 · 🚀游魂┃哈基米线路",
+    "api": "https://ghfast.top/https://raw.githubusercontent.com/FGBLH/HKL/refs/heads/main/py/七味.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0418ad7b877a08e95ecb17bf",
+    "name": "新6V磁力 · dxawi",
+    "api": "csp_SixV",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_73d1f5977dc3fa25f0612bc7",
+    "name": "🎸酷狗┃音乐 · 嗷呜",
+    "api": "csp_KuGouAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6bb6d6dc89a9578a94481a3d",
+    "name": "🐳斗鱼┃直播🐳 · 🚀游魂┃王二小线路",
+    "api": "csp_WexNewDouYuGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ce76d988e287f524cab5ad49",
+    "name": "🍎苹果┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_AppDrama",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_367f732b63c8ecaeb2f52f4e",
+    "name": "奇优┃肥六 · 🚀游魂┃哈基米线路",
+    "api": "csp_Qiyou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8d8a83bcedebe1719d51aab8",
+    "name": "推送 · 🚀游魂┃王二小线路",
+    "api": "csp_PushGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2c8ecb4ca1a1639982188d79",
+    "name": "🧲荐片┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_Jianpian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_834cf4ae296da1124ecd046f",
+    "name": "马猴 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_App3Q",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_74a11aef0910f0ca5d030798",
+    "name": "🏆┃咖啡┃直播 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/js/咖啡直播.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_9730c15f3c19",
+    "name": "最大",
+    "api": "https://zuida.xyz/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_9bcc27b371711b2cece8b104",
+    "name": "🏅┃金牌┃影院 · 🚀游魂┃多多",
+    "api": "csp_Jinpai",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_05d97a0f81b6c2db76802fae",
+    "name": "🦐芒果 · 🚀游魂┃哈基米线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_73603532aa96e50cdf70c18b",
+    "name": "好影快看(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5eb6da2d13efcc527ce67807",
+    "name": "枫叶电影 · 🚀游魂┃哈基米线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0246248e53c24c2e0b227de9",
+    "name": "羊佬壳游戏 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.uvqzu.cn/f/BpVsd/%E4%BA%91%E6%B8%B8.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_bcc87f46c564459bcd1ce5bc",
+    "name": "🚀秒播┃世界影视 · 🚀游魂┃小米",
+    "api": "csp_HkybSpider",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c5c4dfe408b1ac0f4f77a8a4",
+    "name": "⚾┃看球┃直播 · 🚀游魂┃肥猫",
+    "api": "csp_Kanqiu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e6e0ed6857a9e42bf4f154f0",
+    "name": "🛸厂长┃2K · 嗷呜",
+    "api": "csp_CzzyAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3a4d4ff3c68e9299350bc165",
+    "name": "🧿┃农民┃影视 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c2533c30989eab199191eda2",
+    "name": "🌽┃韩剧┃看看 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c2f8c4d4a99f2694103c7615",
+    "name": "🔍鬼鬼｜搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_GuiGui",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ccf3089281f6b46b94a129b3",
+    "name": "荐片 • 磁力 · 🚀游魂┃潇洒线路",
+    "api": "csp_JianPian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_12a7f6805ce123e3b1b591bc",
+    "name": "🍋┃柠檬┃秒播 · 🚀游魂┃多多",
+    "api": "csp_Nmvod",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_48b0406da7cbd404c97fd6c9",
+    "name": "🕊┃︎咕噜┃APP · 🚀游魂┃肥猫",
+    "api": "csp_Gulu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f28b973b26851314052bbab3",
+    "name": "💃 糖豆┃广场舞 · 🚀游魂┃小米",
+    "api": "csp_AppTd",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_91c56a6d3b7b9854540bc73d",
+    "name": "☁️七味┃4K · 嗷呜",
+    "api": "csp_QiweiAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_588e6e3e01ed7bd0a2976fd4",
+    "name": "🌾️┃农民┃影视 · 🚀游魂┃肥猫",
+    "api": "csp_Wwys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7e40069fe088f18000e02dca",
+    "name": "🏝奥特┃多线 · 🚀游魂┃饭太硬",
+    "api": "csp_AueteGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8ccd8e2506e7adf4fc9ac108",
+    "name": "🌸樱花动漫 · 小盒子",
+    "api": "csp_Ying",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_078d9d9db1c8ff8789f9f993",
+    "name": "💘360 · 小盒子",
+    "api": "csp_SP33",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7925542e42962ee9e089907c",
+    "name": "📮异世界 · 小盒子",
+    "api": "csp_Ysj",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_83b85c4d5dc0c4f056972cfc",
+    "name": "👼贝贝┃儿歌👼 · 🚀游魂┃王二小线路",
+    "api": "csp_WexbeiwaGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1659e99a217b882280357a24",
+    "name": "🐸mifun｜APP · 🚀游魂┃哈基米线路",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e2f17128a4b0c66205888c55",
+    "name": "📦③线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a62a34977d14ab71cc844f7a",
+    "name": "🌸┃曼波┃动漫 · 🚀游魂┃多多",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ed301c35b743165700481eb3",
+    "name": "🔥短剧┃推荐 · 嗷呜",
+    "api": "csp_HgdhAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_101f847c9ed93a31039f9853",
+    "name": "👀橘汁┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_AppDrama",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_24376217e59ba015d576d976",
+    "name": "索尼┃资源 · 🚀游魂┃PG",
+    "api": "https://suoniapi.com/api.php/provide/vod/from/snm3u8/",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"suoniapi.com\": No address associated with hostname",
+    "elapsedMs": 10129
+  },
+  {
+    "key": "pool_4b1def1a715b56b5095f489d",
+    "name": "🍚漫闪┃热门动漫 · 🚀游魂┃小米",
+    "api": "csp_Manshan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2d6ea79993977379ca2b5dc8",
+    "name": "👀萌米 · 小盒子",
+    "api": "csp_AppMao",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4dc990f5fb1fe2a4281f639e",
+    "name": "🐼┃配置┃中心 · 🚀游魂┃肥猫",
+    "api": "csp_Config",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_edb84b1eb826482a5e75c91e",
+    "name": "童趣 • 儿童 · 🚀游魂┃潇洒线路",
+    "api": "csp_TongQu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4c0537f72a4c37b77197e556",
+    "name": "📺┃360┃官源 · 🚀游魂┃哈基米线路",
+    "api": "csp_SP360",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1a3c84bf2a5fd345fab03d3b",
+    "name": "🌸┃咕咕┃动漫 · 🚀游魂┃多多",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_574e9ec291d7f555a97672a6",
+    "name": "低端影视(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c952023a3fafa32e9040059e",
+    "name": "豆瓣 | 采集 · 真心",
+    "api": "https://caiji.dbzy.tv/api.php/provide/vod/from/dbm3u8/at/josn/",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"caiji.dbzy.tv\": No address associated with hostname",
+    "elapsedMs": 10151
+  },
+  {
+    "key": "pool_2bde5e17d43b49ded814a69c",
+    "name": "🥪韩圈┃热门韩剧 · 🚀游魂┃小米",
+    "api": "csp_Hxq",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b4ec37dd0780685609ba631d",
+    "name": "⭐荐片┃快速 · 嗷呜",
+    "api": "csp_JPianAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_222eca4f14e4ea2f57968dfb",
+    "name": "应该可以 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/AAvgsm/4K%E5%BD%B1%E8%A7%86.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9161d76ac203db288fcdceae",
+    "name": "歪比巴卜 · 🚀游魂┃哈基米线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_dac0e161045d94ac6fe6a07e",
+    "name": "影视播放 · 🚀游魂┃哈基米线路",
+    "api": "http://zhangqun1818.serv00.net/zh/2243.php",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d5b33914d13f4eb039e41c2b",
+    "name": "🐬海绵┃不卡 · 🚀游魂┃饭太硬",
+    "api": "csp_HmysGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_15453a976512c662b2859c19",
+    "name": "云播 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.29o.cn/down.php/50044f29473ab3d13de5d21fdf224154.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8dda21a8abf98c83aa1cfe40",
+    "name": "趣盘*搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_QuPanSo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f2c6d88cbae5a3256202c315",
+    "name": "童趣[cat] · dxawi",
+    "api": "https://dxawi.github.io/0/cat/boosj_open.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7e6e95f373f16173c53ac474",
+    "name": "☁️Sed┃4K · 嗷呜",
+    "api": "csp_SeedHubAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a05612386c86fedb367dfb7d",
+    "name": "小丑 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_4KZhinan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c4dd119708ad2d9e24044043",
+    "name": "👶┃旺旺┃影视 · 🚀游魂┃多多",
+    "api": "csp_NongMin",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2a82b41b4af836018da61973",
+    "name": "🐱冬瓜┃动漫 · 嗷呜",
+    "api": "csp_DMxiguaAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_eb81c9c5cfb7273ba9cceb46",
+    "name": "🐱牛来┃动漫 · 嗷呜",
+    "api": "csp_DMoxAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_dc39f7fad0f2f15dd15e5df3",
+    "name": "可可 · dxawi",
+    "api": "csp_Kekys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_01a44de742f60caf254eb7bc",
+    "name": "兔小贝[cat] · dxawi",
+    "api": "https://dxawi.github.io/0/cat/tuxiaobei_open.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5df930571bc47cf62d95e379",
+    "name": "蜡笔 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_17ceee9f05b5e6fd4fb106c8",
+    "name": "🦊┃狐狸┃电影 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3ffbb966c7a2e65c07ceebe9",
+    "name": "优酷｜X · 🚀游魂┃哈基米线路",
+    "api": "http://nn.4688888.xyz/js/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3fab086a9a8eaf103e0d1b2d",
+    "name": "🍄比特┃不卡 · 🚀游魂┃饭太硬",
+    "api": "csp_BttwooGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_930065236e51b001241c01f9",
+    "name": "🎎戏曲┃秒播🎎 · 🚀游魂┃王二小线路",
+    "api": "csp_WexliyuanGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0d733f8c341afa89e45f7f2d",
+    "name": "🛩️新6V┃P2P🛩 · 🚀游魂┃王二小线路",
+    "api": "csp_WexXb6vGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_254118b9cbfaac634da5147f",
+    "name": "🎠海音┃综合🎠 · 🚀游魂┃王二小线路",
+    "api": "csp_WexHaiYinsoGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_841f48cdb422107054655547",
+    "name": "🔍混合｜搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_HunHePan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a88f54200f0c85a3029635f9",
+    "name": "🌍壹帆┃墙外 · 嗷呜",
+    "api": "csp_AiyfAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cbcb6633856f7d1ef54edd08",
+    "name": "界影 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/5rMnUd/jieyingshi.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8d4c4f21c61cb6bdb1dfed65",
+    "name": "央视[cat] · dxawi",
+    "api": "https://dxawi.github.io/0/cat/cntv_open.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b44c2e9d8ddc1f3782f076e9",
+    "name": "🐰｜小贝｜儿歌 · 东篱",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e2d3f9a21e1ba58a6e22676a",
+    "name": "新韩剧网M · 🚀游魂┃哈基米线路",
+    "api": "https://py.doube.eu.org/v2/spider?site=2a7cc0edf96108c9d57420ff57c654c6",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a82c515d10e415ffa61fdf0d",
+    "name": "🍉瓜子┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_Gz360",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6fd8d18d5ea64523b730ec6d",
+    "name": "快映*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_56cf9419c91d69a51f18e7b6",
+    "name": "快映 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_66c85fc6ee96ea30aa0161ed",
+    "name": "PikPak分享 · 🚀游魂┃PG",
+    "api": "csp_PikPakShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4d69eaafbcc946354ddc31f0",
+    "name": "🔎┃飞机┃搜索 · 🚀游魂┃多多",
+    "api": "csp_Tgsou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a0114061c80beef478c23c63",
+    "name": "🎇｜果果｜解析 · 东篱",
+    "api": "https://pan.vma.cc/pan/down.php/ec67b9045d393737f073d2c9365533f0.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_daeda42f357b8b19c24c981d",
+    "name": "123*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_PanWebShare123",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_eb33724d1cc6f788e5da2ecf",
+    "name": "💓｜王子｜APP · 东篱",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2fd80705a731be22dd0395e9",
+    "name": "多多*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5417c5307c92643431e73d70",
+    "name": "🍉短剧┃速播🍉 · 🚀游魂┃王二小线路",
+    "api": "csp_WexduanjusuipianGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_a5570e05f113",
+    "name": "暴风",
+    "api": "https://bfzyapi.com/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_6c9461c2e84b56cdbed8f1ea",
+    "name": "指南 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_4KZhinan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f50fa69880ff33ad8f3ec4e5",
+    "name": "虎斑 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_36495fc9b34f2c11e04a1e92",
+    "name": "世界 • 听书 · 🚀游魂┃潇洒线路",
+    "api": "csp_TingShijie",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b8f8a926fe5f34d62e0a400c",
+    "name": "虎斑*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6df43e55b6fd71f90a55fa2e",
+    "name": "💥｜山楂 | 影视 · 东篱",
+    "api": "https://chigua.eu.org/py/山楂影视.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e17a56929b2dbd64a0997b63",
+    "name": "360资源-采集 · 真心",
+    "api": "https://360zy.com/api.php/seaxml/vod/",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_9afcf81d9854b88513c29017",
+    "name": "💓我的┃115💓‍ · 🚀游魂┃王二小线路",
+    "api": "csp_Wex115shareGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a303626a6b6135c398c3868c",
+    "name": "🎞┃在线┃之家 · 🚀游魂┃多多",
+    "api": "csp_Zxzj",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_79bf2ba4450a6405f2a12737",
+    "name": "🍓糯米┃秒播 · 🚀游魂┃饭太硬",
+    "api": "csp_NmyswvGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_244d43f0a226e304e4f2bee3",
+    "name": "高清点播 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.29o.cn/down.php/323eba3848f29250c407a014113c784a.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a22345ef84eec6f82db7964c",
+    "name": "TG频道搜索 · 🚀游魂┃PG",
+    "api": "csp_TGYunPanLocal",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_470f835350d0473a838272f2",
+    "name": "🔭去看吧动漫(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_95524da08cc4c6165fdba6ae",
+    "name": "爱奇艺｜X · 🚀游魂┃哈基米线路",
+    "api": "http://nn.4688888.xyz/js/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_095393fa9105fcd98dabbb2e",
+    "name": "🧲新6V · 小盒子",
+    "api": "csp_SixV",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a1a597ed3db4dda5d5fda2e6",
+    "name": "📔厂长┃不卡 · 🚀游魂┃饭太硬",
+    "api": "csp_NewCzGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_13447de945d1e7e76ab345cf",
+    "name": "游戏 | 直播 · 真心",
+    "api": "csp_Living",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9e7f3485572c19b127177021",
+    "name": "请勿信视频中任何广告 · 🚀游魂┃饭太硬",
+    "api": "csp_XPathGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_bd834ee63d947df44ad21be2",
+    "name": "山楂 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/393b1f31b4e5525ff2b9a73878a646ee.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a75142c33f4ad91aa3aa8ac4",
+    "name": "🦉┃夜猫┃秒播 · 🚀游魂┃多多",
+    "api": "https://gitee.com/monosodium-glutamate/wjwj/raw/master/lib/get.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_43d173cf8aed7daa2e8e2507",
+    "name": "种子 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_SeedHub",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3cc67281f3df42ecf99f6f84",
+    "name": "我的｜本地 · 🚀游魂┃哈基米线路",
+    "api": "csp_LocalFile",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9e8ac291a5ba049bf62f5493",
+    "name": "🥗┃非凡┃资源 · 🚀游魂┃多多",
+    "api": "http://cj.ffzyapi.com/api.php/provide/vod/",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_00dc8d2fc6f355f3c2de54f5",
+    "name": "路漫漫(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0c3d4f4c24d8873f5d86e87f",
+    "name": "🥣┃一碗┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppDrama2",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_68f42a30e80df9ecede1e7bf",
+    "name": "💓我的┃天逸💓‍ · 🚀游魂┃王二小线路",
+    "api": "csp_WexWo189Guard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8cd9ad169dbace21638808a2",
+    "name": "荐片P2P · dxawi",
+    "api": "https://gitlab.com/fantaiying/ext/-/raw/main/drpy2.min.js",
+    "type": 3,
+    "status": "running"
+  },
+  {
+    "key": "pool_b467dfd981a1ee5bc25d508c",
+    "name": "双星 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_ShuangXing",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_24c1ef91e694e2df563f7945",
+    "name": "KKK┃动漫 · 🚀游魂┃哈基米线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6c0702788e1c6e44dffe6e66",
+    "name": "🔍百酷｜搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_Baiku",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2303a91f1750c5690c7b1de0",
+    "name": "堇夏 • 听书 · 🚀游魂┃潇洒线路",
+    "api": "csp_TingJinxia",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f6cbf9993a690c781fc9d53a",
+    "name": "🎻戏曲多多 · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c0a859e7a5cfc9cfaff0bddb",
+    "name": "WebDAV[jar] · 🚀游魂┃PG",
+    "api": "csp_WebDAV",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_041e0ed8ccd2479fbf8f1eb6",
+    "name": "🌼金鹰┃资源🌼 · 🚀游魂┃哈基米线路",
+    "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"jyzyapi.com\": No address associated with hostname",
+    "elapsedMs": 35
+  },
+  {
+    "key": "pool_e7d0f1a93f225738fc73a3a3",
+    "name": "📦⑦线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c7d9d1c8f08cfbdf1f1c7850",
+    "name": "鬼鬼 • 搜索 · 🚀游魂┃潇洒线路",
+    "api": "csp_GuiGui",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_150835fbde177557eaaefea3",
+    "name": "咕噜 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/2542f809bfd6602273ad747965ce77f9.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_317743569b0edae49b68dc01",
+    "name": "✌️┃再来┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppDrama2",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c6d266c5c8fd7fb86ce5cb3b",
+    "name": "🎹┃啊哈┃音乐 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_84b91b48e802740fad42c653",
+    "name": "瓜子|App · 🚀游魂┃PG",
+    "api": "csp_Guazi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9e9b06299ac3d5fc64083f1d",
+    "name": "布布 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_YunDuo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f6b07b64670cd3d1072242db",
+    "name": "🍉短剧┃秒播🍉 · 🚀游魂┃王二小线路",
+    "api": "csp_WexduanjuvopGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6e18232eba97f5f2108b73a1",
+    "name": "🔍米搜｜搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_MiSou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_72c53a26fc14cc73d3e49452",
+    "name": "❤️AI┃短漫剧 · 🚀游魂┃饭太硬",
+    "api": "csp_AiDjGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a741b55112b865cba514481a",
+    "name": "🏆88┃体育 · 嗷呜",
+    "api": "csp_BbkqLiveAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_64f03a8c3309c85b6b6826c8",
+    "name": "🐯┃虎牙┃直播 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/js/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cd56df6751f07c89958338f2",
+    "name": "天神别腾讯 · 🚀游魂┃哈基米线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_28c18c755ba14dded730395a",
+    "name": "星芽 • 短剧 · 🚀游魂┃潇洒线路",
+    "api": "csp_ShortXingya",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a31a88869f376a2f159a1d82",
+    "name": "极影 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/5lO2Fd/%E6%9E%81%E5%BD%B1.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_be9dd2a386793cee82c6eb3d",
+    "name": "热播┃影视 · 🚀游魂┃哈基米线路",
+    "api": "csp_AppRJ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b4c1badab7c86f9ab964aedb",
+    "name": "👼兔兔┃儿歌👼 · 🚀游魂┃王二小线路",
+    "api": "csp_WextuxiaobeiGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_32a7dfb40ac266025984a092",
+    "name": "看剧AI · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/f05fb3db58ed6eeb41e2e850f4b09115.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_436d8155bb679d4c0c5f3764",
+    "name": "迅雷|推送 · 🚀游魂┃哈基米线路",
+    "api": "https://so.yinpai.xyz/api.php?type=xunlei",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_175bc6a3478c8c5afbaca673",
+    "name": "🌟｜聚合｜短剧 · 东篱",
+    "api": "csp_JuheShortDrama",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d79e57076a6ca3db7c80e456",
+    "name": "木偶 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ada64c92f508b3270786c46f",
+    "name": "🍀｜天堂｜采集 · 东篱",
+    "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_062c35bad0dc4469e2af8ee4",
+    "name": "🍎 电影天堂(PHP) · 🚀游魂┃哈基米线路",
+    "api": "https://php.doube.eu.org/spider/php/电影天堂.php",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_62ac8c0adfc2cde161dc031f",
+    "name": "🚌动漫巴士 · 小盒子",
+    "api": "csp_Dm84",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4640d97a4f74620950715d89",
+    "name": "双星*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_ShuangXing",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_fc31d5d9d6a779fe1081ad2c",
+    "name": "蓝鹰 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppQi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d69fb684444df993eae02811",
+    "name": "💥葵花┃影视💥 · 🚀游魂┃王二小线路",
+    "api": "csp_WexkuihuatvGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8963aed1436f5fa767b8c440",
+    "name": "指南*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_4KZhinan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3d0eedc88b256e3e9eeb5c38",
+    "name": "果果 • 短剧 · 🚀游魂┃潇洒线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_20c3b0221328b872ad7005ba",
+    "name": "异界动漫 · dxawi",
+    "api": "csp_Ysj",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_10c40c6347a8863e0b6ef074",
+    "name": "🏆飞球┃体育 · 嗷呜",
+    "api": "csp_FeiqLiveAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4ac130d92d48739435261816",
+    "name": "️💢奇优 · 小盒子",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_aa1487033bbf776987d74402",
+    "name": "💡聚剧┃四盘 · 🚀游魂┃饭太硬",
+    "api": "csp_SeedhubGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b406fcc98028e1493e53014e",
+    "name": "🐯虎牙┃直播 · 🚀游魂┃饭太硬",
+    "api": "https://git.yylx.win/https://raw.githubusercontent.com/fantaiying7/EXT/refs/heads/main/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f68c4da78c9c627d7d639bd8",
+    "name": "天堂 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppDrama",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e9872bfe34607ef8685335eb",
+    "name": "咕噜 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_Gulu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d4b1a3339a4b22e20c5ff203",
+    "name": "🌍U视┃墙外 · 嗷呜",
+    "api": "csp_YspAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_92b6718429c7a40c71b7fc87",
+    "name": "爱看电影(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d16639a60f31e0f1a662e6dd",
+    "name": "🍁枫叶┃热门4K · 🚀游魂┃小米",
+    "api": "csp_FengYe",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f5769032af69fbfd4e83f812",
+    "name": "📺低端 · 小盒子",
+    "api": "csp_Ddrk",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_139e297a79bcf6db2bad77d2",
+    "name": "🧿┃天天┃秒播 · 🚀游魂┃多多",
+    "api": "csp_TTian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_fc4d78e15a53cee6f94d72a3",
+    "name": "三六零 • 视频 · 🚀游魂┃潇洒线路",
+    "api": "csp_SP360",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_86fd7948e546f940ae6bf0f4",
+    "name": "🦐优酷 · 🚀游魂┃哈基米线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7909253f90dc449e2caf622d",
+    "name": "鹊桥｜影视  · 🚀游魂┃哈基米线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a9d1c84eaba084ae9ddae5fb",
+    "name": "🧑🏻农民影视 · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0bd6b7cc69d63c1807833e00",
+    "name": "📦⑧线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e7fff82495e028305d629cc9",
+    "name": "🐠斗鱼直播(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d9be236222b6503df0be4f0c",
+    "name": "华谊 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppDrama",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7d9c50557b5e8e4290190f57",
+    "name": "茉莉 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6ce7c08db9ae5088b799f882",
+    "name": "☁️花卷┃4K · 嗷呜",
+    "api": "csp_PanHjAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5533ef7a5ac6b3d9b8fbf8cb",
+    "name": "🎇｜六零｜影视 · 东篱",
+    "api": "csp_SP360",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c8ae06a17cf152bfecc1343e",
+    "name": "💢云播 · 小盒子",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f8893ae6b2ee7f4561f55aeb",
+    "name": "💥｜热播｜影视 · 东篱",
+    "api": "csp_AppRJ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_92a2c66030448348e693889e",
+    "name": "八零 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_14e256c1dc0112f3e534b4a2",
+    "name": "🤪┃剧评┃影视 · 🚀游魂┃多多",
+    "api": "csp_Jpys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9a12f17ace8599f9a17eb3e4",
+    "name": "爱盼 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_AiPan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3364b6f34f407165870cab94",
+    "name": "好看 • 短剧 · 🚀游魂┃潇洒线路",
+    "api": "csp_ShortHaokan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0299995a20fbaff5d79c061d",
+    "name": "移动 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_Yidong4K",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5876eeb193896d9add74c9ec",
+    "name": "💓木偶┃4K💓 · 🚀游魂┃王二小线路",
+    "api": "csp_WexmuouggGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5922ca449f025a5c96631ff7",
+    "name": "🐞盘他┃嘟嘟 · 🚀游魂┃饭太硬",
+    "api": "csp_BpanSoGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_fcdbfc51189f",
+    "name": "虎牙",
+    "api": "https://www.huyaapi.com/api.php/provide/vod/",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_5af27fea70753822c966be36",
+    "name": "🌟七猫┃精选短剧 · 🚀游魂┃小米",
+    "api": "csp_DuanJuAiQiMiao",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_fac66184e9227ae8d6e4b447",
+    "name": "🥇金牌┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_Jpys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7657397d793f48f69d01d06a",
+    "name": "👑泥巴(墙外) · 小盒子",
+    "api": "csp_NiNi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c12a0ee9267260890dcf747c",
+    "name": "💥木偶┃4K · 嗷呜",
+    "api": "csp_WobgAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_852af11f6c2625e087bf7fea",
+    "name": "🦈┃斗鱼┃直播 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/js/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4cf68221300a92a419dfe993",
+    "name": "🌺文才┃秒播🌺 · 🚀游魂┃王二小线路",
+    "api": "csp_WexwencaiGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_446f6ffabdcafa238dde3c77",
+    "name": "🌎一起看 · 小盒子",
+    "api": "csp_YQKan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4686552cded4ca869ecaa731",
+    "name": "🤣┃动漫┃巴士 · 🚀游魂┃肥猫",
+    "api": "csp_Dm84",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_14e8b9f4e3cbd0fe3aa4ac5a",
+    "name": "🍀┃央视┃栏目 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/py/央视.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c313b62ded9a01e38c8e14ac",
+    "name": "漫闪 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/37a8852cebefc099a91b65fcccb5a375.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_140f4e82a50a84ed0634c89c",
+    "name": "🍉短剧┃神品🍉 · 🚀游魂┃王二小线路",
+    "api": "csp_Wexduanju001Guard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_ec2426fe72c4",
+    "name": "魔都",
+    "api": "https://www.mdzyapi.com/api.php/provide/vod",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"www.mdzyapi.com\": No address associated with hostname",
+    "elapsedMs": 10135
+  },
+  {
+    "key": "pool_8dfd82467d759e1aaea9055e",
+    "name": "采集┃聚合 · 🚀游魂┃哈基米线路",
+    "api": "http://zhangqun1818.serv00.net/cj/cjjh.php?ac=list",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a5ab0c78d422d40ca54c407e",
+    "name": "🚀秒播┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_AppRJ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_61be0e10c520b8615c268528",
+    "name": "🚀秒播┃壹哥影视 · 🚀游魂┃小米",
+    "api": "csp_YiYs",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_549fa065edfea5d6a7dadd2a",
+    "name": "本地 • 视频 · 🚀游魂┃潇洒线路",
+    "api": "csp_LocalFile",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_404cf4e1077b64558ca823ad",
+    "name": "番茄 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppFQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_308202f6014f5622ec476df7",
+    "name": "金牌 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_Jpys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_45b908f28aa911815194837f",
+    "name": "🌸┃AEG┃动漫 · 🚀游魂┃多多",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1f3a5124d58515eb81a2d156",
+    "name": "厂长 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_Czsapp",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f77169113413348905c6b6d4",
+    "name": "即刻 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_Jike",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_179c36489924fd482715b767",
+    "name": "聚合剧➋ · 🚀游魂┃哈基米线路",
+    "api": "http://nn.4688888.xyz/py/短剧聚合.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1908c4f685111f7e9d0b920a",
+    "name": "💡酷看 · 小盒子",
+    "api": "csp_Kkys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d194d6fc518d8083f7b94d9b",
+    "name": "🌸┃方舟┃动漫 · 🚀游魂┃多多",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4578f32fd552592cb20853c3",
+    "name": "🐼奥特 · 小盒子",
+    "api": "csp_Auete",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_188e8e083b660de5e23f3228",
+    "name": "暴風 · 🚀游魂┃PG",
+    "api": "http://127.0.0.1:10079/p/0/proxy/https://bfzyapi.com/api.php/provide/vod?",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.ConnectException: Failed to connect to /127.0.0.1:10079",
+    "elapsedMs": 142
+  },
+  {
+    "key": "pool_26c5229a040663e5ede3fe46",
+    "name": "🌸｜方舟丨动漫 · 东篱",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cb35d5b3a4ab62c746f21c9e",
+    "name": "🌼如意┃影视🌼 · 🚀游魂┃哈基米线路",
+    "api": "http://cj.rycjapi.com/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_186fa377f260f8c6f53b03b5",
+    "name": "欧歌*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_07bac35c3e8c335405ce2257",
+    "name": "🎇伯伯┃秒播🎇 · 🚀游魂┃王二小线路",
+    "api": "csp_WexNmysGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8e7939a37861eb00103d3d8f",
+    "name": "🍚次元┃热门动漫 · 🚀游魂┃小米",
+    "api": "csp_Ciyuancheng",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d0f78bc67b3f1836b6cd2683",
+    "name": "📺┃360┃官源 · 🚀游魂┃肥猫",
+    "api": "csp_SP360",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e280338ddb3242383afb4885",
+    "name": "旺旺 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_Wwys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4f0b02e57d87b2471695fcd8",
+    "name": "爱看电影(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_be6164721e72",
+    "name": "光速",
+    "api": "https://api.guangsuapi.com/api.php/provide/vod",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"api.guangsuapi.com\": No address associated with hostname",
+    "elapsedMs": 10169
+  },
+  {
+    "key": "pool_24c8abb3046ddcb9621c3708",
+    "name": "🗄️｜网络数据库KTV · 东篱",
+    "api": "csp_KTV",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cd5f25e859e35c8058ace83c",
+    "name": "🧲美剧天堂 · 香雅情",
+    "api": "csp_MeijuTT",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_371bd3143d181d3c570cb6b9",
+    "name": "🌼茅台┃影视🌼 · 🚀游魂┃哈基米线路",
+    "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_45c2fc3304fb6172ec57009d",
+    "name": "⏱┃三六┃资源 · 🚀游魂┃多多",
+    "api": "https://360zy.com/api.php/seaxml/vod/",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"360zy.com\": No address associated with hostname",
+    "elapsedMs": 10110
+  },
+  {
+    "key": "pool_955f3d33892f6e15ad751c59",
+    "name": "百忙无果[js] · 🚀游魂┃香雅情线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a556c219b0be5a04ea7778f8",
+    "name": "🍉短剧┃仙品🍉 · 🚀游魂┃王二小线路",
+    "api": "csp_WexduanjuhemaGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_22f5ebf0dd2463c696e341f9",
+    "name": "📖富强┃听书 · 嗷呜",
+    "api": "csp_TStyAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_58a632d01b92f542787a060c",
+    "name": "☸️┃魔力┃影视 · 🚀游魂┃多多",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_eccd682d4a29fb145186126f",
+    "name": "🐝┃纯净┃采集 · 🚀游魂┃多多",
+    "api": "https://api.wsyzy.net/api.php/provide/vod/?ac=list",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_6542f8c407eef55dac6f75ce",
+    "name": "🚀秒播┃爱看剧场 · 🚀游魂┃小米",
+    "api": "csp_AiKan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3b4eaab7dacc0780cfa1d209",
+    "name": "影 · 🚀游魂┃哈基米线路",
+    "api": "https://meow.668yun.top/api/s/NR4CtxMmpYPj4nf1KkkhpDYaH0hX5nC3/影探4K.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a70afbd375713d8eccf76257",
+    "name": "💮文采┃秒播 · 🚀游魂┃饭太硬",
+    "api": "csp_JpysGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_47510440fdc6580cf815b254",
+    "name": "🐠┃热播┃秒播 · 🚀游魂┃多多",
+    "api": "csp_TianTian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_46a95272d2aca020656ed09d",
+    "name": "🛎风铃动漫(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_907a7ba40380e4b7773756c5",
+    "name": "🔥┃火火┃影视 · 🚀游魂┃肥猫",
+    "api": "csp_SaoHuo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f06c75d2f8371498ef2dca33",
+    "name": "🍉┃瓜子┃影视 · 🚀游魂┃肥猫",
+    "api": "csp_Gz360",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_13e232f2e1e27069c18f7dbf",
+    "name": "🌟星丫┃精选短剧 · 🚀游魂┃小米",
+    "api": "csp_AppXY",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_91e2a82c62fc7254ecf00306",
+    "name": "Emby · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/40d30fe3d9671e0d700f1c272bb20aaa.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e5bf539322369d5a401c09a2",
+    "name": "🗄️｜网络数据库合集 · 东篱",
+    "api": "csp_NetworkDB",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_673b6a05babf19cd3c7dd09e",
+    "name": "枫叶 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/nZn3Cm/%E6%9E%AB%E5%8F%B6.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_88b8ac1c3c757e9dbf060ca3",
+    "name": "🛸哔嘀┃2K · 嗷呜",
+    "api": "csp_BidysAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_941e30cd184cae359d3e007c",
+    "name": "🎤KTV┃音乐🎤 · 🚀游魂┃王二小线路",
+    "api": "csp_WexIktvGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c1a3358b7390c85230e410b5",
+    "name": "🌸樱花动漫(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_80b361a764988d3aba118007",
+    "name": "🚑️┃养生┃知识 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0a7ce5d921d8a9e2fd8413dc",
+    "name": "🍅┃番茄┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppFQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7eec7b87668c7e12e466fc50",
+    "name": "💃跳舞┃教学💃 · 🚀游魂┃王二小线路",
+    "api": "csp_WextangdouGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_522dd382817ba8a2430d5ee1",
+    "name": "在线 · dxawi",
+    "api": "csp_Zxzj",
+    "type": 3,
+    "status": "running"
+  },
+  {
+    "key": "pool_57204d31c79f01aad4a3e6c3",
+    "name": "🌐瓜子┃体育🌐 · 🚀游魂┃王二小线路",
+    "api": "csp_WexGZsportGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_98de4e51b8ddb064618680e4",
+    "name": "🌽┃韩剧┃在线 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_33d2e61882448240254ba4c0",
+    "name": "🔍看影网(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_54a671aec7b18f15ef5153fd",
+    "name": "骚火 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_SaoHuo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5f864283974ebe7f39ef6b8d",
+    "name": "👼宝宝┃儿歌👼 · 🚀游魂┃王二小线路",
+    "api": "csp_WexbaobaobashiGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6aa3322ec99030a549df1f2e",
+    "name": "♦｜爱听｜音乐 · 东篱",
+    "api": "https://chigua.eu.org/py/爱听音乐.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_dae346fe60fc2d00b9dac759",
+    "name": "👹┃戏曲┃大全 · 🚀游魂┃多多",
+    "api": "csp_Lyxq",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_44a332d372f14c871ce65249",
+    "name": "☁️蜗牛┃4K · 嗷呜",
+    "api": "csp_SheQuwonAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_815c2848da4849bd3826699f",
+    "name": "二小*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_efdd0b5168b820a6a9a59511",
+    "name": "🖍️┃文才┃影视 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/py/文才.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5b4288666e9a2dff193b8a1a",
+    "name": "克隆合集 · 🚀游魂┃哈基米线路",
+    "api": "http://zhangqun1818.serv00.net/klhj.php",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d2c5f32d79ee1dca5940488c",
+    "name": "✨新视觉 · 小盒子",
+    "api": "csp_Xinsj",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cb0e4b7442458209a7603557",
+    "name": "🔨荐片 · 香雅情",
+    "api": "csp_JianPian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_dd8b679c16035b33b4107ace",
+    "name": "Emby肥牛 · 真心",
+    "api": "csp_Emby",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_73d6cc2f66aa2a834f5aea0e",
+    "name": "💓我的┃123💓‍ · 🚀游魂┃王二小线路",
+    "api": "csp_WexWo123panGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ec76b35a73a6d03d85b49abb",
+    "name": "🌟丨七星丨短剧 · 东篱",
+    "api": "https://mpimg.cn/down.php/48e9d346cdf6da376c53136693bec95a.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_41bcaa38752c386cc7a9e751",
+    "name": "🐟斗鱼┃直播 · 🚀游魂┃饭太硬",
+    "api": "https://git.yylx.win/https://raw.githubusercontent.com/fantaiying7/EXT/refs/heads/main/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_17569a19a3e07ebe8040bd43",
+    "name": "💥｜荐片｜P2P · 东篱",
+    "api": "csp_Jianpian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ca9fde82cdfc854a1b7c5462",
+    "name": "📦⑤线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2dea9bfcd881be53507c19b1",
+    "name": "IK · dxawi",
+    "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.SocketException: Connection reset",
+    "elapsedMs": 2541
+  },
+  {
+    "key": "pool_a8225525a042afde5ebc3186",
+    "name": "🌸｜巴士｜动漫 · 东篱",
+    "api": "csp_DmBus",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9e362a15dec87dd63ad3c2b9",
+    "name": "酷乐 • 搜索 · 🚀游魂┃潇洒线路",
+    "api": "csp_KuLe",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b7cc51a0a0ee018e38d19371",
+    "name": "📽️在线直播 · 小盒子",
+    "api": "csp_Yj1211",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_46d7b31e0d3d4220dc21d924",
+    "name": "金牌影视[js] · 香雅情",
+    "api": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1c1773b0685ad844cbfae8e6",
+    "name": "天神别芒果 · 🚀游魂┃哈基米线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c66abd4e347c403f1542fe87",
+    "name": "👒酷云七七 · 小盒子",
+    "api": "csp_Kunyu77",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8662f46cd55171040fc3d06b",
+    "name": "🎃南瓜 · 小盒子",
+    "api": "csp_NanGua",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7b548f72daaf7dac482b748b",
+    "name": "🧞旺旺 · 🚀游魂┃哈基米线路",
+    "api": "https://api.wsyzy.net/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_5d3a75058322159be41695cd",
+    "name": "📦②线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_11df408e9e0ca88570dd85b8",
+    "name": "多多 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_43a484ab52c11adea6bfb81f",
+    "name": "TG豆瓣 · 🚀游魂┃PG",
+    "api": "csp_TGDouban",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e091ad8819eed5e009fc6dc0",
+    "name": "🚌动漫巴士(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9a8381ba794e650e4068193b",
+    "name": "海外看(墙外) · dxawi",
+    "api": "https://haiwaikan.com/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_907e6f8d894c8ec75c40e151",
+    "name": "🧲荐片 · 小盒子",
+    "api": "csp_Jianpian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c31c158e25dd2714b1e9e3fc",
+    "name": "💥｜瓜子 | 影视 · 东篱",
+    "api": "https://chigua.eu.org/py/瓜子影视.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8a5381867e11dea50e0ef699",
+    "name": "👼多多┃儿歌👼 · 🚀游魂┃王二小线路",
+    "api": "csp_WexergeduoduoGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6737f6d187945eaaf1b8d33b",
+    "name": "🎠九七┃综合🎠 · 🚀游魂┃王二小线路",
+    "api": "csp_Wex97pansoGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d90d36dbf33d5c07ee7f13f3",
+    "name": "🎬┃荐片┃影视 · 🚀游魂┃肥猫",
+    "api": "csp_Jianpian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8bd79fe39d3cae4c1cd77046",
+    "name": "🌼量子┃影视🌼 · 🚀游魂┃哈基米线路",
+    "api": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_2b1a41beed511229d5c99a3d",
+    "name": "📦师兄┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c14aabcc6dba5a6f463b9d87",
+    "name": "文采 · dxawi",
+    "api": "csp_Jpys",
+    "type": 3,
+    "status": "running"
+  },
+  {
+    "key": "pool_83058202af2ae176bab87ade",
+    "name": "王子 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1a9ed3bbdb866cc6090e7d5b",
+    "name": "🔍酷乐｜搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_KuLe",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d2667ed402862c1698bf8a95",
+    "name": "🧿旺旺｜影视 · 🚀游魂┃哈基米线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ee25acf025def6e1f195209b",
+    "name": "鬼屋 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/5EGnHd/%E9%AC%BC%E7%89%87%E7%BD%91.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6f9003f02fe2774a2fbc9c79",
+    "name": "TG群组搜索 · 🚀游魂┃PG",
+    "api": "csp_TGYunPan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2dd08e0efb365ceb7d840787",
+    "name": "🌺大鹅┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_YunDuo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5ce583e17c4c83c642d32fae",
+    "name": "👀快看 · 小盒子",
+    "api": "csp_Kuaikan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4fc238d6b539bdf3d3dcbec1",
+    "name": "🎬短剧五五 · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e7240e60b505cefde1659259",
+    "name": "橘汁 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/9a77fbfdf66962bb95202e05bc5d551f.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8aaf952909e2cfb1857b08f6",
+    "name": "界影 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/4440a9a56b6d222647a856452eefb21a.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f0d21778a35f7fab39fb0a1b",
+    "name": "🐯虎牙直播(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3d918056d37bc82c3f2245ca",
+    "name": "豆瓣[js] · 🚀游魂┃香雅情线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3b19434fb219033902484f75",
+    "name": "花卷 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_PanWebShareHJ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_347bbe52f04e1cc50b121ae3",
+    "name": "📀┃光盘┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppQi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_94b5964e62050d3572337947",
+    "name": "七星丨短剧 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/48e9d346cdf6da376c53136693bec95a.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b35ecd31880605ca2ae8517b",
+    "name": "雪落 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/f729b5a1d215a4cbaa147d67f85a410e.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_59005ec56c2e8ec48cd103b8",
+    "name": "👀咕噜┃热门4K · 🚀游魂┃小米",
+    "api": "csp_Gulu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f19080d5f737e2715d7dbf85",
+    "name": "爱看 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_Ikanbot",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_395e0e2503d55ead98f5137c",
+    "name": "腐剧 · dxawi",
+    "api": "csp_AppYsV2",
+    "type": 3,
+    "status": "running"
+  },
+  {
+    "key": "pool_688db1db9eb2a08a6496f0ae",
+    "name": "🎠给力┃天逸🎠 · 🚀游魂┃王二小线路",
+    "api": "csp_WextysoGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_41efb57a1bf6d0990293bc95",
+    "name": "ikun · 🚀游魂┃PG",
+    "api": "http://127.0.0.1:10079/p/0/proxy/https://ikunzyapi.com/api.php/provide/vod/?",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.ConnectException: Failed to connect to /127.0.0.1:10079",
+    "elapsedMs": 142
+  },
+  {
+    "key": "pool_5abc8e77db35eb0c933c2b91",
+    "name": "🐰兔小贝(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e00aa789b50babc52f931755",
+    "name": "💓双星┃4K💓 · 🚀游魂┃王二小线路",
+    "api": "csp_WexshuangzixingGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2addad6efeec8ce0e2d4734a",
+    "name": "✌比特 · 小盒子",
+    "api": "csp_Bttwoo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_964ff2824c695f2198cb6225",
+    "name": "金牌影视 · 真心",
+    "api": "csp_Jpys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5943ad504eb83d8a5d7a1485",
+    "name": "剧王｜短剧 · 🚀游魂┃哈基米线路",
+    "api": "https://git.yylx.win/raw.githubusercontent.com/PizazzGY/NewTVBox/main/movie/py/JWDJ.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8ed054beaeb422c80f26285e",
+    "name": "🌸┃路漫┃动漫 · 🚀游魂┃多多",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_bda8a8d2416917e7c1b20388",
+    "name": "🐯‍虎牙┃直播🐯‍ · 🚀游魂┃王二小线路",
+    "api": "csp_WexNewHuYaGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9f02b95b86be40309e6a0908",
+    "name": "优酷[js] · 香雅情",
+    "api": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_50ff8e28015b461732809eac",
+    "name": "🎸┃酷狗┃音乐 · 🚀游魂┃多多",
+    "api": "csp_Kugou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a9c51f1c74a0fa150532bc39",
+    "name": "觅盘 • 搜索 · 🚀游魂┃潇洒线路",
+    "api": "csp_MiPan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5f5a741586b7ff6ae8afebea",
+    "name": "枫叶 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.szfx.top/down.php/b963d79ea0ea6e386515863d823eab89.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_057c700520bd688bd75a83cd",
+    "name": "贝乐虎 • 儿童 · 🚀游魂┃潇洒线路",
+    "api": "csp_BeiLeHu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_27fe708ea395baa2c1290fd4",
+    "name": "❤️|电影┃先生 · 🚀游魂┃哈基米线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_19812c43687a0860465fce5f",
+    "name": "瓜子影视 · 真心",
+    "api": "csp_GuaZi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_751633cb88059712b7a46386",
+    "name": "🌟丨星芽丨短剧 · 东篱",
+    "api": "https://chigua.eu.org/py/星芽短剧.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e9d82b5e05c3c3f1cf72aece",
+    "name": "😾七夜 · 小盒子",
+    "api": "csp_Dovx",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7d35ce78e5765862e0a04003",
+    "name": "觅盘*搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_MiPan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b6cabcfb5ae5200335fe78e5",
+    "name": "💥｜金牌｜影视 · 东篱",
+    "api": "csp_Glod",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_baa701d5124f6669d4814fc5",
+    "name": "🌇｜网络｜直播 · 东篱",
+    "api": "https://chigua.eu.org/py/网络直播.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6c7072ce63f7441f4439cb79",
+    "name": "⭐爱看┃采集 · 嗷呜",
+    "api": "csp_AiBotAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4fa86d5de95cb948e69ae021",
+    "name": "🍎 非凡资源(PHP) · 🚀游魂┃哈基米线路",
+    "api": "https://php.doube.eu.org/spider/php/非凡资源.php",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9643f663ea183024ee570513",
+    "name": "非凡 · 真心",
+    "api": "http://cj.ffzyapi.com/api.php/provide/vod/",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_316c0dd320f34908ffe03a3e",
+    "name": "🧲新6V · 香雅情",
+    "api": "csp_New6v",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_306ef1e02e070bccbeac9043",
+    "name": "💓我的┃优熙💓‍ · 🚀游魂┃王二小线路",
+    "api": "csp_WexWoucpanGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_eb1527036f42b08f1afdcb8d",
+    "name": "苹果 · dxawi",
+    "api": "csp_LiteApple",
+    "type": 3,
+    "status": "running"
+  },
+  {
+    "key": "pool_4b926982e0c915df7f5c55be",
+    "name": "💥賤片┃p2p💥 · 🚀游魂┃王二小线路",
+    "api": "csp_WexJianpianGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5a22f097fac88268cfdfcbb6",
+    "name": "量子 · 🚀游魂┃PG",
+    "api": "http://127.0.0.1:10079/p/0/proxy/http://cj.lziapi.com/api.php/provide/vod/?",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.ConnectException: Failed to connect to /127.0.0.1:10079",
+    "elapsedMs": 133
+  },
+  {
+    "key": "pool_f86fc798cf952be0dcf45678",
+    "name": "🐾┃酷狗┃音乐 · 🚀游魂┃肥猫",
+    "api": "csp_Kugou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_99c77e6e4c2faf1c363d1e0e",
+    "name": "☀️半日┃热门影视 · 🚀游魂┃小米",
+    "api": "csp_App99",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0853375dff35f17c4039a1aa",
+    "name": "🥇全能┃DIY🥇 · 🚀游魂┃王二小线路",
+    "api": "csp_WexdiyGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_20812b0401c31d45874ed5dd",
+    "name": "🌸茉莉┃多线 · 🚀游魂┃饭太硬",
+    "api": "csp_App99Guard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_58ea9d46eb05d2ebea0597cf",
+    "name": "♻┃高清┃秒播 · 🚀游魂┃多多",
+    "api": "csp_AppV6",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_30b10cfada3f8ab4b1a48ee6",
+    "name": "面包 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_562232ce101f3829d9c4853b",
+    "name": "博看 • 听书 · 🚀游魂┃潇洒线路",
+    "api": "csp_TingBokan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_200d0b8da631b8dee930e275",
+    "name": "🌈优汐┃搜搜 · 🚀游魂┃饭太硬",
+    "api": "csp_UuSsGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5fb330dcd017c8cd10069bf7",
+    "name": "📡虎牙┃Live · 嗷呜",
+    "api": "csp_HuyaLiveAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a5181ae11df2072ef3c615bb",
+    "name": "卡卡 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_KKPan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_06d55bffd8db9992e5365b9d",
+    "name": "🥑┃量子┃资源 · 🚀游魂┃多多",
+    "api": "https://cj.lziapi.com/api.php/provide/vod/",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_3f6993b368df54015a41c972",
+    "name": "路漫漫(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_69d4beb6249507214d09ac28",
+    "name": "🦐腾讯 · 🚀游魂┃哈基米线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3cef10f202c4e548dd447218",
+    "name": "📦⑥线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ab863cae51f19cbb5c7547ce",
+    "name": "♨️人人｜影视 · 🚀游魂┃哈基米线路",
+    "api": "https://17264.kstore.space/人人影视.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_77cacd2fab25ae1d214479df",
+    "name": "⚽｜瓜子｜体育 · 东篱",
+    "api": "csp_GuaziTY",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e35878f09968755b522f2f7e",
+    "name": "半日 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_App99",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8b0f581f2062b4f48545fec6",
+    "name": "AGE动漫(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_537f1f84e7a61fcc6d684c3c",
+    "name": "烂大街 · 🚀游魂┃哈基米线路",
+    "api": "https://www.huyaapi.com/api.php/provide/vod/",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"www.huyaapi.com\": No address associated with hostname",
+    "elapsedMs": 10139
+  },
+  {
+    "key": "pool_1d69bb09fdd8d9565f90a8c1",
+    "name": "芒果｜X · 🚀游魂┃哈基米线路",
+    "api": "http://nn.4688888.xyz/js/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_11708e5a6aa90d17d4355e97",
+    "name": "📺热播┃多线 · 🚀游魂┃饭太硬",
+    "api": "csp_AppTTGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5b6aece06ed5142c766aa812",
+    "name": "🎃‍极品┃听书🎃 · 🚀游魂┃王二小线路",
+    "api": "csp_Wex275tingshuGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3869e57269ea815d945ad281",
+    "name": "星芽｜短剧 · 🚀游魂┃哈基米线路",
+    "api": "https://git.yylx.win/raw.githubusercontent.com/PizazzGY/NewTVBox/main/movie/py/XYDJ.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4bf761a09c2e31329a4d9142",
+    "name": "🌸┃巴士┃动漫 · 🚀游魂┃多多",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_66c0a4977540cf585e051274",
+    "name": "♦｜蜻蜓┃广播 · 东篱",
+    "api": "csp_QingTing",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_50ba54529bd1cbeb18b4c8f6",
+    "name": "👾Ikanbot · 香雅情",
+    "api": "csp_Ikanbot",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f2ea898fa464084dd787804e",
+    "name": "一起 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppYQK",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ce06f9d08ea2d464ad98c280",
+    "name": "💓｜火狐｜APP · 东篱",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6f783b568ccc734b93cfe222",
+    "name": "☁️多多┃4K · 嗷呜",
+    "api": "csp_WobgAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c84ea711641039861b3ceb73",
+    "name": "🌸｜曼波｜动漫 · 东篱",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4c592a8ca24d51552ce12620",
+    "name": "奇珍异兽[js] · 香雅情",
+    "api": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_034f31e63d52ece4de2604b6",
+    "name": "🎇｜腾腾｜解析 · 东篱",
+    "api": "https://pan.vma.cc/pan/down.php/ec67b9045d393737f073d2c9365533f0.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_bd10f24ef27056baf5eab748",
+    "name": "欢视 · dxawi",
+    "api": "csp_AppTT",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_31eb75b59138fed9ea406ac8",
+    "name": "🚌动漫巴士(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_fc72f8629452a8c568b37851",
+    "name": "🧿布卡｜影视 · 🚀游魂┃哈基米线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_94b723dd579558959fe9d291",
+    "name": "🐷┃方舟┃动漫 · 🚀游魂┃肥猫",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8bff48b2320e0c290750883c",
+    "name": "采集集合+ · 🚀游魂┃哈基米线路",
+    "api": "http://zhangqun1818.serv00.net/cj/cjjh.php",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3859812bfbe6b5099ec7a5df",
+    "name": "🪐星辰 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/a89881364b7134fb2db0ab0ddeffa018.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_15a2541340604a82a1e5003e",
+    "name": "🐰兔小贝(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_dbde79c0767cee2eb67bce35",
+    "name": "🙀嗷呜动漫(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_21f64933195b8c3028ca2e80",
+    "name": "🦊找资源 · 小盒子",
+    "api": "csp_Zhaozy",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_56f906067cdb7d695bf16fb5",
+    "name": "🧀奶酪┃秒播 · 🚀游魂┃饭太硬",
+    "api": "csp_T4Guard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d394732d0762028eb21216a7",
+    "name": "爱看机器人 · 真心",
+    "api": "csp_Ikanbot",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2a724903984b878931d2eb9b",
+    "name": "📽️盒马┃短剧 · 嗷呜",
+    "api": "csp_HemaAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_25ffd783e36d3b4e8ad1d82f",
+    "name": "推送 · 真心",
+    "api": "csp_Push",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e46b669dcda92c5c28a77ed3",
+    "name": "红红火火 · 🚀游魂┃哈基米线路",
+    "api": "csp_SaoHuo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4efd99493bb6408025a5adcf",
+    "name": "🙀嗷呜动漫(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f3da5e12cf0c2e51995352e5",
+    "name": "🧲80S影视 · 香雅情",
+    "api": "csp_BLSGod",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_184d0575230260a02507ddff",
+    "name": "🫛┃蔬菜┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_01fa84082197d88da42b4e9f",
+    "name": "☁️逸动┃4K · 嗷呜",
+    "api": "csp_SheQuydAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_d32ccfaa052b",
+    "name": "非凡",
+    "api": "http://ffzy5.tv/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_63391aaebd40168cfbdcec8f",
+    "name": "📖嗷嗚┃听书 · 嗷呜",
+    "api": "csp_TSaowuAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b7b36c7991afe03787bf915c",
+    "name": "🐴毛驴 · 小盒子",
+    "api": "csp_MLYS",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_712b610554a272fb7fb583b8",
+    "name": "💎┃VIP┃影视 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0da48e9d8d1da563acfa327d",
+    "name": "飞娱 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_Feiyu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_29e6b534e012a2033f8b4c8e",
+    "name": "兔小贝 • 儿童 · 🚀游魂┃潇洒线路",
+    "api": "csp_TuXiaoBei",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_24e93185041e1db3f26ba89c",
+    "name": "丧尸 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/9678aa77539e99560d71475e0dd0fddd.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_913ce4860bb4f3b3d46f587a",
+    "name": "奇珍异兽[js] · 🚀游魂┃香雅情线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0913e40686a623afc9986658",
+    "name": "聚合短剧 · 真心",
+    "api": "csp_JuheShortDrama",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_dfb8c1c382a8a72c6244e454",
+    "name": "番茶动漫(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0b62c2541f7883395aa0e8a7",
+    "name": "好影快看(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_66e854f3e95e3ef38ccd9d81",
+    "name": "🦐华数 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.29o.cn/down.php/10b39f7bc2521aea8a4a091a0d86e2da.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_fc88f656242f4fd84479163e",
+    "name": "🎸蜻蜓┃电台 · 嗷呜",
+    "api": "csp_QTfmAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7c9ab1022594d191f54ba474",
+    "name": "🥇金牌｜影视 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/AGJeHm/%E9%87%91%E7%89%8C%E5%BD%B1%E9%99%A2.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0b531106dab453e7980ca7ba",
+    "name": "異界 · 🚀游魂┃PG",
+    "api": "csp_Ysj",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c9de8eeaa058ec937f8fb4d9",
+    "name": "🔥盒马┃精选短剧 · 🚀游魂┃小米",
+    "api": "csp_HeMa",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_12589ba21c00d868518cc5b8",
+    "name": "📽️拜拜┃短剧 · 嗷呜",
+    "api": "csp_BddjAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5889a2d7b0fb7133fb501394",
+    "name": "🐱魔都┃动漫 · 嗷呜",
+    "api": "csp_DMmoduAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ab557649292e3840a082d894",
+    "name": "📻六月┃有声听书 · 🚀游魂┃小米",
+    "api": "csp_TingBook",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e5e3107db14e895e9b169f52",
+    "name": "听友 • 听书 · 🚀游魂┃潇洒线路",
+    "api": "csp_TingTingyou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_eb7784faccf8339356a3b4b5",
+    "name": "🍁┃枫叶┃影视 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/py/枫叶.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_08356c092d133e65ab59cfca",
+    "name": "巴士 • 动漫 · 🚀游魂┃潇洒线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_35e492eaea5f8d70b6b56b77",
+    "name": "萌米 · dxawi",
+    "api": "csp_AppTT",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a2672465f529a82941f1e4fd",
+    "name": "低端 · dxawi",
+    "api": "csp_Ddrk",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3411fd936cef44e32f276f8f",
+    "name": "橘汁 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppDrama",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2574a3495584853faa6364da",
+    "name": "🎸酷听┃音乐 · 嗷呜",
+    "api": "csp_KuwoAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c9ddc60fba8e214c99d86aaa",
+    "name": "🌾农民┃高清影视 · 🚀游魂┃小米",
+    "api": "csp_Wwys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ad8f587b9b1a6fbcd0dcac48",
+    "name": "木偶*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_PanWebShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ac13ea24ddeef8f4ef75674d",
+    "name": "日本动漫 · dxawi",
+    "api": "csp_Anime1",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f9f474403d7ac036877aa5d1",
+    "name": "🍉┃瓜子┃影视 · 🚀游魂┃多多",
+    "api": "csp_GuaziAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2c736b2006461fa272b0580d",
+    "name": "剧下饭 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/ca87da089f336f8e507562ecfe213e25.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c131610895a04867d0e166c6",
+    "name": "爱盼*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_AiPan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c2a282e44276baf1453e785b",
+    "name": "♦｜戏曲┃大全 · 东篱",
+    "api": "csp_Xiqu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1580dcac24e7b6d45a22a7f4",
+    "name": "丨央视丨 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/2dfd46b7b542f1f4ac34e0af4ec5549b.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_99cc5bb0f1900bf6c6665635",
+    "name": "🌞光影┃不卡 · 🚀游魂┃饭太硬",
+    "api": "csp_T4Guard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a959608f5c0db90a768c1de6",
+    "name": "Youtube · 真心",
+    "api": "csp_Youtube",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_10b961c8e9a002b6c204197b",
+    "name": "👀┃一起┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppYQK",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_383b33cb7675457b735575d3",
+    "name": "👀爱影┃热门4K · 🚀游魂┃小米",
+    "api": "csp_WhaleApp",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1edc512bc2fae363e1c53fe7",
+    "name": "🚀金牌┃秒播 · 嗷呜",
+    "api": "csp_JinPaiAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_43c1a3b3c05930f502206b82",
+    "name": "🍎 官方资源(PHP) · 🚀游魂┃哈基米线路",
+    "api": "https://php.doube.eu.org/spider/php/官方资源.php",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e31b797f91d02bebe6a9c5d1",
+    "name": "🧲迅雷吧 · 香雅情",
+    "api": "csp_Xunlei8",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9894c89d1501dc9822978780",
+    "name": "韩圈 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_Hxq",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1d674b85b003f7d367a8e1b9",
+    "name": "博看丨听书 · 🚀游魂┃哈基米线路",
+    "api": "https://play.iptv365.org/%E5%A4%A9%E5%A4%A9%E5%BC%80%E5%BF%83/api/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3b6f940f4e17419921a62136",
+    "name": "👲┃多多┃影音 · 🚀游魂┃多多",
+    "api": "csp_Ddyy",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9847f3033f427bf77a88727c",
+    "name": "🌼豆瓣┃影视🌼 · 🚀游魂┃哈基米线路",
+    "api": "https://caiji.dbzy5.com/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_7dab78b3f22bc245250eabd8",
+    "name": "🥝荐片┃多线 · 🚀游魂┃饭太硬",
+    "api": "csp_JPJGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7e1711ed7870fbb8ddf3d6c7",
+    "name": "我的资源分享 · 🚀游魂┃PG",
+    "api": "csp_PushShare",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ab41c4e04ee92cb431b27a1e",
+    "name": "🧲┃六维┃磁力 · 🚀游魂┃多多",
+    "api": "csp_Xb6v",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_34ac7b9edb83c772cd8da36b",
+    "name": "番社 • 动漫 · 🚀游魂┃潇洒线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f4ad40c75e728d3e989cedd2",
+    "name": "🍚稀饭┃热门动漫 · 🚀游魂┃小米",
+    "api": "csp_CycSpider",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_46f2437308ad5a53354935ff",
+    "name": "Bookan[cat] · dxawi",
+    "api": "https://dxawi.github.io/0/cat/MyCatBookan.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_fd8942187e409ae467d16720",
+    "name": "迅雷吧 • 磁力 · 🚀游魂┃潇洒线路",
+    "api": "csp_Xunlei8",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5c8e5c8198c2a17484b06da5",
+    "name": "九灵｜免扫4k｜移动 · 🚀游魂┃哈基米线路",
+    "api": "csp_YDjisu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c1f79cb23a52919568e60c6c",
+    "name": "🛎️┃立白┃影视 · 🚀游魂┃多多",
+    "api": "csp_Lib",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_705de4e33e1c0cabff137a17",
+    "name": "🧲电影天堂 · 香雅情",
+    "api": "csp_DyGod",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ecb042b09e2d4d86ba261e21",
+    "name": "🐞360影视 · 香雅情",
+    "api": "csp_SP360",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ede4b063f9ac99aa3c5e3ab0",
+    "name": "🐌┃视界┃秒播 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/py/界.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0955ea0a10f9c0727b1e74e2",
+    "name": "路漫漫 · 🚀游魂┃哈基米线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3a8cbc62c65d03867f708c9b",
+    "name": "🔍糖果｜搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_TGSou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_770fe55378d3c28142836395",
+    "name": "✨┃聚合┃短剧 · 🚀游魂┃多多",
+    "api": "https://www.iyouhun.com/tv/json/js/聚合短剧.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_581dc80732b184bc21534333",
+    "name": "🐻剧圈┃多线 · 🚀游魂┃饭太硬",
+    "api": "csp_AppSxGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b455c42d22237e3bb8c5326d",
+    "name": "🐷布布 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.szfx.top/down.php/254f42dd986cccf7bec7c7f069ef5346.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d7165224ac4c75bd753a6254",
+    "name": "Tg | 豆瓣 · 真心",
+    "api": "csp_TgYunDouBanPan",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5e040246aca48838ae426430",
+    "name": "原创 · dxawi",
+    "api": "csp_YCyz",
+    "type": 3,
+    "status": "running"
+  },
+  {
+    "key": "pool_2ebfc8bf92c551a1cfadcb36",
+    "name": "🥇️┃金牌┃影视 · 🚀游魂┃肥猫",
+    "api": "csp_Jpys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_79db5bcd651f",
+    "name": "电影天堂",
+    "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"caiji.dyttzyapi.com\": No address associated with hostname",
+    "elapsedMs": 10157
+  },
+  {
+    "key": "pool_744064bde2c28567541710cc",
+    "name": "茉莉 • 4K · 🚀游魂┃潇洒线路",
+    "api": "csp_HDmoli",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5caf6bbfa91b53c057a4def8",
+    "name": "📦⑨线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e31eaa5f7b1100563f9f3378",
+    "name": "🌐88┃体育🌐 · 🚀游魂┃王二小线路",
+    "api": "csp_KanqiuGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cc96bb8e251ea0a9e9c0dda9",
+    "name": "☁️123┃4K · 嗷呜",
+    "api": "csp_SheQu123Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c2b8412c4d30c955edd838cc",
+    "name": "💥韩剧┃秒播💥 · 🚀游魂┃王二小线路",
+    "api": "csp_WexhanxiaoquanGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_256e2452c1b383f369f4ad49",
+    "name": "一个影视 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.szfx.top/down.php/a248e40581382b39bd1429fe3edfc19a.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0ebbaf7713cfa1a5e270260f",
+    "name": "聚搜影视 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.szfx.top/down.php/56ac2028f2dd8336dccad017927cbef1.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f18203a55e0d3103540c1199",
+    "name": "📽推送 · 香雅情",
+    "api": "csp_PushAgent",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2de454339250f11c0886ecf4",
+    "name": "☁️虎斑┃4K · 嗷呜",
+    "api": "csp_WobgAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_713c6f9d21ce26a3cdf09901",
+    "name": "🏜┃潮流┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppRJ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_28a6d5311e2c862ccfa6a086",
+    "name": "巴卜 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/6f7f933b02ae7a30553c474642e92347.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f02d767cf87d4d915b5ce5ee",
+    "name": "腾爱优b站 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.29o.cn/down.php/35c7a3aab09403c05ff7e008367baa85.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ff531d8e1763a679f5754497",
+    "name": "巴士动漫 · dxawi",
+    "api": "csp_Dm84",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_2ba6ed0e98c7125508f2e6d0",
+    "name": "♨️皮虾｜皮皮 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.szfx.top/down.php/540e0c721a30390c4f5d2d77b8286905.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_78478ca15919650913cc36a0",
+    "name": "🛸LBV┃2K · 嗷呜",
+    "api": "csp_LibvioAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_00415aea1c3cc8d29936d668",
+    "name": "七猫｜短剧 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/fd932d46caef0995cb0b6936f0413946.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_51ddfe80d2a080307bcfb6b8",
+    "name": "📦①线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8f2e9e49d3296c9486abb9f9",
+    "name": "官方采集M · 🚀游魂┃哈基米线路",
+    "api": "https://py.doube.eu.org/v2/spider?site=006849a2c19a6be413be5017be468c63",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e9e209c0ac32cbb02a0fc5b3",
+    "name": "老张影视 · 🚀游魂┃哈基米线路",
+    "api": "http://zhangqun1818.serv00.net/zh/2242.php",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6ff3fe721ef0fdf558180fcb",
+    "name": "🎼轮回┃舞曲🎼 · 🚀游魂┃王二小线路",
+    "api": "csp_WexLunhuiDJGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_41fda654708b9b0e96799a10",
+    "name": "🥇️金牌┃影视 · 🚀游魂┃哈基米线路",
+    "api": "csp_Jpys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_699e5c945891247790fcea85",
+    "name": "🐮快映 · 🚀游魂┃哈基米线路",
+    "api": "https://fastlink.cokey.xyz/f/oPJvI9/Appfox.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e9e4648329db158044530334",
+    "name": "独播 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_Duboku",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_77bc694c5140c748b846a1d9",
+    "name": "🧲七妹 · 香雅情",
+    "api": "csp_QnMp4",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6cbb72a1e228f53c2eaa9435",
+    "name": "低端影视(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e6543dde854930468e1eac8c",
+    "name": "本地 · 🚀游魂┃PG",
+    "api": "csp_Local",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4d9714514b1ead807be42bfd",
+    "name": "七猫 • 短剧 · 🚀游魂┃潇洒线路",
+    "api": "csp_ShortQimao",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_be5f5ce0e3ffa39880a7a774",
+    "name": "🌾热门┃低版4K · 🚀游魂┃小米",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_937081f449764a5208ab6aaa",
+    "name": "Nostr推荐 · 🚀游魂┃PG",
+    "api": "csp_Nostr",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_410a23e7dc718661ded98794",
+    "name": "👨‍👨‍👧亲子教育 · 🚀游魂┃哈基米线路",
+    "api": "http://hucongrong.web3v.work/风水/fxz/lib/apiv387drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0690ee7322b2c3a11910699a",
+    "name": "🧸┃木偶┃哥哥 · 🚀游魂┃多多",
+    "api": "csp_Mogg",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ac60d4d4a45961436131f675",
+    "name": "1905 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_Web1905",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_42d98086997e977e999fc226",
+    "name": "🧞旺旺|短剧 · 🚀游魂┃哈基米线路",
+    "api": "https://api.wwzy.tv/api.php/provide/vod/",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"api.wwzy.tv\": No address associated with hostname",
+    "elapsedMs": 10027
+  },
+  {
+    "key": "pool_142846ea04ab1a5c64147a9e",
+    "name": "☁️原盘┃4K · 嗷呜",
+    "api": "csp_ZhinanAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6847dd254eb0edd46c0953c7",
+    "name": "💥｜新6V｜磁力 · 东篱",
+    "api": "csp_Xb6v",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_369d7a714a26e4b20208ce9a",
+    "name": "🦋易搜┃四盘 · 🚀游魂┃饭太硬",
+    "api": "csp_S_zpsGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cf2fdcc1804bcc97544a487c",
+    "name": "⭕┃韩圈 ┃APP · 🚀游魂┃肥猫",
+    "api": "csp_Hxq",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cb45175486870cad9f68eac6",
+    "name": "🌳┃木兮┃秒播 · 🚀游魂┃多多",
+    "api": "http://mytv6688.xyz/pyplugin/木兮.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8b4365f1991c16d4679fd92e",
+    "name": "🔍趣盘｜搜索 · 🚀游魂┃哈基米线路",
+    "api": "csp_QuPanSo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f89bfd4f58b0f85b0ecde82b",
+    "name": "嗷呜剧(坏了) · 🚀游魂┃哈基米线路",
+    "api": "https://newtv.ggff.net/jubaba?token=fhJadO1R",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_17f9616bfb15d14bb055dd57",
+    "name": "👀瓜子┃不卡 · 🚀游魂┃饭太硬",
+    "api": "csp_AppgzGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1fd5cf04fb8abb6e27d279ab",
+    "name": "🌶️抠抠┃搜搜 · 🚀游魂┃饭太硬",
+    "api": "csp_KkSsGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1c9bac966c673afcf2dcf0ff",
+    "name": "🚀秒播┃极速帧享 · 🚀游魂┃小米",
+    "api": "csp_YunZhenXiang",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a2309a1ab120fd8339ac9466",
+    "name": "🐯虎牙直播(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_abfb94a7ba3a22f86649313d",
+    "name": "🐼┃肥猫┃APP · 🚀游魂┃肥猫",
+    "api": "csp_AppQi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e25557f599d250c3d0f698ba",
+    "name": "花卷*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_PanWebShareHJ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_008b69d84dfe524739a875d8",
+    "name": "⚽88看球 · 小盒子",
+    "api": "csp_Kanqiu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f9e72f0e4ad79ffd625afa06",
+    "name": "奥特 · dxawi",
+    "api": "csp_Auete",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e953f036a56708e45b26b0ac",
+    "name": "⚡️┃极影┃影视 · 🚀游魂┃多多",
+    "api": "https://fastlink.cokey.xyz/f/5lO2Fd/%E6%9E%81%E5%BD%B1.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_18158da3322fe75aade5e10d",
+    "name": "4k-av · 🚀游魂┃哈基米线路",
+    "api": "https://pan.szfx.top/down.php/0c67ff200a5ff8b2a2e95a14d3b80563.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_427fc60ccafff1edb9441f71",
+    "name": "💓我的┃异动💓‍ · 🚀游魂┃王二小线路",
+    "api": "csp_WexWoydpanGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_130eb2d443025bc3a9173ab6",
+    "name": "呦呦 • DJ · 🚀游魂┃潇洒线路",
+    "api": "csp_Djuu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_82e770c417eb928ef223b6ae",
+    "name": "🎇｜奇奇｜解析 · 东篱",
+    "api": "https://pan.vma.cc/pan/down.php/ec67b9045d393737f073d2c9365533f0.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6592215d49fce62fb0b9a84b",
+    "name": "😄┃永乐┃视频 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_62c50fe47c6ee8a7211595c9",
+    "name": "永乐 · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/0338609bd59d7b27226f5a269ec97936.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1928855950ffc5f611c2f082",
+    "name": "🌸｜咕咕｜动漫 · 东篱",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8d158325be34d36b4e21196b",
+    "name": "🌍欧乐┃墙外 · 嗷呜",
+    "api": "csp_OlyyAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5c60823bf341f362b9cf691d",
+    "name": "🏭┃厂长┃影视 · 🚀游魂┃肥猫",
+    "api": "csp_Czsapp",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cafa52c4f4c16fc6639dceb6",
+    "name": "⏳┃荐片┃P2P · 🚀游魂┃多多",
+    "api": "csp_JianPian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9241fb6d83305d7b046015c7",
+    "name": "三六零 · 🚀游魂┃哈基米线路",
+    "api": "https://360zy.com/api.php/provide/vod",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_d17dae901990b0bc0ced940b",
+    "name": "💓我的┃讯蕾💓‍ · 🚀游魂┃王二小线路",
+    "api": "csp_WexWoXunLeiPanGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_69079ea627608d8b2a4cf30a",
+    "name": "即刻*4K · 🚀游魂┃哈基米线路",
+    "api": "csp_Jike",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_882d515516f0f51a7e4a6a3b",
+    "name": "量子 · 真心",
+    "api": "https://cj.lziapi.com/api.php/provide/vod/",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_58dc9a3af87ea8d33fecc673",
+    "name": "🐰｜贝贝｜儿歌 · 东篱",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5d8495feb51f56b90d190bb2",
+    "name": "推送 · 🚀游魂┃PG",
+    "api": "csp_Push",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_aa95ed666b0f4da306aa6870",
+    "name": "🚌巴士┃动漫 · 🚀游魂┃饭太硬",
+    "api": "csp_Dm84Guard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8efa27daf0ccce58dca95c46",
+    "name": "贝乐虎[cat] · dxawi",
+    "api": "https://dxawi.github.io/0/cat/ubestkid_open.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f758bced3b57599a97038a0f",
+    "name": "🧑🏻农民影视 · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_34524a4c0dfa4d15d2f45494",
+    "name": "Nostr推荐 · 真心",
+    "api": "csp_Nostr",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_be976fb444d64e16017697a8",
+    "name": "🎃‍白兔┃听书🎃 · 🚀游魂┃王二小线路",
+    "api": "csp_WexlaobaitingshuGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_00b201f4adee0ee0875f78fe",
+    "name": "🛫唐人街(墙外) · 小盒子",
+    "api": "csp_Tangrenjie",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b15dd9384cb1ab106621497e",
+    "name": "豆瓣[js] · 香雅情",
+    "api": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9c3cc0b54db1b8f5aa18354c",
+    "name": "剧圈 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_App99",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3f46c9c32ded8e6978e761d1",
+    "name": "🧲新6V┃磁力 · 🚀游魂┃饭太硬",
+    "api": "csp_SixVGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e4b7e911a388606df0ee1a5c",
+    "name": "🍉短剧┃瞬播🍉 · 🚀游魂┃王二小线路",
+    "api": "csp_WexduanjuvmpGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_31d71c2e154ae5d447eaff6c",
+    "name": "⚙️┃弹幕┃配置 · 🚀游魂┃多多",
+    "api": "csp_DanmakuSpider",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4fde3633a5aafca7b1705762",
+    "name": "采集 · 🚀游魂┃哈基米线路",
+    "api": "https://api.wsyzy.net/api.php/provide/vod",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"api.wsyzy.net\": No address associated with hostname",
+    "elapsedMs": 10149
+  },
+  {
+    "key": "pool_693b1589a667f8afaa20bdab",
+    "name": "☁️观影┃4K · 嗷呜",
+    "api": "csp_GyingAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_cf52d229e8f5db4114dd5f72",
+    "name": "🔷LibVio · 小盒子",
+    "api": "csp_Libvio",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1ed04bd839f10f57bf6c0ff6",
+    "name": "TgYunPan | 本地 · 真心",
+    "api": "csp_TgYunPanLocal",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5cc94c66a6b168858a4d410a",
+    "name": "音悦台 · 🚀游魂┃PG",
+    "api": "csp_Yinyuetai",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_69ae62da93c3b1995b6683f3",
+    "name": "☄️｜AGE｜动漫 · 东篱",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1e8a8afa94a1d0b103890411",
+    "name": "🗂️┃Web┃DAV · 东篱",
+    "api": "csp_WebDAV",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7aad68d165c9d94dd978534f",
+    "name": "☁️UP云搜 · 小盒子",
+    "api": "csp_UpYun",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f6d3a389b915328a52f262a1",
+    "name": "📽️围观┃短剧 · 嗷呜",
+    "api": "csp_WgdjAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_29f2eedf04e53006c1ad1f03",
+    "name": "🔍看影网(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b32834f766813e69fc48b5b9",
+    "name": "枫叶电影 · 🚀游魂┃哈基米线路",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5035c45439cedb05f7a38287",
+    "name": "企鹅｜X · 🚀游魂┃哈基米线路",
+    "api": "http://nn.4688888.xyz/js/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_791ff7e807dd0c23a13cc31a",
+    "name": "🏕️┃小镇┃视频 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4077ed993208470a6eba1069",
+    "name": "🚀瓜子┃秒播 · 嗷呜",
+    "api": "csp_GuaziAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_8b1d57573173f8fb65461e50",
+    "name": "🐱青云┃动漫 · 嗷呜",
+    "api": "csp_DMqingkAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_659ec19d28da31c7c3c03d70",
+    "name": "🏭┃厂长┃影视 · 🚀游魂┃多多",
+    "api": "csp_Czzy",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e2588fffceb4629b7ae5d148",
+    "name": "♦｜央视｜综合 · 东篱",
+    "api": "csp_CntvSpider",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0f6baf6a2774bb0ac524d0ed",
+    "name": "🌸动漫 · 小盒子",
+    "api": "csp_Anime1",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d94912d2f37cc40195e1a0e5",
+    "name": "👓️┃爱看┃影视 · 🚀游魂┃多多",
+    "api": "https://pan.szfx.top/down.php/56ac2028f2dd8336dccad017927cbef1.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b3680cf274fa23d7b497e8fb",
+    "name": "趣盘 • 搜索 · 🚀游魂┃潇洒线路",
+    "api": "csp_QuPanSo",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6631ea513c3889bd8fac154b",
+    "name": "🎬短剧五五 · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7e3237f3baf1283881dc92b1",
+    "name": "📽️喵喵┃短剧 · 嗷呜",
+    "api": "csp_QmdjAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7cfa64d67969b14c52cc73d3",
+    "name": "💧┃水滴┃视频 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_bd670a526e7484e1c710bb0b",
+    "name": "🌸率率 · 小盒子",
+    "api": "csp_AppLd",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ad1243f35c11894e1379d2f5",
+    "name": "🗄️｜本地数据库 · 东篱",
+    "api": "csp_LocalDB",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_966a712de054b8ff293f489d",
+    "name": "🐠斗鱼直播(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_fc93210a055230fb329dae72",
+    "name": "非凡 · 🚀游魂┃PG",
+    "api": "http://127.0.0.1:10079/p/0/proxy/http://cj.ffzyapi.com/api.php/provide/vod/?",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.ConnectException: Failed to connect to /127.0.0.1:10079",
+    "elapsedMs": 138
+  },
+  {
+    "key": "pool_073a1473dac3c30447c56232",
+    "name": "📚｜海盗｜听书 · 东篱",
+    "api": "csp_TingChina",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_38c7e5983491246e48451395",
+    "name": "📤推送┃设备播放 · 🚀游魂┃小米",
+    "api": "csp_Push",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_691e00a73d56af72949c7f0e",
+    "name": "优酷[js] · 🚀游魂┃香雅情线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/dr_py/libs/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_9b07e8f1ee50ab069fdf5e31",
+    "name": "🔥骚火电影VIP(XYQH) · 🚀游魂┃香雅情线路",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4ff401936144f449f77cdf2d",
+    "name": "🎃┃南瓜┃秒播 · 🚀游魂┃多多",
+    "api": "csp_NanGua",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ef4e61cbb69b059635115400",
+    "name": "漫堂 · 🚀游魂┃哈基米线路",
+    "api": "https://pan.szfx.top/down.php/08343ea7d5d8d12da1c16f9ccf03040d.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5fb6cabe60106053e6bfbb71",
+    "name": "优惜|推送 · 🚀游魂┃哈基米线路",
+    "api": "https://so.yinpai.xyz/api.php?type=uc",
+    "type": 4,
+    "status": "queued"
+  },
+  {
+    "key": "pool_109be44823b3efbd721da238",
+    "name": "🌇｜快手｜直播 · 东篱",
+    "api": "csp_KuaiShou",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_0683756c469a34849696351e",
+    "name": "👀耐看┃ · 🚀游魂┃哈基米线路",
+    "api": "https://mpimg.cn/down.php/64822fa89d2b95024b3d621b379dc166.py",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_f26a650a0271042f00bcf3e5",
+    "name": "🌟立播┃不卡 · 🚀游魂┃饭太硬",
+    "api": "csp_LibvioGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e9f31ee6722dbf5719b03605",
+    "name": "📽️星星┃短剧 · 嗷呜",
+    "api": "csp_XydjAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_eac0b1eee8a0693c80a12660",
+    "name": "⭐热播┃快速 · 嗷呜",
+    "api": "csp_RbysAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b85cb99ba941584f549523cc",
+    "name": "🚡┃七味┃影视 · 🚀游魂┃多多",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_de5be63da4b535eb43a0ae29",
+    "name": "热播 • APP · 🚀游魂┃潇洒线路",
+    "api": "csp_AppRJ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_7e7652bb82cd55d95d555e5a",
+    "name": "厂长 · dxawi",
+    "api": "csp_NewCz",
+    "type": 3,
+    "status": "running"
+  },
+  {
+    "key": "pool_988f5dc8ba886db86574d000",
+    "name": "🥪双星┃热门动漫 · 🚀游魂┃小米",
+    "api": "csp_App99",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_4bfff9bc55aca3bb1d533dbf",
+    "name": "賤賤 · 真心",
+    "api": "csp_Jianpian",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_570507cecf333fb12a757dd6",
+    "name": "🔭去看吧动漫(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_62c06d7ed2b66008fe13e3d0",
+    "name": "🎧DJ悠悠 · 香雅情",
+    "api": "csp_Djuu",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "builtin_89bc4cb34d02",
+    "name": "极速",
+    "api": "https://jszyapi.com/api.php/provide/vod",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"jszyapi.com\": No address associated with hostname",
+    "elapsedMs": 10155
+  },
+  {
+    "key": "builtin_b8f948c8b53d",
+    "name": "金鹰",
+    "api": "https://jyzyapi.com/provide/vod",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"jyzyapi.com\": No address associated with hostname",
+    "elapsedMs": 10160
+  },
+  {
+    "key": "pool_44cc5f5b6cb26c3125dca2c0",
+    "name": "👀热门┃低版4K · 🚀游魂┃小米",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_ecf53a9f13266b9cf5091aef",
+    "name": "糯米 · dxawi",
+    "api": "csp_Nmyswv",
+    "type": 3,
+    "status": "running"
+  },
+  {
+    "key": "pool_e3beeecba7b3e9162896036f",
+    "name": "🌼虎牙┃采集🌼 · 🚀游魂┃哈基米线路",
+    "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+    "type": 1,
+    "status": "running"
+  },
+  {
+    "key": "pool_ebf2a86ba893e504c43ca149",
+    "name": "泥视频(墙外) · dxawi",
+    "api": "csp_NiNi",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_23b68fdf4028c0fe39905939",
+    "name": "瓜子 • 影视 · 🚀游魂┃潇洒线路",
+    "api": "csp_Gz360",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_1c03f2cd04e9d9b9d8e07865",
+    "name": "热播 · dxawi",
+    "api": "csp_AppTT",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d27b6b68e48ed869200eb1ae",
+    "name": "🚀韩剧┃秒播 · 嗷呜",
+    "api": "csp_HxqAmns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_6e29b4dc8c69cc3a17b99883",
+    "name": "📦④线┃秒播 · 嗷呜",
+    "api": "csp_AppV7Amns",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_5dee46e944e73bf3b8f8e166",
+    "name": "🌼非凡┃资源🌼 · 🚀游魂┃哈基米线路",
+    "api": "http://ffzy1.tv/api.php/provide/vod/",
+    "type": 1,
+    "status": "error",
+    "error": "java.net.UnknownHostException: Unable to resolve host \"ffzy1.tv\": No address associated with hostname",
+    "elapsedMs": 10017
+  },
+  {
+    "key": "pool_5de4a8e8a6c96dd902763db7",
+    "name": "New6V • 磁力 · 🚀游魂┃潇洒线路",
+    "api": "csp_New6v",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c4c0cf7b5fbf6b3cf217b61b",
+    "name": "番茶动漫(XYQH) · 香雅情",
+    "api": "csp_XYQHiker",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_a67c558d09d4329f1ae4fe29",
+    "name": "BLSGod|磁 · 🚀游魂┃PG",
+    "api": "csp_BLSGod",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_c78b3a62281a392a7d029689",
+    "name": "🍊┃橘皮┃影视 · 🚀游魂┃多多",
+    "api": "csp_Jpys",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3d526ca48da4842e57117d5f",
+    "name": "🦐奇异 · 🚀游魂┃哈基米线路",
+    "api": "https://gh-proxy.com/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e153650cc2fca51b1569ed64",
+    "name": "💓虎斑┃4K💓 · 🚀游魂┃王二小线路",
+    "api": "csp_WexhubanGuard",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_3a733c1355d2f995f9cb6d11",
+    "name": "🥝农民 · 小盒子",
+    "api": "csp_XBPQ",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_e83f303e3042ce2143ddfdc6",
+    "name": "🌾去看动漫 · 🚀游魂┃哈基米线路",
+    "api": "https://www.yingm.cc/dm/js/drpy.min.js",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_b9a56d1705a80eb9ee4a1bf3",
+    "name": "🍠┃番薯┃动漫 · 🚀游魂┃肥猫",
+    "api": "csp_AppGet",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_d9c3195cd843f015243f5190",
+    "name": "南瓜 · dxawi",
+    "api": "csp_NanGua",
+    "type": 3,
+    "status": "queued"
+  },
+  {
+    "key": "pool_49a8a54d49bffcc56bac8a8e",
+    "name": "📖文明┃听书 · 嗷呜",
+    "api": "csp_TStzgAmns",
+    "type": 3,
+    "status": "queued"
+  }
+]

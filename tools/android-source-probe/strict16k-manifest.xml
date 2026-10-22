@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test-only overlay: never ship a build made with -Pstrict16kProbe. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:pageSizeCompat="disabled" tools:replace="android:pageSizeCompat" />
+</manifest>

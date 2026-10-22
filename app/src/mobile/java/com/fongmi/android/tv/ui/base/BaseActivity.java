@@ -2,6 +2,7 @@ package com.fongmi.android.tv.ui.base;
 
 import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,6 +17,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
+import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.MobileApp;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.custom.CustomWallView;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -29,6 +32,11 @@ import org.greenrobot.eventbus.ThreadMode;
 public abstract class BaseActivity extends AppCompatActivity {
 
     protected abstract ViewBinding getBinding();
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(MobileApp.chineseContext(base));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +55,10 @@ public abstract class BaseActivity extends AppCompatActivity {
         super.setContentView(view);
         if (!customWall()) return;
         ((ViewGroup) findViewById(android.R.id.content)).addView(new CustomWallView(this, null), 0, new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
+        // Keep custom wallpaper subtle under the light reading surface.
+        View scrim = new View(this);
+        scrim.setBackgroundColor(getColor(R.color.night_wall_scrim));
+        ((ViewGroup) findViewById(android.R.id.content)).addView(scrim, 1, new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
     }
 
     protected FragmentActivity getActivity() {
@@ -55,6 +67,10 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     protected boolean customWall() {
         return true;
+    }
+
+    protected boolean lightSystemBars() {
+        return customWall();
     }
 
     protected void initView(Bundle savedInstanceState) {
@@ -101,7 +117,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     private void enableEdgeToEdge() {
-        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
+        SystemBarStyle bars = lightSystemBars() ? SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) : SystemBarStyle.dark(Color.TRANSPARENT);
+        EdgeToEdge.enable(this, bars, bars);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             getWindow().setStatusBarContrastEnforced(false);
             getWindow().setNavigationBarContrastEnforced(false);

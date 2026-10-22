@@ -5,7 +5,7 @@
     <string name="app_history">最近观看</string>
 
     <!-- Nav -->
-    <string name="nav_vod">点播</string>
+    <string name="nav_vod">影视</string>
     <string name="nav_live">直播</string>
     <string name="nav_setting">设置</string>
 
@@ -13,7 +13,7 @@
     <string name="menu_sync">同步</string>
     <string name="menu_delete">删除</string>
     <string name="menu_search">搜索</string>
-    <string name="menu_site">站点</string>
+    <string name="menu_site">选择资源</string>
     <string name="menu_reset">重置</string>
 
     <!-- Vod -->
@@ -27,9 +27,9 @@
     <string name="detail_search">快搜“<xliff:g name="name">%s</xliff:g>”</string>
 
     <!-- Device -->
-    <string name="device_select">选择装置</string>
-    <string name="device_offline">装置已离线</string>
-    <string name="device_scan">请扫描影视 QRCode 进行绑定</string>
+    <string name="device_select">选择设备</string>
+    <string name="device_offline">设备已离线</string>
+    <string name="device_scan">请扫描影视 二维码 进行绑定</string>
 
     <!-- Control -->
     <string name="control_speed">倍速</string>
@@ -38,9 +38,9 @@
     <string name="control_other">其它</string>
 
     <!-- Dialog -->
-    <string name="dialog_delete_record">删除全部纪录？</string>
-    <string name="dialog_delete_keep">收藏纪录将会全部删除。</string>
-    <string name="dialog_delete_history">观看纪录将会全部删除。</string>
+    <string name="dialog_delete_record">删除全部记录？</string>
+    <string name="dialog_delete_keep">收藏记录将会全部删除。</string>
+    <string name="dialog_delete_history">观看记录将会全部删除。</string>
 
     <!-- Timer -->
     <string name="timer_5">5 分钟</string>
@@ -51,7 +51,7 @@
     <string name="timer_cancel">取消定时器</string>
 
     <!-- Hint -->
-    <string name="shortcut"> 已于主萤幕新增捷径。</string>
+    <string name="shortcut">已在主屏幕添加快捷方式。</string>
 
     <string-array name="select_background">
         <item>关</item>
@@ -59,4 +59,54 @@
         <item>画中画</item>
     </string-array>
 
+
+    <string name="setting_vod">影视资源</string>
+    <string name="setting_live">电视直播源</string>
+    <string name="setting_wall">背景壁纸</string>
+    <string name="setting_incognito">不保存观看记录</string>
+    <string name="setting_theme_color">界面配色</string>
+    <string name="setting_size">海报大小</string>
+    <string name="setting_doh">网络解析</string>
+    <string name="setting_proxy">网络代理</string>
+    <string name="setting_cache">清理缓存</string>
+    <string name="setting_backup">备份设置</string>
+    <string name="setting_restore">恢复备份</string>
+    <string name="setting_version">检查更新</string>
+    <string name="setting_off">关闭</string>
+    <string name="setting_on">开启</string>
+    <string name="search_keyword">搜索片名、演员…</string>
+    <string name="subtitle_search_token_hint">访问密钥</string>
+    <string name="player_ua">请求标识</string>
+    <string name="phone_theme_default">默认配色</string>
+    <string name="phone_search_hint">搜索电影、剧集、动漫…</string>
+    <string name="phone_settings_help">先添加影视资源，就可以搜索和观看。播放和网络选项保持默认即可。</string>
+    <string name="phone_network_help">网络解析仅在资源无法访问时尝试调整，通常无需修改。</string>
+    <string name="phone_vod_home">选择默认影视资源</string>
+    <string name="phone_vod_history">使用过的影视资源</string>
+    <string name="phone_live_home">选择默认直播源</string>
+    <string name="phone_live_history">使用过的直播源</string>
+    <string name="phone_wall_default">切换内置壁纸</string>
+    <string name="phone_wall_refresh">刷新壁纸</string>
+
+    <string name="phone_nav_home">首页</string>
+    <string name="phone_nav_my">我的</string>
+    <string name="phone_nav_recent">最近</string>
+    <string name="phone_nav_keep">收藏</string>
+    <string name="phone_recent_title">最近播放</string>
+    <string name="phone_history">历史记录</string>
+    <string name="phone_keep">收藏记录</string>
+    <string name="phone_search_sources">%1$d 个来源</string>
+    <string name="phone_search_no_sources">暂无可搜索资源，请在设置中选择内置资源或添加配置。</string>
+    <string name="phone_search_no_results">未找到匹配内容，可更换关键词或检查资源状态。</string>
+    <string name="phone_builtin_sources">内置资源</string>
+    <string name="phone_search_input_hint">搜索片名、演员…</string>
+    <string name="phone_search_anime">动漫</string>
+    <string name="phone_search_movie">电影</string>
+    <string name="phone_search_series">电视剧</string>
+    <string name="phone_search_all_sources">来源</string>
+    <string name="phone_search_loading">正在搜索，结果会陆续显示…</string>
+    <string name="phone_fullscreen_enter">全屏</string>
+    <string name="phone_fullscreen_exit">退出全屏</string>
+    <string name="phone_playback_sources_unavailable">暂时无法获取其他来源，可点击片名重新搜索</string>
+    <string name="phone_search_partial_sources">部分资源暂时无法连接，已继续搜索其他来源</string>
 </resources>

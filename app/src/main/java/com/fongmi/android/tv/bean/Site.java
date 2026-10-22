@@ -134,6 +134,8 @@ public class Site implements Parcelable {
     public static Site objectFrom(JsonElement element, String spider) {
         try {
             Site site = App.gson().fromJson(element, Site.class);
+            if ("mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)
+                    && !com.fongmi.android.tv.api.policy.SourcePolicy.allowedSource(site.getName(), site.getKey(), site.getApi())) return new Site();
             if (site.getJar().isEmpty()) site.setJar(spider);
             site.setApi(UrlUtil.convert(site.getApi()));
             site.setExt(UrlUtil.convert(site.getExt()));

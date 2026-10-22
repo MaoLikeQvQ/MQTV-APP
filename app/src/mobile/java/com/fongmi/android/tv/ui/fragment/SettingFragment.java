@@ -8,9 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.Updater;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
@@ -28,6 +26,7 @@ import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
+import com.fongmi.android.tv.ui.activity.LiveActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
@@ -61,7 +60,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
 
     private String getThemeText() {
         int color = Setting.getThemeColor();
-        if (color == -1) return getString(R.string.setting_off);
+        if (color == -1) return getString(R.string.phone_theme_default);
         return getString(color == 0 ? R.string.setting_auto : R.string.setting_custom);
     }
 
@@ -87,10 +86,10 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
     @Override
     protected void initView() {
         EventBus.getDefault().register(this);
-        mBinding.vodUrl.setText(VodConfig.getDesc());
-        mBinding.liveUrl.setText(LiveConfig.getDesc());
-        mBinding.wallUrl.setText(WallConfig.getDesc());
-        mBinding.versionText.setText(BuildConfig.VERSION_NAME);
+        mBinding.toolbar.getMenu().findItem(R.id.watch_live).setVisible(LiveConfig.hasUrl());
+        mBinding.vodUrl.setText("已配置");
+        mBinding.liveUrl.setText("已配置");
+        mBinding.wallUrl.setText("已配置");
         setOtherText();
         setCacheText();
     }
@@ -113,6 +112,12 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
 
     @Override
     protected void initEvent() {
+        mBinding.toolbar.setNavigationOnClickListener(v -> getRoot().change(1));
+        mBinding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() != R.id.watch_live) return false;
+            LiveActivity.start(requireActivity());
+            return true;
+        });
         mBinding.vod.setOnClickListener(this::onVod);
         mBinding.doh.setOnClickListener(this::setDoh);
         mBinding.live.setOnClickListener(this::onLive);
@@ -123,7 +128,6 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
         mBinding.player.setOnClickListener(this::onPlayer);
         mBinding.danmaku.setOnClickListener(this::onDanmaku);
         mBinding.restore.setOnClickListener(this::onRestore);
-        mBinding.version.setOnClickListener(this::onVersion);
         mBinding.vod.setOnLongClickListener(this::onVodEdit);
         mBinding.vodHome.setOnClickListener(this::onVodHome);
         mBinding.live.setOnLongClickListener(this::onLiveEdit);
@@ -254,10 +258,6 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
         ThemeDialog.show(this);
     }
 
-    private void onVersion(View view) {
-        Updater.create().force().start(requireActivity());
-    }
-
     private void setWallDefault(View view) {
         Setting.putWall(Setting.getWall() == 4 ? 1 : Setting.getWall() + 1);
         Setting.putWallType(0);
@@ -349,9 +349,10 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onConfigEvent(ConfigEvent event) {
         if (event.type() != ConfigEvent.Type.COMMON) return;
-        mBinding.vodUrl.setText(VodConfig.getDesc());
-        mBinding.liveUrl.setText(LiveConfig.getDesc());
-        mBinding.wallUrl.setText(WallConfig.getDesc());
+        mBinding.toolbar.getMenu().findItem(R.id.watch_live).setVisible(LiveConfig.hasUrl());
+        mBinding.vodUrl.setText("已配置");
+        mBinding.liveUrl.setText("已配置");
+        mBinding.wallUrl.setText("已配置");
     }
 
     @Override

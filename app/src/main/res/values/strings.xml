@@ -1,7 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">TV</string>
+    <string name="app_name">晴雨影视</string>
 
     <!-- Live -->
     <string name="live_pass">Pass</string>
@@ -438,4 +438,6 @@
         <item>Select subtitle track</item>
     </string-array>
 
+    <string name="error_thunder_unsupported">Thunder, magnet, eDonkey and torrent playback are no longer supported</string>
+    <string name="phone_page_cache_fallback">刷新失败，正在显示本地缓存</string>
 </resources>

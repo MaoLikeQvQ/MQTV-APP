@@ -26,6 +26,10 @@ import java.util.List;
 public class PiP {
 
     private PictureInPictureParams.Builder builder;
+    private final Rect sourceRect = new Rect();
+    private Boolean playing;
+    private View pendingView;
+    private Runnable pendingUpdate;
 
     public static boolean noPiP() {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !App.get().getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
@@ -47,25 +51,37 @@ public class PiP {
     }
 
     public void update(Activity activity, View view) {
-        try {
-            if (noPiP()) return;
+        if (noPiP() || !PlayerSetting.isBackgroundPiP()) return;
+        if (pendingView != null) pendingView.removeCallbacks(pendingUpdate);
+        pendingView = view;
+        // Rotation and fullscreen transitions can lay out the player many times.
+        // Send only the settled bounds, outside the layout traversal.
+        pendingUpdate = () -> {
+            pendingView = null;
+            if (activity.isFinishing() || activity.isDestroyed() || !view.isAttachedToWindow()
+                    || !PlayerSetting.isBackgroundPiP()) return;
             Rect rect = new Rect();
-            view.getGlobalVisibleRect(rect);
-            builder.setSourceRectHint(rect);
-            activity.setPictureInPictureParams(builder.build());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+            if (!view.getGlobalVisibleRect(rect) || rect.isEmpty() || rect.equals(sourceRect)) return;
+            try {
+                activity.setPictureInPictureParams(builder.setSourceRectHint(rect).build());
+                sourceRect.set(rect);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        };
+        view.postDelayed(pendingUpdate, 200);
     }
 
     public void update(Activity activity, boolean play) {
         try {
-            if (noPiP()) return;
+            if (noPiP() || !PlayerSetting.isBackgroundPiP() || activity.isFinishing() || activity.isDestroyed()) return;
+            if (playing != null && playing == play) return;
             List<RemoteAction> actions = new ArrayList<>();
             actions.add(buildRemoteAction(activity, com.fongmi.android.tv.R.drawable.ic_action_audio, R.string.exo_controls_hide, ActionEvent.AUDIO));
             actions.add(getPlayPauseAction(activity, play));
             actions.add(buildRemoteAction(activity, R.drawable.exo_icon_next, R.string.exo_controls_next_description, ActionEvent.NEXT));
             activity.setPictureInPictureParams(builder.setActions(actions).build());
+            playing = play;
         } catch (Exception e) {
             e.printStackTrace();
         }

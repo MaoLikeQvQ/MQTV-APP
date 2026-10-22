@@ -1,7 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">影视</string>
+    <string name="app_name">晴雨影视</string>
 
     <!-- Live -->
     <string name="live_pass">密码</string>
@@ -151,7 +151,7 @@
     <!-- Subtitle Setting -->
     <string name="subtitle_setting">字幕设置</string>
     <string name="subtitle_search_api_title">Assrt</string>
-    <string name="subtitle_search_token_hint">Token</string>
+    <string name="subtitle_search_token_hint">访问令牌</string>
     <string name="subtitle_reset">重置</string>
     <string name="subtitle_tab_appearance">外观</string>
     <string name="subtitle_tab_adjust">调整</string>
@@ -268,7 +268,7 @@
     <string name="setting_custom">自定义</string>
     <string name="setting_size">图片尺寸</string>
     <string name="setting_doh">DoH</string>
-    <string name="setting_proxy">Proxy</string>
+    <string name="setting_proxy">代理</string>
     <string name="setting_cache">缓存</string>
     <string name="setting_backup">备份</string>
     <string name="setting_restore">恢复</string>
@@ -317,7 +317,7 @@
     <string name="player_mpv_conf_import_success">已导入 mpv.conf</string>
     <string name="player_mpv_conf_import_failed">无法导入 mpv.conf</string>
     <string name="player_mpv_conf_save_failed">无法保存 mpv.conf</string>
-    <string name="player_ua">User-Agent</string>
+    <string name="player_ua">用户代理</string>
 
     <!-- Danmaku -->
     <string name="danmaku_load">弹幕加载</string>
@@ -348,7 +348,7 @@
     <string name="error_play_next">已经是最后一集了！</string>
     <string name="error_play_prev">已经是第一集了！</string>
     <string name="error_play_parse">播放地址解析失败</string>
-    <string name="error_play_drm">此设备不支持所需的 DRM scheme</string>
+    <string name="error_play_drm">此设备不支持所需的数字版权保护方案</string>
     <string name="error_play_url">播放地址加载失败</string>
     <string name="error_play_flag">暂无线路数据</string>
     <string name="error_play_timeout">连接超时</string>
@@ -428,4 +428,5 @@
         <item>选择字幕</item>
     </string-array>
 
+    <string name="error_thunder_unsupported">已停止支持迅雷、磁力、电驴和种子播放</string>
 </resources>

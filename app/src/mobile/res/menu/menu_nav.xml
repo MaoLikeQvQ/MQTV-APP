@@ -3,20 +3,24 @@
 
     <item
         android:id="@+id/vod"
-        android:icon="@drawable/ic_nav_vod"
-        android:title="@string/nav_vod"
+        android:icon="@drawable/ic_nav_home"
+        android:title="@string/phone_nav_home"
         android:visible="false" />
 
     <item
-        android:id="@+id/live"
-        android:icon="@drawable/ic_nav_live"
-        android:title="@string/nav_live"
-        android:visible="false" />
+        android:id="@+id/recent"
+        android:icon="@drawable/ic_nav_recent"
+        android:title="@string/phone_nav_recent" />
 
     <item
-        android:id="@+id/setting"
-        android:icon="@drawable/ic_nav_setting"
-        android:title="@string/nav_setting"
+        android:id="@+id/keep"
+        android:icon="@drawable/ic_nav_keep"
+        android:title="@string/phone_nav_keep" />
+
+    <item
+        android:id="@+id/my"
+        android:icon="@drawable/ic_nav_my"
+        android:title="@string/phone_nav_my"
         android:visible="false" />
 
 </menu>

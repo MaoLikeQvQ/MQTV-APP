@@ -53,11 +53,52 @@ public class SiteViewModel extends ViewModel {
     }
 
     public void homeContent() {
-        execute(TaskType.RESULT, result, () -> SiteApi.homeContent(VodConfig.get().getHome()));
+        homeContent(false);
+    }
+
+    public void homeContent(boolean forceRefresh) {
+        Site site = VodConfig.get().getHome();
+        listing("home", site.getKey(), forceRefresh, () -> SiteApi.homeContent(site));
     }
 
     public void categoryContent(String key, String tid, String page, boolean filter, HashMap<String, String> extend) {
-        execute(TaskType.RESULT, result, () -> SiteApi.categoryContent(key, tid, page, filter, extend));
+        categoryContent(key, tid, page, filter, extend, false);
+    }
+
+    public void categoryContent(String key, String tid, String page, boolean filter, HashMap<String, String> extend, boolean forceRefresh) {
+        HashMap<String, String> filters = new HashMap<>(extend);
+        String identity = "category:" + com.fongmi.android.tv.App.gson().toJson(List.of(tid, page, filter, new java.util.TreeMap<>(filters)));
+        listing(identity, key, forceRefresh, () -> SiteApi.categoryContent(key, tid, page, filter, filters));
+    }
+
+    private void listing(String page, String siteKey, boolean forceRefresh, Callable<Result> request) {
+        if (!"mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) {
+            execute(TaskType.RESULT, result, request);
+            return;
+        }
+        var context = com.fongmi.android.tv.api.config.SearchSources.context(siteKey);
+        String key = com.fongmi.android.tv.App.gson().toJson(List.of(
+                VodConfig.getUrl(), siteKey, page,
+                com.fongmi.android.tv.api.config.SearchSources.identity(VodConfig.get().getSite(siteKey)),
+                com.github.catvod.utils.Crypto.md5(java.util.Objects.toString(context.getConfig().getJson(), ""))));
+        tasks.execute(TaskType.RESULT, Constant.TIMEOUT_VOD, () -> {
+            PageCache.Entry cached = PageCache.read(key);
+            if (!forceRefresh && cached != null && cached.fresh()) return cached.result();
+            Result fetched = request.call();
+            if (cached != null && fetched.getList().isEmpty() && fetched.getTypes().isEmpty()) {
+                throw new java.io.IOException("Source returned an empty page");
+            }
+            PageCache.write(key, fetched);
+            return fetched;
+        }, result::postValue, error -> {
+            PageCache.Entry cached = PageCache.read(key);
+            if (cached != null) {
+                result.postValue(cached.result());
+                com.fongmi.android.tv.App.post(() -> com.fongmi.android.tv.utils.Notify.show(com.fongmi.android.tv.R.string.phone_page_cache_fallback));
+            } else if (error instanceof ExtractException) result.postValue(Result.error(error.getMessage()));
+            else result.postValue(Result.empty());
+            android.util.Log.w("SiteViewModel", "Listing request failed", error);
+        });
     }
 
     public void action(String key, String act) {

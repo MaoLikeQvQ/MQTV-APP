@@ -1,24 +1,23 @@
 package com.fongmi.android.tv.ui.activity;
 
-import android.app.PendingIntent;
 import android.app.SearchManager;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
-import android.view.View;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.pm.ShortcutInfoCompat;
-import androidx.core.content.pm.ShortcutManagerCompat;
-import androidx.core.graphics.drawable.IconCompat;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.Updater;
+import com.fongmi.android.tv.api.BundledSources;
+import com.fongmi.android.tv.api.ResourceUpdateJob;
+import com.fongmi.android.tv.api.config.ResourceUpdates;
+import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
@@ -31,12 +30,14 @@ import com.fongmi.android.tv.event.ServerEvent;
 import com.fongmi.android.tv.event.StateEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.player.extractor.Source;
-import com.fongmi.android.tv.receiver.ShortcutReceiver;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.custom.FragmentStateManager;
 import com.fongmi.android.tv.ui.fragment.SettingDanmakuFragment;
+import com.fongmi.android.tv.ui.fragment.MyFragment;
+import com.fongmi.android.tv.ui.fragment.HistoryFragment;
+import com.fongmi.android.tv.ui.fragment.KeepFragment;
 import com.fongmi.android.tv.ui.fragment.SettingDecodeFragment;
 import com.fongmi.android.tv.ui.fragment.SettingFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPlayerFragment;
@@ -55,9 +56,14 @@ import org.greenrobot.eventbus.ThreadMode;
 
 public class HomeActivity extends BaseActivity implements NavigationBarView.OnItemSelectedListener {
 
+    // Preserve the existing settings destinations (1–6).
+    private static final int RECENT = 7;
+    private static final int KEEP = 8;
+
     private FragmentStateManager mManager;
     private ActivityHomeBinding mBinding;
     private int orientation;
+    private NavigationBarView mNavigation;
 
     @Override
     protected ViewBinding getBinding() {
@@ -67,6 +73,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent.getBooleanExtra("home", false)) change(0);
         checkAction(intent);
     }
 
@@ -78,20 +85,22 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        updateNavigationLayout();
+        setNavigation();
         orientation = getResources().getConfiguration().orientation;
-        mBinding.navigation.setOnItemSelectedListener(this);
+        mNavigation.setOnItemSelectedListener(this);
         PermissionUtil.requestNotify(this);
         initFragment(savedInstanceState);
         Updater.create().start(this);
         initConfig();
     }
 
-    @Override
-    protected void initEvent() {
-        mBinding.navigation.findViewById(R.id.live).setOnLongClickListener(this::addShortcut);
-    }
-
     private void checkAction(Intent intent) {
+        int tab = intent.getIntExtra("home_tab", -1);
+        if (tab == R.id.vod || tab == R.id.recent || tab == R.id.keep || tab == R.id.my) {
+            mNavigation.setSelectedItemId(tab);
+            intent.removeExtra("home_tab");
+        }
         if (Intent.ACTION_SEND.equals(intent.getAction())) {
             VideoActivity.push(this, intent.getStringExtra(Intent.EXTRA_TEXT));
         } else if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) {
@@ -113,17 +122,39 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     private void initFragment(Bundle savedInstanceState) {
         mManager = new FragmentStateManager(mBinding.container, getSupportFragmentManager(), position -> switch (position) {
             case 0 -> VodFragment.newInstance();
-            case 1 -> SettingFragment.newInstance();
+            case 1 -> MyFragment.newInstance();
             case 2 -> SettingPlayerFragment.newInstance();
             case 3 -> SettingDanmakuFragment.newInstance();
             case 4 -> SettingPreloadFragment.newInstance();
             case 5 -> SettingDecodeFragment.newInstance();
+            case 6 -> SettingFragment.newInstance();
+            case RECENT -> HistoryFragment.newInstance();
+            case KEEP -> KeepFragment.newInstance();
             default -> null;
         });
         if (savedInstanceState == null) change(0);
     }
 
     private void initConfig() {
+        Task.execute(() -> {
+            BundledSources.seed();
+            ResourceUpdateJob.schedule(this);
+            Task.execute(() -> {
+                if (ResourceUpdates.isDue()
+                        && !ResourceUpdates.isRunning()) {
+                    try {
+                        var result = ResourceUpdates.refresh();
+                        if (result.updated() > 0) ResourceUpdateJob.restartSchedule(this);
+                    }
+                    catch (Exception e) { android.util.Log.w("HomeActivity", "Resource refresh failed", e); }
+                }
+            });
+            App.post(this::loadConfig);
+        });
+    }
+
+    private void loadConfig() {
+        if (isFinishing() || isDestroyed()) return;
         VodConfig.get().init().load(getCallback());
         LiveConfig.get().init().load();
         WallConfig.get().init();
@@ -155,10 +186,27 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         });
     }
 
+    private void updateNavigationLayout() {
+        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        NavigationBarView next = landscape ? mBinding.navigationRail : mBinding.navigation;
+        int selected = mNavigation == null ? next.getSelectedItemId() : mNavigation.getSelectedItemId();
+        if (mNavigation != null) mNavigation.setOnItemSelectedListener(null);
+        next.setOnItemSelectedListener(null);
+        next.getMenu().findItem(R.id.vod).setVisible(true);
+        next.getMenu().findItem(R.id.my).setVisible(true);
+        next.setItemActiveIndicatorEnabled(false);
+        next.setSelectedItemId(selected);
+        mBinding.navigation.setVisibility(landscape ? android.view.View.GONE : android.view.View.VISIBLE);
+        mBinding.navigationRail.setVisibility(landscape ? android.view.View.VISIBLE : android.view.View.GONE);
+        mNavigation = next;
+        mNavigation.setOnItemSelectedListener(this);
+    }
+
     private void setNavigation() {
-        mBinding.navigation.getMenu().findItem(R.id.vod).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.setting).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.live).setVisible(LiveConfig.hasUrl());
+        mNavigation.getMenu().findItem(R.id.vod).setVisible(true);
+        mNavigation.getMenu().findItem(R.id.my).setVisible(true);
+        mNavigation.getMenu().findItem(R.id.recent).setVisible(true);
+        mNavigation.getMenu().findItem(R.id.keep).setVisible(true);
     }
 
     private boolean openLive() {
@@ -166,15 +214,10 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         return false;
     }
 
-    private boolean addShortcut(View view) {
-        ShortcutInfoCompat info = new ShortcutInfoCompat.Builder(this, getString(R.string.nav_live)).setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher)).setIntent(new Intent(Intent.ACTION_VIEW, null, this, LiveActivity.class)).setShortLabel(getString(R.string.nav_live)).build();
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, new Intent(this, ShortcutReceiver.class).setAction(ShortcutReceiver.ACTION), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        ShortcutManagerCompat.requestPinShortcut(this, info, pendingIntent.getIntentSender());
-        return true;
-    }
-
     public void change(int position) {
-        if (position < 2) mBinding.navigation.setSelectedItemId(position == 0 ? R.id.vod : R.id.setting);
+        if (position == RECENT) mNavigation.setSelectedItemId(R.id.recent);
+        else if (position == KEEP) mNavigation.setSelectedItemId(R.id.keep);
+        else if (position < 2) mNavigation.setSelectedItemId(position == 0 ? R.id.vod : R.id.my);
         else mManager.change(position);
     }
 
@@ -206,15 +249,17 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.setting) return mManager.change(1);
+        if (item.getItemId() == R.id.recent) return mManager.change(RECENT);
+        if (item.getItemId() == R.id.keep) return mManager.change(KEEP);
+        if (item.getItemId() == R.id.my) return mManager.change(1);
         if (item.getItemId() == R.id.vod) return mManager.change(0);
-        if (item.getItemId() == R.id.live) return openLive();
         return false;
     }
 
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        updateNavigationLayout();
         App.post(() -> checkOrientation(newConfig), 100);
     }
 
@@ -227,12 +272,18 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     @Override
     protected void onBackInvoked() {
-        if (!mBinding.navigation.getMenu().findItem(R.id.vod).isVisible()) {
+        if (!mNavigation.getMenu().findItem(R.id.vod).isVisible()) {
             setNavigation();
         } else if (mManager.isVisible(4) || mManager.isVisible(5)) {
             change(2);
         } else if (mManager.isVisible(3) || mManager.isVisible(2)) {
+            change(6);
+        } else if (mManager.isVisible(6)) {
             change(1);
+        } else if (mManager.isVisible(RECENT)) {
+            if (mManager.canBack(RECENT)) change(0);
+        } else if (mManager.isVisible(KEEP)) {
+            if (mManager.canBack(KEEP)) change(0);
         } else if (mManager.isVisible(1)) {
             change(0);
         } else if (mManager.canBack(0)) {

@@ -28,7 +28,6 @@ public class Source {
         extractors.add(new JianPian());
         extractors.add(new Push());
         extractors.add(new Strm());
-        extractors.add(new Thunder());
         extractors.add(new TVBus());
         extractors.add(new Video());
         extractors.add(new YouTube());
@@ -44,10 +43,7 @@ public class Source {
 
     private void addCallable(Iterator<Episode> iterator, List<Callable<List<Episode>>> items) {
         String url = iterator.next().getUrl();
-        if (Thunder.Parser.match(url)) {
-            items.add(Thunder.Parser.get(url));
-            iterator.remove();
-        } else if (YouTube.Parser.match(url)) {
+        if (YouTube.Parser.match(url)) {
             items.add(YouTube.Parser.get(url));
             iterator.remove();
         }
@@ -72,6 +68,14 @@ public class Source {
     public String fetch(Result result) throws Exception {
         Uri uri = result.getUrl().uri();
         String url = result.getUrl().v();
+        String scheme = uri.getScheme();
+        String path = uri.getPath();
+        if ("thunder".equalsIgnoreCase(scheme) || "magnet".equalsIgnoreCase(scheme)
+                || "ed2k".equalsIgnoreCase(scheme)
+                || (path != null && path.split(";", 2)[0].toLowerCase(java.util.Locale.ROOT).endsWith(".torrent"))) {
+            throw new com.fongmi.android.tv.exception.ExtractException(
+                    com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.error_thunder_unsupported));
+        }
         Extractor extractor = getExtractor(uri);
         if (extractor != null) result.setParse(0);
         if (extractor instanceof Video) result.setParse(1);

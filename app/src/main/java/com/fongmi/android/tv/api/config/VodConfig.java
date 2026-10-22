@@ -111,8 +111,18 @@ public class VodConfig extends BaseConfig {
 
     @Override
     protected void load(Config config) throws Throwable {
-        String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
-        checkJson(config, Json.parse(json).getAsJsonObject());
+        boolean localSnapshot = "mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)
+                && (config.getUrl().startsWith("https://") || config.getUrl().startsWith("http://"))
+                && config.getJson() != null && !config.getJson().isEmpty();
+        String json = localSnapshot ? config.getJson() : Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
+        JsonObject object = Json.parse(json).getAsJsonObject();
+        checkJson(config, object);
+        if ("mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR) && object.has("sites")) {
+            String snapshot = searchSnapshot(object).toString();
+            SearchSources.register(config.getUrl(), snapshot, "assets://sources/merged.json".equals(config.getUrl()));
+            config.setJson(snapshot);
+            config.save();
+        }
     }
 
     @Override
@@ -151,6 +161,24 @@ public class VodConfig extends BaseConfig {
         config.setDanmaku(Json.safeString(object, "danmaku"));
     }
 
+    static VodConfig searchContext(Config config, JsonObject object) {
+        VodConfig context = new VodConfig().config(config);
+        context.initList(object);
+        String spider = Json.safeString(object, "spider");
+        context.setSites(Json.safeListElement(object, "sites").stream().map(e -> Site.objectFrom(e, spider)).filter(site -> !site.isEmpty()).toList());
+        context.initParse(config, object);
+        return context;
+    }
+
+    static JsonObject searchSnapshot(JsonObject object) {
+        JsonObject snapshot = object.deepCopy();
+        VodConfig reader = new VodConfig();
+        for (String field : List.of("headers", "proxy", "rules", "doh")) {
+            snapshot.add(field, reader.fetchArray(object, field));
+        }
+        return snapshot;
+    }
+
     private void initList(JsonObject object) {
         setHeaders(Header.arrayFrom(fetchArray(object, "headers")));
         setProxy(Proxy.arrayFrom(fetchArray(object, "proxy")));
@@ -179,7 +207,7 @@ public class VodConfig extends BaseConfig {
     private void initSite(Config config, JsonObject object) {
         String spider = Json.safeString(object, "spider");
         BaseLoader.get().parseJar(spider, true);
-        setSites(Json.safeListElement(object, "sites").stream().map(e -> Site.objectFrom(e, spider)).distinct().collect(Collectors.toCollection(ArrayList::new)));
+        setSites(Json.safeListElement(object, "sites").stream().map(e -> Site.objectFrom(e, spider)).filter(site -> !site.isEmpty()).distinct().collect(Collectors.toCollection(ArrayList::new)));
         Map<String, Site> items = Site.findAll().stream().collect(Collectors.toMap(Site::getKey, Function.identity()));
         getSites().forEach(site -> site.sync(items.get(site.getKey())));
         setHome(config, getSites().isEmpty() ? new Site() : getSites().stream().filter(item -> item.getKey().equals(config.getHome())).findFirst().orElse(getSites().get(0)), false);
@@ -281,7 +309,8 @@ public class VodConfig extends BaseConfig {
     }
 
     public Site getSite(String key) {
-        return getSites().stream().filter(item -> item.getKey().equals(key)).findFirst().orElse(new Site());
+        Site site = getSites().stream().filter(item -> item.getKey().equals(key)).findFirst().orElse(null);
+        return site != null ? site : SearchSources.find(key);
     }
 
     private void setParse(Config config, Parse parse, boolean save) {

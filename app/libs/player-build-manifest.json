@@ -1,0 +1,151 @@
+{
+  "status": "experimental; see tools/player-development.md for known subtitle limitations",
+  "repository": "https://github.com/chengshengru/media",
+  "commit": "1324f5974357af3a149c8cd75faa6386c1690a08",
+  "archive_url": "https://codeload.github.com/chengshengru/media/tar.gz/1324f5974357af3a149c8cd75faa6386c1690a08",
+  "archive_sha256": "ed12b5b185d06eca4bff20b9e7ac942eb93fdcb8877afcf424e0a8fd9d209451",
+  "artifacts": [
+    {
+      "file": "lib-common-release.aar",
+      "sha256": "f835fd9dca0dd562e56430dc0861b468888dbb85301cff314753f1dcdd1fc186",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-container-release.aar",
+      "sha256": "980e5bbb08359fa8103aa2c082b71ef739e161c8d6e018ead6fc78b703f61d23",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-database-release.aar",
+      "sha256": "520e6f814e42a7d428db187ac073b453c0fcba0f4f5f4edd1cf33fafd2cfb740",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-datasource-release.aar",
+      "sha256": "01ca3ee28ec995eb143c740f3672413b5b3ec429be71565388bf7e265420c15b",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-datasource-okhttp-release.aar",
+      "sha256": "67875d86e6339b75baf39c359b22da12ce1fce24f9d15b2144583c568bef742c",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-datasource-rtmp-release.aar",
+      "sha256": "b2550e023869c36e48b6d81f26c36a219eef3926ab9cd64ea24ecb6a942c51da",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-decoder-release.aar",
+      "sha256": "3aba35e2bb7cbb930fbdaa22bc1c8d42b45ce5002d7a6a0901af9bfacbd44a6c",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-decoder-ffmpeg-release.aar",
+      "sha256": "3031b82a677e268720f765a98bee11cc386aca2df3f2d7aee4c2fed0d5ed3d0d",
+      "native_libraries": [
+        "jni/arm64-v8a/libavcodec.so",
+        "jni/arm64-v8a/libavdevice.so",
+        "jni/arm64-v8a/libavfilter.so",
+        "jni/arm64-v8a/libavformat.so",
+        "jni/arm64-v8a/libavutil.so",
+        "jni/arm64-v8a/libffmpegJNI.so",
+        "jni/arm64-v8a/libswresample.so",
+        "jni/arm64-v8a/libswscale.so",
+        "jni/armeabi-v7a/libavcodec.so",
+        "jni/armeabi-v7a/libavdevice.so",
+        "jni/armeabi-v7a/libavfilter.so",
+        "jni/armeabi-v7a/libavformat.so",
+        "jni/armeabi-v7a/libavutil.so",
+        "jni/armeabi-v7a/libffmpegJNI.so",
+        "jni/armeabi-v7a/libswresample.so",
+        "jni/armeabi-v7a/libswscale.so"
+      ]
+    },
+    {
+      "file": "lib-decoder-mpegh-release.aar",
+      "sha256": "4e666ef1bc7862d057d6fc3e05e4ebdf2cee3ba158af81e88a018738f6a38273",
+      "native_libraries": [
+        "jni/arm64-v8a/libmpeghJNI.so",
+        "jni/armeabi-v7a/libmpeghJNI.so",
+        "jni/x86/libmpeghJNI.so",
+        "jni/x86_64/libmpeghJNI.so"
+      ]
+    },
+    {
+      "file": "lib-effect-release.aar",
+      "sha256": "3e61c4875b593a04712fdffe599d6b88d78be89d6d7b45850731fa679568b1c0",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-exoplayer-release.aar",
+      "sha256": "7237064bf5a094d1661e42ebccf58b9030f58651c4bebc00c719c28ca41ddf9e",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-exoplayer-dash-release.aar",
+      "sha256": "107a799baf20951ae85144b3857d03cfd2cea47477df7e759b7289ba797f5464",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-exoplayer-hls-release.aar",
+      "sha256": "b15159474508fff57d26426e0c86bf33f0ddafe42a32b2706d9154884956996e",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-exoplayer-libass-release.aar",
+      "sha256": "71c1fd0849f6b6e9baf5a1e807a58d2a72b2d1b7a966b4e5ac52cc68ba84f0e7",
+      "native_libraries": [
+        "jni/arm64-v8a/libexo_ass.so",
+        "jni/armeabi-v7a/libexo_ass.so"
+      ]
+    },
+    {
+      "file": "lib-exoplayer-rtsp-release.aar",
+      "sha256": "4d9c19231d4a629c01ac601da1fbc452fea86fab87d0c709008cd307076d1952",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-exoplayer-smoothstreaming-release.aar",
+      "sha256": "c3f9d0375a08bfe0ba6491d958f96a572cb6a4a10bb8113449cd8ee78ff75883",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-extractor-release.aar",
+      "sha256": "9f5d306cabf3118ae26417c02870200dd245da853f980cdc8d51b27db34accd9",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-mpvplayer-release.aar",
+      "sha256": "16139c881d5ef01d7da5e66b11f7cf2fe3dc3755492f82b057ae615803972af8",
+      "native_libraries": [
+        "jni/arm64-v8a/libc++_shared.so",
+        "jni/arm64-v8a/libmpv.so",
+        "jni/arm64-v8a/libplayer.so",
+        "jni/armeabi-v7a/libc++_shared.so",
+        "jni/armeabi-v7a/libmpv.so",
+        "jni/armeabi-v7a/libplayer.so"
+      ]
+    },
+    {
+      "file": "lib-session-release.aar",
+      "sha256": "5cc3711f21bfd98ebb9bc498d20e221bbb15edeaa9ac0b161334f0a337d17536",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-ui-release.aar",
+      "sha256": "da5b513a10aa6400703cb2d692ddb8b1c5a970aa31a47278fe8a38b6497dfae9",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-ui-danmaku-release.aar",
+      "sha256": "43ca22377b8915695ec71a02accdd227e7ea77a6abc9edbd5eb69e2a3728b252",
+      "native_libraries": []
+    },
+    {
+      "file": "lib-ui-libass-release.aar",
+      "sha256": "1b014393c2e6b0319a0ddff7f7dda90d8d93b751efa2955a8c80cd08aaba9d16",
+      "native_libraries": []
+    }
+  ]
+}

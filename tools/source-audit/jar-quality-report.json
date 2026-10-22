@@ -1,0 +1,1081 @@
+{
+  "startedAt": "2026-10-21T16:40:34.004816+08:00",
+  "siteCount": 837,
+  "pluginGroups": 34,
+  "artifacts": [
+    {
+      "plugin": "https://files.zohopublic.com.cn/public/workdrive-public/download/gd5ic01b6d4922692401eac6018178d033d06",
+      "sites": 37,
+      "status": "artifact_unavailable_or_invalid",
+      "attempts": [
+        {
+          "host": "files.zohopublic.com.cn",
+          "http": "429",
+          "curlCode": 0,
+          "elapsedMs": 252
+        }
+      ]
+    },
+    {
+      "plugin": "md5:f9538f89e13adf0cfbca7909ae555ab6",
+      "sites": 75,
+      "status": "dex_artifact_verified",
+      "filename": "825a00700d77d791bc8b.jar",
+      "actualMd5": "f9538f89e13adf0cfbca7909ae555ab6",
+      "attempts": [
+        {
+          "host": "file.icve.com.cn",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 187,
+          "bytes": 22596,
+          "sha256": "25e7dba53e8a4c14b323c26d61e823f964d25c80fd99d0f52447591d8d24e2e6"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:7a2cb30dc4937d27e57288b5c381e19c",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "02e2643f4b1ec68301ea.jar",
+      "actualMd5": "7a2cb30dc4937d27e57288b5c381e19c",
+      "attempts": [
+        {
+          "host": "zl.wpscdn.cn",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 452,
+          "bytes": 641203,
+          "sha256": "cb3bc0de5ddee06fc07f8e89bb1f6bbb71a64c67f365114f5edc3ba09e964dbe"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:aa8d37525617af470b3b8dfc91db8669",
+      "sites": 46,
+      "status": "dex_artifact_verified",
+      "filename": "2c7711c755a39edd4eb6.jar",
+      "actualMd5": "aa8d37525617af470b3b8dfc91db8669",
+      "attempts": [
+        {
+          "host": "xiuxiu-pro-new.meitudata.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 294,
+          "bytes": 1281099,
+          "sha256": "798d86aba4698a1135c260880f0fe4e37952f53b197138a851c34fe0085fca02"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:674fa106d764077a7be5cf646ea9b564",
+      "sites": 39,
+      "status": "dex_artifact_verified",
+      "filename": "9917397b3717530255c8.jar",
+      "actualMd5": "674fa106d764077a7be5cf646ea9b564",
+      "attempts": [
+        {
+          "host": "img2.tofaka.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 729,
+          "bytes": 955372,
+          "sha256": "b169ae61cf618e7637b0687f91e594796546dc2903a6c921eed7404bdfa33007"
+        }
+      ]
+    },
+    {
+      "plugin": "https://v6.gh-proxy.org/https://github.com/xyq254245/xyqonlinerule/blob/main/custom_spider.jar",
+      "sites": 3,
+      "status": "dex_artifact_verified",
+      "filename": "60d45158b79b5627b0bc.jar",
+      "actualMd5": "eed040a6247f375adbff7ec181f8e0d6",
+      "attempts": [
+        {
+          "host": "v6.gh-proxy.org",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 2166,
+          "bytes": 493982,
+          "sha256": "cf4a252873ac102aad89cd4734440ca27f693268671963cbe1e22e24e2923907"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:b63a0eb8852bb7ab06500c424ccc3dae",
+      "sites": 25,
+      "status": "dex_artifact_verified",
+      "filename": "88ef252c4cb71a2ded5b.jar",
+      "actualMd5": "b63a0eb8852bb7ab06500c424ccc3dae",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 347,
+          "bytes": 901390,
+          "sha256": "767edff08eb9cd63c69e3a82059cd5b4cbed082d5aa377370c9f857fe00de6dd"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:38f2621478442352ec0417e3d660b8d8",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "74b80fdf4cb7315a454c.jar",
+      "actualMd5": "38f2621478442352ec0417e3d660b8d8",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 230,
+          "bytes": 201754,
+          "sha256": "3b0119162cd9cd54777ce53d1e140f100544b95898c34dcffb1223f87c5e2ec9"
+        }
+      ],
+      "runtimeStatus": "no_movie_search_candidate"
+    },
+    {
+      "plugin": "md5:939ffbc2941a28ca533f2653fa4b449e",
+      "sites": 7,
+      "status": "dex_artifact_verified",
+      "filename": "b60ce3b9a8ba147a6eb8.jar",
+      "actualMd5": "939ffbc2941a28ca533f2653fa4b449e",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 194,
+          "bytes": 385294,
+          "sha256": "7d1eeeb6b3f0e911351858a67ef431f8f9e8e613af9a733ba76e54af0676a997"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:4d860d06ec233dbcb891b76055f099d5",
+      "sites": 8,
+      "status": "dex_artifact_verified",
+      "filename": "7c12678e1918355444b4.jar",
+      "actualMd5": "4d860d06ec233dbcb891b76055f099d5",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 198,
+          "bytes": 435070,
+          "sha256": "9a742d08c655879c6173d68e29c73d2979e685100a95115497209cc61e81cbad"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:a4f403a000bc5e4ebdd9da27fcb05852",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "db20b29ca86ce238c206.jar",
+      "actualMd5": "a4f403a000bc5e4ebdd9da27fcb05852",
+      "attempts": [
+        {
+          "host": "ncstatic-file.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 341,
+          "bytes": 876820,
+          "sha256": "d39eeb99a5f2ac49d29eb28221185a997df5f80f6bc093f8558f0500a7a4d699"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:690cd77aeb20b09a8dd8e01dcbe660b6",
+      "sites": 9,
+      "status": "dex_artifact_verified",
+      "filename": "039a058139148836aa32.jar",
+      "actualMd5": "690cd77aeb20b09a8dd8e01dcbe660b6",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 297,
+          "bytes": 1630474,
+          "sha256": "975af0a79ca88c32ad3eb5ccff5383ef2fd327c784f82917931f657fb1291c0c"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:eed040a6247f375adbff7ec181f8e0d6",
+      "sites": 66,
+      "status": "dex_artifact_verified",
+      "filename": "90c29c430c1b2cbb6f8b.jar",
+      "actualMd5": "eed040a6247f375adbff7ec181f8e0d6",
+      "attempts": [
+        {
+          "host": "raw.githubusercontent.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 4015,
+          "bytes": 493982,
+          "sha256": "cf4a252873ac102aad89cd4734440ca27f693268671963cbe1e22e24e2923907"
+        }
+      ]
+    },
+    {
+      "plugin": "https://pan.szfx.top/down.php/14fce8ef9e7e8a40719c801ec3077b8c.jar",
+      "sites": 1,
+      "status": "artifact_unavailable_or_invalid",
+      "attempts": [
+        {
+          "host": "pan.szfx.top",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 151,
+          "bytes": 13,
+          "sha256": "7d04f7431bbfa41a04bcc7e6b98b9de0d919756c4c671c5785c99fff45f16402",
+          "error": "not_zip_jar"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:8c8da63f7c5d8628d0b40fd03632c3b4",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "8969d4c4fb3619c709fa.jar",
+      "actualMd5": "8c8da63f7c5d8628d0b40fd03632c3b4",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 305,
+          "bytes": 2513026,
+          "sha256": "d276220dbcdcb44765e91d77f5b2f7c28ffcf62eeb60fad7db3f74118ea56d04"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:fd3cefc7302f3a39a442682f802b11e5",
+      "sites": 3,
+      "status": "dex_artifact_verified",
+      "filename": "1fcef76ca63bb7d2bcb6.jar",
+      "actualMd5": "fd3cefc7302f3a39a442682f802b11e5",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 249,
+          "bytes": 635660,
+          "sha256": "7b732f2289236619b791d9c5a0d862d42c9bf3e5bb6123a6982736329bbe9e16"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:c4448a598c63ba1abd49034c25b70ee4",
+      "sites": 11,
+      "status": "dex_artifact_verified",
+      "filename": "197504602d3f9a0d5883.jar",
+      "actualMd5": "c4448a598c63ba1abd49034c25b70ee4",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 256,
+          "bytes": 254287,
+          "sha256": "d90ec08e21608077590d19be010804714b5ce1aebadce5a433afe7b677eff275"
+        }
+      ]
+    },
+    {
+      "plugin": "https://jihulab.com/yoursmile3/TVBox/-/raw/main/custom_spider.jar",
+      "sites": 2,
+      "status": "artifact_unavailable_or_invalid",
+      "attempts": [
+        {
+          "host": "jihulab.com",
+          "http": "401",
+          "curlCode": 0,
+          "elapsedMs": 374
+        }
+      ]
+    },
+    {
+      "plugin": "md5:8d0b8c2ca484bba9be3714e13615f212",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "823669ddb6114ca01e23.jar",
+      "actualMd5": "8d0b8c2ca484bba9be3714e13615f212",
+      "attempts": [
+        {
+          "host": "oss4liview.moji.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 530,
+          "bytes": 926169,
+          "sha256": "5f4446816b29b39cc1d4c20643f4f33645ffec74c3a06a3871d3a4073299c171"
+        }
+      ],
+      "runtimeStatus": "no_movie_search_candidate"
+    },
+    {
+      "plugin": "md5:25001e924eeff507a008bef78bfe0f1c",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "da933ccb45acf82f6c7b.jar",
+      "actualMd5": "25001e924eeff507a008bef78bfe0f1c",
+      "attempts": [
+        {
+          "host": "ncstatic.clewm.net",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 527,
+          "bytes": 1304032,
+          "sha256": "6e167712877e1432605be358c0e535f5e02ed5a492182a8d35da40812b9b3364"
+        }
+      ],
+      "runtimeStatus": "no_movie_search_candidate"
+    },
+    {
+      "plugin": "md5:bd0990798869b7c5fb301fefc9f52330",
+      "sites": 44,
+      "status": "dex_artifact_verified",
+      "filename": "478f15b8a7d7e5709d9e.jar",
+      "actualMd5": "bd0990798869b7c5fb301fefc9f52330",
+      "attempts": [
+        {
+          "host": "www.lnjubao.cn",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 1849,
+          "bytes": 1239751,
+          "sha256": "ee9ff15d1093e999828fabf2a9281cd13646ef17db0d684578388530cf987f61"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:c3bb107baf51fc8f90daf950c539727f",
+      "sites": 61,
+      "status": "dex_artifact_verified",
+      "filename": "b69f28662a78699d4108.jar",
+      "actualMd5": "c3bb107baf51fc8f90daf950c539727f",
+      "attempts": [
+        {
+          "host": "oss4liview.moji.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 399,
+          "bytes": 959300,
+          "sha256": "703ff3315dcb3c74713cd666667b7e181da64bba54530d6ef15104cfe85a84f7"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:4a35e9a49f5872ea0a4358e5424e657a",
+      "sites": 105,
+      "status": "dex_artifact_verified",
+      "filename": "da97dad35dab5a6bdc27.jar",
+      "actualMd5": "4a35e9a49f5872ea0a4358e5424e657a",
+      "attempts": [
+        {
+          "host": "gh-proxy.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 7117,
+          "bytes": 1937684,
+          "sha256": "6be84a21d01a7d94564f2f1d7e266234a4584632e777c469fd2790aba55ccedf"
+        }
+      ]
+    },
+    {
+      "plugin": "https://mpimg.cn/down.php/ea7a1ae7d5b3a88329515f918385276a.jar",
+      "sites": 44,
+      "status": "dex_artifact_verified",
+      "filename": "94d9d0b7f9bb46cd4482.jar",
+      "actualMd5": "f2d5ead6f1551ee18e3759e8f5532137",
+      "attempts": [
+        {
+          "host": "mpimg.cn",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 5033,
+          "bytes": 659732,
+          "sha256": "41f0b2f6ce77e282190728308747a841865ce64bca19fd593fa7e762d3409181"
+        }
+      ]
+    },
+    {
+      "plugin": "https://fastlink.cokey.xyz/f/1LmEH5/yunY.jar",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "cbdb43999ed22eb03b25.jar",
+      "actualMd5": "08989ecd994e32b8d59d10e09ba18130",
+      "attempts": [
+        {
+          "host": "fastlink.cokey.xyz",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 1546,
+          "bytes": 33181,
+          "sha256": "914e2a8edf2e38e5f51b8ec075d934576ec16da4a66756b58f23ad8c4eafc924"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:43989964965deab2a4b6b48251043412",
+      "sites": 38,
+      "status": "artifact_unavailable_or_invalid",
+      "attempts": [
+        {
+          "host": "www.252035.xyz",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 16512,
+          "bytes": 1949378,
+          "sha256": "1ae0d1a3f2e742d3186651e1fb3188c0db41513dfd13df847f4423e16353d175",
+          "error": "declared_md5_mismatch"
+        }
+      ]
+    },
+    {
+      "plugin": "https://wp.kayyw.com/f/bobgtv/%E5%B0%B1%E5%87%A0%E4%B8%AA.jar",
+      "sites": 8,
+      "status": "dex_artifact_verified",
+      "filename": "242c503d053acf163258.jar",
+      "actualMd5": "4d860d06ec233dbcb891b76055f099d5",
+      "attempts": [
+        {
+          "host": "wp.kayyw.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 2963,
+          "bytes": 435070,
+          "sha256": "9a742d08c655879c6173d68e29c73d2979e685100a95115497209cc61e81cbad"
+        }
+      ]
+    },
+    {
+      "plugin": "https://raw.githubusercontent.com/chitue/dongliTV/main/jar/dongli-spider.jar",
+      "sites": 75,
+      "status": "dex_artifact_verified",
+      "filename": "5c64f53c13a6a5966bbc.jar",
+      "actualMd5": "b6c28db3ed75438481f2fbae81a58428",
+      "attempts": [
+        {
+          "host": "raw.githubusercontent.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 18009,
+          "bytes": 1133745,
+          "sha256": "ecd497ec1f3314b2bd9267ce74d1c3ca8eadde971d67fe69648d3b85868f9418"
+        }
+      ]
+    },
+    {
+      "plugin": "md5:69dadb9a99a618ea9e2f4e2b92968e41",
+      "sites": 50,
+      "status": "artifact_unavailable_or_invalid",
+      "attempts": [
+        {
+          "host": "xhztv.top",
+          "http": "200",
+          "curlCode": 28,
+          "elapsedMs": 20048
+        }
+      ]
+    },
+    {
+      "plugin": "https://www.252035.xyz/p/pg.jar",
+      "sites": 66,
+      "status": "artifact_unavailable_or_invalid",
+      "attempts": [
+        {
+          "host": "www.252035.xyz",
+          "http": "200",
+          "curlCode": 28,
+          "elapsedMs": 20206
+        }
+      ]
+    },
+    {
+      "plugin": "https://wp.kayyw.com/f/mLbwU9/danmu.jar",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "e1b0d9c038e16397e6e2.jar",
+      "actualMd5": "90049dcbf0088338af22c8252bc942b3",
+      "attempts": [
+        {
+          "host": "wp.kayyw.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 11374,
+          "bytes": 886495,
+          "sha256": "18939df38112ffa989e837230bb65800db9262104a503fec942041c77ac73a0b"
+        }
+      ],
+      "runtimeStatus": "no_movie_search_candidate"
+    },
+    {
+      "plugin": "https://wp.kayyw.com/f/EQ4Mu0/mao.jar",
+      "sites": 3,
+      "status": "dex_artifact_verified",
+      "filename": "9e75de1db12a6a77a1fd.jar",
+      "actualMd5": "b4cd16eb6fdd217cb408bee2e485b095",
+      "attempts": [
+        {
+          "host": "wp.kayyw.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 10754,
+          "bytes": 862218,
+          "sha256": "912e7e285904f0c1802a27b1997c3d5f14ccd32a343872bff80042a1a74390b1"
+        }
+      ]
+    },
+    {
+      "plugin": "https://wp.kayyw.com/f/Odakcd/vox.jar",
+      "sites": 1,
+      "status": "dex_artifact_verified",
+      "filename": "da886bb2ea46e432e447.jar",
+      "actualMd5": "3c531ba3864d3ce00a91f396cc9ab33e",
+      "attempts": [
+        {
+          "host": "wp.kayyw.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 12151,
+          "bytes": 1043005,
+          "sha256": "0c2579f7af90fb002d6babf61ed3b945825469b6b3a0559343bffe3465b14fec"
+        }
+      ]
+    },
+    {
+      "plugin": "https://wp.kayyw.com/f/nOjVCX/%E7%83%AD%E6%92%AD%E8%B7%9F%E8%82%A56.jar",
+      "sites": 2,
+      "status": "dex_artifact_verified",
+      "filename": "f529e59f62801ed105ec.jar",
+      "actualMd5": "0c516fd492a98492c2e41b5028495d45",
+      "attempts": [
+        {
+          "host": "wp.kayyw.com",
+          "http": "200",
+          "curlCode": 0,
+          "elapsedMs": 19210,
+          "bytes": 1855872,
+          "sha256": "522f5fb49d914102833f3f4814dc83b1785417ff0decc43729b79d96421c591f"
+        }
+      ]
+    }
+  ],
+  "runtimeSamples": [
+    {
+      "key": "pool_d27b6b68e48ed869200eb1ae",
+      "name": "🚀韩剧┃秒播 · 嗷呜",
+      "plugin": "md5:f9538f89e13adf0cfbca7909ae555ab6",
+      "stage": "searching",
+      "elapsedMs": 10910,
+      "pluginInitialized": true,
+      "error": "JSONException",
+      "totalMs": 12969
+    },
+    {
+      "key": "pool_cf6204eb330bbf916a5cd9de",
+      "name": "⭐橘汁┃快速 · 嗷呜",
+      "plugin": "md5:7a2cb30dc4937d27e57288b5c381e19c",
+      "stage": "searching",
+      "elapsedMs": 1904,
+      "pluginInitialized": true,
+      "error": "IllegalAccessError",
+      "totalMs": 3289
+    },
+    {
+      "key": "pool_79bf2ba4450a6405f2a12737",
+      "name": "🍓糯米┃秒播 · 🚀游魂┃饭太硬",
+      "plugin": "md5:aa8d37525617af470b3b8dfc91db8669",
+      "stage": "negative_control",
+      "elapsedMs": 2147,
+      "pluginInitialized": true,
+      "firstSearchCount": 18,
+      "searchCount": 18,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "海贼王",
+      "error": "IllegalStateException",
+      "reason": "InvalidSearchList",
+      "totalMs": 3936
+    },
+    {
+      "key": "pool_713c6f9d21ce26a3cdf09901",
+      "name": "🏜┃潮流┃APP · 🚀游魂┃肥猫",
+      "plugin": "md5:674fa106d764077a7be5cf646ea9b564",
+      "stage": "completed",
+      "elapsedMs": 2197,
+      "pluginInitialized": true,
+      "firstSearchCount": 1,
+      "searchCount": 1,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "航海王（海贼王）",
+      "negativeCount": 0,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 1180,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "request_failed",
+        "steps": [
+          {
+            "http": 206,
+            "curlCode": 0,
+            "bytes": 58541,
+            "elapsedMs": 1214,
+            "ttfbMs": 1116
+          },
+          {
+            "http": 302,
+            "curlCode": 28,
+            "bytes": 0,
+            "elapsedMs": 4104,
+            "ttfbMs": 75,
+            "error": "curl_exit_28"
+          }
+        ]
+      },
+      "totalMs": 8977
+    },
+    {
+      "key": "pool_69ae62da93c3b1995b6683f3",
+      "name": "☄️｜AGE｜动漫 · 东篱",
+      "plugin": "https://v6.gh-proxy.org/https://github.com/xyq254245/xyqonlinerule/blob/main/custom_spider.jar",
+      "stage": "completed",
+      "elapsedMs": 10028,
+      "pluginInitialized": true,
+      "firstSearchCount": 21,
+      "searchCount": 21,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "海贼王",
+      "negativeCount": 0,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 1185,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "external_parser_required"
+      },
+      "totalMs": 11625
+    },
+    {
+      "key": "pool_47510440fdc6580cf815b254",
+      "name": "🐠┃热播┃秒播 · 🚀游魂┃多多",
+      "plugin": "md5:b63a0eb8852bb7ab06500c424ccc3dae",
+      "stage": "completed",
+      "elapsedMs": 1404,
+      "pluginInitialized": true,
+      "firstSearchCount": 1,
+      "searchCount": 1,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "航海王（海贼王）",
+      "negativeCount": 0,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 1180,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "request_failed",
+        "steps": [
+          {
+            "http": 206,
+            "curlCode": 0,
+            "bytes": 58541,
+            "elapsedMs": 170,
+            "ttfbMs": 89
+          },
+          {
+            "http": 401,
+            "curlCode": 0,
+            "bytes": 0,
+            "elapsedMs": 888,
+            "ttfbMs": 872
+          }
+        ]
+      },
+      "totalMs": 3936
+    },
+    {
+      "key": "pool_139e297a79bcf6db2bad77d2",
+      "name": "🧿┃天天┃秒播 · 🚀游魂┃多多",
+      "plugin": "md5:939ffbc2941a28ca533f2653fa4b449e",
+      "stage": "completed",
+      "elapsedMs": 1657,
+      "pluginInitialized": true,
+      "firstSearchCount": 1,
+      "searchCount": 1,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "航海王（海贼王）",
+      "negativeCount": 0,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 1180,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "request_failed",
+        "steps": [
+          {
+            "http": 206,
+            "curlCode": 0,
+            "bytes": 58541,
+            "elapsedMs": 173,
+            "ttfbMs": 91
+          },
+          {
+            "http": 401,
+            "curlCode": 0,
+            "bytes": 0,
+            "elapsedMs": 867,
+            "ttfbMs": 853
+          }
+        ]
+      },
+      "totalMs": 3868
+    },
+    {
+      "key": "pool_3a4d4ff3c68e9299350bc165",
+      "name": "🧿┃农民┃影视 · 🚀游魂┃多多",
+      "plugin": "md5:4d860d06ec233dbcb891b76055f099d5",
+      "stage": "searching",
+      "elapsedMs": 14728,
+      "pluginInitialized": true,
+      "error": "IllegalStateException",
+      "reason": "InvalidSearchList",
+      "totalMs": 16149
+    },
+    {
+      "key": "pool_58ea9d46eb05d2ebea0597cf",
+      "name": "♻┃高清┃秒播 · 🚀游魂┃多多",
+      "plugin": "md5:a4f403a000bc5e4ebdd9da27fcb05852",
+      "stage": "completed",
+      "elapsedMs": 3163,
+      "pluginInitialized": true,
+      "firstSearchCount": 20,
+      "searchCount": 20,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "海贼王",
+      "negativeCount": 0,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 1180,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "request_failed",
+        "steps": [
+          {
+            "http": 206,
+            "curlCode": 0,
+            "bytes": 65536,
+            "elapsedMs": 203,
+            "ttfbMs": 138
+          },
+          {
+            "http": 200,
+            "curlCode": 63,
+            "bytes": 0,
+            "elapsedMs": 308,
+            "ttfbMs": 294,
+            "error": "curl_exit_63"
+          }
+        ]
+      },
+      "totalMs": 5262
+    },
+    {
+      "key": "pool_58a632d01b92f542787a060c",
+      "name": "☸️┃魔力┃影视 · 🚀游魂┃多多",
+      "plugin": "md5:690cd77aeb20b09a8dd8e01dcbe660b6",
+      "stage": "completed",
+      "elapsedMs": 1102,
+      "pluginInitialized": true,
+      "firstSearchCount": 0,
+      "searchCount": 0,
+      "keyword": "庆余年",
+      "matched": false,
+      "totalMs": 2271
+    },
+    {
+      "key": "pool_705de4e33e1c0cabff137a17",
+      "name": "🧲电影天堂 · 香雅情",
+      "plugin": "md5:eed040a6247f375adbff7ec181f8e0d6",
+      "stage": "completed",
+      "elapsedMs": 4154,
+      "pluginInitialized": true,
+      "firstSearchCount": 20,
+      "searchCount": 20,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "海贼王(真人版) 第二季",
+      "negativeCount": 0,
+      "repeatMatched": false,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 8,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "non_http_player_url"
+      },
+      "totalMs": 5700
+    },
+    {
+      "key": "pool_f9f474403d7ac036877aa5d1",
+      "name": "🍉┃瓜子┃影视 · 🚀游魂┃多多",
+      "plugin": "md5:8c8da63f7c5d8628d0b40fd03632c3b4",
+      "stage": "completed",
+      "elapsedMs": 11723,
+      "pluginInitialized": true,
+      "firstSearchCount": 31,
+      "searchCount": 31,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "海贼王",
+      "negativeCount": 100,
+      "repeatMatched": true,
+      "detailIdMatched": false,
+      "totalMs": 13536
+    },
+    {
+      "key": "pool_b85cb99ba941584f549523cc",
+      "name": "🚡┃七味┃影视 · 🚀游魂┃多多",
+      "plugin": "md5:fd3cefc7302f3a39a442682f802b11e5",
+      "stage": "negative_control",
+      "elapsedMs": 21064,
+      "pluginInitialized": true,
+      "firstSearchCount": 26,
+      "searchCount": 26,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "海贼王：女英雄们的故事 HD",
+      "error": "IllegalStateException",
+      "reason": "InvalidSearchList",
+      "totalMs": 22762
+    },
+    {
+      "key": "pool_ef22bd3c4a10f96a4005ca02",
+      "name": "🅱️┃哔哩┃合集 · 🚀游魂┃多多",
+      "plugin": "md5:c4448a598c63ba1abd49034c25b70ee4",
+      "stage": "player",
+      "elapsedMs": 1541,
+      "pluginInitialized": true,
+      "firstSearchCount": 20,
+      "searchCount": 20,
+      "keyword": "庆余年",
+      "matched": true,
+      "title": "【庆余年】一口气看完爆款古装剧《庆余年》，看范闲“穿越”古代搅弄朝堂！",
+      "negativeCount": 20,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 16,
+      "error": "IllegalStateException",
+      "totalMs": 3078
+    },
+    {
+      "key": "pool_a5ab0c78d422d40ca54c407e",
+      "name": "🚀秒播┃高清影视 · 🚀游魂┃小米",
+      "plugin": "md5:bd0990798869b7c5fb301fefc9f52330",
+      "stage": "completed",
+      "elapsedMs": 1714,
+      "pluginInitialized": true,
+      "firstSearchCount": 1,
+      "searchCount": 1,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "航海王（海贼王）",
+      "negativeCount": 0,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 1180,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "request_failed",
+        "steps": [
+          {
+            "http": 206,
+            "curlCode": 0,
+            "bytes": 58541,
+            "elapsedMs": 193,
+            "ttfbMs": 100
+          },
+          {
+            "http": 401,
+            "curlCode": 0,
+            "bytes": 0,
+            "elapsedMs": 2058,
+            "ttfbMs": 2030
+          }
+        ]
+      },
+      "totalMs": 5292
+    },
+    {
+      "key": "pool_c2b8412c4d30c955edd838cc",
+      "name": "💥韩剧┃秒播💥 · 🚀游魂┃王二小线路",
+      "plugin": "md5:c3bb107baf51fc8f90daf950c539727f",
+      "stage": "searching",
+      "elapsedMs": 2192,
+      "pluginInitialized": true,
+      "error": "JSONException",
+      "totalMs": 3730
+    },
+    {
+      "key": "pool_de5be63da4b535eb43a0ae29",
+      "name": "热播 • APP · 🚀游魂┃潇洒线路",
+      "plugin": "md5:4a35e9a49f5872ea0a4358e5424e657a",
+      "stage": "completed",
+      "elapsedMs": 2361,
+      "pluginInitialized": true,
+      "firstSearchCount": 1,
+      "searchCount": 1,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "航海王（海贼王）",
+      "negativeCount": 0,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 1180,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "external_parser_required"
+      },
+      "totalMs": 4069
+    },
+    {
+      "key": "pool_7d35ce78e5765862e0a04003",
+      "name": "觅盘*搜索 · 🚀游魂┃哈基米线路",
+      "plugin": "https://mpimg.cn/down.php/ea7a1ae7d5b3a88329515f918385276a.jar",
+      "stage": "completed",
+      "elapsedMs": 6547,
+      "pluginInitialized": true,
+      "firstSearchCount": 11,
+      "searchCount": 10,
+      "keyword": "庆余年",
+      "matched": false,
+      "totalMs": 8054
+    },
+    {
+      "key": "pool_5c8e5c8198c2a17484b06da5",
+      "name": "九灵｜免扫4k｜移动 · 🚀游魂┃哈基米线路",
+      "plugin": "https://fastlink.cokey.xyz/f/1LmEH5/yunY.jar",
+      "stage": "searching",
+      "elapsedMs": 617,
+      "pluginInitialized": true,
+      "error": "JSONException",
+      "totalMs": 2406
+    },
+    {
+      "key": "pool_fc72f8629452a8c568b37851",
+      "name": "🧿布卡｜影视 · 🚀游魂┃哈基米线路",
+      "plugin": "https://wp.kayyw.com/f/bobgtv/%E5%B0%B1%E5%87%A0%E4%B8%AA.jar",
+      "stage": "negative_control",
+      "elapsedMs": 13005,
+      "pluginInitialized": true,
+      "firstSearchCount": 11,
+      "searchCount": 11,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "海贼王女",
+      "error": "IllegalStateException",
+      "reason": "InvalidSearchList",
+      "totalMs": 14339
+    },
+    {
+      "key": "pool_b6cabcfb5ae5200335fe78e5",
+      "name": "💥｜金牌｜影视 · 东篱",
+      "plugin": "https://raw.githubusercontent.com/chitue/dongliTV/main/jar/dongli-spider.jar",
+      "stage": "completed",
+      "elapsedMs": 7409,
+      "pluginInitialized": true,
+      "firstSearchCount": 0,
+      "searchCount": 0,
+      "keyword": "庆余年",
+      "matched": false,
+      "totalMs": 16098
+    },
+    {
+      "key": "pool_41fda654708b9b0e96799a10",
+      "name": "🥇️金牌┃影视 · 🚀游魂┃哈基米线路",
+      "plugin": "https://wp.kayyw.com/f/EQ4Mu0/mao.jar",
+      "stage": "searching",
+      "elapsedMs": 16900,
+      "pluginInitialized": true,
+      "error": "JSONException",
+      "totalMs": 46409
+    },
+    {
+      "key": "pool_1659e99a217b882280357a24",
+      "name": "🐸mifun｜APP · 🚀游魂┃哈基米线路",
+      "plugin": "https://wp.kayyw.com/f/Odakcd/vox.jar",
+      "stage": "completed",
+      "elapsedMs": 12067,
+      "pluginInitialized": true,
+      "firstSearchCount": 20,
+      "searchCount": 20,
+      "keyword": "海贼王",
+      "matched": true,
+      "title": "海贼王剧场版Z",
+      "negativeCount": 6,
+      "repeatMatched": true,
+      "detailIdMatched": true,
+      "firstLineEpisodes": 1,
+      "playerReturned": true,
+      "mediaCallbackHttp": 200,
+      "media": {
+        "status": "media_bytes_verified",
+        "steps": [
+          {
+            "http": 206,
+            "curlCode": 0,
+            "bytes": 65536,
+            "elapsedMs": 2498,
+            "ttfbMs": 2382
+          }
+        ]
+      },
+      "totalMs": 20581
+    },
+    {
+      "key": "pool_be9dd2a386793cee82c6eb3d",
+      "name": "热播┃影视 · 🚀游魂┃哈基米线路",
+      "plugin": "https://wp.kayyw.com/f/nOjVCX/%E7%83%AD%E6%92%AD%E8%B7%9F%E8%82%A56.jar",
+      "error": "instrumentation_no_result",
+      "returncode": 0,
+      "totalMs": 4403
+    }
+  ],
+  "boundaries": [
+    "One searchable site sampled per available declared plugin build, not every JAR site.",
+    "Original per-config globals retained; no merged global-context test.",
+    "Disposable ARM64 API36 emulator; no real-device video decoding test.",
+    "Artifact failure does not establish permanent source failure."
+  ],
+  "artifactResultsFrom": "2026-10-21T16:33:45.924956+08:00",
+  "completedAt": "2026-10-21T16:44:39.508722+08:00",
+  "summary": {
+    "artifacts": {
+      "artifact_unavailable_or_invalid": 6,
+      "dex_artifact_verified": 28
+    },
+    "runtimeSamples": 24,
+    "initialized": 23,
+    "searchMatched": 14,
+    "mediaBytesVerified": 1
+  }
+}

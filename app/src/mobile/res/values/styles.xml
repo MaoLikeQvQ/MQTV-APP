@@ -1,6 +1,25 @@
 <resources>
 
-    <style name="Theme.Base" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
+    <style name="Theme.Base" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/night_background</item>
+        <item name="android:colorBackground">@color/night_background</item>
+        <item name="colorSurface">@color/night_surface</item>
+        <item name="colorSurfaceVariant">@color/night_surface_high</item>
+        <item name="colorSurfaceContainer">@color/night_surface</item>
+        <item name="colorSurfaceContainerLow">@color/night_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/night_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/night_surface_high</item>
+        <item name="colorOutline">@color/night_muted</item>
+        <item name="colorOutlineVariant">@color/night_outline</item>
+        <item name="colorOnSurface">@color/night_text</item>
+        <item name="colorOnSurfaceVariant">@color/night_muted</item>
+        <item name="colorControlNormal">@color/night_muted</item>
+        <item name="colorPrimary">@color/night_accent</item>
+        <item name="colorPrimaryInverse">@color/night_accent_inverse</item>
+        <item name="colorOnPrimary">@color/night_on_accent</item>
+        <item name="colorSecondary">@color/night_accent</item>
+        <item name="colorSecondaryContainer">@color/night_selected</item>
+        <item name="colorOnSecondaryContainer">@color/night_accent</item>
         <item name="android:statusBarColor">@color/transparent</item>
         <item name="android:navigationBarColor">@color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
@@ -9,28 +28,83 @@
     <style name="Theme.Splash" parent="Theme.SplashScreen">
         <item name="postSplashScreenTheme">@style/Theme.App</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenBackground">@color/night_background</item>
     </style>
 
     <style name="Theme.App" parent="Theme.Base" />
 
     <style name="Theme.Crash" parent="Theme.Base">
         <item name="android:windowDisablePreview">true</item>
-        <item name="android:windowBackground">@color/grey_700</item>
+        <item name="android:windowBackground">@color/night_background</item>
+    </style>
+
+    <style name="Theme.PlaybackOverlay" parent="ThemeOverlay.Material3.Dark">
+        <item name="colorPrimary">?attr/colorPrimaryInverse</item>
+        <item name="colorOnPrimary">@color/night_on_accent</item>
+        <item name="colorControlNormal">@color/white</item>
+        <item name="colorSecondaryContainer">@color/playback_selected</item>
+        <item name="colorOnSecondaryContainer">?attr/colorPrimaryInverse</item>
     </style>
 
     <style name="Control">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:textColor">@color/yellow</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
         <item name="android:textSize">14sp</item>
         <item name="android:padding">8dp</item>
     </style>
 
     <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="titleTextColor">@color/white</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/night_text</item>
+        <item name="titleTextColor">@color/night_text</item>
     </style>
 
+    <style name="Vod.Grid">
+        <item name="cornerSize">12dp</item>
+        <item name="cornerSizeTopLeft">12dp</item>
+        <item name="cornerSizeTopRight">12dp</item>
+    </style>
+
+    <style name="Vod.Grid.Large">
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="Cinema.NavigationText" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Cinema.MyRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:textColor">@color/night_text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="drawableEndCompat">@drawable/ic_list_chevron</item>
+        <item name="drawableTint">@color/night_text</item>
+    </style>
+
+    <style name="Cinema.SearchFilter" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">@drawable/shape_cinema_tab</item>
+        <item name="android:textColor">@color/selector_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
 </resources>

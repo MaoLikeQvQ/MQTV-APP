@@ -46,7 +46,7 @@ public class ParseAdapter extends RecyclerView.Adapter<ParseAdapter.ViewHolder> 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Parse item = mItems.get(position);
-        holder.binding.text.setText(item.getName());
+        holder.binding.text.setText(holder.itemView.getContext().getString(com.fongmi.android.tv.R.string.phone_playback_group, position + 1));
         holder.binding.text.setSelected(item.isSelected());
         holder.binding.text.setOnClickListener(v -> listener.onItemClick(item));
     }

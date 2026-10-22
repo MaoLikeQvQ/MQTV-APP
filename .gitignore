@@ -8,3 +8,8 @@
 lib-*.aar
 /Release
 /docs
+/.player-build/
+
+.DS_Store
+__pycache__/
+*.pyc

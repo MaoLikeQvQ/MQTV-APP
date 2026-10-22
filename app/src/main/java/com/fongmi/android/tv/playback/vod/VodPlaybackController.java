@@ -28,6 +28,9 @@ public class VodPlaybackController {
     private final VodFallbackPolicy fallbackPolicy;
     private final VodPreloader preloader;
     private History lastHistory;
+    private Flag requestedFlag;
+    private String requestedEpisode;
+    private long requestedPosition;
 
     public VodPlaybackController(VodPlaybackHost host, VodDataSource dataSource, VodPlaybackState state) {
         this.host = host;
@@ -39,6 +42,7 @@ public class VodPlaybackController {
     }
 
     public void reset() {
+        requestedFlag = null;
         preloader.clear();
         state.reset();
     }
@@ -212,11 +216,25 @@ public class VodPlaybackController {
         switchSource(item, false);
     }
 
+    /** Select a source and its line before making the first player request. */
+    public void selectSource(Vod item, Flag flag) {
+        String episode = state.getHistory() == null ? "" : state.getHistory().getVodRemarks();
+        long position = host.getPlayerPosition();
+        switchSource(item, false, flag, episode, position);
+    }
+
     void fallbackSource(Vod item) {
         switchSource(item, true);
     }
 
     private void switchSource(Vod item, boolean autoFallback) {
+        switchSource(item, autoFallback, null, "", C.TIME_UNSET);
+    }
+
+    private void switchSource(Vod item, boolean autoFallback, Flag flag, String episode, long position) {
+        requestedFlag = flag;
+        requestedEpisode = episode;
+        requestedPosition = position;
         state.setAutoFallback(autoFallback);
         saveCurrentHistory();
         preloader.clear();
@@ -395,7 +413,13 @@ public class VodPlaybackController {
     }
 
     private void restoreDetail(VodPlayRequest activeRequest, History history) {
-        if (restorePlaybackSelection(activeRequest)) publishPlaybackMetadata(state.getEpisode());
+        if (requestedFlag != null) {
+            Flag target = requestedFlag;
+            requestedFlag = null;
+            history.setVodRemarks(requestedEpisode);
+            history.setPosition(requestedPosition);
+            selectFlag(target, true);
+        } else if (restorePlaybackSelection(activeRequest)) publishPlaybackMetadata(state.getEpisode());
         else selectFlag(history.getFlag(), true);
         if (history.isRevSort()) reverseEpisode(true);
         if (state.getPlayingRequest() != null && !host.hasPlaybackSession()) requestSelectedEpisode();

@@ -32,6 +32,10 @@ public final class PlayerEngineFactory {
         return engine != null && engine.getType() == resolve(spec) && !engine.needsRebuild();
     }
 
+    public static boolean canUseMpv(PlaySpec spec) {
+        return !requiresExo(spec) && MpvPlayerEngine.isAvailable();
+    }
+
     private static PlayerEngine.Type resolve(PlaySpec spec) {
         if (requiresExo(spec)) return EXO;
         if (!isMpvReady()) return EXO;

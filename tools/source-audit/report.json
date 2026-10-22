@@ -1,0 +1,5183 @@
+{
+  "checkedAt": "2026-10-21",
+  "entryCount": 31,
+  "expandedConfigCount": 54,
+  "verifiedProviderCount": 13,
+  "liveInputCount": 33,
+  "liveReadableCount": 22,
+  "liveMediaSampleCount": 4,
+  "sites": [
+    {
+      "key": "builtin_a5570e05f113",
+      "name": "暴风",
+      "type": 1,
+      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_79db5bcd651f",
+      "name": "电影天堂",
+      "type": 1,
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_d32ccfaa052b",
+      "name": "非凡",
+      "type": 1,
+      "api": "http://ffzy5.tv/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_14ed0de6a1dc",
+      "name": "量子",
+      "type": 1,
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_be6164721e72",
+      "name": "光速",
+      "type": 1,
+      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_455ece81de56",
+      "name": "百度",
+      "type": 1,
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_fcdbfc51189f",
+      "name": "虎牙",
+      "type": 1,
+      "api": "https://www.huyaapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_ec2426fe72c4",
+      "name": "魔都",
+      "type": 1,
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_b8f948c8b53d",
+      "name": "金鹰",
+      "type": 1,
+      "api": "https://jyzyapi.com/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_b5bc651ac983",
+      "name": "豪华",
+      "type": 1,
+      "api": "https://hhzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_0c8c9590f3d8",
+      "name": "红牛",
+      "type": 1,
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_89bc4cb34d02",
+      "name": "极速",
+      "type": 1,
+      "api": "https://jszyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    },
+    {
+      "key": "builtin_9730c15f3c19",
+      "name": "最大",
+      "type": 1,
+      "api": "https://zuida.xyz/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "style": {
+        "type": "rect",
+        "ratio": 0.7
+      }
+    }
+  ],
+  "lives": [
+    {
+      "name": "myIPTV IPv4",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv4.m3u",
+      "type": 0
+    },
+    {
+      "name": "斗鱼一起看",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "type": 0
+    },
+    {
+      "name": "YY轮播",
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "type": 0
+    },
+    {
+      "name": "哔哩哔哩直播",
+      "url": "https://sub.ottiptv.cc/bililive.m3u",
+      "type": 0
+    }
+  ],
+  "entries": [
+    {
+      "name": "饭太硬",
+      "url": "http://www.饭太硬.net/tv",
+      "normalized_url": "http://www.xn--sss604efuw.net/tv",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5011 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "肥猫",
+      "url": "http://肥猫.net",
+      "normalized_url": "http://xn--z7x900a.net",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Failed to connect to xn--z7x900a.net port 80 after 5009 ms: Timeout was reached",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "摸鱼儿",
+      "url": "http://我不是.摸鱼儿.top",
+      "normalized_url": "http://xn--ihqu10cn4c.xn--v4q818bf34b.top",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Failed to connect to xn--ihqu10cn4c.xn--v4q818bf34b.top port 80 after 5008 ms: Timeout was reached",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "王小二放牛娃",
+      "url": "http://tvbox.王二小放牛娃.top",
+      "normalized_url": "http://tvbox.xn--4kq62z5rby2qupq9ub.top",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5002 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "王小二新",
+      "url": "https://9280.kstore.vip/newwex.json",
+      "normalized_url": "https://9280.kstore.vip/newwex.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5004 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "哈基米",
+      "url": "https://17264.kstore.space/哈基米.png",
+      "normalized_url": "https://17264.kstore.space/%E5%93%88%E5%9F%BA%E7%B1%B3.png",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5001 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "动漫城",
+      "url": "https://www.yingm.cc/dm/dm.json",
+      "normalized_url": "https://www.yingm.cc/dm/dm.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "俊佬",
+      "url": "http://home.jundie.top:81/top98.json",
+      "normalized_url": "http://home.jundie.top:81/top98.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "道长",
+      "url": "https://cdn.gitmirror.com/bb/xduo/libs/master/index.json",
+      "normalized_url": "https://cdn.gitmirror.com/bb/xduo/libs/master/index.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5002 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "南风",
+      "url": "https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "normalized_url": "https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "http": 200,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "菜妮丝",
+      "url": "https://tv.菜妮丝.top",
+      "normalized_url": "https://tv.xn--yhqu5zs87a.top",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "HG",
+      "url": "https://api.hgyx.vip/hgyx.json",
+      "normalized_url": "https://api.hgyx.vip/hgyx.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5004 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "dxawi",
+      "url": "https://dxawi.github.io/0/0.json",
+      "normalized_url": "https://dxawi.github.io/0/0.json",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 48,
+      "type_counts": {
+        "3": 45,
+        "1": 3
+      },
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "小盒子",
+      "url": "http://xhztv.top/xhz",
+      "normalized_url": "http://xhztv.top/xhz",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "jsonc",
+      "error": "",
+      "site_count": 54,
+      "type_counts": {
+        "3": 54
+      },
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "小盒子4K",
+      "url": "http://xhztv.top/4k.json",
+      "normalized_url": "http://xhztv.top/4k.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "香雅情",
+      "url": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "normalized_url": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "jsonc",
+      "error": "",
+      "site_count": 48,
+      "type_counts": {
+        "3": 47,
+        "0": 1
+      },
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "宝盒VIP",
+      "url": "https://raw.githubusercontent.com/guot55/YGBH/main/vip2.json",
+      "normalized_url": "https://raw.githubusercontent.com/guot55/YGBH/main/vip2.json",
+      "http": 200,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "真心",
+      "url": "https://www.252035.xyz/z/FongMi.json",
+      "normalized_url": "https://www.252035.xyz/z/FongMi.json",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "jsonc",
+      "error": "",
+      "site_count": 43,
+      "type_counts": {
+        "3": 39,
+        "1": 4
+      },
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "高天流云",
+      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "normalized_url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "http": 200,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Operation timed out after 14004 milliseconds with 40167 out of 51621 bytes received",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "分享",
+      "url": "https://raw.githubusercontent.com/maoystv/6/main/000.json",
+      "normalized_url": "https://raw.githubusercontent.com/maoystv/6/main/000.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Operation timed out after 14006 milliseconds with 0 bytes received",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "短剧",
+      "url": "http://box.ufuzi.com/tv/qq/短剧频道/api.json",
+      "normalized_url": "http://box.ufuzi.com/tv/qq/%E7%9F%AD%E5%89%A7%E9%A2%91%E9%81%93/api.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Failed to connect to box.ufuzi.com port 80 after 5013 ms: Timeout was reached",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "东篱",
+      "url": "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json",
+      "normalized_url": "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 93,
+      "type_counts": {
+        "3": 89,
+        "1": 4
+      },
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "嗷呜",
+      "url": "https://9763.kstore.vip/aowu.json",
+      "normalized_url": "https://9763.kstore.vip/aowu.json",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 76,
+      "type_counts": {
+        "3": 76
+      },
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "L佬",
+      "url": "https://android.lushunming.qzz.io/json/index.json",
+      "normalized_url": "https://android.lushunming.qzz.io/json/index.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Failed to connect to android.lushunming.qzz.io port 443 after 5005 ms: Timeout was reached",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "苹果CMS",
+      "url": "https://pastebin.com/raw/gtbKvnE1",
+      "normalized_url": "https://pastebin.com/raw/gtbKvnE1",
+      "http": 200,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "游魂多仓",
+      "url": "https://www.iyouhun.com/tv/dc",
+      "normalized_url": "https://www.iyouhun.com/tv/dc",
+      "http": 200,
+      "kind": "multi_repository",
+      "format": "json",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "游魂多仓备",
+      "url": "https://www.iyouhun.com/tv/yh",
+      "normalized_url": "https://www.iyouhun.com/tv/yh",
+      "http": 200,
+      "kind": "multi_repository",
+      "format": "json",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "潇洒",
+      "url": "https://9877.kstore.space/AnotherDS/api.json",
+      "normalized_url": "https://9877.kstore.space/AnotherDS/api.json",
+      "http": 404,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "小盒子多仓",
+      "url": "http://xhztv.top/dc/",
+      "normalized_url": "http://xhztv.top/dc/",
+      "http": 200,
+      "kind": "multi_repository",
+      "format": "json",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "小盒子多仓备",
+      "url": "http://xhztv.top/DC.txt",
+      "normalized_url": "http://xhztv.top/DC.txt",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Failed to connect to xhztv.top port 80 after 5005 ms: Timeout was reached",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "拾光",
+      "url": "http://xmbjm.fh4u.org/dc.txt",
+      "normalized_url": "http://xmbjm.fh4u.org/dc.txt",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 0,
+      "parent_url": null
+    },
+    {
+      "name": "🚀游魂┃饭太硬",
+      "url": "https://www.iyouhun.com/tv/fty",
+      "normalized_url": "https://www.iyouhun.com/tv/fty",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 49,
+      "type_counts": {
+        "3": 49
+      },
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/dc"
+    },
+    {
+      "name": "🚀游魂┃肥猫",
+      "url": "https://www.iyouhun.com/tv/fm",
+      "normalized_url": "https://www.iyouhun.com/tv/fm",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 40,
+      "type_counts": {
+        "3": 40
+      },
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/dc"
+    },
+    {
+      "name": "🚀游魂┃PG",
+      "url": "https://www.iyouhun.com/tv/pg",
+      "normalized_url": "https://www.iyouhun.com/tv/pg",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 74,
+      "type_counts": {
+        "3": 68,
+        "1": 6
+      },
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/dc"
+    },
+    {
+      "name": "🚀游魂┃多多",
+      "url": "https://www.iyouhun.com/tv/duo",
+      "normalized_url": "https://www.iyouhun.com/tv/duo",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 89,
+      "type_counts": {
+        "3": 85,
+        "1": 4
+      },
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/dc"
+    },
+    {
+      "name": "🚀游魂┃东篱",
+      "url": "https://www.iyouhun.com/tv/dongli",
+      "normalized_url": "https://www.iyouhun.com/tv/dongli",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Failed to connect to www.iyouhun.com port 443 after 5006 ms: Timeout was reached",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/dc"
+    },
+    {
+      "name": "🚀游魂┃南风",
+      "url": "https://www.iyouhun.com/tv/nf",
+      "normalized_url": "https://www.iyouhun.com/tv/nf",
+      "http": 200,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/dc"
+    },
+    {
+      "name": "🚀游魂┃小米",
+      "url": "https://www.iyouhun.com/tv/xiaomi",
+      "normalized_url": "https://www.iyouhun.com/tv/xiaomi",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 44,
+      "type_counts": {
+        "3": 44
+      },
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/dc"
+    },
+    {
+      "name": "🚀游魂┃真心",
+      "url": "https://www.iyouhun.com/tv/zx",
+      "normalized_url": "https://www.iyouhun.com/tv/zx",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 43,
+      "type_counts": {
+        "3": 39,
+        "1": 4
+      },
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/dc"
+    },
+    {
+      "name": "🌹游魂主仓库🌹",
+      "url": "https://xn--s6wu47g.v.nxog.top/apia.php?id=1",
+      "normalized_url": "https://xn--s6wu47g.v.nxog.top/apia.php?id=1",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (60) SSL: no alternative certificate subject name matches target host name 'xn--s6wu47g.v.nxog.top'\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the web page mentioned above.",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/yh"
+    },
+    {
+      "name": "🌹游魂备1仓库🌹",
+      "url": "https://by1.430520.xyz/?b=游魂",
+      "normalized_url": "https://by1.430520.xyz/?b=%E6%B8%B8%E9%AD%82",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (6) Could not resolve host: by1.430520.xyz",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/yh"
+    },
+    {
+      "name": "🌹游魂备2仓库🌹",
+      "url": "https://by2.nxog.fun/?b=游魂",
+      "normalized_url": "https://by2.nxog.fun/?b=%E6%B8%B8%E9%AD%82",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Resolving timed out after 5004 milliseconds",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/yh"
+    },
+    {
+      "name": "🌹游魂备3仓库🌹",
+      "url": "https://xn--s6wu47g.u.xn--dkw.xn--6qq986b3xl/apia.php?id=1",
+      "normalized_url": "https://xn--s6wu47g.u.xn--dkw.xn--6qq986b3xl/apia.php?id=1",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (60) SSL: no alternative certificate subject name matches target host name 'xn--s6wu47g.u.xn--dkw.xn--6qq986b3xl'\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the web page mentioned above.",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/yh"
+    },
+    {
+      "name": "🌹游魂备4仓库🌹",
+      "url": "https://xn--s6wu47g.v.nxog.top/nxog/oua.php?b=游魂",
+      "normalized_url": "https://xn--s6wu47g.v.nxog.top/nxog/oua.php?b=%E6%B8%B8%E9%AD%82",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (60) SSL: no alternative certificate subject name matches target host name 'xn--s6wu47g.v.nxog.top'\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the web page mentioned above.",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/yh"
+    },
+    {
+      "name": "🌹游魂备5仓库🌹",
+      "url": "https://www.iyouhun.com/tv/dcby.json",
+      "normalized_url": "https://www.iyouhun.com/tv/dcby.json",
+      "http": 200,
+      "kind": "multi_repository",
+      "format": "json",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "https://www.iyouhun.com/tv/yh"
+    },
+    {
+      "name": "🐔肥猫",
+      "url": "http://我不是.肥猫.live/接口禁止贩卖",
+      "normalized_url": "http://xn--ihqu10cn4c.xn--z7x900a.live/%E6%8E%A5%E5%8F%A3%E7%A6%81%E6%AD%A2%E8%B4%A9%E5%8D%96",
+      "http": 404,
+      "kind": "unreadable",
+      "format": "html",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "http://xhztv.top/dc/"
+    },
+    {
+      "name": "🍯毒盒",
+      "url": "https://毒盒.com/tv",
+      "normalized_url": "https://xn--8owq8u.com/tv",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (6) Could not resolve host: xn--8owq8u.com",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "http://xhztv.top/dc/"
+    },
+    {
+      "name": "🍯PG线路",
+      "url": "https://git.acwing.com/iduoduo/orange/-/raw/main/jsm.json",
+      "normalized_url": "https://git.acwing.com/iduoduo/orange/-/raw/main/jsm.json",
+      "http": 200,
+      "kind": "unreadable",
+      "format": "html",
+      "error": "",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "http://xhztv.top/dc/"
+    },
+    {
+      "name": "🍯影视仓",
+      "url": "https://download.kstore.space/download/2883/nzk/nzk0722.json",
+      "normalized_url": "https://download.kstore.space/download/2883/nzk/nzk0722.json",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (28) Failed to connect to download.kstore.space port 443 after 5006 ms: Timeout was reached",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "http://xhztv.top/dc/"
+    },
+    {
+      "name": "🦆神仙线路",
+      "url": "http://dp.sxtv.top:88/img",
+      "normalized_url": "http://dp.sxtv.top:88/img",
+      "http": 0,
+      "kind": "unreadable",
+      "format": "opaque_or_text",
+      "error": "curl: (6) Could not resolve host: dp.sxtv.top",
+      "site_count": null,
+      "type_counts": null,
+      "depth": 1,
+      "parent_url": "http://xhztv.top/dc/"
+    },
+    {
+      "name": "🚀游魂┃潇洒线路",
+      "url": "https://www.iyouhun.com/tv/xs",
+      "normalized_url": "https://www.iyouhun.com/tv/xs",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 106,
+      "type_counts": {
+        "3": 106
+      },
+      "depth": 2,
+      "parent_url": "https://www.iyouhun.com/tv/dcby.json"
+    },
+    {
+      "name": "🚀游魂┃香雅情线路",
+      "url": "https://www.iyouhun.com/tv/xyq",
+      "normalized_url": "https://www.iyouhun.com/tv/xyq",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 48,
+      "type_counts": {
+        "3": 47,
+        "0": 1
+      },
+      "depth": 2,
+      "parent_url": "https://www.iyouhun.com/tv/dcby.json"
+    },
+    {
+      "name": "🚀游魂┃王二小线路",
+      "url": "https://www.iyouhun.com/tv/wex",
+      "normalized_url": "https://www.iyouhun.com/tv/wex",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 63,
+      "type_counts": {
+        "3": 63
+      },
+      "depth": 2,
+      "parent_url": "https://www.iyouhun.com/tv/dcby.json"
+    },
+    {
+      "name": "🚀游魂┃哈基米线路",
+      "url": "https://www.iyouhun.com/tv/hjm",
+      "normalized_url": "https://www.iyouhun.com/tv/hjm",
+      "http": 200,
+      "kind": "vod_config",
+      "format": "json",
+      "error": "",
+      "site_count": 174,
+      "type_counts": {
+        "3": 135,
+        "1": 21,
+        "4": 18
+      },
+      "depth": 2,
+      "parent_url": "https://www.iyouhun.com/tv/dcby.json"
+    }
+  ],
+  "cmsVerification": [
+    {
+      "source": {
+        "name": "暴风",
+        "url": "https://bfzyapi.com/api.php/provide/vod",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://dxawi.github.io/0/0.json",
+        "normalized_url": "https://bfzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "暴风",
+            "repository": "https://dxawi.github.io/0/0.json"
+          },
+          {
+            "name": "🦔暴風┃采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🍀｜天堂｜采集",
+        "url": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json",
+        "normalized_url": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+        "origins": [
+          {
+            "name": "🍀｜天堂｜采集",
+            "repository": "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "烂大街！",
+        "url": "https://api.apibdzy.com/api.php/provide/vod/",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://api.apibdzy.com/api.php/provide/vod/",
+        "origins": [
+          {
+            "name": "烂大街！",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          },
+          {
+            "name": "🌼百度┃采集🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "烂大街",
+        "url": "https://www.huyaapi.com/api.php/provide/vod/",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://www.huyaapi.com/api.php/provide/vod/",
+        "origins": [
+          {
+            "name": "烂大街",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🌼量子┃影视🌼",
+        "url": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
+        "origins": [
+          {
+            "name": "🌼量子┃影视🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🌼光速┃资源🌼",
+        "url": "https://api.guangsuapi.com/api.php/provide/vod/",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://api.guangsuapi.com/api.php/provide/vod/",
+        "origins": [
+          {
+            "name": "🌼光速┃资源🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🌼虎牙┃采集🌼",
+        "url": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+        "origins": [
+          {
+            "name": "🌼虎牙┃采集🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          },
+          {
+            "name": "🐯虎牙采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🌼魔都┃影视🌼",
+        "url": "https://www.mdzyapi.com/api.php/provide/vod",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://www.mdzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🌼魔都┃影视🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🌼电影┃天堂🌼",
+        "url": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🌼电影┃天堂🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🌼金鹰┃资源🌼",
+        "url": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+        "origins": [
+          {
+            "name": "🌼金鹰┃资源🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🎥┃豪华┃资源",
+        "url": "https://hhzyapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://hhzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🎥┃豪华┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 12,
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "hhyun$$$hhm3u8",
+      "detail_http": 200,
+      "episode_count": 2391,
+      "fingerprint": "cc9f0ad02e9b606ca27130a45b067defa6db39a14d8f1b900b2a730c53398dcb"
+    },
+    {
+      "source": {
+        "name": "🎥┃红牛┃资源",
+        "url": "https://www.hongniuzy2.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://www.hongniuzy2.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🎥┃红牛┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🎥┃光速┃资源",
+        "url": "https://api.guangsuapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://api.guangsuapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🎥┃光速┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 12,
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "gsyun$$$gsm3u8",
+      "detail_http": 200,
+      "episode_count": 2391,
+      "fingerprint": "364f86382ed0f6389857fa81681e5de3f8f0f0ab60927f4027bf531c2e9bfbe3"
+    },
+    {
+      "source": {
+        "name": "🎥┃量子┃资源",
+        "url": "https://cj.lziapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://cj.lziapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🎥┃量子┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🍀┃非凡┃资源",
+        "url": "http://ffzy5.tv/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://ffzy5.tv/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🍀┃非凡┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "🎏百度┃采集",
+        "url": "https://api.apibdzy.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://api.apibdzy.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🎏百度┃采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 3,
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "dbm3u8",
+      "detail_http": 200,
+      "episode_count": 218,
+      "fingerprint": "9a7bd050c4334d82dc8947a8323a97a5318f0f9a0dc639e5d853ca18caf34d47"
+    },
+    {
+      "source": {
+        "name": "光速｜采集",
+        "url": "http://api.guangsuapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://api.guangsuapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "光速｜采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 12,
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "gsyun$$$gsm3u8",
+      "detail_http": 200,
+      "episode_count": 2391,
+      "fingerprint": "364f86382ed0f6389857fa81681e5de3f8f0f0ab60927f4027bf531c2e9bfbe3"
+    },
+    {
+      "source": {
+        "name": "极速｜采集",
+        "url": "https://jszyapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://jszyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "极速｜采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 12,
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "jsyun$$$jsm3u8",
+      "detail_http": 200,
+      "episode_count": 2383,
+      "fingerprint": "bab51856560f50084056204491119632a24186bbba4e4bfb682d028beed85daa"
+    },
+    {
+      "source": {
+        "name": "非凡｜采集",
+        "url": "http://cj.ffzyapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://cj.ffzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "非凡｜采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 20,
+      "detail_ok": false,
+      "detail_name": null,
+      "play_from": null,
+      "detail_http": 0,
+      "episode_count": 0,
+      "fingerprint": "305a9233bef80292fc22e98621b3ee339a3eacbd8a8e39a996d2b9b437b5db68"
+    },
+    {
+      "source": {
+        "name": "最大｜采集",
+        "url": "https://zuida.xyz/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://zuida.xyz/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "最大｜采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "魔都｜采集",
+        "url": "https://caiji.moduapi.cc/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://caiji.moduapi.cc/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "魔都｜采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "影视 • 电影天堂",
+        "url": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 电影天堂",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "影视 • 非凡[直连]",
+        "url": "http://ffzy.tv/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://ffzy.tv/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 非凡[直连]",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "影视 • 建安",
+        "url": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 建安",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": false,
+      "count": 20
+    },
+    {
+      "source": {
+        "name": "🔰金鹰┃影视",
+        "url": "https://jyzyapi.com/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://jyzyapi.com/provide/vod",
+        "origins": [
+          {
+            "name": "🔰金鹰┃影视",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 12,
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "jinyingm3u8$$$jinyingyun",
+      "detail_http": 200,
+      "episode_count": 2391,
+      "fingerprint": "434a49c73ddfc08c6a62c17d5b42fbee9ca270a11d129be732d9fe079abfb753"
+    },
+    {
+      "source": {
+        "name": "🔃量子┃资源",
+        "url": "http://cj.lziapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://cj.lziapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🔃量子┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0
+    },
+    {
+      "source": {
+        "name": "暴风",
+        "url": "https://bfzyapi.com/api.php/provide/vod",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://dxawi.github.io/0/0.json",
+        "normalized_url": "https://bfzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "暴风",
+            "repository": "https://dxawi.github.io/0/0.json"
+          },
+          {
+            "name": "🦔暴風┃采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "bfzym3u8",
+      "episode_count": 1180
+    },
+    {
+      "source": {
+        "name": "🍀｜天堂｜采集",
+        "url": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json",
+        "normalized_url": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+        "origins": [
+          {
+            "name": "🍀｜天堂｜采集",
+            "repository": "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "dyttm3u8",
+      "episode_count": 1180
+    },
+    {
+      "source": {
+        "name": "烂大街！",
+        "url": "https://api.apibdzy.com/api.php/provide/vod/",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://api.apibdzy.com/api.php/provide/vod/",
+        "origins": [
+          {
+            "name": "烂大街！",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          },
+          {
+            "name": "🌼百度┃采集🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 3,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "dbm3u8",
+      "episode_count": 218
+    },
+    {
+      "source": {
+        "name": "烂大街",
+        "url": "https://www.huyaapi.com/api.php/provide/vod/",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://www.huyaapi.com/api.php/provide/vod/",
+        "origins": [
+          {
+            "name": "烂大街",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 10,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "hym3u8$$$hyyun",
+      "episode_count": 2391
+    },
+    {
+      "source": {
+        "name": "🌼量子┃影视🌼",
+        "url": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
+        "origins": [
+          {
+            "name": "🌼量子┃影视🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "lzm3u8",
+      "episode_count": 1180
+    },
+    {
+      "source": {
+        "name": "🌼光速┃资源🌼",
+        "url": "https://api.guangsuapi.com/api.php/provide/vod/",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://api.guangsuapi.com/api.php/provide/vod/",
+        "origins": [
+          {
+            "name": "🌼光速┃资源🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 12,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "gsyun$$$gsm3u8",
+      "episode_count": 2391
+    },
+    {
+      "source": {
+        "name": "🌼虎牙┃采集🌼",
+        "url": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+        "origins": [
+          {
+            "name": "🌼虎牙┃采集🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          },
+          {
+            "name": "🐯虎牙采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 10,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "hym3u8",
+      "episode_count": 1194
+    },
+    {
+      "source": {
+        "name": "🌼魔都┃影视🌼",
+        "url": "https://www.mdzyapi.com/api.php/provide/vod",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://www.mdzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🌼魔都┃影视🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": true,
+      "count": 7,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Failed to connect to www.mdzyapi.com port 443 after 5005 ms: Timeout was reached",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "modum3u8",
+      "episode_count": 1180
+    },
+    {
+      "source": {
+        "name": "🌼电影┃天堂🌼",
+        "url": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🌼电影┃天堂🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "dytt$$$dyttm3u8",
+      "episode_count": 2363
+    },
+    {
+      "source": {
+        "name": "🌼金鹰┃资源🌼",
+        "url": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+        "type": "1",
+        "ext": null,
+        "jar": null,
+        "searchable": 1,
+        "repository": "https://www.iyouhun.com/tv/hjm",
+        "normalized_url": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+        "origins": [
+          {
+            "name": "🌼金鹰┃资源🌼",
+            "repository": "https://www.iyouhun.com/tv/hjm"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": true,
+      "count": 12,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5000 milliseconds",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "jinyingm3u8",
+      "episode_count": 1194
+    },
+    {
+      "source": {
+        "name": "🎥┃红牛┃资源",
+        "url": "https://www.hongniuzy2.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://www.hongniuzy2.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🎥┃红牛┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 12,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "hnyun$$$hnm3u8",
+      "episode_count": 2391
+    },
+    {
+      "source": {
+        "name": "🎥┃量子┃资源",
+        "url": "https://cj.lziapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://cj.lziapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🎥┃量子┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "lzm3u8",
+      "episode_count": 1180
+    },
+    {
+      "source": {
+        "name": "🍀┃非凡┃资源",
+        "url": "http://ffzy5.tv/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://ffzy5.tv/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🍀┃非凡┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "feifan$$$ffm3u8",
+      "episode_count": 2363
+    },
+    {
+      "source": {
+        "name": "非凡｜采集",
+        "url": "http://cj.ffzyapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://cj.ffzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "非凡｜采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "feifan$$$ffm3u8",
+      "episode_count": 2363
+    },
+    {
+      "source": {
+        "name": "最大｜采集",
+        "url": "https://zuida.xyz/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://zuida.xyz/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "最大｜采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 19,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "zuidam3u8",
+      "episode_count": 1180
+    },
+    {
+      "source": {
+        "name": "魔都｜采集",
+        "url": "https://caiji.moduapi.cc/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "https://caiji.moduapi.cc/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "魔都｜采集",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": true,
+      "count": 7,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "modum3u8",
+      "episode_count": 1180
+    },
+    {
+      "source": {
+        "name": "影视 • 电影天堂",
+        "url": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 电影天堂",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "dytt$$$dyttm3u8",
+      "episode_count": 2363
+    },
+    {
+      "source": {
+        "name": "影视 • 非凡[直连]",
+        "url": "http://ffzy.tv/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://ffzy.tv/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 非凡[直连]",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "feifan$$$ffm3u8",
+      "episode_count": 2363
+    },
+    {
+      "source": {
+        "name": "影视 • 建安",
+        "url": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 建安",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": false,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": ""
+    },
+    {
+      "source": {
+        "name": "🔃量子┃资源",
+        "url": "http://cj.lziapi.com/api.php/provide/vod",
+        "type": "cms",
+        "searchable": 1,
+        "repository": "LibreTV/src/lib/source-presets.json",
+        "normalized_url": "http://cj.lziapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🔃量子┃资源",
+            "repository": "LibreTV/src/lib/source-presets.json"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": true,
+      "count": 20,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "",
+      "detail_ok": true,
+      "detail_name": "海贼王",
+      "play_from": "lzm3u8",
+      "episode_count": 1180
+    },
+    {
+      "source": {
+        "name": "360资源",
+        "url": "https://360zy.com/api.php/provide/vod",
+        "normalized_url": "https://360zy.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "360资源",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5004 milliseconds"
+    },
+    {
+      "source": {
+        "name": "爱奇艺采集",
+        "url": "https://www.iqiyizyapi.com/api.php/provide/vod",
+        "normalized_url": "https://www.iqiyizyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "爱奇艺采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds"
+    },
+    {
+      "source": {
+        "name": "🔥┃小胡┃4K",
+        "url": "http://xh1.xn--yetu07f.icu/api.php/provide/vod",
+        "normalized_url": "http://xh1.xn--yetu07f.icu/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🔥┃小胡┃4K",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (6) Could not resolve host: xh1.xn--yetu07f.icu"
+    },
+    {
+      "source": {
+        "name": "🧡┃初恋┃官源",
+        "url": "https://video.adminqt.cn/api.php/provide/vod",
+        "normalized_url": "https://video.adminqt.cn/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🧡┃初恋┃官源",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5000 milliseconds"
+    },
+    {
+      "source": {
+        "name": "🐻┃熊掌┃高清",
+        "url": "https://xzcjz.com/api.php/provide/vod",
+        "normalized_url": "https://xzcjz.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🐻┃熊掌┃高清",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (6) Could not resolve host: xzcjz.com"
+    },
+    {
+      "source": {
+        "name": "🐓┃爱坤┃资源",
+        "url": "https://ikunzyapi.com/api.php/provide/vod",
+        "normalized_url": "https://ikunzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🐓┃爱坤┃资源",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds"
+    },
+    {
+      "source": {
+        "name": "🎥┃索尼┃资源",
+        "url": "https://suoniapi.com/api.php/provide/vod",
+        "normalized_url": "https://suoniapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🎥┃索尼┃资源",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 403,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": ""
+    },
+    {
+      "source": {
+        "name": "🍀┃如意┃资源",
+        "url": "https://cj.rycjapi.com/api.php/provide/vod",
+        "normalized_url": "https://cj.rycjapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🍀┃如意┃资源",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5004 milliseconds"
+    },
+    {
+      "source": {
+        "name": "👒┃小胡┃资源┃",
+        "url": "http://c.xn--yetu07f.icu/api.php/provide/vod",
+        "normalized_url": "http://c.xn--yetu07f.icu/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "👒┃小胡┃资源┃",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5006 milliseconds"
+    },
+    {
+      "source": {
+        "name": "🥗┃非凡┃资源",
+        "url": "http://ffzy1.tv/api.php/provide/vod",
+        "normalized_url": "http://ffzy1.tv/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🥗┃非凡┃资源",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Failed to connect to ffzy1.tv port 80 after 5005 ms: Timeout was reached"
+    },
+    {
+      "source": {
+        "name": "🥑┃量子┃资源",
+        "url": "https://lzizy1.com/api.php/provide/vod",
+        "normalized_url": "https://lzizy1.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🥑┃量子┃资源",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 403,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": ""
+    },
+    {
+      "source": {
+        "name": "🐯┃奇虎┃采集",
+        "url": "https://caiji.qhzyapi.com/api.php/provide/vod",
+        "normalized_url": "https://caiji.qhzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🐯┃奇虎┃采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (6) Could not resolve host: caiji.qhzyapi.com"
+    },
+    {
+      "source": {
+        "name": "🌪️暴风影音",
+        "url": "https://app.bfzyapi.com/api.php/provide/vod",
+        "normalized_url": "https://app.bfzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🌪️暴风影音",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5001 milliseconds"
+    },
+    {
+      "source": {
+        "name": "七七｜采集",
+        "url": "http://6.qqqtv.top/api.php/provide/vod",
+        "normalized_url": "http://6.qqqtv.top/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "七七｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5001 milliseconds"
+    },
+    {
+      "source": {
+        "name": "快车｜采集",
+        "url": "https://caiji.kuaichezy.org/api.php/provide/vod",
+        "normalized_url": "https://caiji.kuaichezy.org/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "快车｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5001 milliseconds"
+    },
+    {
+      "source": {
+        "name": "卧龙｜采集",
+        "url": "https://collect.wolongzy.cc/api.php/provide/vod",
+        "normalized_url": "https://collect.wolongzy.cc/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "卧龙｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds"
+    },
+    {
+      "source": {
+        "name": "华为吧｜采集",
+        "url": "https://huawei8.live/api.php/provide/vod",
+        "normalized_url": "https://huawei8.live/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "华为吧｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5006 milliseconds"
+    },
+    {
+      "source": {
+        "name": "短剧｜采集",
+        "url": "https://api.wwzy.tv/api.php/provide/vod",
+        "normalized_url": "https://api.wwzy.tv/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "短剧｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5001 milliseconds"
+    },
+    {
+      "source": {
+        "name": "如意｜采集",
+        "url": "https://cj.rycjapi.com/api.php/provide/vod/at/json",
+        "normalized_url": "https://cj.rycjapi.com/api.php/provide/vod/at/json",
+        "origins": [
+          {
+            "name": "如意｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5001 milliseconds"
+    },
+    {
+      "source": {
+        "name": "九零｜采集",
+        "url": "https://oknnews.com/api.php/provide/vod",
+        "normalized_url": "https://oknnews.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "九零｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds"
+    },
+    {
+      "source": {
+        "name": "魔抓｜采集",
+        "url": "https://mozhuazy.com/api.php/provide/vod",
+        "normalized_url": "https://mozhuazy.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "魔抓｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (7) Failed to connect to mozhuazy.com port 443 after 2320 ms: Couldn't connect to server"
+    },
+    {
+      "source": {
+        "name": "黑木耳｜采集",
+        "url": "https://json.heimuer.xyz/api.php/provide/vod",
+        "normalized_url": "https://json.heimuer.xyz/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "黑木耳｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5004 milliseconds"
+    },
+    {
+      "source": {
+        "name": "四圈｜采集",
+        "url": "https://pg.fenwe078.cf/api.php/provide/vod",
+        "normalized_url": "https://pg.fenwe078.cf/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "四圈｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5001 milliseconds"
+    },
+    {
+      "source": {
+        "name": "资源｜采集",
+        "url": "https://okzyw9.com/api.php/provide/vod",
+        "normalized_url": "https://okzyw9.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "资源｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds"
+    },
+    {
+      "source": {
+        "name": "丫丫｜采集",
+        "url": "https://yayazy2.com/api.php/provide/vod",
+        "normalized_url": "https://yayazy2.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "丫丫｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 200,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": ""
+    },
+    {
+      "source": {
+        "name": "天涯｜采集",
+        "url": "https://tyyszyapi.com/api.php/provide/vod",
+        "normalized_url": "https://tyyszyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "天涯｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5003 milliseconds"
+    },
+    {
+      "source": {
+        "name": "闪电｜采集",
+        "url": "https://sdzyapi.com/api.php/provide/vod",
+        "normalized_url": "https://sdzyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "闪电｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds"
+    },
+    {
+      "source": {
+        "name": "无尽｜采集",
+        "url": "https://api.wujinapi.net/api.php/provide/vod",
+        "normalized_url": "https://api.wujinapi.net/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "无尽｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Failed to connect to api.wujinapi.net port 443 after 5003 ms: Timeout was reached"
+    },
+    {
+      "source": {
+        "name": "天翼｜采集",
+        "url": "https://www.911ysw.top/tianyi.php/provide/vod",
+        "normalized_url": "https://www.911ysw.top/tianyi.php/provide/vod",
+        "origins": [
+          {
+            "name": "天翼｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5001 milliseconds"
+    },
+    {
+      "source": {
+        "name": "️无限｜采集",
+        "url": "https://api.wuxianzy.net/api.php/provide/vod",
+        "normalized_url": "https://api.wuxianzy.net/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "️无限｜采集",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (6) Could not resolve host: api.wuxianzy.net"
+    },
+    {
+      "source": {
+        "name": "影视 • 天涯",
+        "url": "http://tyyszy.com/api.php/provide/vod",
+        "normalized_url": "http://tyyszy.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 天涯",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5006 milliseconds"
+    },
+    {
+      "source": {
+        "name": "影视 • 金蝉",
+        "url": "https://zy.jinchancaiji.com/api.php/provide/vod",
+        "normalized_url": "https://zy.jinchancaiji.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 金蝉",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5004 milliseconds"
+    },
+    {
+      "source": {
+        "name": "影视 • 小绵阳",
+        "url": "https://vs.okcdn100.top/api.php/provide/vod",
+        "normalized_url": "https://vs.okcdn100.top/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "影视 • 小绵阳",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5005 milliseconds"
+    },
+    {
+      "source": {
+        "name": "🥣爱坤┃影视",
+        "url": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json",
+        "normalized_url": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json",
+        "origins": [
+          {
+            "name": "🥣爱坤┃影视",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (35) Recv failure: Connection reset by peer"
+    },
+    {
+      "source": {
+        "name": "🎊索尼┃资源",
+        "url": "https://suoniapi.com/api.php/provide/vod/from/snm3u8",
+        "normalized_url": "https://suoniapi.com/api.php/provide/vod/from/snm3u8",
+        "origins": [
+          {
+            "name": "🎊索尼┃资源",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Resolving timed out after 5002 milliseconds"
+    },
+    {
+      "source": {
+        "name": "🚄快车┃影视",
+        "url": "https://caiji.kczyapi.com/api.php/provide/vod",
+        "normalized_url": "https://caiji.kczyapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🚄快车┃影视",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (92) HTTP/2 stream 1 was not closed cleanly: PROTOCOL_ERROR (err 1)"
+    },
+    {
+      "source": {
+        "name": "🔮星空┃影视",
+        "url": "https://api.tiankongapi.com/api.php/provide/vod",
+        "normalized_url": "https://api.tiankongapi.com/api.php/provide/vod",
+        "origins": [
+          {
+            "name": "🔮星空┃影视",
+            "repository": "LibreTV runtime public resource URL"
+          }
+        ]
+      },
+      "search_http": 0,
+      "search_ok": false,
+      "count": 0,
+      "search_params": "ac=detail&wd=海贼王",
+      "error": "curl: (28) Failed to connect to api.tiankongapi.com port 443 after 5003 ms: Timeout was reached"
+    }
+  ],
+  "liveVerification": [
+    {
+      "index": 0,
+      "name": "游魂直播源",
+      "url": "https://www.iyouhun.com/tv/zb",
+      "region_hint": "推荐",
+      "http": 0,
+      "effective_url": "https://www.iyouhun.com/tv/zb",
+      "content_type": "",
+      "seconds": 5.007037,
+      "curl_exit": 28,
+      "error": "curl: (28) Resolving timed out after 5006 milliseconds",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-00.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 1,
+      "name": "直播电视IPV4",
+      "url": "https://live.zbds.top/tv/iptv4.txt",
+      "region_hint": "IPv4",
+      "http": 0,
+      "effective_url": "https://live.zbds.top/tv/iptv4.txt",
+      "content_type": "",
+      "seconds": 5.003308,
+      "curl_exit": 28,
+      "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-01.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 2,
+      "name": "咪咕IPTV",
+      "url": "https://develop202.github.io/migu_video/interface.txt",
+      "region_hint": "推荐",
+      "http": 0,
+      "effective_url": "https://develop202.github.io/migu_video/interface.txt",
+      "content_type": "",
+      "seconds": 5.005016,
+      "curl_exit": 28,
+      "error": "curl: (28) Resolving timed out after 5004 milliseconds",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-02.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 3,
+      "name": "IPTV 默认源",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
+      "region_hint": "推荐",
+      "http": 0,
+      "effective_url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
+      "content_type": "",
+      "seconds": 5.007024,
+      "curl_exit": 28,
+      "error": "curl: (28) Resolving timed out after 5006 milliseconds",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-03.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 4,
+      "name": "IPTV IPv4",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "region_hint": "IPv4",
+      "http": 0,
+      "effective_url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "content_type": "",
+      "seconds": 5.007204,
+      "curl_exit": 28,
+      "error": "curl: (28) Resolving timed out after 5007 milliseconds",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-04.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 5,
+      "name": "IPTV IPv6",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
+      "region_hint": "IPv6",
+      "http": 0,
+      "effective_url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
+      "content_type": "",
+      "seconds": 5.002667,
+      "curl_exit": 28,
+      "error": "curl: (28) Resolving timed out after 5002 milliseconds",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-05.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 6,
+      "name": "myIPTV IPv4",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv4.m3u",
+      "region_hint": "IPv4",
+      "http": 206,
+      "effective_url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv4.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 3.91037,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 268591,
+      "body_file": "/tmp/tv-source-audit-live/source-06.body",
+      "format": "M3U",
+      "channel_count": 1225,
+      "unique_url_count": 1201,
+      "ip_kind_counts": {
+        "IPv4": 305,
+        "IPv6": 38,
+        "domain": 882
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "北京卫视4K",
+          "url": "http://8.138.7.223/tv/btime.php?id=bjws4k",
+          "group": "4K频道",
+          "http": 403,
+          "effective_url": "https://hsplay-360.v.btime.com/live_btime/btv_sn_20170706_s104/index.m3u8?time=1792553976&sign=ab1d0fd6bb8170a24c0707f44ee6617d",
+          "content_type": "text/html",
+          "seconds": 3.447546,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 150,
+          "body_file": "/tmp/tv-source-audit-live/sample-06-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "NewTV 魅力潇湘",
+          "url": "http://[2409:8087:5e00:24::2d]:6610/000000001000/1/1000000001000006197/index.m3u8?channel-id=ystenlive&Contentid=1000000001000006197&livemode=1&stbId=YanG-1989",
+          "group": "NewTV频道",
+          "http": 0,
+          "effective_url": "http://[2409:8087:5e00:24::2d]:6610/000000001000/1/1000000001000006197/index.m3u8?channel-id=ystenlive&Contentid=1000000001000006197&livemode=1&stbId=YanG-1989",
+          "content_type": "",
+          "seconds": 5.004355,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to 2409:8087:5e00:24::2d port 6610 after 5004 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-06-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv6"
+        }
+      ],
+      "cautions": [
+        "包含 IPv6；当前主机对 IPv6 样本不可达不能等同源失效",
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "北京卫视4K",
+          "url": "http://8.138.7.223/tv/btime.php?id=bjws4k",
+          "group": "4K频道",
+          "http": 403,
+          "effective_url": "https://hsplay-360.v.btime.com/live_btime/btv_sn_20170706_s104/index.m3u8?time=1792564958&sign=2f43093218f935767576dc525bd0e214",
+          "content_type": "text/html",
+          "seconds": 0.487158,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 150,
+          "body_file": "/tmp/tv-source-audit-live/real-6-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "东方卫视4K",
+          "url": "http://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
+          "group": "4K频道",
+          "http": 206,
+          "effective_url": "http://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
+          "content_type": "application/x-mpegurl",
+          "seconds": 4.693861,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 853,
+          "body_file": "/tmp/tv-source-audit-live/real-6-1.body",
+          "hls_variant_count": 0,
+          "hls_segment_count": 6,
+          "check": "HLS_manifest_readable",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": true
+    },
+    {
+      "index": 7,
+      "name": "myIPTV IPv6",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv6.m3u",
+      "region_hint": "IPv6",
+      "http": 206,
+      "effective_url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv6.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 3.643992,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 200521,
+      "body_file": "/tmp/tv-source-audit-live/source-07.body",
+      "format": "M3U",
+      "channel_count": 862,
+      "unique_url_count": 850,
+      "ip_kind_counts": {
+        "IPv4": 292,
+        "IPv6": 120,
+        "domain": 450
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "CCTV-1 综合",
+          "url": "http://218.13.14.6:60050/tsfile/live/1001_1.m3u8",
+          "group": "央视频道",
+          "http": 0,
+          "effective_url": "http://218.13.14.6:60050/tsfile/live/1001_1.m3u8",
+          "content_type": "",
+          "seconds": 0.036593,
+          "curl_exit": 7,
+          "error": "curl: (7) Failed to connect to 218.13.14.6 port 60050 after 37 ms: Couldn't connect to server",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-07-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "灌篮高手",
+          "url": "http://1.94.31.214:35455/yy/1382735626",
+          "group": "动画频道",
+          "http": 0,
+          "effective_url": "http://1.94.31.214:35455/yy/1382735626",
+          "content_type": "",
+          "seconds": 5.006444,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to 1.94.31.214 port 35455 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-07-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        }
+      ],
+      "cautions": [
+        "包含 IPv6；当前主机对 IPv6 样本不可达不能等同源失效",
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "CCTV-1 综合",
+          "url": "http://218.13.14.6:60050/tsfile/live/1001_1.m3u8",
+          "group": "央视频道",
+          "http": 0,
+          "effective_url": "http://218.13.14.6:60050/tsfile/live/1001_1.m3u8",
+          "content_type": "",
+          "seconds": 4.035331,
+          "curl_exit": 7,
+          "error": "curl: (7) Failed to connect to 218.13.14.6 port 60050 after 4035 ms: Couldn't connect to server",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-7-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "CCTV-2 财经",
+          "url": "http://218.13.14.6:60050/tsfile/live/1002_1.m3u8",
+          "group": "央视频道",
+          "http": 0,
+          "effective_url": "http://218.13.14.6:60050/tsfile/live/1002_1.m3u8",
+          "content_type": "",
+          "seconds": 5.006459,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to 218.13.14.6 port 60050 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-7-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 8,
+      "name": "M3U 格式直播源",
+      "url": "https://live.zbds.top/tv/iptv4.m3u",
+      "region_hint": "IPv4",
+      "http": 200,
+      "effective_url": "https://live.zbds.top/tv/iptv4.m3u",
+      "content_type": "audio/x-mpegurl",
+      "seconds": 5.043169,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 113458,
+      "body_file": "/tmp/tv-source-audit-live/source-08.body",
+      "format": "M3U",
+      "channel_count": 506,
+      "unique_url_count": 503,
+      "ip_kind_counts": {
+        "IPv4": 37,
+        "IPv6": 0,
+        "domain": 469
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "CCTV3",
+          "url": "http://222.169.85.8:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0",
+          "group": "央视频道",
+          "http": 0,
+          "effective_url": "http://222.169.85.8:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0",
+          "content_type": "",
+          "seconds": 9.005629,
+          "curl_exit": 28,
+          "error": "curl: (28) Operation timed out after 9005 milliseconds with 0 bytes received",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-08-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "汾西综合",
+          "url": "https://qmmqvzoz.live.sxmty.com/live/hls/f24f8a390c084386a564074c9260100c/be3fdf07606145739ab2c4b80fe0136a.m3u8?zshanxd",
+          "group": "地方频道",
+          "http": 206,
+          "effective_url": "https://qmmqvzoz.live.sxmty.com/live/hls/f24f8a390c084386a564074c9260100c/be3fdf07606145739ab2c4b80fe0136a.m3u8?zshanxd",
+          "content_type": "application/vnd.apple.mpegurl",
+          "seconds": 4.349233,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 184,
+          "body_file": "/tmp/tv-source-audit-live/sample-08-1.body",
+          "hls_variant_count": 1,
+          "hls_segment_count": 0,
+          "check": "HLS_manifest_readable",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [],
+      "real_samples": [
+        {
+          "name": "CCTV3",
+          "url": "http://222.169.85.8:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0",
+          "group": "央视频道",
+          "http": 0,
+          "effective_url": "http://222.169.85.8:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0",
+          "content_type": "",
+          "seconds": 9.00482,
+          "curl_exit": 28,
+          "error": "curl: (28) Operation timed out after 9004 milliseconds with 0 bytes received",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-8-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "CCTV5",
+          "url": "http://gmxw.7766.org:808/hls/93/index.m3u8",
+          "group": "央视频道",
+          "http": 0,
+          "effective_url": "http://gmxw.7766.org:808/hls/93/index.m3u8",
+          "content_type": "",
+          "seconds": 5.003358,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-8-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 9,
+      "name": "BurningC4",
+      "url": "https://raw.githubusercontent.com/BurningC4/Chinese-IPTV/master/TV-IPV4.m3u",
+      "region_hint": "IPv4",
+      "http": 206,
+      "effective_url": "https://raw.githubusercontent.com/BurningC4/Chinese-IPTV/master/TV-IPV4.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 3.485685,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 8021,
+      "body_file": "/tmp/tv-source-audit-live/source-09.body",
+      "format": "M3U",
+      "channel_count": 58,
+      "unique_url_count": 58,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 58
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "CCTV-1 综合",
+          "url": "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226559/index.m3u8",
+          "group": "",
+          "http": 0,
+          "effective_url": "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226559/index.m3u8",
+          "content_type": "",
+          "seconds": 5.012964,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to ottrrs.hl.chinamobile.com port 80 after 5012 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-09-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "甘肃卫视",
+          "url": "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225633/index.m3u8",
+          "group": "",
+          "http": 0,
+          "effective_url": "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225633/index.m3u8",
+          "content_type": "",
+          "seconds": 5.005529,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to ottrrs.hl.chinamobile.com port 80 after 5005 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-09-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "CCTV-1 综合",
+          "url": "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226559/index.m3u8",
+          "group": "",
+          "http": 0,
+          "effective_url": "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226559/index.m3u8",
+          "content_type": "",
+          "seconds": 5.005966,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to ottrrs.hl.chinamobile.com port 80 after 5005 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-9-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "CCTV-2 财经",
+          "url": "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225588/index.m3u8",
+          "group": "",
+          "http": 0,
+          "effective_url": "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225588/index.m3u8",
+          "content_type": "",
+          "seconds": 5.004943,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to ottrrs.hl.chinamobile.com port 80 after 5004 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-9-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 10,
+      "name": "茶客源",
+      "url": "https://raw.githubusercontent.com/vamoschuck/TV/main/M3U",
+      "region_hint": "IPv4",
+      "http": 206,
+      "effective_url": "https://raw.githubusercontent.com/vamoschuck/TV/main/M3U",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 3.774065,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 147124,
+      "body_file": "/tmp/tv-source-audit-live/source-10.body",
+      "format": "M3U",
+      "channel_count": 789,
+      "unique_url_count": 785,
+      "ip_kind_counts": {
+        "IPv4": 234,
+        "IPv6": 0,
+        "domain": 555
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "CCTV1",
+          "url": "http://hsv4dcdn.qnqcdn.net/gdcucc-livod.qn-cdn.gitv.tv/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8?p=GITV&area=GD_CUCC&$4M",
+          "group": "GITV",
+          "http": 0,
+          "effective_url": "http://hsv4dcdn.qnqcdn.net/gdcucc-livod.qn-cdn.gitv.tv/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8?p=GITV&area=GD_CUCC&",
+          "content_type": "",
+          "seconds": 5.006589,
+          "curl_exit": 28,
+          "error": "curl: (28) Connection timeout after 5006 ms",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-10-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "江苏卫视",
+          "url": "http://39.134.24.166/dbiptv.sn.chinamobile.com/PLTV/88888890/224/3221226200/index.m3u8?",
+          "group": "陕南",
+          "http": 0,
+          "effective_url": "http://39.134.24.166/dbiptv.sn.chinamobile.com/PLTV/88888890/224/3221226200/index.m3u8",
+          "content_type": "",
+          "seconds": 5.003197,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to 39.134.24.166 port 80 after 5003 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-10-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "CCTV1",
+          "url": "http://hsv4dcdn.qnqcdn.net/gdcucc-livod.qn-cdn.gitv.tv/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8?p=GITV&area=GD_CUCC&$4M",
+          "group": "GITV",
+          "http": 403,
+          "effective_url": "http://hsv4dcdn.qnqcdn.net/gdcucc-livod.qn-cdn.gitv.tv/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8?p=GITV&area=GD_CUCC&",
+          "content_type": "application/vnd.apple.mpegurl",
+          "seconds": 2.318074,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 42,
+          "body_file": "/tmp/tv-source-audit-live/real-10-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "CCTV2",
+          "url": "http://hsv4dcdn.qnqcdn.net/gdcucc-livod.qn-cdn.gitv.tv/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8?p=GITV&area=GD_CUCC&$4M",
+          "group": "GITV",
+          "http": 0,
+          "effective_url": "http://hsv4dcdn.qnqcdn.net/gdcucc-livod.qn-cdn.gitv.tv/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8?p=GITV&area=GD_CUCC&",
+          "content_type": "",
+          "seconds": 5.005546,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-10-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 11,
+      "name": "自动扫描直播源 IPTV6",
+      "url": "https://live.zbds.top/tv/iptv6.txt",
+      "region_hint": "IPv6",
+      "http": 200,
+      "effective_url": "https://live.zbds.top/tv/iptv6.txt",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 4.989909,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 268,
+      "body_file": "/tmp/tv-source-audit-live/source-11.body",
+      "format": "TVBox TXT",
+      "channel_count": 2,
+      "unique_url_count": 1,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 2
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "2026-10-21 06:26:45",
+          "url": "https://vd2.bdstatic.com/mda-sctj0f6r4u1bpebc/1080p/cae_h264/1774706523506678171/mda-sctj0f6r4u1bpebc.mp4",
+          "group": "更新时间",
+          "http": 0,
+          "effective_url": "https://vd2.bdstatic.com/mda-sctj0f6r4u1bpebc/1080p/cae_h264/1774706523506678171/mda-sctj0f6r4u1bpebc.mp4",
+          "content_type": "",
+          "seconds": 5.004373,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5004 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-11-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "www.izbds.com",
+          "url": "https://vd2.bdstatic.com/mda-sctj0f6r4u1bpebc/1080p/cae_h264/1774706523506678171/mda-sctj0f6r4u1bpebc.mp4",
+          "group": "更新时间",
+          "http": 206,
+          "effective_url": "https://vd2.bdstatic.com/mda-sctj0f6r4u1bpebc/1080p/cae_h264/1774706523506678171/mda-sctj0f6r4u1bpebc.mp4",
+          "content_type": "video/mp4",
+          "seconds": 4.868747,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 65536,
+          "body_file": "/tmp/tv-source-audit-live/sample-11-1.body",
+          "check": "video_header_readable",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 12,
+      "name": "M3U 格式直播源 IPv6",
+      "url": "https://live.zbds.top/tv/iptv6.m3u",
+      "region_hint": "IPv6",
+      "http": 200,
+      "effective_url": "https://live.zbds.top/tv/iptv6.m3u",
+      "content_type": "audio/x-mpegurl",
+      "seconds": 3.551499,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 282,
+      "body_file": "/tmp/tv-source-audit-live/source-12.body",
+      "format": "M3U",
+      "channel_count": 1,
+      "unique_url_count": 1,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 1
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "2026-10-21 06:26:45",
+          "url": "https://vd2.bdstatic.com/mda-sctj0f6r4u1bpebc/1080p/cae_h264/1774706523506678171/mda-sctj0f6r4u1bpebc.mp4",
+          "group": "更新时间",
+          "http": 206,
+          "effective_url": "https://vd2.bdstatic.com/mda-sctj0f6r4u1bpebc/1080p/cae_h264/1774706523506678171/mda-sctj0f6r4u1bpebc.mp4",
+          "content_type": "video/mp4",
+          "seconds": 2.604757,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 65536,
+          "body_file": "/tmp/tv-source-audit-live/sample-12-0.body",
+          "check": "video_header_readable",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 13,
+      "name": "范明明直播源",
+      "url": "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u",
+      "region_hint": "IPv6",
+      "http": 206,
+      "effective_url": "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 0.302618,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 25215,
+      "body_file": "/tmp/tv-source-audit-live/source-13.body",
+      "format": "M3U",
+      "channel_count": 82,
+      "unique_url_count": 82,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 55,
+        "domain": 27
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "CCTV-1综合",
+          "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226895/1.m3u8?",
+          "group": "央视频道",
+          "http": 400,
+          "effective_url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226895/1.m3u8",
+          "content_type": "text/html",
+          "seconds": 0.075038,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 138,
+          "body_file": "/tmp/tv-source-audit-live/sample-13-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv6"
+        },
+        {
+          "name": "安徽卫视",
+          "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226943/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E0QmKQ_slRCwvVVUUfxPVbw%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+          "group": "卫视频道",
+          "http": 403,
+          "effective_url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226943/1.m3u8?GuardEncType=2&IASHttpSessionId=OTT209620261021033945110840&accountinfo=%7E%7EV2.0%7E0QmKQ_slRCwvVVUUfxPVbw%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+          "content_type": "text/html",
+          "seconds": 0.13527,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 134,
+          "body_file": "/tmp/tv-source-audit-live/sample-13-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv6"
+        }
+      ],
+      "cautions": [
+        "包含 IPv6；当前主机对 IPv6 样本不可达不能等同源失效",
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "CCTV-1综合",
+          "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226895/1.m3u8?",
+          "group": "央视频道",
+          "http": 400,
+          "effective_url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226895/1.m3u8",
+          "content_type": "text/html",
+          "seconds": 0.075575,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 138,
+          "body_file": "/tmp/tv-source-audit-live/real-13-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv6"
+        },
+        {
+          "name": "CCTV-2财经",
+          "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226893/1.m3u8?",
+          "group": "央视频道",
+          "http": 400,
+          "effective_url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226893/1.m3u8",
+          "content_type": "text/html",
+          "seconds": 0.080135,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 138,
+          "body_file": "/tmp/tv-source-audit-live/real-13-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv6"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 14,
+      "name": "范明明直播源国内镜像",
+      "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
+      "region_hint": "IPv6",
+      "http": 0,
+      "effective_url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
+      "content_type": "",
+      "seconds": 5.003162,
+      "curl_exit": 28,
+      "error": "curl: (28) Failed to connect to live.fanmingming.cn port 443 after 5002 ms: Timeout was reached",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-14.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 15,
+      "name": "YueChan 直播源",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u",
+      "region_hint": "IPv6",
+      "http": 206,
+      "effective_url": "https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 0.331661,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 33963,
+      "body_file": "/tmp/tv-source-audit-live/source-15.body",
+      "format": "M3U",
+      "channel_count": 96,
+      "unique_url_count": 96,
+      "ip_kind_counts": {
+        "IPv4": 96,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "CCTV-1 综合",
+          "url": "rtp://239.3.1.129:8008",
+          "group": "央视",
+          "check": "unsupported_transport",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "重庆卫视",
+          "url": "rtp://239.3.1.122:8160",
+          "group": "卫视",
+          "check": "unsupported_transport",
+          "ip_kind": "IPv4"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 16,
+      "name": "Kimentanm",
+      "url": "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "region_hint": "混合",
+      "http": 0,
+      "effective_url": "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "content_type": "",
+      "seconds": 18.007128,
+      "curl_exit": 28,
+      "error": "curl: (28) Operation timed out after 18007 milliseconds with 0 bytes received",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-16.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 17,
+      "name": "BigBigGrandG",
+      "url": "https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u",
+      "region_hint": "混合",
+      "http": 0,
+      "effective_url": "https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u",
+      "content_type": "",
+      "seconds": 5.001977,
+      "curl_exit": 28,
+      "error": "curl: (28) SSL connection timeout",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-17.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 18,
+      "name": "YanG集合源",
+      "url": "https://raw.githubusercontent.com/YanG-1989/m3u/main/Gather.m3u",
+      "region_hint": "混合",
+      "http": 206,
+      "effective_url": "https://raw.githubusercontent.com/YanG-1989/m3u/main/Gather.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 0.584916,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 26227,
+      "body_file": "/tmp/tv-source-audit-live/source-18.body",
+      "format": "M3U",
+      "channel_count": 123,
+      "unique_url_count": 123,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 123
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "睛彩广场舞「移动」",
+          "url": "http://gslbserv.itv.cmvideo.cn/index.m3u8?channel-id=FifastbLive&Contentid=3000000020000011523&livemode=1&stbId=YanG-1989",
+          "group": "•咪咕「移动」",
+          "http": 403,
+          "effective_url": "http://cache.ott.fifalive.itv.cmvideo.cn:80/000000001000/3000000020000011523/index.m3u8?channel-id=FifastbLive&Contentid=3000000020000011523&livemode=1&stbId=YanG-1989&version=1.0&owaccmark=3000000020000011523&owchid=FifastbLive&owsid=9326951792553991169&AuthInfo=jM0ehSY705yxnVT%2FF%2FSpK0lSwcEs%2FovOsaXat0yptt%2BTTxmHFTWS%2FvqR%2BD8H9EviXJMz9eRWbXhKY3lEeU100JentJLS7LIGTaGguCq51fQ%3D",
+          "content_type": "text/plain; charset=UTF-8",
+          "seconds": 4.465592,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 17,
+          "body_file": "/tmp/tv-source-audit-live/sample-18-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "「虎牙」和平精英",
+          "url": "https://cdn.ttvb.eu.org/huya/660006",
+          "group": "•游戏「赛事」",
+          "http": 404,
+          "effective_url": "http://txdirect.hls.huya.com/src/78941969-2757820485-11844748791313858560-3120471256-10057-A-0-1.m3u8?wsSecret=a974277fd1c07eb0fb8447d5bf19cf68&wsTime=6ad8886e&ctype=tars_wap&seqid=1794114172381&uid=1560173900&fs=bgct&ver=1&t=102",
+          "content_type": "text/html; charset=UTF-8",
+          "seconds": 6.954003,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-18-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "睛彩广场舞「移动」",
+          "url": "http://gslbserv.itv.cmvideo.cn/index.m3u8?channel-id=FifastbLive&Contentid=3000000020000011523&livemode=1&stbId=YanG-1989",
+          "group": "•咪咕「移动」",
+          "http": 0,
+          "effective_url": "http://gslbserv.itv.cmvideo.cn/index.m3u8?channel-id=FifastbLive&Contentid=3000000020000011523&livemode=1&stbId=YanG-1989",
+          "content_type": "",
+          "seconds": 5.006337,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5006 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-18-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "睛彩青少「移动」",
+          "url": "http://gslbserv.itv.cmvideo.cn/index.m3u8?channel-id=FifastbLive&Contentid=3000000020000011525&livemode=1&stbId=YanG-1989",
+          "group": "•咪咕「移动」",
+          "http": 0,
+          "effective_url": "http://gslbserv.itv.cmvideo.cn/index.m3u8?channel-id=FifastbLive&Contentid=3000000020000011525&livemode=1&stbId=YanG-1989",
+          "content_type": "",
+          "seconds": 5.006024,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-18-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 19,
+      "name": "JackTV",
+      "url": "https://php.946985.filegear-sg.me/jackTV.m3u",
+      "region_hint": "海外",
+      "http": 0,
+      "effective_url": "https://php.946985.filegear-sg.me/jackTV.m3u",
+      "content_type": "",
+      "seconds": 4.705482,
+      "curl_exit": 35,
+      "error": "curl: (35) Recv failure: Connection reset by peer",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-19.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 20,
+      "name": "iptv-org 世界",
+      "url": "https://iptv-org.github.io/iptv/index.m3u",
+      "region_hint": "海外",
+      "http": 206,
+      "effective_url": "https://iptv-org.github.io/iptv/index.m3u",
+      "content_type": "audio/x-mpegurl",
+      "seconds": 1.072273,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 2576994,
+      "body_file": "/tmp/tv-source-audit-live/source-20.body",
+      "format": "M3U",
+      "channel_count": 11349,
+      "unique_url_count": 11349,
+      "ip_kind_counts": {
+        "IPv4": 1570,
+        "IPv6": 0,
+        "domain": 9779
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "00s Replay",
+          "url": "https://jmp2.uk/plu-62ba60f059624e000781c436.m3u8",
+          "group": "Movies",
+          "http": 302,
+          "effective_url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/62ba60f059624e000781c436/master.m3u8?advertisingId=&appName=web&appVersion=8.0.0-111b2b9dc00bd0bea9030b30662159ed9e7c8bc6&app_name=web&clientDeviceType=0&clientID=6ff04a04-bf0e-4947-aafe-7a1568057583&clientModelNumber=1.0.0&country=US&deviceDNT=false&deviceId=6ff04a04-bf0e-4947-aafe-7a1568057583&deviceLat=34.0100&deviceLon=-118.2600&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=122.0.0&marketingRegion=US&serverSideAds=false&sessionID=89c42812-ccbb-11f1-b2f5-46f9b64da121&sid=89c42812-ccbb-11f1-b2f5-46f9b64da121&userId=&jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6ImQ0MzUxMmMwLTkyODEtNDgyNi05MTJhLWY1YTk5YjZjMjQ3ZSIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiI4OWM0MjgxMi1jY2JiLTExZjEtYjJmNS00NmY5YjY0ZGExMjEiLCJjbGllbnRJUCI6IjE4NS4yMzYuMjAwLjE3MiIsImNpdHkiOiJMb3MgQW5nZWxlcyIsInBvc3RhbENvZGUiOiI5MDAxMSIsImNvdW50cnkiOiJVUyIsImRtYSI6ODAzLCJhY3RpdmVSZWdpb24iOiJVUyIsImRldmljZUxhdCI6MzQuMDA5OTk4MzIxNTMzMiwiZGV2aWNlTG9uIjotMTE4LjI2MDAwMjEzNjIzMDQ3LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVuIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMjIuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjAuMC0xMTFiMmI5ZGMwMGJkMGJlYTkwMzBiMzA2NjIxNTllZDllN2M4YmM2IiwiY2xpZW50SUQiOiI2ZmYwNGEwNC1iZjBlLTQ5NDctYWFmZS03YTE1NjgwNTc1ODMiLCJjbUF1ZGllbmNlSUQiOiIiLCJpc0NsaWVudEROVCI6ZmFsc2UsInVzZXJJRCI6IiIsImxvZ0xldmVsIjoiREVGQVVMVCIsInRpbWVab25lIjoiQW1lcmljYS9Mb3NfQW5nZWxlcyIsInNlcnZlclNpZGVBZHMiOmZhbHNlLCJlMmVCZWFjb25zIjpmYWxzZSwiZmVhdHVyZXMiOnsiYWRMb2FkIjp7ImNvaG9ydCI6IiJ9LCJtdWx0aUF1ZGlvIjp7ImVuYWJsZWQiOnRydWV9LCJtdWx0aVBvZEFkcyI6eyJjb2hvcnQiOiIiLCJlbmFibGVkIjp0cnVlfSwic2VhcmNoQVBJIjp7InF1ZXJ5VmVyc2lvbiI6Imh5YnJpZCJ9LCJzdGl0Y2hlckFkU2Vzc2lvbkV2ZW50Ijp7ImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckRhc2hOZyI6eyJqaXRQYWNrIjoicmVwYWNrSml0LGRlY3J5cHQifSwic3RpdGNoZXJIbHNOZyI6eyJkZW11eGVkQXVkaW8iOiJqaXQifX0sImZtc1BhcmFtcyI6eyJmd1ZjSUQyIjoiNmZmMDRhMDQtYmYwZS00OTQ3LWFhZmUtN2ExNTY4MDU3NTgzIiwiZndWY0lEMkNvcHBhIjoiNmZmMDRhMDQtYmYwZS00OTQ3LWFhZmUtN2ExNTY4MDU3NTgzIiwiY3VzdG9tUGFyYW1zIjp7ImZtc19saXZlcmFtcF9pZGwiOiIiLCJmbXNfZW1haWxoYXNoIjoiIiwiZm1zX3N1YnNjcmliZXJpZCI6IiIsImZtc19pZmEiOiIiLCJmbXNfaWRmdiI6IiIsImZtc191c2VyaWQiOiI2ZmYwNGEwNC1iZjBlLTQ5NDctYWFmZS03YTE1NjgwNTc1ODMiLCJmbXNfdmNpZDJ0eXBlIjoidXNlcmlkIiwiZm1zX3JhbXBfaWQiOiIiLCJmbXNfaGhfcmFtcF9pZCI6IiIsImZtc19iaWRpZHR5cGUiOiIiLCJfZndfM1BfVUlEIjoiIiwiZm1zX3J1bGVpZCI6IjEwMDAwLDEwMDA5In19LCJzZXNzaW9uU3RhcnRUaW1lIjoxNzkyNTI0MTI2NzQ4LCJpc3MiOiJib290LnBsdXRvLnR2Iiwic3ViIjoicHJpOnYxOnBsdXRvOmRldmljZXM6VVM6Tm1abU1EUmhNRFF0WW1Zd1pTMDBPVFEzTFdGaFptVXROMkV4TlRZNE1EVTNOVGd6IiwiYXVkIjoiKi5wbHV0by50diIsImV4cCI6MTc5MjYxMDUyNiwiaWF0IjoxNzkyNTI0MTI2LCJqdGkiOiI5ODM5MjJiZi0wMGU3LTQyN2ItOTcwOC02Y2JlN2IyMmNhNmMifQ.7IceiixRMCe0kzg3MJpTEzEVUtlof-O9TEWPsyNF7Y0&masterJWTPassthrough=true&includeExtendedEvents=true",
+          "content_type": "text/html",
+          "seconds": 5.906842,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5004 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-20-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "Motowizja (1080p)",
+          "url": "http://57.128.231.171:8080/230/index.m3u8",
+          "group": "Auto",
+          "http": 0,
+          "effective_url": "http://57.128.231.171:8080/230/index.m3u8",
+          "content_type": "",
+          "seconds": 5.006549,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to 57.128.231.171 port 8080 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-20-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "00s Replay",
+          "url": "https://jmp2.uk/plu-62ba60f059624e000781c436.m3u8",
+          "group": "Movies",
+          "http": 0,
+          "effective_url": "https://jmp2.uk/plu-62ba60f059624e000781c436.m3u8",
+          "content_type": "",
+          "seconds": 5.006784,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5006 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-20-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "1+1 International",
+          "url": "http://158.101.222.193:88/georgia_play.php?id=1plus1international",
+          "group": "General",
+          "http": 0,
+          "effective_url": "http://158.101.222.193:88/georgia_play.php?id=1plus1international",
+          "content_type": "",
+          "seconds": 5.00699,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to 158.101.222.193 port 88 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-20-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 21,
+      "name": "epg.pw 中国大陆",
+      "url": "https://epg.pw/test_channels.m3u",
+      "region_hint": "中国大陆",
+      "http": 206,
+      "effective_url": "https://epg.pw/test_channels.m3u",
+      "content_type": "application/octet-stream",
+      "seconds": 3.141077,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 713813,
+      "body_file": "/tmp/tv-source-audit-live/source-21.body",
+      "format": "M3U",
+      "channel_count": 2253,
+      "unique_url_count": 2253,
+      "ip_kind_counts": {
+        "IPv4": 1,
+        "IPv6": 0,
+        "domain": 2252
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "[BD]ช่อง gangbang creampie",
+          "url": "https://stream1.freetv.fun/a4c9683ad16e7e3bff0f5dd5d5d040a0fbce922c477c064aa43c82271c197bde.m3u8",
+          "group": "綜合",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/a4c9683ad16e7e3bff0f5dd5d5d040a0fbce922c477c064aa43c82271c197bde.m3u8",
+          "content_type": "",
+          "seconds": 5.163068,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5163 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-21-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[HD]trace urban",
+          "url": "https://stream1.freetv.fun/055713429692cd86e498eb44fb50a67023ac8d6ff06591d6aa7898706d3ecd57.m3u8",
+          "group": "綜藝",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/055713429692cd86e498eb44fb50a67023ac8d6ff06591d6aa7898706d3ecd57.m3u8",
+          "content_type": "",
+          "seconds": 5.006443,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-21-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "[BD]ช่อง gangbang creampie",
+          "url": "https://stream1.freetv.fun/a4c9683ad16e7e3bff0f5dd5d5d040a0fbce922c477c064aa43c82271c197bde.m3u8",
+          "group": "綜合",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/a4c9683ad16e7e3bff0f5dd5d5d040a0fbce922c477c064aa43c82271c197bde.m3u8",
+          "content_type": "",
+          "seconds": 5.001209,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5001 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-21-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[HD]gangbang",
+          "url": "https://stream1.freetv.fun/3a793485b9c5c441cfd8e9dd80f475e8578652e6c2f1ae711fd0c1dd10e19c1c.m3u8",
+          "group": "綜合",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/3a793485b9c5c441cfd8e9dd80f475e8578652e6c2f1ae711fd0c1dd10e19c1c.m3u8",
+          "content_type": "",
+          "seconds": 5.005206,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-21-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 22,
+      "name": "epg.pw 中国香港",
+      "url": "https://epg.pw/test_channels_hong_kong.m3u",
+      "region_hint": "中国香港",
+      "http": 206,
+      "effective_url": "https://epg.pw/test_channels_hong_kong.m3u",
+      "content_type": "application/octet-stream",
+      "seconds": 1.384509,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 17469,
+      "body_file": "/tmp/tv-source-audit-live/source-22.body",
+      "format": "M3U",
+      "channel_count": 55,
+      "unique_url_count": 55,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 55
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "[BD]axn cee",
+          "url": "https://stream1.freetv.fun/ecb74d001737c7b03d21aae153b310c7adaf3a6ba98db633380308e73257c22f.m3u8",
+          "group": "電影",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/ecb74d001737c7b03d21aae153b310c7adaf3a6ba98db633380308e73257c22f.m3u8",
+          "content_type": "",
+          "seconds": 5.006825,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-22-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[VGA]etv plus",
+          "url": "https://stream1.freetv.fun/8173d90ec9bd3b1d59a1a4a7a0d378d2322697a3d8412caffb4c6da6913e555b.m3u8",
+          "group": "綜藝",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/8173d90ec9bd3b1d59a1a4a7a0d378d2322697a3d8412caffb4c6da6913e555b.m3u8",
+          "content_type": "",
+          "seconds": 5.006492,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-22-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "[BD]axn cee",
+          "url": "https://stream1.freetv.fun/ecb74d001737c7b03d21aae153b310c7adaf3a6ba98db633380308e73257c22f.m3u8",
+          "group": "電影",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/ecb74d001737c7b03d21aae153b310c7adaf3a6ba98db633380308e73257c22f.m3u8",
+          "content_type": "",
+          "seconds": 5.002039,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5001 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-22-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[VGA]cctv-8电视剧[geo-blocked]",
+          "url": "https://stream1.freetv.fun/a59ac83779cb5370427192e331ba9f3d9f8dae2194dbe08c2cc23df97e30ae2e.ctv",
+          "group": "兒童",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/a59ac83779cb5370427192e331ba9f3d9f8dae2194dbe08c2cc23df97e30ae2e.ctv",
+          "content_type": "",
+          "seconds": 5.0056,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-22-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 23,
+      "name": "epg.pw 中国澳门",
+      "url": "https://epg.pw/test_channels_macau.m3u",
+      "region_hint": "中国澳门",
+      "http": 206,
+      "effective_url": "https://epg.pw/test_channels_macau.m3u",
+      "content_type": "application/octet-stream",
+      "seconds": 0.851588,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 6134,
+      "body_file": "/tmp/tv-source-audit-live/source-23.body",
+      "format": "M3U",
+      "channel_count": 19,
+      "unique_url_count": 19,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 19
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "[BD]ช่อง 澳视澳门",
+          "url": "https://stream1.freetv.fun/14ab57c2f60a541dd8f75219ee88553faf0194f96019a9dd38b46f41e3ada1fc.m3u8",
+          "group": "綜合",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/14ab57c2f60a541dd8f75219ee88553faf0194f96019a9dd38b46f41e3ada1fc.m3u8",
+          "content_type": "",
+          "seconds": 5.004065,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5003 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-23-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[BD]澳视资讯",
+          "url": "https://stream1.freetv.fun/d07d27544ddf57dc7242cf52cc41a240ad936b101821b7f52fdbbe209517b1ea.m3u8",
+          "group": "新聞",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/d07d27544ddf57dc7242cf52cc41a240ad936b101821b7f52fdbbe209517b1ea.m3u8",
+          "content_type": "",
+          "seconds": 5.005163,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5005 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-23-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "[BD]ช่อง 澳视澳门",
+          "url": "https://stream1.freetv.fun/14ab57c2f60a541dd8f75219ee88553faf0194f96019a9dd38b46f41e3ada1fc.m3u8",
+          "group": "綜合",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/14ab57c2f60a541dd8f75219ee88553faf0194f96019a9dd38b46f41e3ada1fc.m3u8",
+          "content_type": "",
+          "seconds": 5.00294,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5002 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-23-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[BD]澳视澳门",
+          "url": "https://stream1.freetv.fun/763163422eb12cc3476ec51f71afced753e0d2956126f1961dd7f77d1f08558e.m3u8",
+          "group": "綜合",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/763163422eb12cc3476ec51f71afced753e0d2956126f1961dd7f77d1f08558e.m3u8",
+          "content_type": "",
+          "seconds": 5.006351,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5006 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-23-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 24,
+      "name": "epg.pw 中国台湾",
+      "url": "https://epg.pw/test_channels_taiwan.m3u",
+      "region_hint": "中国台湾",
+      "http": 206,
+      "effective_url": "https://epg.pw/test_channels_taiwan.m3u",
+      "content_type": "application/octet-stream",
+      "seconds": 0.786176,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 25873,
+      "body_file": "/tmp/tv-source-audit-live/source-24.body",
+      "format": "M3U",
+      "channel_count": 83,
+      "unique_url_count": 83,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 83
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "[BD]sony bbc earth",
+          "url": "https://stream1.freetv.fun/21ec7f18c3d2a6320ffec5e58af144665df179c4a0531bc3d2170c5b4417da52.m3u8",
+          "group": "知識",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/21ec7f18c3d2a6320ffec5e58af144665df179c4a0531bc3d2170c5b4417da52.m3u8",
+          "content_type": "",
+          "seconds": 5.006418,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-24-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[BD]三立新闻[geo-blocked]",
+          "url": "https://stream1.freetv.fun/103cd30c02d26d164666911be0e4abda2a1cd5d8ef4c1592d45b2427e75961dc.m3u8",
+          "group": "新聞",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/103cd30c02d26d164666911be0e4abda2a1cd5d8ef4c1592d45b2427e75961dc.m3u8",
+          "content_type": "",
+          "seconds": 5.00747,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5007 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-24-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "[BD]sony bbc earth",
+          "url": "https://stream1.freetv.fun/21ec7f18c3d2a6320ffec5e58af144665df179c4a0531bc3d2170c5b4417da52.m3u8",
+          "group": "知識",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/21ec7f18c3d2a6320ffec5e58af144665df179c4a0531bc3d2170c5b4417da52.m3u8",
+          "content_type": "",
+          "seconds": 5.002322,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5002 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-24-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[BD]bbc earth",
+          "url": "https://stream1.freetv.fun/8ceea8c7e1961842e551fc90916350de2838ee500e19edf3fdbf2f2c0c3561bf.m3u8",
+          "group": "知識",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/8ceea8c7e1961842e551fc90916350de2838ee500e19edf3fdbf2f2c0c3561bf.m3u8",
+          "content_type": "",
+          "seconds": 5.003777,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-24-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 25,
+      "name": "iptv-org 中国台湾",
+      "url": "https://iptv-org.github.io/iptv/countries/tw.m3u",
+      "region_hint": "中国台湾",
+      "http": 206,
+      "effective_url": "https://iptv-org.github.io/iptv/countries/tw.m3u",
+      "content_type": "audio/x-mpegurl",
+      "seconds": 0.300157,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 5696,
+      "body_file": "/tmp/tv-source-audit-live/source-25.body",
+      "format": "M3U",
+      "channel_count": 31,
+      "unique_url_count": 31,
+      "ip_kind_counts": {
+        "IPv4": 10,
+        "IPv6": 0,
+        "domain": 21
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "AXN Asia Taiwan (1080p)",
+          "url": "http://125.227.210.55:4050/VideoInput/play.ts",
+          "group": "Movies;Series",
+          "http": 0,
+          "effective_url": "http://125.227.210.55:4050/VideoInput/play.ts",
+          "content_type": "",
+          "seconds": 5.006144,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to 125.227.210.55 port 4050 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-25-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "Good 2 (720p)",
+          "url": "https://live.streamingfast.net/osmflivech2.m3u8",
+          "group": "Religious",
+          "http": 0,
+          "effective_url": "https://live.streamingfast.net/osmflivech2.m3u8",
+          "content_type": "",
+          "seconds": 5.004251,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-25-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "AXN Asia Taiwan (1080p)",
+          "url": "http://125.227.210.55:4050/VideoInput/play.ts",
+          "group": "Movies;Series",
+          "http": 0,
+          "effective_url": "http://125.227.210.55:4050/VideoInput/play.ts",
+          "content_type": "",
+          "seconds": 5.006303,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to 125.227.210.55 port 4050 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-25-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "IPv4"
+        },
+        {
+          "name": "Beautiful Life TV",
+          "url": "https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/playlist.m3u8",
+          "group": "Religious",
+          "http": 0,
+          "effective_url": "https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/playlist.m3u8",
+          "content_type": "",
+          "seconds": 5.007743,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5007 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-25-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 26,
+      "name": "epg.pw 新加坡",
+      "url": "https://epg.pw/test_channels_singapore.m3u",
+      "region_hint": "新加坡",
+      "http": 206,
+      "effective_url": "https://epg.pw/test_channels_singapore.m3u",
+      "content_type": "application/octet-stream",
+      "seconds": 0.973238,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 2456,
+      "body_file": "/tmp/tv-source-audit-live/source-26.body",
+      "format": "M3U",
+      "channel_count": 8,
+      "unique_url_count": 8,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 8
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "[HD]axn",
+          "url": "https://stream1.freetv.fun/91bfae1f7f592c54f6fc40273e9b149f7a5371a8377317be37ee63ab2d11355e.m3u8",
+          "group": "Movies",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/91bfae1f7f592c54f6fc40273e9b149f7a5371a8377317be37ee63ab2d11355e.m3u8",
+          "content_type": "",
+          "seconds": 5.006606,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5006 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-26-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[SD]channel 5",
+          "url": "https://stream1.freetv.fun/de561477a428dd9adfe2ab1536f46121f21b80af7ec7efa22f794abf40b541a9.m3u8",
+          "group": "Sports",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/de561477a428dd9adfe2ab1536f46121f21b80af7ec7efa22f794abf40b541a9.m3u8",
+          "content_type": "",
+          "seconds": 5.003946,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5003 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-26-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "[HD]axn",
+          "url": "https://stream1.freetv.fun/91bfae1f7f592c54f6fc40273e9b149f7a5371a8377317be37ee63ab2d11355e.m3u8",
+          "group": "Movies",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/91bfae1f7f592c54f6fc40273e9b149f7a5371a8377317be37ee63ab2d11355e.m3u8",
+          "content_type": "",
+          "seconds": 5.001136,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5000 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-26-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[HD]axn",
+          "url": "https://stream1.freetv.fun/48d4365f96f8e6239f000b3876dd9f67836479f75e17158a2bddaaacbc4c80d0.ctv",
+          "group": "Movies",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/48d4365f96f8e6239f000b3876dd9f67836479f75e17158a2bddaaacbc4c80d0.ctv",
+          "content_type": "",
+          "seconds": 5.001096,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5000 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-26-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 27,
+      "name": "epg.pw 马来西亚",
+      "url": "https://epg.pw/test_channels_malaysia.m3u",
+      "region_hint": "马来西亚",
+      "http": 206,
+      "effective_url": "https://epg.pw/test_channels_malaysia.m3u",
+      "content_type": "application/octet-stream",
+      "seconds": 0.714329,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 7734,
+      "body_file": "/tmp/tv-source-audit-live/source-27.body",
+      "format": "M3U",
+      "channel_count": 24,
+      "unique_url_count": 24,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 24
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "[BD]astro aod",
+          "url": "https://stream1.freetv.fun/d3caf993c1f3d40b248435a333d61b86a2175ce21d48c60915c684cc2d64436e.ctv",
+          "group": "Movies",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/d3caf993c1f3d40b248435a333d61b86a2175ce21d48c60915c684cc2d64436e.ctv",
+          "content_type": "",
+          "seconds": 5.00862,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5008 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-27-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[BD]rtm parlimen dewan rakyat[geo-blocked]",
+          "url": "https://stream1.freetv.fun/8b80f9f3d929a1d3992b7fe9003fb36b7e382250fb87d6d01f43d019c602bbc8.m3u8",
+          "group": "Generic",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/8b80f9f3d929a1d3992b7fe9003fb36b7e382250fb87d6d01f43d019c602bbc8.m3u8",
+          "content_type": "",
+          "seconds": 5.005905,
+          "curl_exit": 28,
+          "error": "curl: (28) Failed to connect to stream1.freetv.fun port 443 after 5005 ms: Timeout was reached",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-27-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "[BD]astro aod",
+          "url": "https://stream1.freetv.fun/d3caf993c1f3d40b248435a333d61b86a2175ce21d48c60915c684cc2d64436e.ctv",
+          "group": "Movies",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/d3caf993c1f3d40b248435a333d61b86a2175ce21d48c60915c684cc2d64436e.ctv",
+          "content_type": "",
+          "seconds": 5.003935,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5003 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-27-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "[BD]pro arena",
+          "url": "https://stream1.freetv.fun/ac8aade4854c42c1f767c5eb6217b1eed20666a63f3f67a422d8e7270729572d.ctv",
+          "group": "Sports",
+          "http": 0,
+          "effective_url": "https://stream1.freetv.fun/ac8aade4854c42c1f767c5eb6217b1eed20666a63f3f67a422d8e7270729572d.ctv",
+          "content_type": "",
+          "seconds": 5.001921,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5001 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-27-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 28,
+      "name": "Free-TV 世界",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+      "region_hint": "海外",
+      "http": 206,
+      "effective_url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 0.747942,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 537738,
+      "body_file": "/tmp/tv-source-audit-live/source-28.body",
+      "format": "M3U",
+      "channel_count": 2018,
+      "unique_url_count": 1998,
+      "ip_kind_counts": {
+        "IPv4": 107,
+        "IPv6": 0,
+        "domain": 1911
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "Kanali 7 Ⓢ",
+          "url": "https://fe.tring.al/delta/105/out/u/1200_1.m3u8",
+          "group": "Albania",
+          "http": 404,
+          "effective_url": "https://fe.tring.al/delta/105/out/u/1200_1.m3u8",
+          "content_type": "text/html",
+          "seconds": 2.978773,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 146,
+          "body_file": "/tmp/tv-source-audit-live/sample-28-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "Tele Stabia / Gigli TV",
+          "url": "https://stream3.aswifi.it/giglitv/live/index.m3u8",
+          "group": "Italy",
+          "http": 0,
+          "effective_url": "https://stream3.aswifi.it/giglitv/live/index.m3u8",
+          "content_type": "",
+          "seconds": 5.007113,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5007 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-28-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [
+        "抽样未取得有效媒体清单或视频头"
+      ],
+      "real_samples": [
+        {
+          "name": "Kanali 7 Ⓢ",
+          "url": "https://fe.tring.al/delta/105/out/u/1200_1.m3u8",
+          "group": "Albania",
+          "http": 0,
+          "effective_url": "https://fe.tring.al/delta/105/out/u/1200_1.m3u8",
+          "content_type": "",
+          "seconds": 5.011391,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5011 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-28-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "A2 CNN Albania",
+          "url": "https://tv.a2news.com/live/smil:a2cnnweb.stream.smil/playlist.m3u8",
+          "group": "Albania",
+          "http": 0,
+          "effective_url": "https://tv.a2news.com/live/smil:a2cnnweb.stream.smil/playlist.m3u8",
+          "content_type": "",
+          "seconds": 5.009754,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5009 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-28-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": false
+    },
+    {
+      "index": 29,
+      "name": "虎牙一起看",
+      "url": "https://sub.ottiptv.cc/huyayqk.m3u",
+      "region_hint": "轮播",
+      "http": 0,
+      "effective_url": "https://sub.ottiptv.cc/huyayqk.m3u",
+      "content_type": "",
+      "seconds": 5.003288,
+      "curl_exit": 28,
+      "error": "curl: (28) SSL connection timeout",
+      "bytes": 0,
+      "body_file": "/tmp/tv-source-audit-live/source-29.body",
+      "format": "unknown",
+      "channel_count": 0,
+      "unique_url_count": 0,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 0
+      },
+      "readable_playlist": false,
+      "samples": [],
+      "cautions": [
+        "列表未能成功读取为频道列表"
+      ],
+      "real_samples": [],
+      "media_sample_ok": false
+    },
+    {
+      "index": 30,
+      "name": "斗鱼一起看",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "region_hint": "轮播",
+      "http": 206,
+      "effective_url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 1.819188,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 175931,
+      "body_file": "/tmp/tv-source-audit-live/source-30.body",
+      "format": "M3U",
+      "channel_count": 936,
+      "unique_url_count": 936,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 936
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "2026-10-21 10:41:24",
+          "url": "https://cdn.jsdelivr.net/gh/feiyang666999/testvideo/time/time.mp4",
+          "group": "列表更新时间",
+          "http": 206,
+          "effective_url": "https://cdn.jsdelivr.net/gh/feiyang666999/testvideo/time/time.mp4",
+          "content_type": "video/mp4",
+          "seconds": 3.918673,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 65536,
+          "body_file": "/tmp/tv-source-audit-live/sample-30-0.body",
+          "check": "video_header_readable",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "周队长captain",
+          "url": "https://live.ottiptv.cc/douyu/9023539",
+          "group": "原创IP",
+          "http": 0,
+          "effective_url": "https://live.ottiptv.cc/douyu/9023539",
+          "content_type": "",
+          "seconds": 5.002674,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5002 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-30-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [],
+      "real_samples": [
+        {
+          "name": "橙記Orange丶",
+          "url": "https://live.ottiptv.cc/douyu/4549169",
+          "group": "一起看",
+          "http": 200,
+          "effective_url": "http://[240e:940:e001:15:800::19]/live/4549169rvoAWtxbp_550.flv?302_type=extreme_cold_aggr&302_type_code=04&_session_id=3712460343.n.cn-2ecr0v.v949_7245&channel=92&did=aaa8f033a92bf10d854ce205403fabe1&domain=huos1a.douyucdn2.cn&expire=0&fcdn=hs&fo=0&fp_user_url=http%3A%2F%2Fhuos1a.douyucdn2.cn%2Flive%2F4549169rvoAWtxbp_550.flv%3FwsAuth%3D9b32a4ae1e1deda7d7d72b82c97499d2%26token%3Dapp-android1-0-4549169-1fd91ff7b96ba3da0618a481971d1fdb13dc355cba6eb5b5%26logo%3D0%26expire%3D0%26did%3Daaa8f033a92bf10d854ce205403fabe1%26ver%3Dv7.4.1.1%26channel%3D92%26pt%3D1%26st%3D0%26sid%3D436496465%26um%3D0%26mcid2%3D0%26lg%3D1%26origin%3Ddy%26fcdn%3Dhs%26fo%3D0%26mix%3D0%26isp%3D&hls_redirect_domain=bytefcdnrd-enc.com&isp=&lg=1&logo=0&manage_ip=&mcid2=0&mix=0&node_id=&origin=dy&pro_type=http&pt=1&redirect_from=pod.cn-2ecr0v.v949.nss&redirect_to=fc.cn-px16ch&redirect_to_ip=240e%3A940%3Ae001%3A15%3A800%3A0%3A0%3A19&sid=436496465&st=0&token=app-android1-0-4549169-1fd91ff7b96ba3da0618a481971d1fdb13dc355cba6eb5b5&um=0&ver=v7.4.1.1&vhost=huosa.douyucdn2.cn&wsAuth=9b32a4ae1e1deda7d7d72b82c97499d2",
+          "content_type": "video/x-flv",
+          "seconds": 5.349239,
+          "curl_exit": 63,
+          "error": "curl: (63) Exceeded the maximum allowed file size (65536) with 65536 bytes",
+          "bytes": 65536,
+          "body_file": "/tmp/tv-source-audit-live/real-30-0.body",
+          "check": "video_header_readable",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "baby丶贝贝",
+          "url": "https://live.ottiptv.cc/douyu/431460",
+          "group": "一起看",
+          "http": 200,
+          "effective_url": "http://[240e:978:b21:2:8000:0:b00:25]/live/431460rrhSOIDkva_550.flv?302_type=extreme_cold_aggr&302_type_code=04&_session_id=4023543488.n.cn-2ecr0v.h22q_30663&channel=92&did=aaa8f033a92bf10d854ce205403fabe1&domain=huosa.douyucdn2.cn&expire=0&fcdn=hs&fo=0&fp_user_url=http%3A%2F%2Fhuosa.douyucdn2.cn%2Flive%2F431460rrhSOIDkva_550.flv%3FwsAuth%3D5f14db842e2bc30d7324aedc94af55e1%26token%3Dapp-android1-0-431460-554325856bc8ed96436d4cffff92d03c9824c096629aabca%26logo%3D0%26expire%3D0%26did%3Daaa8f033a92bf10d854ce205403fabe1%26ver%3Dv7.4.1.1%26channel%3D92%26pt%3D1%26st%3D0%26sid%3D437303420%26um%3D0%26mcid2%3D0%26lg%3D1%26origin%3Ddy%26fcdn%3Dhs%26fo%3D0%26mix%3D0%26isp%3D&hls_redirect_domain=bytefcdnrd-enc.com&isp=&lg=1&logo=0&manage_ip=&mcid2=0&mix=0&node_id=&origin=dy&pro_type=http&pt=1&redirect_from=pod.cn-2ecr0v.h22q.nss&redirect_to=fc.cn-2zugth&redirect_to_ip=240e%3A978%3Ab21%3A2%3A8000%3A0%3Ab00%3A25&sid=437303420&st=0&token=app-android1-0-431460-554325856bc8ed96436d4cffff92d03c9824c096629aabca&um=0&ver=v7.4.1.1&vhost=huosa.douyucdn2.cn&wsAuth=5f14db842e2bc30d7324aedc94af55e1",
+          "content_type": "video/x-flv",
+          "seconds": 4.76607,
+          "curl_exit": 63,
+          "error": "curl: (63) Exceeded the maximum allowed file size (65536) with 65536 bytes",
+          "bytes": 65536,
+          "body_file": "/tmp/tv-source-audit-live/real-30-1.body",
+          "check": "video_header_readable",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": true
+    },
+    {
+      "index": 31,
+      "name": "YY轮播",
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "region_hint": "轮播",
+      "http": 206,
+      "effective_url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 2.282777,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 111544,
+      "body_file": "/tmp/tv-source-audit-live/source-31.body",
+      "format": "M3U",
+      "channel_count": 531,
+      "unique_url_count": 531,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 531
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "2026-10-21 10:41:15",
+          "url": "https://cdn.jsdelivr.net/gh/feiyang666999/testvideo/time/time.mp4",
+          "group": "列表更新时间",
+          "http": 206,
+          "effective_url": "https://cdn.jsdelivr.net/gh/feiyang666999/testvideo/time/time.mp4",
+          "content_type": "video/mp4",
+          "seconds": 2.525597,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 65536,
+          "body_file": "/tmp/tv-source-audit-live/sample-31-0.body",
+          "check": "video_header_readable",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "当旺爸爸-港剧",
+          "url": "https://live.ottiptv.cc/yy/1354936208",
+          "group": "zonghe",
+          "http": 0,
+          "effective_url": "https://live.ottiptv.cc/yy/1354936208",
+          "content_type": "",
+          "seconds": 5.039085,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5004 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-31-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [],
+      "real_samples": [
+        {
+          "name": "YY用户",
+          "url": "https://live.ottiptv.cc/yy/1382851575",
+          "group": "zonghe",
+          "http": 302,
+          "effective_url": "http://ks-flv-ipv6.yy.com/live/15013_xv_1382851575_1382851575_0_0_0-15013_xa_1382851575_1382851575_0_0_0-0-0-0-0-0-1790840035792418.flv?codec=orig&appid=15013&secret=4a55b42a3b8d2f07ec2023f3b4839ad4&t=1792651383&stream_key=15013_xv_1382851575_1382851575_0_0_0&mtk=1&line_seq=14&cp_id=1&r=enter0",
+          "content_type": "text/html; charset=utf-8",
+          "seconds": 7.403135,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5004 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-31-0.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "甜宠KIKI",
+          "url": "https://live.ottiptv.cc/yy/1382744423",
+          "group": "zonghe",
+          "http": 200,
+          "effective_url": "http://tx-flv.yy.com/live/15013_xv_1382744423_1382744423_0_0_0-15013_xa_1382744423_1382744423_0_0_0-0-0-0-0-0-1791269065008742.flv?codec=orig&appid=15013&secret=6dd53f313ce81dc3ad346c5b9b605614&t=1792651385&stream_key=15013_xv_1382744423_1382744423_0_0_0&mtk=1&line_seq=10&cp_id=9&r=enter0",
+          "content_type": "video/x-flv",
+          "seconds": 5.482577,
+          "curl_exit": 63,
+          "error": "curl: (63) Exceeded the maximum allowed file size (65536) with 65536 bytes",
+          "bytes": 65536,
+          "body_file": "/tmp/tv-source-audit-live/real-31-1.body",
+          "check": "video_header_readable",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": true
+    },
+    {
+      "index": 32,
+      "name": "哔哩哔哩直播",
+      "url": "https://sub.ottiptv.cc/bililive.m3u",
+      "region_hint": "轮播",
+      "http": 206,
+      "effective_url": "https://sub.ottiptv.cc/bililive.m3u",
+      "content_type": "text/plain; charset=utf-8",
+      "seconds": 1.879815,
+      "curl_exit": 0,
+      "error": "",
+      "bytes": 84140,
+      "body_file": "/tmp/tv-source-audit-live/source-32.body",
+      "format": "M3U",
+      "channel_count": 424,
+      "unique_url_count": 408,
+      "ip_kind_counts": {
+        "IPv4": 0,
+        "IPv6": 0,
+        "domain": 424
+      },
+      "readable_playlist": true,
+      "samples": [
+        {
+          "name": "2026-10-21 10:41:27",
+          "url": "https://cdn.jsdelivr.net/gh/feiyang666999/testvideo/time/time.mp4",
+          "group": "列表更新时间",
+          "http": 206,
+          "effective_url": "https://cdn.jsdelivr.net/gh/feiyang666999/testvideo/time/time.mp4",
+          "content_type": "video/mp4",
+          "seconds": 0.73509,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 65536,
+          "body_file": "/tmp/tv-source-audit-live/sample-32-0.body",
+          "check": "video_header_readable",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "画画聊聊天",
+          "url": "https://live.ottiptv.cc/bilibili/1732285177",
+          "group": "手工绘画",
+          "http": 0,
+          "effective_url": "https://live.ottiptv.cc/bilibili/1732285177",
+          "content_type": "",
+          "seconds": 5.005567,
+          "curl_exit": 28,
+          "error": "curl: (28) Resolving timed out after 5005 milliseconds",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/sample-32-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "cautions": [],
+      "real_samples": [
+        {
+          "name": "迷住双十一家装",
+          "url": "https://live.ottiptv.cc/bilibili/22491717",
+          "group": "生活杂谈",
+          "http": 200,
+          "effective_url": "https://d1--cn-gotcha104.bilivideo.com/live-bvc/767631/live_51c5xj_SdFBlky_18l3cc_2500.m3u8?expires=1792568584&len=0&oi=617932047&pt=web&qn=250&trid=100372e38a4c38f7cd8b46902153116ad85e&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha104&sign=fa266c68b00fbaf49521f804111a2808&site=fa44028f7807eba8433977f3b49bddb6&free_type=0&mid=0&sche=ban&trace=64&isp=cm&rg=South&pv=Guangdong&codec=0&origin_bitrate=539&media_type=0&strategy_type=0&sk=7b9ca197a822eebb7933bf2a49b49d0fdaf4270e28f6de0fd484ce666cc7832a&sl=10&strategy_id=25&expected_qn=250&hdr_type=0&source=puv3_onetier&p2p_type=1&info_source=cache&deploy_env=prod&strategy_types=0,1&cid=22491717&score=1&pp=rtmp&hot_cdn=909709&ld=jchz&suffix=2500&strategy_ids=25,122&vd=bc&src=puv3&order=1",
+          "content_type": "application/vnd.apple.mpegurl",
+          "seconds": 3.024457,
+          "curl_exit": 0,
+          "error": "",
+          "bytes": 465,
+          "body_file": "/tmp/tv-source-audit-live/real-32-0.body",
+          "hls_variant_count": 0,
+          "hls_segment_count": 3,
+          "check": "HLS_manifest_readable",
+          "ip_kind": "domain"
+        },
+        {
+          "name": "户外大方展示",
+          "url": "https://live.ottiptv.cc/bilibili/1814193695",
+          "group": "户外",
+          "http": 301,
+          "effective_url": "https://d1--cn-gotcha104.bilivideo.com/live-bvc/707082/live_qmlj2i_SIX4vE2_x0n1p.m3u8?expires=1792568585&len=0&oi=617932047&pt=web&qn=10000&trid=1003023de662328f19d61bef8bf4456ad85e&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha104&sign=d466d25a7df7e811effb75137c7930b2&site=2bfab2ff9e3e1b833d6bfb965131b862&free_type=0&mid=0&sche=ban&trace=64&isp=cm&rg=South&pv=Guangdong&source=puv3_onetier&sk=2c118ec9b36ef24f1312b2d8269d56fa&codec=0&origin_bitrate=2178&hdr_type=0&media_type=0&info_source=origin&sl=1&hot_cdn=0&p2p_type=1&suffix=origin&deploy_env=prod&score=1&cid=1814193695&pp=&vd=bc&src=puv3&order=1",
+          "content_type": "text/html; charset=utf-8",
+          "seconds": 9.272911,
+          "curl_exit": 28,
+          "error": "curl: (28) Operation timed out after 8019 milliseconds with 0 bytes received",
+          "bytes": 0,
+          "body_file": "/tmp/tv-source-audit-live/real-32-1.body",
+          "check": "http_or_network_failure",
+          "ip_kind": "domain"
+        }
+      ],
+      "media_sample_ok": true
+    }
+  ],
+  "vodMediaSamples": [
+    {
+      "name": "暴风",
+      "flag": "bfzym3u8",
+      "check": {
+        "name": "暴风",
+        "url": "https://c1.rrcdnbf2.com/video/haizeiwang/第001集/index.m3u8",
+        "group": "bfzym3u8",
+        "http": 206,
+        "effective_url": "https://c1.rrcdnbf2.com/video/haizeiwang/%E7%AC%AC001%E9%9B%86/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 2.225107,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 11463,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_a5570e05f113.body",
+        "hls_variant_count": 0,
+        "hls_segment_count": 384,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "电影天堂",
+      "flag": "dyttm3u8",
+      "check": {
+        "name": "电影天堂",
+        "url": "https://vip.dytt-cinema.com/20250302/13121_74890305/index.m3u8",
+        "group": "dyttm3u8",
+        "http": 206,
+        "effective_url": "https://vip.dytt-cinema.com/20250302/13121_74890305/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 3.419638,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 97,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_79db5bcd651f.body",
+        "hls_variant_count": 1,
+        "hls_segment_count": 0,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "非凡",
+      "flag": "ffm3u8",
+      "check": {
+        "name": "非凡",
+        "url": "https://vod.feifei-kan.com/20230329/10135_3e7ea150/index.m3u8",
+        "group": "ffm3u8",
+        "http": 206,
+        "effective_url": "https://vod.feifei-kan.com/20230329/10135_3e7ea150/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 1.336936,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 97,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_d32ccfaa052b.body",
+        "hls_variant_count": 1,
+        "hls_segment_count": 0,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "量子",
+      "flag": "lzm3u8",
+      "check": {
+        "name": "量子",
+        "url": "https://vip1.lz-cdn8.com/20220404/794_e47294f5/index.m3u8",
+        "group": "lzm3u8",
+        "http": 206,
+        "effective_url": "https://vip1.lz-cdn8.com/20220404/794_e47294f5/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 2.889982,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 96,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_14ed0de6a1dc.body",
+        "hls_variant_count": 1,
+        "hls_segment_count": 0,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "光速",
+      "flag": "gsm3u8",
+      "check": {
+        "name": "光速",
+        "url": "https://v.gsuus.com/play/bo2ZN1Ya/index.m3u8",
+        "group": "gsm3u8",
+        "http": 200,
+        "effective_url": "https://v.gsuus.com/play/bo2ZN1Ya/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 0.881526,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 108,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_be6164721e72.body",
+        "hls_variant_count": 1,
+        "hls_segment_count": 0,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "百度",
+      "flag": "dbm3u8",
+      "check": {
+        "name": "百度",
+        "url": "https://vod6.bdzybf11.com/20231230/m0jw6IG2/index.m3u8",
+        "group": "dbm3u8",
+        "http": 206,
+        "effective_url": "https://vod6.bdzybf11.com/20231230/m0jw6IG2/index.m3u8",
+        "content_type": "application/vnd.apple.mpegURL",
+        "seconds": 1.220987,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 118,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_455ece81de56.body",
+        "hls_variant_count": 1,
+        "hls_segment_count": 0,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "虎牙",
+      "flag": "hym3u8",
+      "check": {
+        "name": "虎牙",
+        "url": "https://hd.kuktxu.com/play/bqxQP17a/index.m3u8",
+        "group": "hym3u8",
+        "http": 206,
+        "effective_url": "https://hd.kuktxu.com/play/bqxQP17a/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 0.263559,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 32537,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_fcdbfc51189f.body",
+        "hls_variant_count": 0,
+        "hls_segment_count": 369,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "魔都",
+      "flag": "modum3u8",
+      "check": {
+        "name": "魔都",
+        "url": "https://play.modujx12.com/20240609/QXR1g4iE/index.m3u8",
+        "group": "modum3u8",
+        "http": 200,
+        "effective_url": "https://play.modujx12.com/20240609/QXR1g4iE/index.m3u8",
+        "content_type": "application/vnd.apple.mpegURL",
+        "seconds": 0.792189,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 119,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_ec2426fe72c4.body",
+        "hls_variant_count": 1,
+        "hls_segment_count": 0,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "金鹰",
+      "flag": "jinyingm3u8",
+      "check": {
+        "name": "金鹰",
+        "url": "https://hd.kuktxu.com/play/bqxQP17a/index.m3u8",
+        "group": "jinyingm3u8",
+        "http": 206,
+        "effective_url": "https://hd.kuktxu.com/play/bqxQP17a/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 0.046137,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 32537,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_b8f948c8b53d.body",
+        "hls_variant_count": 0,
+        "hls_segment_count": 369,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "豪华",
+      "flag": "hhm3u8",
+      "check": {
+        "name": "豪华",
+        "url": "https://play.hhuus.com/play/erk2Q12a/index.m3u8",
+        "group": "hhm3u8",
+        "http": 200,
+        "effective_url": "https://play.hhuus.com/play/erk2Q12a/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 1.42755,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 30323,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_b5bc651ac983.body",
+        "hls_variant_count": 0,
+        "hls_segment_count": 369,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "红牛",
+      "flag": "hnm3u8",
+      "check": {
+        "name": "红牛",
+        "url": "https://hn.bfvvs.com/play/en5RM15d/index.m3u8",
+        "group": "hnm3u8",
+        "http": 206,
+        "effective_url": "https://hn.bfvvs.com/play/en5RM15d/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 0.165123,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 29954,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_0c8c9590f3d8.body",
+        "hls_variant_count": 0,
+        "hls_segment_count": 369,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "极速",
+      "flag": "jsm3u8",
+      "check": {
+        "name": "极速",
+        "url": "https://vv.jisuzyv.com/play/av2QX18a/index.m3u8",
+        "group": "jsm3u8",
+        "http": 200,
+        "effective_url": "https://vv.jisuzyv.com/play/av2QX18a/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 1.177978,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 30784,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_89bc4cb34d02.body",
+        "hls_variant_count": 0,
+        "hls_segment_count": 384,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    },
+    {
+      "name": "最大",
+      "flag": "zuidam3u8",
+      "check": {
+        "name": "最大",
+        "url": "https://v5.zuidazym3u8.com/yyv5/202310/13/j3YN6tyqjy1/video/index.m3u8",
+        "group": "zuidam3u8",
+        "http": 206,
+        "effective_url": "https://v5.zuidazym3u8.com/yyv5/202310/13/j3YN6tyqjy1/video/index.m3u8",
+        "content_type": "application/vnd.apple.mpegurl",
+        "seconds": 1.622708,
+        "curl_exit": 0,
+        "error": "",
+        "bytes": 102,
+        "body_file": "/tmp/tv-source-audit-live/vod-media-builtin_9730c15f3c19.body",
+        "hls_variant_count": 1,
+        "hls_segment_count": 0,
+        "check": "HLS_manifest_readable",
+        "ip_kind": "domain"
+      }
+    }
+  ]
+}

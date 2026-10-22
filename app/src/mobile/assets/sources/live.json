@@ -1,0 +1,24 @@
+{
+  "lives": [
+    {
+      "name": "myIPTV IPv4",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv4.m3u",
+      "type": 0
+    },
+    {
+      "name": "斗鱼一起看",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "type": 0
+    },
+    {
+      "name": "YY轮播",
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "type": 0
+    },
+    {
+      "name": "哔哩哔哩直播",
+      "url": "https://sub.ottiptv.cc/bililive.m3u",
+      "type": 0
+    }
+  ]
+}

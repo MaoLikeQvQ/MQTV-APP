@@ -1,0 +1,127 @@
+{
+  "checkedAt": "2026-10-21",
+  "vod": [
+    {
+      "name": "去重资源池 · 1035 个源（新增源待验证）",
+      "url": "assets://sources/merged.json",
+      "status": "merged_unverified"
+    },
+    {
+      "name": "动漫专用 · yingm",
+      "url": "https://www.yingm.cc/dm/dm.json",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "内置聚合 · 13 个已验证搜索源",
+      "url": "assets://sources/vod.json",
+      "status": "search_detail_verified"
+    },
+    {
+      "name": "dxawi · 配置可读，播放待验证",
+      "url": "https://dxawi.github.io/0/0.json",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "小盒子 · 配置可读，播放待验证",
+      "url": "http://xhztv.top/xhz",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "香雅情 · 配置可读，播放待验证",
+      "url": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "真心 · 配置可读，播放待验证",
+      "url": "https://www.252035.xyz/z/FongMi.json",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "东篱 · 配置可读，播放待验证",
+      "url": "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "嗷呜 · 配置可读，播放待验证",
+      "url": "https://9763.kstore.vip/aowu.json",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃饭太硬 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/fty",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃肥猫 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/fm",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃PG · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/pg",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃多多 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/duo",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃小米 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/xiaomi",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃真心 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/zx",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃潇洒线路 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/xs",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃香雅情线路 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/xyq",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃王二小线路 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/wex",
+      "status": "config_readable_only"
+    },
+    {
+      "name": "🚀游魂┃哈基米线路 · 配置可读，播放待验证",
+      "url": "https://www.iyouhun.com/tv/hjm",
+      "status": "config_readable_only"
+    }
+  ],
+  "live": [
+    {
+      "name": "内置直播 · 4 个抽样可达列表",
+      "url": "assets://sources/live.json",
+      "status": "sample_media_readable"
+    },
+    {
+      "name": "myIPTV IPv4 · 媒体抽样可达",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv4.m3u",
+      "status": "sample_media_readable"
+    },
+    {
+      "name": "斗鱼一起看 · 媒体抽样可达",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "status": "sample_media_readable"
+    },
+    {
+      "name": "YY轮播 · 媒体抽样可达",
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "status": "sample_media_readable"
+    },
+    {
+      "name": "哔哩哔哩直播 · 媒体抽样可达",
+      "url": "https://sub.ottiptv.cc/bililive.m3u",
+      "status": "sample_media_readable"
+    }
+  ]
+}

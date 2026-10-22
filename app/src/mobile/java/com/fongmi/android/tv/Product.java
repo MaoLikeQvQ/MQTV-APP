@@ -36,7 +36,8 @@ public class Product {
     }
 
     private static int[] getSpec(Context context, int space, int column, Style style) {
-        int base = ResUtil.getScreenWidth(context) - space;
+        int rail = context instanceof com.fongmi.android.tv.ui.activity.HomeActivity && ResUtil.isLand(context) ? ResUtil.dp2px(80) : 0;
+        int base = ResUtil.getScreenWidth(context) - space - rail;
         int width = base / column;
         int height = (int) (width / style.getRatio());
         return new int[]{width, height};

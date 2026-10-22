@@ -1,0 +1,7 @@
+// Test-only runner; install exclusively in a disposable emulator.
+gradle.beforeProject { p ->
+ if (p.path == ':app') p.plugins.withId('com.android.application') {
+  p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.AllSearchProbe'
+  p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/all-search-probe'))
+ }
+}

@@ -38,6 +38,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     private CustomScroller mScroller;
     private SiteViewModel mViewModel;
     private VodAdapter mAdapter;
+    private boolean mRefreshPages;
 
     public static TypeFragment newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder, int y) {
         Bundle args = new Bundle();
@@ -127,23 +128,29 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     private void getHome() {
-        mAdapter.clear(() -> mViewModel.homeContent());
+        mAdapter.clear(() -> mViewModel.homeContent(true));
     }
 
     private void getVideo() {
+        getVideo(false);
+    }
+
+    private void getVideo(boolean forceRefresh) {
+        mRefreshPages = forceRefresh;
         mScroller.reset();
         mAdapter.clear(() -> {
             if (!mBinding.swipeLayout.isRefreshing()) mBinding.progressLayout.showProgress();
             if (isHome()) setAdapter(getParent().getResult());
-            else getVideo(getTypeId(), "1");
+            else mViewModel.categoryContent(getKey(), getTypeId(), "1", true, mExtends, forceRefresh);
         });
     }
 
     private void getVideo(String typeId, String page) {
-        mViewModel.categoryContent(getKey(), typeId, page, true, mExtends);
+        mViewModel.categoryContent(getKey(), typeId, page, true, mExtends, mRefreshPages);
     }
 
     private void setAdapter(Result result) {
+        if (isHome()) getParent().updateHomeResult(result);
         boolean first = mScroller.first();
         int size = result.getList().size();
         mBinding.progressLayout.showContent(first, size);
@@ -178,7 +185,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     @Override
     public void onRefresh() {
         if (isHome()) getHome();
-        else getVideo();
+        else getVideo(true);
     }
 
     @Override

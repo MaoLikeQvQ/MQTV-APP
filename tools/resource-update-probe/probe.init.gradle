@@ -1,0 +1,6 @@
+gradle.beforeProject { p ->
+ if (p.path == ':app') p.plugins.withId('com.android.application') {
+  p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.ResourceUpdateProbe'
+  p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/resource-update-probe'))
+ }
+}

@@ -41,6 +41,8 @@ public class Vod implements Parcelable, Diffable<Vod> {
     @Element(name = "type", required = false)
     @SerializedName("type_name")
     private String typeName;
+    @SerializedName("vod_class")
+    private String vodClass;
     @Element(name = "pic", required = false)
     @SerializedName("vod_pic")
     private String vodPic;
@@ -92,6 +94,7 @@ public class Vod implements Parcelable, Diffable<Vod> {
         this.vodId = in.readString();
         this.vodName = in.readString();
         this.typeName = in.readString();
+        this.vodClass = in.readString();
         this.vodPic = in.readString();
         this.vodRemarks = in.readString();
         this.vodYear = in.readString();
@@ -141,6 +144,10 @@ public class Vod implements Parcelable, Diffable<Vod> {
 
     public String getTypeName() {
         return TextUtils.isEmpty(typeName) ? "" : typeName.trim();
+    }
+
+    public String getVodClass() {
+        return vodClass == null ? "" : vodClass.trim();
     }
 
     public String getPic() {
@@ -292,6 +299,9 @@ public class Vod implements Parcelable, Diffable<Vod> {
         String[] playFlags = getPlayFrom().split("\\$\\$\\$");
         if (!getFlags().isEmpty()) for (Flag item : getFlags()) item.setEpisodes(item.getUrls());
         else IntStream.range(0, playFlags.length).filter(i -> !playFlags[i].trim().isEmpty() && i < playUrls.length && !TextUtils.isEmpty(playUrls[i])).mapToObj(i -> Flag.create(playFlags[i].trim(), playUrls[i])).forEach(getFlags()::add);
+        if ("mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) getFlags().removeIf(flag ->
+                com.fongmi.android.tv.api.policy.SourcePolicy.blockedLine(flag.getFlag() + " " + flag.getShow())
+                        || flag.getEpisodes().stream().anyMatch(episode -> com.fongmi.android.tv.api.policy.SourcePolicy.blockedShareUrl(episode.getUrl())));
         return this;
     }
 
@@ -335,6 +345,7 @@ public class Vod implements Parcelable, Diffable<Vod> {
         dest.writeString(this.vodId);
         dest.writeString(this.vodName);
         dest.writeString(this.typeName);
+        dest.writeString(this.vodClass);
         dest.writeString(this.vodPic);
         dest.writeString(this.vodRemarks);
         dest.writeString(this.vodYear);

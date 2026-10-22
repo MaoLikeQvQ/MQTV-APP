@@ -1,7 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">影視</string>
+    <string name="app_name">晴雨影视</string>
 
     <!-- Live -->
     <string name="live_pass">密碼</string>
@@ -428,4 +428,5 @@
         <item>選擇字幕</item>
     </string-array>
 
+    <string name="error_thunder_unsupported">已停止支援迅雷、磁力、電驢和種子播放</string>
 </resources>

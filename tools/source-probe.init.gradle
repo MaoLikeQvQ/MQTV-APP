@@ -1,0 +1,16 @@
+// Test-only wiring; does not add a runner or endpoint to production APKs.
+gradle.beforeProject { p ->
+    if (p.path == ':app') {
+        p.plugins.withId('com.android.application') {
+            if (p.providers.gradleProperty('strict16kProbe').isPresent()) {
+                p.android.sourceSets.debug.manifest.srcFile(p.rootProject.file('tools/android-source-probe/strict16k-manifest.xml'))
+            }
+            p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.SourceProbe'
+            p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/android-source-probe'))
+            if (p.providers.gradleProperty('nativeOnlyProbe').isPresent()) {
+                p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.NativeRunner'
+                p.android.sourceSets.androidTest.java.setIncludes(['**/NativeRunner.java', '**/NativeCompatProbe.java'])
+            }
+        }
+    }
+}

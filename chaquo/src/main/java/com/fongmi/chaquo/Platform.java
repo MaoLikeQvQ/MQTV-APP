@@ -128,7 +128,8 @@ public class Platform extends Python.Platform {
         File outFile = new File(context.getFilesDir(), fullPath);
         String spKey = "asset." + path;
         String newHash = assetsJson.getString(path);
-        if (outFile.exists() && sp.getString(spKey, "").equals(newHash)) return;
+        // A matching preference does not make a truncated runtime asset usable.
+        if (outFile.isFile() && outFile.length() > 0 && sp.getString(spKey, "").equals(newHash)) return;
         outFile.delete();
         File outDir = outFile.getParentFile();
         if (outDir != null && !outDir.exists() && !outDir.mkdirs()) throw new IOException("Failed to create " + outDir);

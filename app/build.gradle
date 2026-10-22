@@ -21,6 +21,7 @@ android {
         targetSdk libs.versions.targetSdk.get().toInteger()
         versionCode 563
         versionName "5.6.3"
+        buildConfigField "String", "APP_UPDATE_URL", groovy.json.JsonOutput.toJson(providers.gradleProperty("appUpdateUrl").getOrElse("http://tvadmin.maolike.cn/api/update"))
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
@@ -35,6 +36,7 @@ android {
             dimension "device"
         }
         mobile {
+            isDefault = true
             dimension "device"
         }
     }
@@ -86,7 +88,10 @@ android {
 AbiApkPackaging.configure(project, SingleArtifact.APK.INSTANCE)
 
 dependencies {
-    implementation fileTree(dir: "libs", include: ["*.aar"])
+    implementation fileTree(dir: "libs", include: ["*.aar"], exclude: ["thunder-release.aar"])
+    // Local Media3 AARs do not include Maven's transitive dependency metadata.
+    implementation libs.concurrent.futures
+    implementation libs.coroutines.guava
     implementation project(':catvod')
     implementation project(':chaquo')
     implementation project(':quickjs')

@@ -1,0 +1,18 @@
+<resources>
+    <!-- Keep existing resource names; the mobile palette follows maolike.svg. -->
+    <color name="night_background">#FCFCFB</color>
+    <color name="night_surface">#FFFFFF</color>
+    <color name="night_surface_high">#F3F3F2</color>
+    <color name="night_text">#373534</color>
+    <color name="night_muted">#6F6C6B</color>
+    <color name="night_accent">#775C63</color>
+    <color name="night_accent_inverse">#E6BDC8</color>
+    <color name="night_on_accent">#FFFFFF</color>
+    <color name="night_selected">#F3F0F0</color>
+    <color name="night_outline">#E8E6E4</color>
+    <color name="night_wall_scrim">#FDFCFCFB</color>
+    <color name="brand_cream">#FCF0E6</color>
+    <color name="brand_pink">#F7999F</color>
+    <color name="playback_selected">#54313A</color>
+    <color name="night_nav_active">#171717</color>
+</resources>

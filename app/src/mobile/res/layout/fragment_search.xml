@@ -11,22 +11,25 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:menu="@menu/menu_search"
-        app:navigationIconTint="@android:color/white">
+        app:navigationIconTint="?attr/colorOnSurface">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/keyword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:background="@null"
+            android:background="@drawable/shape_cinema_search"
+            android:minHeight="48dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:hint="@string/search_keyword"
             android:imeOptions="actionSearch"
             android:inputType="textCapWords|textAutoCorrect|textAutoComplete"
             android:maxLength="255"
             android:singleLine="true"
-            android:textAppearance="@style/ToolbarTextAppearance"
-            android:textColor="@color/white"
-            android:textColorHint="@color/white"
+            android:textSize="16sp"
+            android:textColor="@color/night_text"
+            android:textColorHint="@color/night_muted"
             android:textCursorDrawable="@drawable/shape_cursor" />
 
     </com.google.android.material.appbar.MaterialToolbar>
@@ -44,13 +47,14 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/record"
+                android:layout_marginTop="24dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="16dp"
                 android:text="@string/search_record"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -76,7 +80,7 @@
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="16dp"
                 android:text="@string/search_hot"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp" />
 
             <androidx.recyclerview.widget.RecyclerView

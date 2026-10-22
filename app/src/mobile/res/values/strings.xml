@@ -1,62 +1,100 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_keep">Keep</string>
-    <string name="app_history">History</string>
+    <string name="app_keep">我的收藏</string>
+    <string name="app_history">最近观看</string>
 
     <!-- Nav -->
-    <string name="nav_vod">Vod</string>
-    <string name="nav_live">Live</string>
-    <string name="nav_setting">Setting</string>
+    <string name="nav_vod">影视</string>
+    <string name="nav_live">直播</string>
+    <string name="nav_setting">设置</string>
 
     <!-- Menu -->
-    <string name="menu_sync">Sync</string>
-    <string name="menu_delete">Delete</string>
-    <string name="menu_search">Search</string>
-    <string name="menu_site">Site</string>
-    <string name="menu_reset">Reset</string>
+    <string name="menu_sync">同步</string>
+    <string name="menu_delete">删除</string>
+    <string name="menu_search">搜索</string>
+    <string name="menu_site">选择资源</string>
+    <string name="menu_reset">重置</string>
 
     <!-- Vod -->
-    <string name="vod_home">Home</string>
+    <string name="vod_home">推荐</string>
 
     <!-- Detail -->
-    <string name="detail_flag">Flag</string>
-    <string name="detail_episode">Episode</string>
-    <string name="detail_quality">Quality</string>
-    <string name="detail_content">Summary</string>
-    <string name="detail_search">Searching <xliff:g name="name">%s</xliff:g></string>
+    <string name="detail_flag">线路</string>
+    <string name="detail_episode">选集</string>
+    <string name="detail_quality">画质</string>
+    <string name="detail_content">简介</string>
+    <string name="detail_search">快搜“<xliff:g name="name">%s</xliff:g>”</string>
 
     <!-- Device -->
-    <string name="device_select">Select devices</string>
-    <string name="device_offline">Device is offline</string>
-    <string name="device_scan">Please scan QR Code to bind</string>
+    <string name="device_select">选择设备</string>
+    <string name="device_offline">设备已离线</string>
+    <string name="device_scan">请扫描影视 二维码 进行绑定</string>
 
     <!-- Control -->
-    <string name="control_speed">Speed</string>
-    <string name="control_scale">Scale</string>
-    <string name="control_track">Track</string>
-    <string name="control_other">Other</string>
+    <string name="control_speed">倍速</string>
+    <string name="control_scale">缩放</string>
+    <string name="control_track">轨道</string>
+    <string name="control_other">其它</string>
 
     <!-- Dialog -->
-    <string name="dialog_delete_record">Delete all records?</string>
-    <string name="dialog_delete_keep">All keep records will be removed.</string>
-    <string name="dialog_delete_history">All history records will be removed.</string>
+    <string name="dialog_delete_record">删除全部记录？</string>
+    <string name="dialog_delete_keep">收藏记录将会全部删除。</string>
+    <string name="dialog_delete_history">观看记录将会全部删除。</string>
 
     <!-- Timer -->
-    <string name="timer_5">5 minutes</string>
-    <string name="timer_15">15 minutes</string>
-    <string name="timer_30">30 minutes</string>
-    <string name="timer_60">1 hour</string>
-    <string name="timer_delay">Add 5 minutes</string>
-    <string name="timer_cancel">Cancel timer</string>
+    <string name="timer_5">5 分钟</string>
+    <string name="timer_15">15 分钟</string>
+    <string name="timer_30">30 分钟</string>
+    <string name="timer_60">1 小时</string>
+    <string name="timer_delay">延长 5 分钟</string>
+    <string name="timer_cancel">取消定时器</string>
 
     <!-- Hint -->
-    <string name="shortcut">Shortcut has been added.</string>
+    <string name="shortcut">已在主屏幕添加快捷方式。</string>
 
     <string-array name="select_background">
-        <item>Off</item>
-        <item>On</item>
-        <item>PiP</item>
+        <item>关闭</item>
+        <item>开启</item>
+        <item>画中画</item>
     </string-array>
 
+    <string name="phone_theme_default">默认配色</string>
+    <string name="phone_search_hint">搜索电影、剧集、动漫…</string>
+    <string name="phone_settings_help">先添加影视资源，就可以搜索和观看。播放和网络选项保持默认即可。</string>
+    <string name="phone_network_help">网络解析仅在资源无法访问时尝试调整，通常无需修改。</string>
+    <string name="phone_vod_home">选择默认影视资源</string>
+    <string name="phone_vod_history">使用过的影视资源</string>
+    <string name="phone_live_home">选择默认直播源</string>
+    <string name="phone_live_history">使用过的直播源</string>
+    <string name="phone_wall_default">切换内置壁纸</string>
+    <string name="phone_wall_refresh">刷新壁纸</string>
+    <string name="phone_nav_home">首页</string>
+    <string name="phone_nav_my">我的</string>
+    <string name="phone_nav_recent">最近</string>
+    <string name="phone_nav_keep">收藏</string>
+    <string name="phone_recent_title">最近播放</string>
+    <string name="phone_history">历史记录</string>
+    <string name="phone_keep">收藏记录</string>
+    <string name="phone_search_sources">%1$d 个来源</string>
+    <string name="phone_search_no_sources">暂无可搜索资源，请在设置中选择内置资源或添加配置。</string>
+    <string name="phone_search_no_results">未找到匹配内容，可更换关键词或检查资源状态。</string>
+    <string name="phone_builtin_sources">内置资源</string>
+    <string name="phone_search_input_hint">搜索片名、演员…</string>
+    <string name="phone_search_anime">动漫</string>
+    <string name="phone_search_movie">电影</string>
+    <string name="phone_search_series">电视剧</string>
+    <string name="phone_search_all_sources">来源</string>
+    <string name="phone_search_loading">正在搜索，结果会陆续显示…</string>
+    <string name="phone_fullscreen_enter">全屏</string>
+    <string name="phone_fullscreen_exit">退出全屏</string>
+    <string name="phone_playback_sources_unavailable">暂时无法获取其他来源，可点击片名重新搜索</string>
+    <string name="phone_search_partial_sources">部分资源暂时无法连接，已继续搜索其他来源</string>
+    <string name="phone_version_update">版本更新</string>
+    <string name="phone_resource_update">资源更新</string>
+    <string name="phone_resource_updating">正在更新资源…</string>
+    <string name="phone_resource_never">尚未更新 · 每七天自动更新，也可点击手动更新</string>
+    <string name="phone_resource_last">上次更新：%1$s · 每七天自动更新</string>
+    <string name="phone_resource_result">已更新 %1$d 个配置，失败 %2$d 个；失败项保留本地缓存</string>
+    <string name="phone_resource_failed">资源更新失败，已保留本地缓存</string>
 </resources>

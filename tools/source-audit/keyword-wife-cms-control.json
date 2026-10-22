@@ -1,0 +1,891 @@
+{
+  "keyword": "老婆是会长大人",
+  "time": "2026-10-22T15:19:25.683721+08:00",
+  "rows": [
+    {
+      "name": "暴风",
+      "key": "builtin_a5570e05f113",
+      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4054,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "电影天堂",
+      "key": "builtin_79db5bcd651f",
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4062,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "非凡",
+      "key": "builtin_d32ccfaa052b",
+      "api": "http://ffzy5.tv/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4055,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "量子",
+      "key": "builtin_14ed0de6a1dc",
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4057,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "光速",
+      "key": "builtin_be6164721e72",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4058,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "百度",
+      "key": "builtin_455ece81de56",
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": true,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 3657,
+        "ttfbMs": 3598,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "虎牙",
+      "key": "builtin_fcdbfc51189f",
+      "api": "https://www.huyaapi.com/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4053,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "魔都",
+      "key": "builtin_ec2426fe72c4",
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 3165,
+        "ttfbMs": 3106,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "金鹰",
+      "key": "builtin_b8f948c8b53d",
+      "api": "https://jyzyapi.com/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2382,
+        "ttfbMs": 2352,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "豪华",
+      "key": "builtin_b5bc651ac983",
+      "api": "https://hhzyapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2275,
+        "ttfbMs": 2245,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "红牛",
+      "key": "builtin_0c8c9590f3d8",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 1654,
+        "ttfbMs": 1599,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "极速",
+      "key": "builtin_89bc4cb34d02",
+      "api": "https://jszyapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1201,
+        "ttfbMs": 1170,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "最大",
+      "key": "builtin_9730c15f3c19",
+      "api": "https://zuida.xyz/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2755,
+        "ttfbMs": 2723,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "IK · dxawi",
+      "key": "pool_2dea9bfcd881be53507c19b1",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 35,
+        "bytes": 0,
+        "elapsedMs": 383,
+        "ttfbMs": 0,
+        "error": "curl_exit_35"
+      },
+      "titles": []
+    },
+    {
+      "name": "海外看(墙外) · dxawi",
+      "key": "pool_9a8381ba794e650e4068193b",
+      "api": "https://haiwaikan.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 35,
+        "bytes": 0,
+        "elapsedMs": 385,
+        "ttfbMs": 0,
+        "error": "curl_exit_35"
+      },
+      "titles": []
+    },
+    {
+      "name": "🍊柚子资源 · 香雅情",
+      "key": "pool_9680f16ceceed0642f07c0ca",
+      "api": "https://api.yzzy-api.com/inc/api.php",
+      "type": 0,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4039,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "360资源-采集 · 真心",
+      "key": "pool_e17a56929b2dbd64a0997b63",
+      "api": "https://360zy.com/api.php/seaxml/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 3388,
+        "ttfbMs": 3357,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "非凡 · 真心",
+      "key": "pool_9643f663ea183024ee570513",
+      "api": "http://cj.ffzyapi.com/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4049,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "豆瓣 | 采集 · 真心",
+      "key": "pool_c952023a3fafa32e9040059e",
+      "api": "https://caiji.dbzy.tv/api.php/provide/vod/from/dbm3u8/at/josn/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 6,
+        "bytes": 0,
+        "elapsedMs": 87,
+        "ttfbMs": 0,
+        "error": "curl_exit_6"
+      },
+      "titles": []
+    },
+    {
+      "name": "量子 · 真心",
+      "key": "pool_882d515516f0f51a7e4a6a3b",
+      "api": "https://cj.lziapi.com/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 1967,
+        "ttfbMs": 1940,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🍀｜天堂｜采集 · 东篱",
+      "key": "pool_ada64c92f508b3270786c46f",
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4109,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "索尼┃资源 · 🚀游魂┃PG",
+      "key": "pool_24376217e59ba015d576d976",
+      "api": "https://suoniapi.com/api.php/provide/vod/from/snm3u8/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 18,
+        "elapsedMs": 2362,
+        "ttfbMs": 2327,
+        "error": "invalid_cms_response"
+      },
+      "titles": []
+    },
+    {
+      "name": "ikun · 🚀游魂┃PG",
+      "key": "pool_41efb57a1bf6d0990293bc95",
+      "api": "http://127.0.0.1:10079/p/0/proxy/https://ikunzyapi.com/api.php/provide/vod/?",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 66,
+        "ttfbMs": 0,
+        "error": "curl_exit_7"
+      },
+      "titles": []
+    },
+    {
+      "name": "暴風 · 🚀游魂┃PG",
+      "key": "pool_188e8e083b660de5e23f3228",
+      "api": "http://127.0.0.1:10079/p/0/proxy/https://bfzyapi.com/api.php/provide/vod?",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 51,
+        "ttfbMs": 0,
+        "error": "curl_exit_7"
+      },
+      "titles": []
+    },
+    {
+      "name": "索尼  · 🚀游魂┃PG",
+      "key": "pool_291526de755813f8ffec409d",
+      "api": "http://127.0.0.1:10079/p/0/proxy/https://suoniapi.com/api.php/provide/vod?",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 24,
+        "ttfbMs": 0,
+        "error": "curl_exit_7"
+      },
+      "titles": []
+    },
+    {
+      "name": "量子 · 🚀游魂┃PG",
+      "key": "pool_5a22f097fac88268cfdfcbb6",
+      "api": "http://127.0.0.1:10079/p/0/proxy/http://cj.lziapi.com/api.php/provide/vod/?",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 23,
+        "ttfbMs": 0,
+        "error": "curl_exit_7"
+      },
+      "titles": []
+    },
+    {
+      "name": "非凡 · 🚀游魂┃PG",
+      "key": "pool_fc93210a055230fb329dae72",
+      "api": "http://127.0.0.1:10079/p/0/proxy/http://cj.ffzyapi.com/api.php/provide/vod/?",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 20,
+        "ttfbMs": 0,
+        "error": "curl_exit_7"
+      },
+      "titles": []
+    },
+    {
+      "name": "🐝┃纯净┃采集 · 🚀游魂┃多多",
+      "key": "pool_eccd682d4a29fb145186126f",
+      "api": "https://api.wsyzy.net/api.php/provide/vod/?ac=list",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 18,
+        "elapsedMs": 1002,
+        "ttfbMs": 960,
+        "error": "invalid_cms_response"
+      },
+      "titles": []
+    },
+    {
+      "name": "⏱┃三六┃资源 · 🚀游魂┃多多",
+      "key": "pool_45c2fc3304fb6172ec57009d",
+      "api": "https://360zy.com/api.php/seaxml/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 4083,
+        "ttfbMs": 4000,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🥑┃量子┃资源 · 🚀游魂┃多多",
+      "key": "pool_06d55bffd8db9992e5365b9d",
+      "api": "https://cj.lziapi.com/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 1272,
+        "ttfbMs": 1220,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🥗┃非凡┃资源 · 🚀游魂┃多多",
+      "key": "pool_9e8ac291a5ba049bf62f5493",
+      "api": "http://cj.ffzyapi.com/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2393,
+        "ttfbMs": 2352,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "烂大街！ · 🚀游魂┃哈基米线路",
+      "key": "pool_3b06b28ae7bfd9ddcef5f5b0",
+      "api": "https://api.apibdzy.com/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": true,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 3872,
+        "ttfbMs": 2953,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "烂大街 · 🚀游魂┃哈基米线路",
+      "key": "pool_537f1f84e7a61fcc6d684c3c",
+      "api": "https://www.huyaapi.com/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 3011,
+        "ttfbMs": 2971,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "采集 · 🚀游魂┃哈基米线路",
+      "key": "pool_4fde3633a5aafca7b1705762",
+      "api": "https://api.wsyzy.net/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 18,
+        "elapsedMs": 1853,
+        "ttfbMs": 1689,
+        "error": "invalid_cms_response"
+      },
+      "titles": []
+    },
+    {
+      "name": "三六零 · 🚀游魂┃哈基米线路",
+      "key": "pool_9241fb6d83305d7b046015c7",
+      "api": "https://360zy.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2463,
+        "ttfbMs": 2439,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🧞旺旺|短剧 · 🚀游魂┃哈基米线路",
+      "key": "pool_42d98086997e977e999fc226",
+      "api": "https://api.wwzy.tv/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4126,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "🧞旺旺 · 🚀游魂┃哈基米线路",
+      "key": "pool_7b548f72daaf7dac482b748b",
+      "api": "https://api.wsyzy.net/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 18,
+        "elapsedMs": 1523,
+        "ttfbMs": 1246,
+        "error": "invalid_cms_response"
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼量子┃影视🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_8bd79fe39d3cae4c1cd77046",
+      "api": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 6291,
+        "ttfbMs": 1253,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼非凡┃资源🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_5dee46e944e73bf3b8f8e166",
+      "api": "http://ffzy1.tv/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4031,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼虎牙┃采集🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_e3beeecba7b3e9162896036f",
+      "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1588,
+        "ttfbMs": 1291,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼百度┃采集🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_935781d7a281393a9080c635",
+      "api": "https://api.apibdzy.com/api.php/provide/vod/",
+      "type": 1,
+      "categoryExcluded": true,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2791,
+        "ttfbMs": 2769,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼卧龙┃影视🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_de37bda6edec46f41f0d8c20",
+      "api": "https://wolongzyw.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 6989,
+        "elapsedMs": 3315,
+        "ttfbMs": 3294,
+        "error": "invalid_cms_response"
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼如意┃影视🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_cb35d5b3a4ab62c746f21c9e",
+      "api": "http://cj.rycjapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 56,
+        "bytes": 0,
+        "elapsedMs": 2389,
+        "ttfbMs": 0,
+        "error": "curl_exit_56"
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼豆瓣┃影视🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_9847f3033f427bf77a88727c",
+      "api": "https://caiji.dbzy5.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4019,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼茅台┃影视🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_371bd3143d181d3c570cb6b9",
+      "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "error",
+      "response": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4165,
+        "ttfbMs": 0,
+        "error": "curl_exit_28"
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼魔都┃影视🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_7b5c547f1fa12c2f82663c12",
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1077,
+        "ttfbMs": 999,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼电影┃天堂🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_0d8d4ab0e4ef21a21251b5d3",
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 799,
+        "ttfbMs": 773,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    },
+    {
+      "name": "🌼金鹰┃资源🌼 · 🚀游魂┃哈基米线路",
+      "key": "pool_041e0ed8ccd2479fbf8f1eb6",
+      "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+      "type": 1,
+      "categoryExcluded": false,
+      "evidence": "host_http_control",
+      "status": "empty",
+      "response": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1305,
+        "ttfbMs": 1277,
+        "validList": true,
+        "resultCount": 0
+      },
+      "titles": []
+    }
+  ]
+}

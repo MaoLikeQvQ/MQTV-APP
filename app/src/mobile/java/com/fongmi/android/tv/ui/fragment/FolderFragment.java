@@ -80,6 +80,10 @@ public class FolderFragment extends BaseFragment {
         ft.commit();
     }
 
+    public void updateHomeResult(Result result) {
+        getParent().updateHomeResult(result);
+    }
+
     public Result getResult() {
         return getParent().getResult();
     }

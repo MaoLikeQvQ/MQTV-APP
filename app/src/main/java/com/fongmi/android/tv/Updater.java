@@ -22,7 +22,9 @@ import java.io.File;
 
 public class Updater implements Download.Callback, UpdateListener {
 
-    private final Download download;
+    private Download download;
+    private String expectedHash = "";
+    private boolean manual;
     private UpdateDialog dialog;
 
     private Updater() {
@@ -46,6 +48,7 @@ public class Updater implements Download.Callback, UpdateListener {
     }
 
     public Updater force() {
+        manual = true;
         Notify.show(R.string.update_check);
         Setting.putUpdate(true);
         return this;
@@ -58,6 +61,25 @@ public class Updater implements Download.Callback, UpdateListener {
 
     private void doInBackground(FragmentActivity activity) {
         try {
+            if (!BuildConfig.APP_UPDATE_URL.isEmpty()) {
+                android.net.Uri endpoint = android.net.Uri.parse(BuildConfig.APP_UPDATE_URL).buildUpon()
+                    .appendQueryParameter("packageName", BuildConfig.APPLICATION_ID)
+                    .appendQueryParameter("versionCode", String.valueOf(BuildConfig.VERSION_CODE))
+                    .appendQueryParameter("flavor", BuildConfig.FLAVOR)
+                    .appendQueryParameter("sdk", String.valueOf(android.os.Build.VERSION.SDK_INT))
+                    .appendQueryParameter("abis", android.text.TextUtils.join(",", android.os.Build.SUPPORTED_ABIS)).build();
+                JSONObject update = new JSONObject(OkHttp.string(endpoint.toString()));
+                if (update.has("error")) throw new Exception(update.optString("error"));
+                if (!update.optBoolean("updateAvailable")) {
+                    if (manual) App.post(() -> Notify.show("当前已是兼容的最新版本"));
+                    return;
+                }
+                String url = new java.net.URL(new java.net.URL(BuildConfig.APP_UPDATE_URL), update.getString("downloadUrl")).toString();
+                expectedHash = update.getString("sha256");
+                download = Download.create(url, getFile()).maxBytes(update.getLong("size"));
+                App.post(() -> show(activity, update.optString("versionName"), update.optString("notes")));
+                return;
+            }
             JSONObject object = new JSONObject(OkHttp.string(getJson()));
             String name = object.optString("name");
             String desc = object.optString("desc");
@@ -66,6 +88,7 @@ public class Updater implements Download.Callback, UpdateListener {
             App.post(() -> show(activity, name, desc));
         } catch (Exception e) {
             e.printStackTrace();
+            if (manual) App.post(() -> Notify.show("检查更新失败，请稍后重试"));
         }
     }
 
@@ -107,7 +130,24 @@ public class Updater implements Download.Callback, UpdateListener {
 
     @Override
     public void success(File file) {
-        FileUtil.openFile(file);
+        if (!expectedHash.isEmpty()) {
+            Task.execute(() -> {
+                try {
+                    java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+                    try (java.io.InputStream input = new java.io.FileInputStream(file)) {
+                        byte[] buffer = new byte[16384]; int count;
+                        while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
+                    }
+                    StringBuilder hex = new StringBuilder();
+                    for (byte value : digest.digest()) hex.append(String.format(java.util.Locale.ROOT, "%02x", value & 0xff));
+                    if (!hex.toString().equalsIgnoreCase(expectedHash)) throw new Exception("安装包校验失败，请重新下载");
+                    App.post(() -> FileUtil.openFile(file));
+                } catch (Exception e) {
+                    file.delete();
+                    App.post(() -> Notify.show(e.getMessage()));
+                }
+            });
+        } else FileUtil.openFile(file);
         dismiss();
     }
 }

@@ -1,0 +1,6 @@
+gradle.beforeProject { p ->
+ if (p.path == ':app') p.plugins.withId('com.android.application') {
+  p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.PageCacheProbe'
+  p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/page-cache-probe'))
+ }
+}

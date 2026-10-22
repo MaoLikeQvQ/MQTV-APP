@@ -1,0 +1,5668 @@
+{
+  "startedAt": "2026-10-21T16:28:15.683933+08:00",
+  "keywords": [
+    "海贼王",
+    "庆余年"
+  ],
+  "limits": {
+    "concurrency": 6,
+    "requestSeconds": 10,
+    "mediaRangeBytes": 65536,
+    "mediaMaxBytes": 1048576,
+    "mediaSamplePerTitle": 1
+  },
+  "boundaries": [
+    "Local network snapshot; no device playback/decoding verification.",
+    "Two titles, one repeated search, one negative control; not long-term stability.",
+    "JS/Python code retrieval only; no plugin code executed.",
+    "No resolution/bitrate/completeness/ad-free claims."
+  ],
+  "cms": [
+    {
+      "key": "builtin_14ed0de6a1dc",
+      "name": "量子",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4044,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4020,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 3854,
+        "ttfbMs": 3833,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "builtin_a5570e05f113",
+      "name": "暴风",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4040,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4022,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4022,
+        "ttfbMs": 0,
+        "error": "curl_exit_28",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "builtin_be6164721e72",
+      "name": "光速",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4043,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4021,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4022,
+        "ttfbMs": 0,
+        "error": "curl_exit_28",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "builtin_79db5bcd651f",
+      "name": "电影天堂",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4043,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 77931,
+          "elapsedMs": 1334,
+          "ttfbMs": 1300,
+          "validList": true,
+          "resultCount": 7,
+          "matches": 7
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 10614,
+            "elapsedMs": 754,
+            "ttfbMs": 721,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第一季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 95,
+          "media": {
+            "flag": "dyttm3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4019,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 993,
+        "ttfbMs": 979,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 77931,
+        "elapsedMs": 1057,
+        "ttfbMs": 995,
+        "validList": true,
+        "resultCount": 7,
+        "matches": 7
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "builtin_d32ccfaa052b",
+      "name": "非凡",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4044,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4021,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 4271,
+        "ttfbMs": 4254,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "builtin_455ece81de56",
+      "name": "百度",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 29682,
+          "elapsedMs": 4817,
+          "ttfbMs": 4778,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 10627,
+          "elapsedMs": 2521,
+          "ttfbMs": 2471,
+          "validList": true,
+          "resultCount": 2,
+          "matches": 2
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 23815,
+            "elapsedMs": 1162,
+            "ttfbMs": 1147,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 218,
+          "media": {
+            "flag": "dbm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 118,
+                "elapsedMs": 953,
+                "ttfbMs": 939
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 26480,
+                "elapsedMs": 854,
+                "ttfbMs": 608
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2384,
+                "ttfbMs": 1728
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 4709,
+            "elapsedMs": 2053,
+            "ttfbMs": 2038,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第一季特别版",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 25,
+          "media": {
+            "flag": "dbm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 118,
+                "elapsedMs": 1789,
+                "ttfbMs": 1773
+              },
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 73600,
+                "elapsedMs": 3758,
+                "ttfbMs": 2715
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2182,
+                "ttfbMs": 1655
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1737,
+        "ttfbMs": 1718,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 29682,
+        "elapsedMs": 4501,
+        "ttfbMs": 4146,
+        "validList": true,
+        "resultCount": 3,
+        "matches": 3
+      },
+      "tier": "strong_sample_candidate"
+    },
+    {
+      "key": "builtin_b8f948c8b53d",
+      "name": "金鹰",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 170784,
+          "elapsedMs": 1813,
+          "ttfbMs": 1477,
+          "validList": true,
+          "resultCount": 12,
+          "matches": 12
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 31203,
+          "elapsedMs": 1619,
+          "ttfbMs": 1291,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 139338,
+            "elapsedMs": 1369,
+            "ttfbMs": 1352,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2391,
+          "media": {
+            "flag": "jinyingm3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 32537,
+                "elapsedMs": 133,
+                "ttfbMs": 112
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2920,
+                "ttfbMs": 1842
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 7032,
+            "elapsedMs": 2117,
+            "ttfbMs": 1239,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 75,
+          "media": {
+            "flag": "jinyingm3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 55099,
+                "elapsedMs": 134,
+                "ttfbMs": 106
+              },
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4019,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1063,
+        "ttfbMs": 1036,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 170784,
+        "elapsedMs": 3819,
+        "ttfbMs": 1312,
+        "validList": true,
+        "resultCount": 12,
+        "matches": 12
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "builtin_fcdbfc51189f",
+      "name": "虎牙",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 165201,
+          "elapsedMs": 2018,
+          "ttfbMs": 1634,
+          "validList": true,
+          "resultCount": 10,
+          "matches": 10
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 31828,
+          "elapsedMs": 1310,
+          "ttfbMs": 1296,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 139307,
+            "elapsedMs": 1631,
+            "ttfbMs": 1616,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2391,
+          "media": {
+            "flag": "hym3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 32537,
+                "elapsedMs": 192,
+                "ttfbMs": 177
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2417,
+                "ttfbMs": 1918
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 7231,
+            "elapsedMs": 1136,
+            "ttfbMs": 1120,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 75,
+          "media": {
+            "flag": "hym3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 55099,
+                "elapsedMs": 3921,
+                "ttfbMs": 3469
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 3225,
+                "ttfbMs": 2886
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1235,
+        "ttfbMs": 1192,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 165201,
+        "elapsedMs": 2283,
+        "ttfbMs": 1882,
+        "validList": true,
+        "resultCount": 10,
+        "matches": 10
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "builtin_ec2426fe72c4",
+      "name": "魔都",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 106425,
+          "elapsedMs": 2030,
+          "ttfbMs": 2013,
+          "validList": true,
+          "resultCount": 7,
+          "matches": 7
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 19829,
+          "elapsedMs": 1929,
+          "ttfbMs": 1907,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 85974,
+            "elapsedMs": 1989,
+            "ttfbMs": 1964,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1180,
+          "media": {
+            "flag": "modum3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4015,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 6812,
+            "elapsedMs": 1711,
+            "ttfbMs": 1694,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年之风起沧州",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 74,
+          "media": {
+            "flag": "modum3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 118,
+                "elapsedMs": 3568,
+                "ttfbMs": 3548
+              },
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 1189,
+                "elapsedMs": 652,
+                "ttfbMs": 639
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1218,
+                "ttfbMs": 659
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1074,
+        "ttfbMs": 1055,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 106425,
+        "elapsedMs": 1440,
+        "ttfbMs": 1119,
+        "validList": true,
+        "resultCount": 7,
+        "matches": 7
+      },
+      "tier": "partial_sample_candidate"
+    },
+    {
+      "key": "builtin_b5bc651ac983",
+      "name": "豪华",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 173048,
+          "elapsedMs": 2504,
+          "ttfbMs": 2468,
+          "validList": true,
+          "resultCount": 12,
+          "matches": 12
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 31305,
+          "elapsedMs": 1168,
+          "ttfbMs": 1139,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 141692,
+            "elapsedMs": 1407,
+            "ttfbMs": 1085,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2391,
+          "media": {
+            "flag": "hhm3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 30323,
+                "elapsedMs": 1540,
+                "ttfbMs": 1131
+              },
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4020,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 7083,
+            "elapsedMs": 1728,
+            "ttfbMs": 1714,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 75,
+          "media": {
+            "flag": "hhm3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 51349,
+                "elapsedMs": 2397,
+                "ttfbMs": 1807
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 3528,
+                "ttfbMs": 2845
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1515,
+        "ttfbMs": 1421,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 173048,
+        "elapsedMs": 1042,
+        "ttfbMs": 1000,
+        "validList": true,
+        "resultCount": 12,
+        "matches": 12
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_2dea9bfcd881be53507c19b1",
+      "name": "IK · dxawi",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 35,
+          "bytes": 0,
+          "elapsedMs": 1348,
+          "ttfbMs": 0,
+          "error": "curl_exit_35",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 35,
+          "bytes": 0,
+          "elapsedMs": 308,
+          "ttfbMs": 0,
+          "error": "curl_exit_35",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 35,
+        "bytes": 0,
+        "elapsedMs": 516,
+        "ttfbMs": 0,
+        "error": "curl_exit_35",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "builtin_0c8c9590f3d8",
+      "name": "红牛",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 169972,
+          "elapsedMs": 4349,
+          "ttfbMs": 3738,
+          "validList": true,
+          "resultCount": 12,
+          "matches": 12
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 31349,
+          "elapsedMs": 992,
+          "ttfbMs": 963,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 136918,
+            "elapsedMs": 1036,
+            "ttfbMs": 1004,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2391,
+          "media": {
+            "flag": "hnm3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4017,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 6942,
+            "elapsedMs": 1044,
+            "ttfbMs": 1031,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 75,
+          "media": {
+            "flag": "hnm3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 50724,
+                "elapsedMs": 3551,
+                "ttfbMs": 3518
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 4697,
+                "ttfbMs": 4109
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 1223,
+        "ttfbMs": 1208,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 169972,
+        "elapsedMs": 928,
+        "ttfbMs": 892,
+        "validList": true,
+        "resultCount": 12,
+        "matches": 12
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_9a8381ba794e650e4068193b",
+      "name": "海外看(墙外) · dxawi",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 35,
+          "bytes": 0,
+          "elapsedMs": 3875,
+          "ttfbMs": 0,
+          "error": "curl_exit_35",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 35,
+          "bytes": 0,
+          "elapsedMs": 1317,
+          "ttfbMs": 0,
+          "error": "curl_exit_35",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 35,
+        "bytes": 0,
+        "elapsedMs": 304,
+        "ttfbMs": 0,
+        "error": "curl_exit_35",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_c952023a3fafa32e9040059e",
+      "name": "豆瓣 | 采集 · 真心",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 6,
+          "bytes": 0,
+          "elapsedMs": 2312,
+          "ttfbMs": 0,
+          "error": "curl_exit_6",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 6,
+          "bytes": 0,
+          "elapsedMs": 19,
+          "ttfbMs": 0,
+          "error": "curl_exit_6",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 6,
+        "bytes": 0,
+        "elapsedMs": 18,
+        "ttfbMs": 0,
+        "error": "curl_exit_6",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_9680f16ceceed0642f07c0ca",
+      "name": "🍊柚子资源 · 香雅情",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4021,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4018,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4023,
+        "ttfbMs": 0,
+        "error": "curl_exit_28",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "builtin_89bc4cb34d02",
+      "name": "极速",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4020,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 31214,
+          "elapsedMs": 2844,
+          "ttfbMs": 2769,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 7087,
+            "elapsedMs": 1054,
+            "ttfbMs": 988,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 75,
+          "media": {
+            "flag": "jsm3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 54651,
+                "elapsedMs": 3283,
+                "ttfbMs": 1430
+              },
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4018,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1295,
+        "ttfbMs": 1257,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 31214,
+        "elapsedMs": 1366,
+        "ttfbMs": 1018,
+        "validList": true,
+        "resultCount": 8,
+        "matches": 8
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_9643f663ea183024ee570513",
+      "name": "非凡 · 真心",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 259671,
+          "elapsedMs": 2450,
+          "ttfbMs": 1613,
+          "validList": true,
+          "resultCount": 20,
+          "matches": 20
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4020,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 191483,
+            "elapsedMs": 1391,
+            "ttfbMs": 459,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2363,
+          "media": {
+            "flag": "ffm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 97,
+                "elapsedMs": 927,
+                "ttfbMs": 914
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 20696,
+                "elapsedMs": 1093,
+                "ttfbMs": 804
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1525,
+                "ttfbMs": 988
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2469,
+        "ttfbMs": 2453,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 259671,
+        "elapsedMs": 2846,
+        "ttfbMs": 1450,
+        "validList": true,
+        "resultCount": 20,
+        "matches": 20
+      },
+      "tier": "partial_sample_candidate"
+    },
+    {
+      "key": "pool_41efb57a1bf6d0990293bc95",
+      "name": "ikun · 🚀游魂┃PG",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 19,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 16,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 13,
+        "ttfbMs": 0,
+        "error": "curl_exit_7",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_188e8e083b660de5e23f3228",
+      "name": "暴風 · 🚀游魂┃PG",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 18,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 12,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 11,
+        "ttfbMs": 0,
+        "error": "curl_exit_7",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_291526de755813f8ffec409d",
+      "name": "索尼  · 🚀游魂┃PG",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 17,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 12,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 12,
+        "ttfbMs": 0,
+        "error": "curl_exit_7",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_24376217e59ba015d576d976",
+      "name": "索尼┃资源 · 🚀游魂┃PG",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 18,
+          "elapsedMs": 852,
+          "ttfbMs": 837,
+          "error": "invalid_cms_response",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 18,
+          "elapsedMs": 1131,
+          "ttfbMs": 1117,
+          "error": "invalid_cms_response",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 18,
+        "elapsedMs": 2491,
+        "ttfbMs": 2146,
+        "error": "invalid_cms_response",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_5a22f097fac88268cfdfcbb6",
+      "name": "量子 · 🚀游魂┃PG",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 14,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 11,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 12,
+        "ttfbMs": 0,
+        "error": "curl_exit_7",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_fc93210a055230fb329dae72",
+      "name": "非凡 · 🚀游魂┃PG",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 12,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 7,
+          "bytes": 0,
+          "elapsedMs": 10,
+          "ttfbMs": 0,
+          "error": "curl_exit_7",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 7,
+        "bytes": 0,
+        "elapsedMs": 11,
+        "ttfbMs": 0,
+        "error": "curl_exit_7",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "builtin_9730c15f3c19",
+      "name": "最大",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 168571,
+          "elapsedMs": 3920,
+          "ttfbMs": 3563,
+          "validList": true,
+          "resultCount": 19,
+          "matches": 19
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 26435,
+          "elapsedMs": 1934,
+          "ttfbMs": 1907,
+          "validList": true,
+          "resultCount": 7,
+          "matches": 7
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 108969,
+            "elapsedMs": 1536,
+            "ttfbMs": 1220,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1180,
+          "media": {
+            "flag": "zuidam3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4019,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 0,
+            "curlCode": 28,
+            "bytes": 0,
+            "elapsedMs": 4018,
+            "ttfbMs": 0,
+            "error": "curl_exit_28"
+          },
+          "idMatched": false
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2193,
+        "ttfbMs": 2172,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 168571,
+        "elapsedMs": 2581,
+        "ttfbMs": 2033,
+        "validList": true,
+        "resultCount": 19,
+        "matches": 19
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_882d515516f0f51a7e4a6a3b",
+      "name": "量子 · 真心",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4030,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 24855,
+          "elapsedMs": 2562,
+          "ttfbMs": 2278,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 11746,
+            "elapsedMs": 1330,
+            "ttfbMs": 1002,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 75,
+          "media": {
+            "flag": "lzm3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4046,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 1730,
+        "ttfbMs": 1706,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 24855,
+        "elapsedMs": 887,
+        "ttfbMs": 864,
+        "validList": true,
+        "resultCount": 3,
+        "matches": 3
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_e17a56929b2dbd64a0997b63",
+      "name": "360资源-采集 · 真心",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 104763,
+          "elapsedMs": 733,
+          "ttfbMs": 691,
+          "validList": true,
+          "resultCount": 6,
+          "matches": 6
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 18386,
+          "elapsedMs": 1542,
+          "ttfbMs": 1481,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 86428,
+            "elapsedMs": 3593,
+            "ttfbMs": 3575,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1180,
+          "media": {
+            "flag": "360zy",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4019,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 5886,
+            "elapsedMs": 1543,
+            "ttfbMs": 1526,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 36,
+          "media": {
+            "flag": "360zy",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 116,
+                "elapsedMs": 3787,
+                "ttfbMs": 2888
+              },
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 52775,
+                "elapsedMs": 2041,
+                "ttfbMs": 1679
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 3266,
+                "ttfbMs": 2890
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 3289,
+        "ttfbMs": 3269,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 104763,
+        "elapsedMs": 605,
+        "ttfbMs": 582,
+        "validList": true,
+        "resultCount": 6,
+        "matches": 6
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_eccd682d4a29fb145186126f",
+      "name": "🐝┃纯净┃采集 · 🚀游魂┃多多",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4017,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4021,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4034,
+        "ttfbMs": 0,
+        "error": "curl_exit_28",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_45c2fc3304fb6172ec57009d",
+      "name": "⏱┃三六┃资源 · 🚀游魂┃多多",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4021,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4284,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 4028,
+        "ttfbMs": 3962,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_ada64c92f508b3270786c46f",
+      "name": "🍀｜天堂｜采集 · 东篱",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 156370,
+          "elapsedMs": 1237,
+          "ttfbMs": 486,
+          "validList": true,
+          "resultCount": 20,
+          "matches": 20
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 47051,
+          "elapsedMs": 640,
+          "ttfbMs": 426,
+          "validList": true,
+          "resultCount": 7,
+          "matches": 7
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 95862,
+            "elapsedMs": 2077,
+            "ttfbMs": 1453,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1180,
+          "media": {
+            "flag": "dyttm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 97,
+                "elapsedMs": 2160,
+                "ttfbMs": 2141
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 35167,
+                "elapsedMs": 1331,
+                "ttfbMs": 1005
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1666,
+                "ttfbMs": 798
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 7055,
+            "elapsedMs": 1251,
+            "ttfbMs": 407,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第一季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 46,
+          "media": {
+            "flag": "dyttm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 97,
+                "elapsedMs": 786,
+                "ttfbMs": 772
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1568,
+                "ttfbMs": 829
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1981,
+                "ttfbMs": 1446
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1446,
+        "ttfbMs": 1425,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 156370,
+        "elapsedMs": 2928,
+        "ttfbMs": 2459,
+        "validList": true,
+        "resultCount": 20,
+        "matches": 20
+      },
+      "tier": "strong_sample_candidate"
+    },
+    {
+      "key": "pool_4fde3633a5aafca7b1705762",
+      "name": "采集 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 18,
+          "elapsedMs": 1005,
+          "ttfbMs": 991,
+          "error": "invalid_cms_response",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 18,
+          "elapsedMs": 2101,
+          "ttfbMs": 2077,
+          "error": "invalid_cms_response",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 18,
+        "elapsedMs": 1101,
+        "ttfbMs": 968,
+        "error": "invalid_cms_response",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_06d55bffd8db9992e5365b9d",
+      "name": "🥑┃量子┃资源 · 🚀游魂┃多多",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 263215,
+          "elapsedMs": 1338,
+          "ttfbMs": 1016,
+          "validList": true,
+          "resultCount": 20,
+          "matches": 20
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 24855,
+          "elapsedMs": 1141,
+          "ttfbMs": 1115,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 284593,
+            "elapsedMs": 3456,
+            "ttfbMs": 3142,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2363,
+          "media": {
+            "flag": "lzm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 96,
+                "elapsedMs": 895,
+                "ttfbMs": 876
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 15229,
+                "elapsedMs": 995,
+                "ttfbMs": 745
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 3056,
+                "ttfbMs": 1689
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 11746,
+            "elapsedMs": 1705,
+            "ttfbMs": 866,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 75,
+          "media": {
+            "flag": "lzm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 96,
+                "elapsedMs": 472,
+                "ttfbMs": 262
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 27718,
+                "elapsedMs": 281,
+                "ttfbMs": 155
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 579,
+                "ttfbMs": 311
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 871,
+        "ttfbMs": 857,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 263215,
+        "elapsedMs": 1587,
+        "ttfbMs": 900,
+        "validList": true,
+        "resultCount": 20,
+        "matches": 20
+      },
+      "tier": "strong_sample_candidate"
+    },
+    {
+      "key": "pool_9e8ac291a5ba049bf62f5493",
+      "name": "🥗┃非凡┃资源 · 🚀游魂┃多多",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 259671,
+          "elapsedMs": 972,
+          "ttfbMs": 468,
+          "validList": true,
+          "resultCount": 20,
+          "matches": 20
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 87361,
+          "elapsedMs": 1806,
+          "ttfbMs": 614,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 191483,
+            "elapsedMs": 1135,
+            "ttfbMs": 442,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2363,
+          "media": {
+            "flag": "ffm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 97,
+                "elapsedMs": 827,
+                "ttfbMs": 786
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 20696,
+                "elapsedMs": 1054,
+                "ttfbMs": 1007
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2389,
+                "ttfbMs": 1661
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 8541,
+            "elapsedMs": 451,
+            "ttfbMs": 438,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第二季粤语",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 65,
+          "media": {
+            "flag": "ffm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 97,
+                "elapsedMs": 1590,
+                "ttfbMs": 1573
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 36128,
+                "elapsedMs": 1168,
+                "ttfbMs": 803
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2528,
+                "ttfbMs": 1712
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 448,
+        "ttfbMs": 434,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 259671,
+        "elapsedMs": 1124,
+        "ttfbMs": 438,
+        "validList": true,
+        "resultCount": 20,
+        "matches": 20
+      },
+      "tier": "strong_sample_candidate"
+    },
+    {
+      "key": "pool_7b548f72daaf7dac482b748b",
+      "name": "🧞旺旺 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 18,
+          "elapsedMs": 1209,
+          "ttfbMs": 1196,
+          "error": "invalid_cms_response",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 18,
+          "elapsedMs": 2267,
+          "ttfbMs": 1182,
+          "error": "invalid_cms_response",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 18,
+        "elapsedMs": 909,
+        "ttfbMs": 890,
+        "error": "invalid_cms_response",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_537f1f84e7a61fcc6d684c3c",
+      "name": "烂大街 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 165201,
+          "elapsedMs": 1122,
+          "ttfbMs": 1079,
+          "validList": true,
+          "resultCount": 10,
+          "matches": 10
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 31828,
+          "elapsedMs": 910,
+          "ttfbMs": 883,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 139307,
+            "elapsedMs": 1051,
+            "ttfbMs": 1006,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2391,
+          "media": {
+            "flag": "hym3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 32537,
+                "elapsedMs": 118,
+                "ttfbMs": 104
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1349,
+                "ttfbMs": 1037
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 7231,
+            "elapsedMs": 948,
+            "ttfbMs": 934,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 75,
+          "media": {
+            "flag": "hym3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 55099,
+                "elapsedMs": 3504,
+                "ttfbMs": 3327
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1170,
+                "ttfbMs": 842
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 809,
+        "ttfbMs": 794,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 165201,
+        "elapsedMs": 1223,
+        "ttfbMs": 841,
+        "validList": true,
+        "resultCount": 10,
+        "matches": 10
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_3b06b28ae7bfd9ddcef5f5b0",
+      "name": "烂大街！ · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 29682,
+          "elapsedMs": 2024,
+          "ttfbMs": 1765,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 10627,
+          "elapsedMs": 1862,
+          "ttfbMs": 1845,
+          "validList": true,
+          "resultCount": 2,
+          "matches": 2
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 23815,
+            "elapsedMs": 1606,
+            "ttfbMs": 1333,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 218,
+          "media": {
+            "flag": "dbm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 118,
+                "elapsedMs": 1534,
+                "ttfbMs": 1511
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 26480,
+                "elapsedMs": 867,
+                "ttfbMs": 814
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1295,
+                "ttfbMs": 805
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 4709,
+            "elapsedMs": 1091,
+            "ttfbMs": 1073,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第一季特别版",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 25,
+          "media": {
+            "flag": "dbm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 118,
+                "elapsedMs": 641,
+                "ttfbMs": 625
+              },
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 73600,
+                "elapsedMs": 1806,
+                "ttfbMs": 660
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 3259,
+                "ttfbMs": 2852
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1558,
+        "ttfbMs": 1541,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 29682,
+        "elapsedMs": 1879,
+        "ttfbMs": 1568,
+        "validList": true,
+        "resultCount": 3,
+        "matches": 3
+      },
+      "tier": "strong_sample_candidate"
+    },
+    {
+      "key": "pool_9241fb6d83305d7b046015c7",
+      "name": "三六零 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 104763,
+          "elapsedMs": 640,
+          "ttfbMs": 621,
+          "validList": true,
+          "resultCount": 6,
+          "matches": 6
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 18386,
+          "elapsedMs": 512,
+          "ttfbMs": 499,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 86428,
+            "elapsedMs": 742,
+            "ttfbMs": 634,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1180,
+          "media": {
+            "flag": "360zy",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 119,
+                "elapsedMs": 395,
+                "ttfbMs": 381
+              },
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 41511,
+                "elapsedMs": 1242,
+                "ttfbMs": 824
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 32912,
+                "elapsedMs": 2121,
+                "ttfbMs": 2094
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 5886,
+            "elapsedMs": 2525,
+            "ttfbMs": 2509,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 36,
+          "media": {
+            "flag": "360zy",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 116,
+                "elapsedMs": 1763,
+                "ttfbMs": 1747
+              },
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 52365,
+                "elapsedMs": 1112,
+                "ttfbMs": 626
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 3113,
+                "ttfbMs": 2650
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 493,
+        "ttfbMs": 478,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 104763,
+        "elapsedMs": 685,
+        "ttfbMs": 631,
+        "validList": true,
+        "resultCount": 6,
+        "matches": 6
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_42d98086997e977e999fc226",
+      "name": "🧞旺旺|短剧 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4024,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4030,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4021,
+        "ttfbMs": 0,
+        "error": "curl_exit_28",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_de37bda6edec46f41f0d8c20",
+      "name": "🌼卧龙┃影视🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 6990,
+          "elapsedMs": 2081,
+          "ttfbMs": 2066,
+          "error": "invalid_cms_response",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 6990,
+          "elapsedMs": 2083,
+          "ttfbMs": 2068,
+          "error": "invalid_cms_response",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 6990,
+        "elapsedMs": 972,
+        "ttfbMs": 955,
+        "error": "invalid_cms_response",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_8bd79fe39d3cae4c1cd77046",
+      "name": "🌼量子┃影视🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 263215,
+          "elapsedMs": 1239,
+          "ttfbMs": 979,
+          "validList": true,
+          "resultCount": 20,
+          "matches": 20
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 24855,
+          "elapsedMs": 989,
+          "ttfbMs": 960,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 192879,
+            "elapsedMs": 1311,
+            "ttfbMs": 941,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1180,
+          "media": {
+            "flag": "lzm3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4022,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 9062,
+            "elapsedMs": 952,
+            "ttfbMs": 936,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 36,
+          "media": {
+            "flag": "lzm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 96,
+                "elapsedMs": 2721,
+                "ttfbMs": 2704
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 27718,
+                "elapsedMs": 540,
+                "ttfbMs": 372
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 387,
+                "ttfbMs": 274
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 1252,
+        "ttfbMs": 1217,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 263215,
+        "elapsedMs": 1231,
+        "ttfbMs": 852,
+        "validList": true,
+        "resultCount": 20,
+        "matches": 20
+      },
+      "tier": "partial_sample_candidate"
+    },
+    {
+      "key": "pool_5dee46e944e73bf3b8f8e166",
+      "name": "🌼非凡┃资源🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4031,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 28,
+          "bytes": 0,
+          "elapsedMs": 4022,
+          "ttfbMs": 0,
+          "error": "curl_exit_28",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4014,
+        "ttfbMs": 0,
+        "error": "curl_exit_28",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_c06f0d3842bb9fdcb613aa16",
+      "name": "🧞暴风┃短剧 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 158358,
+          "elapsedMs": 2651,
+          "ttfbMs": 1462,
+          "validList": true,
+          "resultCount": 20,
+          "matches": 20
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 73976,
+          "elapsedMs": 1983,
+          "ttfbMs": 1965,
+          "validList": true,
+          "resultCount": 10,
+          "matches": 10
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 95495,
+            "elapsedMs": 1671,
+            "ttfbMs": 1414,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1180,
+          "media": {
+            "flag": "bfzym3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 11463,
+                "elapsedMs": 1300,
+                "ttfbMs": 1053
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1520,
+                "ttfbMs": 977
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 6754,
+            "elapsedMs": 2498,
+            "ttfbMs": 2481,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第一季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 46,
+          "media": {
+            "flag": "bfzym3u8",
+            "status": "request_failed",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 62773,
+                "elapsedMs": 1759,
+                "ttfbMs": 997
+              },
+              {
+                "http": 0,
+                "curlCode": 28,
+                "bytes": 0,
+                "elapsedMs": 4020,
+                "ttfbMs": 0,
+                "error": "curl_exit_28"
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 85,
+        "elapsedMs": 3694,
+        "ttfbMs": 3665,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 158358,
+        "elapsedMs": 791,
+        "ttfbMs": 755,
+        "validList": true,
+        "resultCount": 20,
+        "matches": 20
+      },
+      "tier": "partial_sample_candidate"
+    },
+    {
+      "key": "pool_cb35d5b3a4ab62c746f21c9e",
+      "name": "🌼如意┃影视🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 0,
+          "curlCode": 56,
+          "bytes": 0,
+          "elapsedMs": 231,
+          "ttfbMs": 0,
+          "error": "curl_exit_56",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 0,
+          "curlCode": 56,
+          "bytes": 0,
+          "elapsedMs": 3157,
+          "ttfbMs": 0,
+          "error": "curl_exit_56",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 0,
+        "curlCode": 28,
+        "bytes": 0,
+        "elapsedMs": 4027,
+        "ttfbMs": 0,
+        "error": "curl_exit_28",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_9847f3033f427bf77a88727c",
+      "name": "🌼豆瓣┃影视🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 57,
+          "elapsedMs": 1802,
+          "ttfbMs": 1780,
+          "error": "invalid_cms_response",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 57,
+          "elapsedMs": 1169,
+          "ttfbMs": 1153,
+          "error": "invalid_cms_response",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 57,
+        "elapsedMs": 4033,
+        "ttfbMs": 4013,
+        "error": "invalid_cms_response",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_371bd3143d181d3c570cb6b9",
+      "name": "🌼茅台┃影视🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 57,
+          "elapsedMs": 2698,
+          "ttfbMs": 2684,
+          "error": "invalid_cms_response",
+          "matches": 0
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 57,
+          "elapsedMs": 2715,
+          "ttfbMs": 2701,
+          "error": "invalid_cms_response",
+          "matches": 0
+        }
+      ],
+      "samples": [],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 57,
+        "elapsedMs": 1911,
+        "ttfbMs": 1876,
+        "error": "invalid_cms_response",
+        "returnedUnrelatedResults": false
+      },
+      "tier": "unreachable_or_invalid"
+    },
+    {
+      "key": "pool_e3beeecba7b3e9162896036f",
+      "name": "🌼虎牙┃采集🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 102941,
+          "elapsedMs": 2316,
+          "ttfbMs": 2068,
+          "validList": true,
+          "resultCount": 10,
+          "matches": 10
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 25066,
+          "elapsedMs": 2817,
+          "ttfbMs": 2799,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 78370,
+            "elapsedMs": 1533,
+            "ttfbMs": 1505,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1194,
+          "media": {
+            "flag": "hym3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 32537,
+                "elapsedMs": 3309,
+                "ttfbMs": 3249
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 4065,
+                "ttfbMs": 3645
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 5337,
+            "elapsedMs": 1149,
+            "ttfbMs": 1131,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 36,
+          "media": {
+            "flag": "hym3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 55099,
+                "elapsedMs": 1429,
+                "ttfbMs": 1154
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2881,
+                "ttfbMs": 2484
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 1270,
+        "ttfbMs": 1254,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 102941,
+        "elapsedMs": 2003,
+        "ttfbMs": 794,
+        "validList": true,
+        "resultCount": 10,
+        "matches": 10
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_935781d7a281393a9080c635",
+      "name": "🌼百度┃采集🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 29682,
+          "elapsedMs": 2543,
+          "ttfbMs": 1582,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 10627,
+          "elapsedMs": 1666,
+          "ttfbMs": 1651,
+          "validList": true,
+          "resultCount": 2,
+          "matches": 2
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 23815,
+            "elapsedMs": 1831,
+            "ttfbMs": 1480,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 218,
+          "media": {
+            "flag": "dbm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 118,
+                "elapsedMs": 2970,
+                "ttfbMs": 2938
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 26480,
+                "elapsedMs": 1558,
+                "ttfbMs": 1435
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 3245,
+                "ttfbMs": 2630
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 4709,
+            "elapsedMs": 1076,
+            "ttfbMs": 1063,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年第一季特别版",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 25,
+          "media": {
+            "flag": "dbm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 118,
+                "elapsedMs": 616,
+                "ttfbMs": 593
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1532,
+                "ttfbMs": 573
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2077,
+                "ttfbMs": 1600
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 3038,
+        "ttfbMs": 1894,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 29682,
+        "elapsedMs": 2258,
+        "ttfbMs": 1864,
+        "validList": true,
+        "resultCount": 3,
+        "matches": 3
+      },
+      "tier": "strong_sample_candidate"
+    },
+    {
+      "key": "pool_041e0ed8ccd2479fbf8f1eb6",
+      "name": "🌼金鹰┃资源🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 108407,
+          "elapsedMs": 3750,
+          "ttfbMs": 3730,
+          "validList": true,
+          "resultCount": 12,
+          "matches": 12
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 24779,
+          "elapsedMs": 1734,
+          "ttfbMs": 1412,
+          "validList": true,
+          "resultCount": 8,
+          "matches": 8
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 78396,
+            "elapsedMs": 1389,
+            "ttfbMs": 1373,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1194,
+          "media": {
+            "flag": "jinyingm3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 32537,
+                "elapsedMs": 71,
+                "ttfbMs": 53
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1488,
+                "ttfbMs": 1049
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 5241,
+            "elapsedMs": 1684,
+            "ttfbMs": 1389,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第二季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 36,
+          "media": {
+            "flag": "jinyingm3u8",
+            "status": "unrecognized_or_encrypted_bytes",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 55099,
+                "elapsedMs": 87,
+                "ttfbMs": 59
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1935,
+                "ttfbMs": 1488
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 3759,
+        "ttfbMs": 3465,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 108407,
+        "elapsedMs": 1704,
+        "ttfbMs": 1683,
+        "validList": true,
+        "resultCount": 12,
+        "matches": 12
+      },
+      "tier": "search_only_or_media_unconfirmed"
+    },
+    {
+      "key": "pool_0d8d4ab0e4ef21a21251b5d3",
+      "name": "🌼电影┃天堂🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 254837,
+          "elapsedMs": 4574,
+          "ttfbMs": 3883,
+          "validList": true,
+          "resultCount": 20,
+          "matches": 20
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 77931,
+          "elapsedMs": 857,
+          "ttfbMs": 612,
+          "validList": true,
+          "resultCount": 7,
+          "matches": 7
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 191449,
+            "elapsedMs": 1182,
+            "ttfbMs": 634,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 2363,
+          "media": {
+            "flag": "dyttm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 97,
+                "elapsedMs": 2796,
+                "ttfbMs": 2773
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 35167,
+                "elapsedMs": 1189,
+                "ttfbMs": 976
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1268,
+                "ttfbMs": 734
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 10614,
+            "elapsedMs": 1342,
+            "ttfbMs": 1109,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年 第一季",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 95,
+          "media": {
+            "flag": "dyttm3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 97,
+                "elapsedMs": 2990,
+                "ttfbMs": 2971
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1309,
+                "ttfbMs": 767
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 2521,
+                "ttfbMs": 1651
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 657,
+        "ttfbMs": 626,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 254837,
+        "elapsedMs": 2201,
+        "ttfbMs": 1524,
+        "validList": true,
+        "resultCount": 20,
+        "matches": 20
+      },
+      "tier": "strong_sample_candidate"
+    },
+    {
+      "key": "pool_7b5c547f1fa12c2f82663c12",
+      "name": "🌼魔都┃影视🌼 · 🚀游魂┃哈基米线路",
+      "type": "CMS",
+      "searches": [
+        {
+          "keyword": "海贼王",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 106425,
+          "elapsedMs": 1603,
+          "ttfbMs": 1258,
+          "validList": true,
+          "resultCount": 7,
+          "matches": 7
+        },
+        {
+          "keyword": "庆余年",
+          "http": 200,
+          "curlCode": 0,
+          "bytes": 19829,
+          "elapsedMs": 2443,
+          "ttfbMs": 1413,
+          "validList": true,
+          "resultCount": 3,
+          "matches": 3
+        }
+      ],
+      "samples": [
+        {
+          "keyword": "海贼王",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 85974,
+            "elapsedMs": 2086,
+            "ttfbMs": 2058,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "海贼王",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 1180,
+          "media": {
+            "flag": "modum3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 119,
+                "elapsedMs": 1797,
+                "ttfbMs": 1771
+              },
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 23423,
+                "elapsedMs": 2905,
+                "ttfbMs": 2651
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 4509,
+                "ttfbMs": 3882
+              }
+            ]
+          }
+        },
+        {
+          "keyword": "庆余年",
+          "detail": {
+            "http": 200,
+            "curlCode": 0,
+            "bytes": 6812,
+            "elapsedMs": 2333,
+            "ttfbMs": 2077,
+            "validList": true,
+            "resultCount": 1
+          },
+          "idMatched": true,
+          "title": "庆余年之风起沧州",
+          "posterPresent": true,
+          "remarksPresent": true,
+          "episodeEntries": 74,
+          "media": {
+            "flag": "modum3u8",
+            "status": "media_bytes_verified",
+            "steps": [
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 118,
+                "elapsedMs": 2629,
+                "ttfbMs": 2613
+              },
+              {
+                "http": 200,
+                "curlCode": 0,
+                "bytes": 1189,
+                "elapsedMs": 1710,
+                "ttfbMs": 939
+              },
+              {
+                "http": 206,
+                "curlCode": 0,
+                "bytes": 65536,
+                "elapsedMs": 1440,
+                "ttfbMs": 658
+              }
+            ]
+          }
+        }
+      ],
+      "negativeControl": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 89,
+        "elapsedMs": 2452,
+        "ttfbMs": 2439,
+        "validList": true,
+        "resultCount": 0,
+        "returnedUnrelatedResults": false
+      },
+      "repeatSearch": {
+        "http": 200,
+        "curlCode": 0,
+        "bytes": 106425,
+        "elapsedMs": 1204,
+        "ttfbMs": 1166,
+        "validList": true,
+        "resultCount": 7,
+        "matches": 7
+      },
+      "tier": "strong_sample_candidate"
+    }
+  ],
+  "scripts": [
+    {
+      "key": "pool_8cd9ad169dbace21638808a2",
+      "name": "荐片P2P · dxawi",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4405,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_8d4c4f21c61cb6bdb1dfed65",
+      "name": "央视[cat] · dxawi",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 7117,
+      "elapsedMs": 1718,
+      "ttfbMs": 1249,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "110a6be223569b8a9f1b1f9e9f85f446c395354233d292b4ab4ddde124dbd990"
+    },
+    {
+      "key": "pool_46f2437308ad5a53354935ff",
+      "name": "Bookan[cat] · dxawi",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 3627,
+      "elapsedMs": 2127,
+      "ttfbMs": 1757,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "b0642199fb034b15724025f8c24ea9e1ebbf5920853041f3d16660ba0b72cef3"
+    },
+    {
+      "key": "pool_f2c6d88cbae5a3256202c315",
+      "name": "童趣[cat] · dxawi",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 6437,
+      "elapsedMs": 2044,
+      "ttfbMs": 1248,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "49d45b87f9f96d3ba2122d2bdd9fd1cdcf3efda9019e85e9bacc8c23c576003d"
+    },
+    {
+      "key": "pool_01a44de742f60caf254eb7bc",
+      "name": "兔小贝[cat] · dxawi",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 4570,
+      "elapsedMs": 1767,
+      "ttfbMs": 1577,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "1f64ea488e4fa829744daee6a58347ec0d5ccf7a3ced2e19b1d0307fc7792119"
+    },
+    {
+      "key": "pool_8efa27daf0ccce58dca95c46",
+      "name": "贝乐虎[cat] · dxawi",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 5043,
+      "elapsedMs": 1713,
+      "ttfbMs": 1293,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "4251fea562e191fd6fb2aa7ddd79c28cf3ec68b3085769140d7fb3bff387845b"
+    },
+    {
+      "key": "pool_a3f666464f72d770827e30a6",
+      "name": "儿童┃启蒙 · dxawi",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4067,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_3e9ebcc1a15d80c702e03834",
+      "name": "🐯虎牙直播 · 小盒子",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4060,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_66dc6c5841354f29dd29d005",
+      "name": "🐠斗鱼直播 · 小盒子",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4060,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_f5b937175c2502ad8472287f",
+      "name": "有声小说吧 · 小盒子",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4060,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_2c3ec2a259b8218cd688b961",
+      "name": "JRKAN直播 · 小盒子",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4084,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_b15dd9384cb1ab106621497e",
+      "name": "豆瓣[js] · 香雅情",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 10040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_4c592a8ca24d51552ce12620",
+      "name": "奇珍异兽[js] · 香雅情",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 10040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_9f02b95b86be40309e6a0908",
+      "name": "优酷[js] · 香雅情",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 10040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_6d88f5f4fe7b38027ce9fb31",
+      "name": "腾云驾雾[js] · 香雅情",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 10040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_d78e6226f9e55b4cfb5e0273",
+      "name": "百忙无果[js] · 香雅情",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 10040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_e0bba5d79bbba4f3424247f3",
+      "name": "哔哩直播[js] · 香雅情",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 10040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_46d7b31e0d3d4220dc21d924",
+      "name": "金牌影视[js] · 香雅情",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 10040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_80c7409e57f84f7dae7db38f",
+      "name": "虎牙直播(JS) · 香雅情",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 10040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_e372fbbde25fa1ee68261263",
+      "name": "路飞丨Live · 真心",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4031,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_6df43e55b6fd71f90a55fa2e",
+      "name": "💥｜山楂 | 影视 · 东篱",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 13497,
+      "elapsedMs": 6217,
+      "ttfbMs": 4002,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "bc3cd27519d97edd0409b1a633698b71866b4d6c2111cd8bfbc3d91079b71748"
+    },
+    {
+      "key": "pool_c31c158e25dd2714b1e9e3fc",
+      "name": "💥｜瓜子 | 影视 · 东篱",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 21239,
+      "elapsedMs": 1297,
+      "ttfbMs": 1217,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "21156db9ecc8cddb9ffc4e786a84b79caa735efaa04580bb7e8468e66c13574d"
+    },
+    {
+      "key": "pool_fd607e90ceb3b1ff30566208",
+      "name": "🌇｜哔哩｜直播 · 东篱",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 9750,
+      "elapsedMs": 1505,
+      "ttfbMs": 1447,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "25db3ca922a39c4d6f43ca8c727a7bc4959ef47e9a530cd2d2ee10ee51365fa4"
+    },
+    {
+      "key": "pool_baa701d5124f6669d4814fc5",
+      "name": "🌇｜网络｜直播 · 东篱",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 51041,
+      "elapsedMs": 2371,
+      "ttfbMs": 1594,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "87fbb69e2aef41b163d62da394d72d1872830cd1f27a84f1acdbffa4e7550b09"
+    },
+    {
+      "key": "pool_034f31e63d52ece4de2604b6",
+      "name": "🎇｜腾腾｜解析 · 东篱",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4060,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_b766f9f66dace45854ff223e",
+      "name": "🎇｜酷酷｜解析 · 东篱",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4060,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_a0114061c80beef478c23c63",
+      "name": "🎇｜果果｜解析 · 东篱",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4060,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_82e770c417eb928ef223b6ae",
+      "name": "🎇｜奇奇｜解析 · 东篱",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4060,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_ec76b35a73a6d03d85b49abb",
+      "name": "🌟丨七星丨短剧 · 东篱",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4025,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_751633cb88059712b7a46386",
+      "name": "🌟丨星芽丨短剧 · 东篱",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 10933,
+      "elapsedMs": 2886,
+      "ttfbMs": 2159,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "8718ab969c6c7a5d826817f1cf5b155254ee4ff977f4a05623071caf64a8899f"
+    },
+    {
+      "key": "pool_6aa3322ec99030a549df1f2e",
+      "name": "♦｜爱听｜音乐 · 东篱",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 20181,
+      "elapsedMs": 1994,
+      "ttfbMs": 1795,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "a37d90fe0425cf13815220427cb8f0d09252a8f96a5638ef70393c848622241c"
+    },
+    {
+      "key": "pool_b406fcc98028e1493e53014e",
+      "name": "🐯虎牙┃直播 · 🚀游魂┃饭太硬",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4220,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_41bcaa38752c386cc7a9e751",
+      "name": "🐟斗鱼┃直播 · 🚀游魂┃饭太硬",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4220,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_17a0c5f74f4f38239a3aad7c",
+      "name": "📚儿童┃启蒙 · 🚀游魂┃饭太硬",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4220,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_88bf55332bfbf1753e31429f",
+      "name": "📚┃儿童┃启蒙 · 🚀游魂┃肥猫",
+      "type": "JS",
+      "http": 404,
+      "curlCode": 0,
+      "bytes": 146,
+      "elapsedMs": 2501,
+      "ttfbMs": 2310,
+      "status": "html_instead_of_script",
+      "sha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
+    },
+    {
+      "key": "pool_786560c5d0dee15c1e2cfa58",
+      "name": "网盘 | Alist[js] · 🚀游魂┃PG",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4056,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_e49e89292bef54d51c3ee326",
+      "name": "🐼️┃电视┃直播 · 🚀游魂┃PG",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4023,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_14e8b9f4e3cbd0fe3aa4ac5a",
+      "name": "🍀┃央视┃栏目 · 🚀游魂┃多多",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4041,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_ede4b063f9ac99aa3c5e3ab0",
+      "name": "🐌┃视界┃秒播 · 🚀游魂┃多多",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4022,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_cb45175486870cad9f68eac6",
+      "name": "🌳┃木兮┃秒播 · 🚀游魂┃多多",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4027,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_e953f036a56708e45b26b0ac",
+      "name": "⚡️┃极影┃影视 · 🚀游魂┃多多",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4087,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_eb7784faccf8339356a3b4b5",
+      "name": "🍁┃枫叶┃影视 · 🚀游魂┃多多",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 86,
+      "elapsedMs": 1758,
+      "ttfbMs": 1720,
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": "2d10cf6a7c96452fee2db65228d2d386149dd2af37b2b26b78271a11b3179dc7"
+    },
+    {
+      "key": "pool_e21f026d9d5ade4747ec361b",
+      "name": "😀┃A站┃平台 · 🚀游魂┃多多",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4049,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_d94912d2f37cc40195e1a0e5",
+      "name": "👓️┃爱看┃影视 · 🚀游魂┃多多",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4033,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_a75142c33f4ad91aa3aa8ac4",
+      "name": "🦉┃夜猫┃秒播 · 🚀游魂┃多多",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4055,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_efdd0b5168b820a6a9a59511",
+      "name": "🖍️┃文才┃影视 · 🚀游魂┃多多",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 86,
+      "elapsedMs": 185,
+      "ttfbMs": 159,
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": "2d10cf6a7c96452fee2db65228d2d386149dd2af37b2b26b78271a11b3179dc7"
+    },
+    {
+      "key": "pool_770fe55378d3c28142836395",
+      "name": "✨┃聚合┃短剧 · 🚀游魂┃多多",
+      "type": "JS",
+      "http": 404,
+      "curlCode": 0,
+      "bytes": 146,
+      "elapsedMs": 162,
+      "ttfbMs": 135,
+      "status": "html_instead_of_script",
+      "sha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
+    },
+    {
+      "key": "pool_64f03a8c3309c85b6b6826c8",
+      "name": "🐯┃虎牙┃直播 · 🚀游魂┃多多",
+      "type": "JS",
+      "http": 404,
+      "curlCode": 0,
+      "bytes": 146,
+      "elapsedMs": 176,
+      "ttfbMs": 134,
+      "status": "html_instead_of_script",
+      "sha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
+    },
+    {
+      "key": "pool_852af11f6c2625e087bf7fea",
+      "name": "🦈┃斗鱼┃直播 · 🚀游魂┃多多",
+      "type": "JS",
+      "http": 404,
+      "curlCode": 0,
+      "bytes": 146,
+      "elapsedMs": 176,
+      "ttfbMs": 134,
+      "status": "html_instead_of_script",
+      "sha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
+    },
+    {
+      "key": "pool_74a11aef0910f0ca5d030798",
+      "name": "🏆┃咖啡┃直播 · 🚀游魂┃多多",
+      "type": "JS",
+      "http": 404,
+      "curlCode": 0,
+      "bytes": 146,
+      "elapsedMs": 1522,
+      "ttfbMs": 1266,
+      "status": "html_instead_of_script",
+      "sha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
+    },
+    {
+      "key": "pool_45972b0a27f38b9a7e0764b0",
+      "name": "🎭┃戏曲┃合集 · 🚀游魂┃多多",
+      "type": "JS",
+      "http": 404,
+      "curlCode": 0,
+      "bytes": 146,
+      "elapsedMs": 176,
+      "ttfbMs": 134,
+      "status": "html_instead_of_script",
+      "sha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
+    },
+    {
+      "key": "pool_89bb2c25a919b3c2c1d02442",
+      "name": "红果 • 短剧 · 🚀游魂┃潇洒线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 243366,
+      "elapsedMs": 2063,
+      "ttfbMs": 1845,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "6e16e47778780defa2751b01ce44145cb2f586effcab1e08fc70c91459f65087"
+    },
+    {
+      "key": "pool_3d918056d37bc82c3f2245ca",
+      "name": "豆瓣[js] · 🚀游魂┃香雅情线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43475,
+      "elapsedMs": 2909,
+      "ttfbMs": 2763,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e675b8b6de7380fe6a1e5bd5d6d4c92868f4659f49c9a9170a10b2db3e7c847b"
+    },
+    {
+      "key": "pool_913ce4860bb4f3b3d46f587a",
+      "name": "奇珍异兽[js] · 🚀游魂┃香雅情线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43475,
+      "elapsedMs": 2909,
+      "ttfbMs": 2763,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e675b8b6de7380fe6a1e5bd5d6d4c92868f4659f49c9a9170a10b2db3e7c847b"
+    },
+    {
+      "key": "pool_691e00a73d56af72949c7f0e",
+      "name": "优酷[js] · 🚀游魂┃香雅情线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43475,
+      "elapsedMs": 2909,
+      "ttfbMs": 2763,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e675b8b6de7380fe6a1e5bd5d6d4c92868f4659f49c9a9170a10b2db3e7c847b"
+    },
+    {
+      "key": "pool_740c5ca786fca74a5582d952",
+      "name": "腾云驾雾[js] · 🚀游魂┃香雅情线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43475,
+      "elapsedMs": 2909,
+      "ttfbMs": 2763,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e675b8b6de7380fe6a1e5bd5d6d4c92868f4659f49c9a9170a10b2db3e7c847b"
+    },
+    {
+      "key": "pool_955f3d33892f6e15ad751c59",
+      "name": "百忙无果[js] · 🚀游魂┃香雅情线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43475,
+      "elapsedMs": 2909,
+      "ttfbMs": 2763,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e675b8b6de7380fe6a1e5bd5d6d4c92868f4659f49c9a9170a10b2db3e7c847b"
+    },
+    {
+      "key": "pool_fd8e41677328dbc13ae26e42",
+      "name": "哔哩直播[js] · 🚀游魂┃香雅情线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43475,
+      "elapsedMs": 2909,
+      "ttfbMs": 2763,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e675b8b6de7380fe6a1e5bd5d6d4c92868f4659f49c9a9170a10b2db3e7c847b"
+    },
+    {
+      "key": "pool_66d20e87a7f20df50151ead1",
+      "name": "金牌影视[js] · 🚀游魂┃香雅情线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43475,
+      "elapsedMs": 2909,
+      "ttfbMs": 2763,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e675b8b6de7380fe6a1e5bd5d6d4c92868f4659f49c9a9170a10b2db3e7c847b"
+    },
+    {
+      "key": "pool_2b5c2ec84c25fd884a33498d",
+      "name": "虎牙直播(JS) · 🚀游魂┃香雅情线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43475,
+      "elapsedMs": 2909,
+      "ttfbMs": 2763,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e675b8b6de7380fe6a1e5bd5d6d4c92868f4659f49c9a9170a10b2db3e7c847b"
+    },
+    {
+      "key": "pool_6085ed5e225c8c6bdb3f37e2",
+      "name": "豆瓣 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4089,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_3b4eaab7dacc0780cfa1d209",
+      "name": "影 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4040,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_32a7dfb40ac266025984a092",
+      "name": "看剧AI · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4042,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_a523274e09bedccacbfdb592",
+      "name": "山木 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4052,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_222eca4f14e4ea2f57968dfb",
+      "name": "应该可以 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 46218,
+      "elapsedMs": 5383,
+      "ttfbMs": 5290,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "44bf5bce8c8c79e95b9df2c2445209cd5ea644f1a79322c5814f356b43145aa1"
+    },
+    {
+      "key": "pool_f02d767cf87d4d915b5ce5ee",
+      "name": "腾爱优b站 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4046,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_e7240e60b505cefde1659259",
+      "name": "橘汁 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4039,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_244d43f0a226e304e4f2bee3",
+      "name": "高清点播 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4049,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_2c736b2006461fa272b0580d",
+      "name": "剧下饭 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4078,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_150835fbde177557eaaefea3",
+      "name": "咕噜 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4080,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_6ea80d046866f40e6e14f684",
+      "name": "青麦 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4076,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_c313b62ded9a01e38c8e14ac",
+      "name": "漫闪 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4053,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_317657e40f3805680b6dfc58",
+      "name": "还行 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4038,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_15453a976512c662b2859c19",
+      "name": "云播 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4054,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_28a6d5311e2c862ccfa6a086",
+      "name": "巴卜 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 79977,
+      "elapsedMs": 4422,
+      "ttfbMs": 4131,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67dbe005d29f75495ec57a8bab3580eb32b21f031f506fc41975e2f76146bc58"
+    },
+    {
+      "key": "pool_b35ecd31880605ca2ae8517b",
+      "name": "雪落 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 27301,
+      "elapsedMs": 3327,
+      "ttfbMs": 3253,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "cc8ab8715ddc1dca2750b55402c85a89feba53dadf3e3b175e8fa8752d16e024"
+    },
+    {
+      "key": "pool_18158da3322fe75aade5e10d",
+      "name": "4k-av · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 4938,
+      "elapsedMs": 1670,
+      "ttfbMs": 1579,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "5f70af90add76968eb465533c337dd26d7cb77d661989394ce4861525b472bd0"
+    },
+    {
+      "key": "pool_256e2452c1b383f369f4ad49",
+      "name": "一个影视 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 28577,
+      "elapsedMs": 1376,
+      "ttfbMs": 1329,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "2c5bd4521c3678f77ef4b7101fb21db03ec436a93d545ffc8e4764dd42b914d5"
+    },
+    {
+      "key": "pool_a31a88869f376a2f159a1d82",
+      "name": "极影 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4087,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_bd834ee63d947df44ad21be2",
+      "name": "山楂 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 13886,
+      "elapsedMs": 4137,
+      "ttfbMs": 1259,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "1faf0e929294d5094dc5c03ebb4311cffdebb62af6f18d042461a71f21461ffb"
+    },
+    {
+      "key": "pool_0d373423e37950b038449093",
+      "name": "Acfun · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4049,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_b455c42d22237e3bb8c5326d",
+      "name": "🐷布布 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 11641,
+      "elapsedMs": 392,
+      "ttfbMs": 355,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "5a5426ba49c02e233444083da467222ce37893d8fc405e292d4b083f353bd1a5"
+    },
+    {
+      "key": "pool_5f5a741586b7ff6ae8afebea",
+      "name": "枫叶 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4044,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_673b6a05babf19cd3c7dd09e",
+      "name": "枫叶 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 25285,
+      "elapsedMs": 572,
+      "ttfbMs": 536,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "36bfa7b1600d76e438812c7e86c1ffc6063b3f15a31a9eb9f3bfff68bc2d86e4"
+    },
+    {
+      "key": "pool_6436f36f617451f4f138f5da",
+      "name": "哔哩4K · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4074,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_7b5b7d47d15279206bfa6acf",
+      "name": "我的哔哩 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4187,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_cd56df6751f07c89958338f2",
+      "name": "天神别腾讯 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 1401,
+      "ttfbMs": 1332,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_1c1773b0685ad844cbfae8e6",
+      "name": "天神别芒果 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 1401,
+      "ttfbMs": 1332,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_69d4beb6249507214d09ac28",
+      "name": "🦐腾讯 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 1401,
+      "ttfbMs": 1332,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_05d97a0f81b6c2db76802fae",
+      "name": "🦐芒果 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 1401,
+      "ttfbMs": 1332,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_8e4ba5b5a3c85c53d2133e7b",
+      "name": "🦐哔哩 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 1401,
+      "ttfbMs": 1332,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_3d526ca48da4842e57117d5f",
+      "name": "🦐奇异 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 1401,
+      "ttfbMs": 1332,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_86fd7948e546f940ae6bf0f4",
+      "name": "🦐优酷 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 1401,
+      "ttfbMs": 1332,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_66e854f3e95e3ef38ccd9d81",
+      "name": "🦐华数 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4083,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_0955ea0a10f9c0727b1e74e2",
+      "name": "路漫漫 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 1401,
+      "ttfbMs": 1332,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_ef4e61cbb69b059635115400",
+      "name": "漫堂 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 28511,
+      "elapsedMs": 1379,
+      "ttfbMs": 1342,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "3338d6fd3da3b7c4103aa601b59202bf0fbaaa7c6087f6d0a424232e958eca37"
+    },
+    {
+      "key": "pool_e83f303e3042ce2143ddfdc6",
+      "name": "🌾去看动漫 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 40668,
+      "elapsedMs": 2515,
+      "ttfbMs": 2467,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "4bb2a618a4488bb28eabbafc46b5a1daa0643f166a3da5ebd3d1398c5eb95549"
+    },
+    {
+      "key": "pool_cbcb6633856f7d1ef54edd08",
+      "name": "界影 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 5668,
+      "elapsedMs": 307,
+      "ttfbMs": 276,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "a8e4be5c432feb45b79af2e379669d35a2258cd5cbccffdf4b7d43de83573a3e"
+    },
+    {
+      "key": "pool_bfefd479994520d355d4f02a",
+      "name": "🌾文才快看 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 8242,
+      "elapsedMs": 411,
+      "ttfbMs": 356,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "e84be71b222be6a362c66f9b1dddc111d0e715b17c797cba44958b7a21d01815"
+    },
+    {
+      "key": "pool_7c9ab1022594d191f54ba474",
+      "name": "🥇金牌｜影视 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 6418,
+      "elapsedMs": 440,
+      "ttfbMs": 389,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "632a19c446fca50c72afcd269a97bdc5d2ca13089d9955cc11083a8753ce82ee"
+    },
+    {
+      "key": "pool_455e79cee4c850a0f42ce696",
+      "name": "哔哩｜X · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 3019,
+      "ttfbMs": 2914,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_3ffbb966c7a2e65c07ceebe9",
+      "name": "优酷｜X · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 3019,
+      "ttfbMs": 2914,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_95524da08cc4c6165fdba6ae",
+      "name": "爱奇艺｜X · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 3019,
+      "ttfbMs": 2914,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_5035c45439cedb05f7a38287",
+      "name": "企鹅｜X · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 3019,
+      "ttfbMs": 2914,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_1d69bb09fdd8d9565f90a8c1",
+      "name": "芒果｜X · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 111826,
+      "elapsedMs": 3019,
+      "ttfbMs": 2914,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "67f4f6b460db1ec7ef50585953ce826c5263ca91d72958490ef4702b4e154fe1"
+    },
+    {
+      "key": "pool_0ebbaf7713cfa1a5e270260f",
+      "name": "聚搜影视 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4033,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_24e93185041e1db3f26ba89c",
+      "name": "丧尸 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 25184,
+      "elapsedMs": 1220,
+      "ttfbMs": 918,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "a2c5b0b0514a4eb3e4310c8497d021c21b7b02825e967c9191d5486b7ae2e223"
+    },
+    {
+      "key": "pool_ee25acf025def6e1f195209b",
+      "name": "鬼屋 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 8338,
+      "elapsedMs": 299,
+      "ttfbMs": 261,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "b9e7f8c79f6e12c76122d19fb5f14efb25673a403d82fde3311246493adeab29"
+    },
+    {
+      "key": "pool_b3f88b6102efee3f599f3221",
+      "name": "鬼片之家 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 7386,
+      "elapsedMs": 316,
+      "ttfbMs": 279,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "d8e081f27e34baa5406b1b57ff4cc7ef009fdf39d6509d986d79e40ea1c1aedd"
+    },
+    {
+      "key": "pool_e17674e4c28bd6d376a56e58",
+      "name": "甜圈短剧 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 11426,
+      "elapsedMs": 2531,
+      "ttfbMs": 2480,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "62c51f5fd663a90e3837ee044b6fb3db11e19d368a703942eef985eb66dda469"
+    },
+    {
+      "key": "pool_179c36489924fd482715b767",
+      "name": "聚合剧➋ · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 78757,
+      "elapsedMs": 2551,
+      "ttfbMs": 2429,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "143f0efb1ac3d1e8772c54486d143864ac305804537d3e4f1b05d6725c591a36"
+    },
+    {
+      "key": "pool_410a23e7dc718661ded98794",
+      "name": "👨‍👨‍👧亲子教育 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 43405,
+      "elapsedMs": 2182,
+      "ttfbMs": 2100,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "c079420b7e090f5693d4cafd9897782a461a199c676a390cb132dbbacf23d22d"
+    },
+    {
+      "key": "pool_0246248e53c24c2e0b227de9",
+      "name": "羊佬壳游戏 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 0,
+      "curlCode": 6,
+      "bytes": 0,
+      "elapsedMs": 187,
+      "ttfbMs": 0,
+      "error": "curl_exit_6",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_62c50fe47c6ee8a7211595c9",
+      "name": "永乐 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 5655,
+      "elapsedMs": 4151,
+      "ttfbMs": 1100,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "64f5beda6f8742144764543c6bf6d8c6726451dd93ca6bf62140dd87fb06e7fe"
+    },
+    {
+      "key": "pool_8aaf952909e2cfb1857b08f6",
+      "name": "界影 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 5668,
+      "elapsedMs": 1514,
+      "ttfbMs": 1118,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "a8e4be5c432feb45b79af2e379669d35a2258cd5cbccffdf4b7d43de83573a3e"
+    },
+    {
+      "key": "pool_91e2a82c62fc7254ecf00306",
+      "name": "Emby · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 8326,
+      "elapsedMs": 1438,
+      "ttfbMs": 1341,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "1fb0ae666144ed77ebdb38b1b6eb8fbfd3c369a4602de318c13c50c48fe64261"
+    },
+    {
+      "key": "pool_b026961525a86c7457b16c11",
+      "name": "Emby · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 13643,
+      "elapsedMs": 505,
+      "ttfbMs": 192,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "4882ac966b125c948789a11a2d490fd29493a54ae9f9cd124714e6efe0fe62a8"
+    },
+    {
+      "key": "pool_1580dcac24e7b6d45a22a7f4",
+      "name": "丨央视丨 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 23773,
+      "elapsedMs": 1037,
+      "ttfbMs": 971,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "4b36db867c2c548218ec6e105bfec3474350e0a7ac1e21affce715443a4fc554"
+    },
+    {
+      "key": "pool_94b5964e62050d3572337947",
+      "name": "七星丨短剧 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 0,
+      "curlCode": 28,
+      "bytes": 0,
+      "elapsedMs": 4025,
+      "ttfbMs": 0,
+      "error": "curl_exit_28",
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": null
+    },
+    {
+      "key": "pool_1d674b85b003f7d367a8e1b9",
+      "name": "博看丨听书 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 67228,
+      "elapsedMs": 1431,
+      "ttfbMs": 1380,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "a6ca28096904e1763cbaad039591e98266995266a1bd767162a3d3ea264a248e"
+    },
+    {
+      "key": "pool_7c57ae9f8669901bd6a1a7d9",
+      "name": "咕噜映画 | APP · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 8301,
+      "elapsedMs": 632,
+      "ttfbMs": 422,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "ae0d6cb6f6f3383b58fb92ddb85df31398fc08ff5dd3f1664a9eb29d907fee6a"
+    },
+    {
+      "key": "pool_699e5c945891247790fcea85",
+      "name": "🐮快映 · 🚀游魂┃哈基米线路",
+      "type": "JS",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 8301,
+      "elapsedMs": 632,
+      "ttfbMs": 422,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "ae0d6cb6f6f3383b58fb92ddb85df31398fc08ff5dd3f1664a9eb29d907fee6a"
+    },
+    {
+      "key": "pool_0683756c469a34849696351e",
+      "name": "👀耐看┃ · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 9896,
+      "elapsedMs": 2128,
+      "ttfbMs": 1797,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "365fb9b7ae5725e4d62ef2a81a36dec721936522e5b296f87bc1310b0b2d170c"
+    },
+    {
+      "key": "pool_3859812bfbe6b5099ec7a5df",
+      "name": "🪐星辰 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 31572,
+      "elapsedMs": 1260,
+      "ttfbMs": 1169,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "1d2a6e70aeaeb3dfe27cd5fbc089f47339bc1d011ad05a528a5cd69f0785e4df"
+    },
+    {
+      "key": "pool_9c6964a19e2a67701dfccf50",
+      "name": "哔哩｜直播 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 9750,
+      "elapsedMs": 485,
+      "ttfbMs": 442,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "25db3ca922a39c4d6f43ca8c727a7bc4959ef47e9a530cd2d2ee10ee51365fa4"
+    },
+    {
+      "key": "pool_ab863cae51f19cbb5c7547ce",
+      "name": "♨️人人｜影视 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 4877,
+      "elapsedMs": 145,
+      "ttfbMs": 115,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "5f82a50b2bf5b9d31b8bfd2b3392d058d50365636004c0926ecb0ce452b624c7"
+    },
+    {
+      "key": "pool_2ba6ed0e98c7125508f2e6d0",
+      "name": "♨️皮虾｜皮皮 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 8215,
+      "elapsedMs": 399,
+      "ttfbMs": 356,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "85bc23cc3764250916156db5e70693ea010ea47c929d96e260c11cf33308925f"
+    },
+    {
+      "key": "pool_3869e57269ea815d945ad281",
+      "name": "星芽｜短剧 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 10933,
+      "elapsedMs": 531,
+      "ttfbMs": 477,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "8718ab969c6c7a5d826817f1cf5b155254ee4ff977f4a05623071caf64a8899f"
+    },
+    {
+      "key": "pool_5943ad504eb83d8a5d7a1485",
+      "name": "剧王｜短剧 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 9616,
+      "elapsedMs": 690,
+      "ttfbMs": 663,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "5b09d3114008a9b3ecfa0e6bb37aa811637f84c9fd94c6d70e1d9166e820c157"
+    },
+    {
+      "key": "pool_00415aea1c3cc8d29936d668",
+      "name": "七猫｜短剧 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 200,
+      "curlCode": 0,
+      "bytes": 17503,
+      "elapsedMs": 2151,
+      "ttfbMs": 966,
+      "status": "script_fetched_execution_unverified",
+      "sha256": "86fd36afc7c279cc4700606f4d384ef3eee379cf7fbcd91999818d560b312ba1"
+    },
+    {
+      "key": "pool_65738a54fc891bf46e27c53a",
+      "name": "七味 · 🚀游魂┃哈基米线路",
+      "type": "Python",
+      "http": 404,
+      "curlCode": 0,
+      "bytes": 14,
+      "elapsedMs": 1275,
+      "ttfbMs": 1199,
+      "status": "unreachable_or_unrecognized_script",
+      "sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed"
+    }
+  ],
+  "completedAt": "2026-10-21T16:30:56.570250+08:00",
+  "summary": {
+    "cms": {
+      "unreachable_or_invalid": 24,
+      "search_only_or_media_unconfirmed": 13,
+      "strong_sample_candidate": 8,
+      "partial_sample_candidate": 4
+    },
+    "scripts": {
+      "unreachable_or_unrecognized_script": 57,
+      "script_fetched_execution_unverified": 68,
+      "html_instead_of_script": 6
+    }
+  }
+}

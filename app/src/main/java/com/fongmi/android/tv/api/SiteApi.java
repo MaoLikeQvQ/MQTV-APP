@@ -8,6 +8,8 @@ import androidx.collection.ArrayMap;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.config.SearchSources;
+import com.fongmi.android.tv.api.policy.SourcePolicy;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
@@ -145,7 +147,7 @@ public class SiteApi {
         Site site = VodConfig.get().getSite(key);
         Source.get().stop();
         if (site.getType() == 3) {
-            String playerContent = site.recent().spider().playerContent(flag, id, VodConfig.get().getFlags());
+            String playerContent = site.recent().spider().playerContent(flag, id, SearchSources.context(key).getFlags());
             SpiderDebug.log("player", playerContent);
             Result result = Result.fromJson(playerContent);
             if (result.getFlag().isEmpty()) result.setFlag(flag);
@@ -196,6 +198,7 @@ public class SiteApi {
             String searchContent = hasPage ? site.spider().searchContent(keyword, quick, page) : site.spider().searchContent(keyword, quick);
             SpiderDebug.log("search", searchContent);
             Result result = Result.fromJson(searchContent);
+            filterSearchResult(result);
             for (Vod vod : result.getList()) vod.setSite(site);
             return result;
         } else {
@@ -207,9 +210,20 @@ public class SiteApi {
             String searchContent = call(site, params);
             SpiderDebug.log("search", searchContent);
             Result result = fetchPic(site, Result.fromType(site.getType(), searchContent));
+            filterSearchResult(result);
             for (Vod vod : result.getList()) vod.setSite(site);
             return result;
         }
+    }
+
+    @NonNull
+    public static Result filterSearchResult(@NonNull Result result) {
+        result.setList(result.getList().stream()
+                .filter(vod -> !SourcePolicy.blockedSearchCategory(vod.getTypeName())
+                        && !SourcePolicy.blockedSearchCategory(vod.getRemarks())
+                        && !SourcePolicy.blockedSearchCategory(vod.getVodClass()))
+                .collect(java.util.stream.Collectors.toList()));
+        return result;
     }
 
     @NonNull

@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-10-22T14:41:40.793510+08:00",
+  "scope": "mobile only; exact endpoint allowlist; excludes Bili, Baidu, cloud disks and Hongguo",
+  "limits": [
+    "Two title samples: 海贼王 and 庆余年, one negative control, repeated search, detail, episode and recognizable media bytes.",
+    "Local network sample; does not prove continuous decoding, all titles, ad-free playback, resolution or long-term availability."
+  ],
+  "results": [
+    {
+      "name": "🍀｜天堂｜采集 · 东篱",
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+      "tier": "strong_sample_candidate",
+      "enabled": true,
+      "mediaSamplesPassed": 2
+    },
+    {
+      "name": "🥑┃量子┃资源 · 🚀游魂┃多多",
+      "api": "https://cj.lziapi.com/api.php/provide/vod/",
+      "tier": "partial_sample_candidate",
+      "enabled": false,
+      "mediaSamplesPassed": 1
+    },
+    {
+      "name": "🥗┃非凡┃资源 · 🚀游魂┃多多",
+      "api": "http://cj.ffzyapi.com/api.php/provide/vod/",
+      "tier": "unreachable_or_invalid",
+      "enabled": false,
+      "mediaSamplesPassed": 0
+    },
+    {
+      "name": "🌼魔都┃影视🌼 · 🚀游魂┃哈基米线路",
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "tier": "strong_sample_candidate",
+      "enabled": true,
+      "mediaSamplesPassed": 2
+    },
+    {
+      "name": "🌼电影┃天堂🌼 · 🚀游魂┃哈基米线路",
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
+      "tier": "strong_sample_candidate",
+      "enabled": true,
+      "mediaSamplesPassed": 2
+    }
+  ]
+}

@@ -47,12 +47,14 @@ public class InfoDialog extends BaseAlertDialog {
     @Override
     protected void initView() {
         String url, header;
-        binding.title.setText(title);
+        binding.title.setText(title.startsWith("http") ? "播放信息" : title);
         binding.url.setText(url = buildUrl());
         binding.header.setText(header = buildHeader());
         binding.title.setSingleLine(title.contains(url));
-        binding.url.setVisibility(TextUtils.isEmpty(url) ? View.GONE : View.VISIBLE);
-        binding.header.setVisibility(TextUtils.isEmpty(header) ? View.GONE : View.VISIBLE);
+        binding.url.setText("");
+        binding.url.setVisibility(View.GONE);
+        binding.header.setText("");
+        binding.header.setVisibility(View.GONE);
     }
 
     @Override

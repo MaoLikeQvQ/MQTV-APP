@@ -1,0 +1,28 @@
+<resources>
+    <color name="player_background">@color/night_background</color>
+    <color name="player_surface">@color/night_surface</color>
+    <color name="player_text">@color/night_text</color>
+    <color name="player_muted">@color/night_muted</color>
+    <color name="player_outline">@color/night_outline</color>
+    <color name="player_accent">@color/night_accent</color>
+    <color name="player_selected">@color/night_selected</color>
+    <string name="phone_playback_sources">播放来源</string>
+    <string name="phone_playback_expand_description">简介 · 展开</string>
+    <string name="phone_playback_collapse_description">简介 · 收起</string>
+    <string name="phone_playback_expanded">已展开</string>
+    <string name="phone_playback_collapsed">已收起</string>
+    <string name="phone_playback_lines">播放线路</string>
+    <string name="phone_playback_line">线路 %1$d</string>
+    <string name="phone_playback_config">配置 %1$d</string>
+    <string name="phone_playback_line_count">%1$d 条线路</string>
+    <string name="phone_playback_current_line">当前：线路 %1$d</string>
+    <string name="phone_playback_groups">播放分组</string>
+    <string name="phone_playback_group">分组 %1$d</string>
+    <string name="phone_playback_episode_count">选集 · %1$d</string>
+    <string name="phone_playback_try_line">暂时无法播放，请尝试切换播放</string>
+    <string name="phone_playback_switching">正在切换播放…</string>
+    <string name="phone_playback_back">返回</string>
+    <string name="phone_playback_title">正在播放</string>
+    <string name="phone_playback_switch">切换播放</string>
+    <style name="Theme.PlaybackPage" parent="Theme.Base" />
+</resources>

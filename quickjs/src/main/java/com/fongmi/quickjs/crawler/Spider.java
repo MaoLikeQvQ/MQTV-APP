@@ -1,9 +1,11 @@
 package com.fongmi.quickjs.crawler;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.fongmi.quickjs.bean.Res;
 import com.fongmi.quickjs.method.Console;
+import com.fongmi.quickjs.method.DrpyHost;
 import com.fongmi.quickjs.method.Global;
 import com.fongmi.quickjs.method.Local;
 import com.fongmi.quickjs.utils.Async;
@@ -127,7 +129,7 @@ public class Spider extends com.github.catvod.crawler.Spider {
     @Override
     public void destroy() {
         try {
-            call("destroy");
+            if (jsObject != null) call("destroy");
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -177,11 +179,15 @@ public class Spider extends com.github.catvod.crawler.Spider {
     }
 
     private void createFun() {
+        global = Global.create(ctx, executor);
+        if (dex == null) return;
         try {
-            global = Global.create(ctx, executor);
             Class<?> clz = dex.loadClass("com.github.catvod.js.Function");
             clz.getDeclaredConstructor(QuickJSContext.class).newInstance(ctx);
-        } catch (Throwable ignored) {
+        } catch (ClassNotFoundException e) {
+            Log.d("QuickJS", "No optional JAR host functions for " + api);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            Log.w("QuickJS", "JAR host functions failed for " + api, e);
         }
     }
 
@@ -189,6 +195,10 @@ public class Spider extends com.github.catvod.crawler.Spider {
         String spider = "__JS_SPIDER__";
         String global = "globalThis." + spider;
         String content = Module.get().fetch(api);
+        DrpyHost.install(ctx);
+        if (content.contains("CryptoJS") && "undefined".equals(ctx.evaluate("typeof CryptoJS"))) {
+            ctx.evaluate(Asset.read("js/lib/crypto-js.js"));
+        }
         cat = content.contains("__jsEvalReturn");
         ctx.evaluateModule(content.replace(spider, global), api);
         ctx.evaluateModule(String.format(Asset.read("js/lib/spider.js"), api));

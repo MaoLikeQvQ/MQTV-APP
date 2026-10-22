@@ -108,7 +108,7 @@ public class Keep implements Diffable<Keep> {
     }
 
     public String getVodName() {
-        return vodName;
+        return vodName == null ? "" : vodName;
     }
 
     public void setVodName(String vodName) {
@@ -116,7 +116,7 @@ public class Keep implements Diffable<Keep> {
     }
 
     public String getVodPic() {
-        return vodPic;
+        return vodPic == null ? "" : vodPic;
     }
 
     public void setVodPic(String vodPic) {

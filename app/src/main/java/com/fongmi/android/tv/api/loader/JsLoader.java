@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.api.loader;
 
+import android.util.Log;
+
 import com.fongmi.android.tv.App;
 import com.fongmi.quickjs.crawler.Loader;
 import com.fongmi.quickjs.utils.Module;
@@ -33,13 +35,15 @@ public class JsLoader {
 
     public Spider getSpider(String key, String api, String ext, String jar) {
         return spiders.computeIfAbsent(key, k -> {
+            Spider spider = null;
             try {
-                Spider spider = loader.spider(api, BaseLoader.get().dex(jar));
+                spider = loader.spider(api, BaseLoader.get().dex(jar));
                 spider.siteKey = key;
                 spider.init(App.get(), ext);
                 return spider;
             } catch (Throwable e) {
-                e.printStackTrace();
+                Log.e("JsLoader", "Failed to initialize site " + key + " (" + api + ")", e);
+                if (spider != null) spider.destroy();
                 return new SpiderNull();
             }
         });
