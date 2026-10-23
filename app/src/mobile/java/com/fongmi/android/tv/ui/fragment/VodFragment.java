@@ -9,7 +9,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentStatePagerAdapter;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 import androidx.viewpager.widget.ViewPager;
 
@@ -29,7 +28,6 @@ import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.impl.FilterListener;
 import com.fongmi.android.tv.impl.SiteListener;
-import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
@@ -43,7 +41,6 @@ import org.greenrobot.eventbus.ThreadMode;
 public class VodFragment extends BaseFragment implements ConfigListener, SiteListener, FilterListener, TypeAdapter.OnClickListener {
 
     private FragmentVodBinding mBinding;
-    private SiteViewModel mViewModel;
     private TypeAdapter mAdapter;
     private Result mResult;
 
@@ -68,8 +65,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     protected void initView() {
         EventBus.getDefault().register(this);
         setRecyclerView();
-        setViewModel();
-        showProgress();
+        setAdapter(new Result());
         setLogo();
     }
 
@@ -90,12 +86,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         mBinding.type.setHasFixedSize(true);
         mBinding.type.setItemAnimator(null);
         mBinding.type.setAdapter(mAdapter = new TypeAdapter(this));
+        mBinding.pager.setOffscreenPageLimit(3);
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
-    }
-
-    private void setViewModel() {
-        mViewModel = new ViewModelProvider(this).get(SiteViewModel.class);
-        mViewModel.getResult().observe(getViewLifecycleOwner(), this::setAdapter);
     }
 
     private void setAdapter(Result result) {
@@ -131,11 +123,9 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     }
 
     private void homeContent() {
-        showProgress();
-        setFabVisible(0);
-        mAdapter.clear();
-        mViewModel.homeContent();
+        mBinding.pager.setOffscreenPageLimit(3);
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
+        setAdapter(new Result());
     }
 
     public void updateHomeResult(Result result) {

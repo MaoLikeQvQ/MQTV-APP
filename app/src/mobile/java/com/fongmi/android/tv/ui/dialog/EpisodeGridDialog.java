@@ -77,8 +77,8 @@ public class EpisodeGridDialog extends BaseBottomSheetDialog {
         int avg = (int) Math.ceil(episodes.stream().mapToInt(e -> e.getName().length()).average().orElse(0));
         if (avg >= 12) spanCount = 1;
         else if (avg >= 8) spanCount = 2;
-        else if (avg >= 4) spanCount = 3;
-        else if (avg >= 2) spanCount = 4;
+        else if (avg >= 6) spanCount = 3;
+        else if (avg >= 4) spanCount = 4;
         itemCount = spanCount * (ResUtil.isLand(requireActivity()) ? 5 : 10);
     }
 

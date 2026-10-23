@@ -52,6 +52,15 @@ public class SiteViewModel extends ViewModel {
         return this;
     }
 
+    public void mobileHomeContent(String channel, String page, boolean refresh) {
+        tasks.execute(TaskType.RESULT, java.util.concurrent.TimeUnit.SECONDS.toMillis(120),
+                () -> com.fongmi.android.tv.api.config.MobileHomeFeed.page(channel, page, refresh),
+                result::postValue, error -> {
+                    android.util.Log.w("MobileHomeFeed", "Home channel failed", error);
+                    result.postValue(Result.error(error.getMessage() == null ? "首页加载失败" : error.getMessage()));
+                });
+    }
+
     public void homeContent() {
         homeContent(false);
     }

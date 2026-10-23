@@ -18,6 +18,7 @@ public final class SearchCoordinator<S, R> implements AutoCloseable {
 
     public interface Cancellable {
         void cancel();
+        default void timeout() { cancel(); }
     }
 
     public interface Listener<S, R> {
@@ -42,10 +43,14 @@ public final class SearchCoordinator<S, R> implements AutoCloseable {
         listener.onProgress(0, sources.size(), 0);
         for (S source : sources) {
             Callable<R> request = factory.apply(source);
+            java.util.concurrent.atomic.AtomicBoolean timedOut = new java.util.concurrent.atomic.AtomicBoolean();
             FutureTask<R> task = new FutureTask<>(request) {
                 @Override
                 protected void done() {
-                    if (isCancelled() && request instanceof Cancellable transport) transport.cancel();
+                    if (isCancelled() && request instanceof Cancellable transport) {
+                        if (timedOut.get()) transport.timeout();
+                        else transport.cancel();
+                    }
                     R value = null;
                     boolean error = false;
                     try {
@@ -65,7 +70,13 @@ public final class SearchCoordinator<S, R> implements AutoCloseable {
                 // Queue waiting does not consume a source's request timeout.
                 java.util.concurrent.ScheduledFuture<?> deadline;
                 try {
-                    deadline = timer.schedule(() -> task.cancel(true), timeoutMs, TimeUnit.MILLISECONDS);
+                    deadline = timer.schedule(() -> {
+                        synchronized (SearchCoordinator.this) {
+                            if (closed) return;
+                            timedOut.set(true);
+                            task.cancel(true);
+                        }
+                    }, timeoutMs, TimeUnit.MILLISECONDS);
                 } catch (java.util.concurrent.RejectedExecutionException e) {
                     if (!closed) throw e;
                     return;
@@ -91,7 +102,7 @@ public final class SearchCoordinator<S, R> implements AutoCloseable {
     }
 
     @Override
-    public void close() {
+    public synchronized void close() {
         closed = true;
         tasks.forEach(task -> task.cancel(true));
         workers.shutdownNow();

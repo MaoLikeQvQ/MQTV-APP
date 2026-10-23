@@ -4,12 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black_20">
+    android:background="@drawable/shape_player_control_overlay">
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/top"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="48dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="4dp"
@@ -20,7 +20,8 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:scaleType="center"
+            android:padding="12dp"
+                android:scaleType="fitCenter"
             android:src="@drawable/ic_control_back" />
 
         <FrameLayout
@@ -54,7 +55,8 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:scaleType="center"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_control_cast" />
 
             <androidx.appcompat.widget.AppCompatImageView
@@ -62,7 +64,8 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:scaleType="center"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_control_info" />
 
             <androidx.appcompat.widget.AppCompatImageView
@@ -70,7 +73,8 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:scaleType="center"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_control_keep_off" />
 
             <androidx.appcompat.widget.AppCompatImageView
@@ -79,7 +83,8 @@
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/setting_player"
-                android:scaleType="center"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_control_setting" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -106,8 +111,8 @@
             android:id="@+id/play"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginStart="40dp"
-            android:layout_marginEnd="40dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
             android:background="@drawable/shape_control"
             android:src="@drawable/exo_icon_play" />
 
@@ -136,7 +141,8 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:scaleType="center"
+            android:padding="12dp"
+                android:scaleType="fitCenter"
             android:src="@drawable/ic_control_danmaku_on" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -167,7 +173,7 @@
             <androidx.media3.ui.PlayerSeekView
                 android:id="@+id/seek"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:paddingStart="16dp"
                 android:paddingEnd="4dp" />
@@ -178,7 +184,8 @@
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/phone_fullscreen_enter"
-                android:scaleType="center"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
                 app:srcCompat="@drawable/exo_icon_fullscreen_enter"
                 app:tint="@color/white" />
 

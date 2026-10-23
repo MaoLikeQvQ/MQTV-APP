@@ -22,6 +22,7 @@ public class GroupedSearchAdapter extends RecyclerView.Adapter<GroupedSearchAdap
 
     private final Consumer<TitleGroups.Group<Vod>> listener;
     private boolean landscape;
+    private boolean loading;
     private List<TitleGroups.Group<Vod>> groups = Collections.emptyList();
 
     public GroupedSearchAdapter(Consumer<TitleGroups.Group<Vod>> listener) {
@@ -33,6 +34,16 @@ public class GroupedSearchAdapter extends RecyclerView.Adapter<GroupedSearchAdap
         notifyDataSetChanged();
     }
 
+    public void setLoading(boolean loading) {
+        if (this.loading == loading) return;
+        this.loading = loading;
+        notifyDataSetChanged();
+    }
+
+    public boolean isLoadingRow(int position) {
+        return loading && !groups.isEmpty() && position == groups.size();
+    }
+
     public void setLandscape(boolean landscape) {
         if (this.landscape == landscape) return;
         this.landscape = landscape;
@@ -41,23 +52,25 @@ public class GroupedSearchAdapter extends RecyclerView.Adapter<GroupedSearchAdap
 
     @Override
     public int getItemViewType(int position) {
-        return landscape ? 1 : 0;
+        return isLoadingRow(position) ? 2 : landscape ? 1 : 0;
     }
 
     @Override
     public int getItemCount() {
-        return groups.size();
+        return groups.size() + (loading && !groups.isEmpty() ? 1 : 0);
     }
 
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        if (viewType == 2) return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_search_loading, parent, false));
         return new Holder(AdapterSearchGroupBinding.bind(LayoutInflater.from(parent.getContext()).inflate(
                 viewType == 1 ? R.layout.adapter_search_group_land : R.layout.adapter_search_group, parent, false)));
     }
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
+        if (isLoadingRow(position)) return;
         TitleGroups.Group<Vod> group = groups.get(position);
         Vod first = group.sources().get(0);
         holder.binding.name.setText(group.title());
@@ -70,11 +83,16 @@ public class GroupedSearchAdapter extends RecyclerView.Adapter<GroupedSearchAdap
 
     @Override
     public void onViewRecycled(@NonNull Holder holder) {
-        Glide.with(holder.binding.image).clear(holder.binding.image);
+        if (holder.binding != null) Glide.with(holder.binding.image).clear(holder.binding.image);
     }
 
     static class Holder extends RecyclerView.ViewHolder {
         final AdapterSearchGroupBinding binding;
+
+        Holder(View view) {
+            super(view);
+            this.binding = null;
+        }
 
         Holder(AdapterSearchGroupBinding binding) {
             super(binding.getRoot());

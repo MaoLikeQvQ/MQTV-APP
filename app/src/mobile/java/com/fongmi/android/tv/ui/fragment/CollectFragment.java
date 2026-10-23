@@ -79,6 +79,13 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         mBinding.recycler.setLayoutManager(new GridLayoutManager(requireContext(), searchColumns(getResources().getConfiguration())));
         mBinding.recycler.addOnScrollListener(mScroller);
         mBinding.recycler.setAdapter(mAdapter = new GroupedSearchAdapter(this::onGroupClick));
+        ((GridLayoutManager) mBinding.recycler.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                GridLayoutManager layout = (GridLayoutManager) mBinding.recycler.getLayoutManager();
+                return mAdapter.isLoadingRow(position) ? layout.getSpanCount() : 1;
+            }
+        });
         mAdapter.setLandscape(getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE);
         search();
     }
@@ -107,12 +114,13 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
             mBinding.keyword.setError(getString(R.string.phone_search_input_hint));
             return;
         }
+        boolean refresh = keyword.equals(getKeyword());
         getArguments().putString("keyword", keyword);
         Bundle result = new Bundle();
         result.putString("keyword", keyword);
         getParentFragmentManager().setFragmentResult("searchKeyword", result);
         Util.hideKeyboard(mBinding.keyword);
-        search();
+        search(refresh);
     }
 
     private void stopSearch() {
@@ -121,10 +129,17 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         mSearch = null;
         mPageSearch = null;
         mSearching = false;
-        if (mBinding != null) mBinding.searchProgress.setVisibility(View.GONE);
+        if (mAdapter != null) mAdapter.setLoading(false);
+        if (mBinding != null) {
+            mBinding.searchStatus.setVisibility(View.GONE);
+        }
     }
 
     private void search() {
+        search(false);
+    }
+
+    private void search(boolean refresh) {
         stopSearch();
         mBuckets.clear();
         mSelected = 0;
@@ -132,7 +147,9 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         mBuckets.add(Collect.all());
         mScroller.reset();
         showGroups();
-        mSearch = new AllSourcesSearch(getKeyword(), new SearchSession.Listener<>() {
+        mBinding.searchStatus.setVisibility(View.VISIBLE);
+        mBinding.searchStatusText.setText(getString(R.string.phone_search_progress_percent, 0));
+        mSearch = new AllSourcesSearch(getKeyword(), refresh, new SearchSession.Listener<>() {
             @Override
             public void onResult(Site site, Result result) {
                 if (result.getList().isEmpty()) return;
@@ -144,8 +161,8 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
             @Override
             public void onProgress(int finished, int total, int failed, boolean discovering) {
                 mSearching = discovering || finished < total;
-                mBinding.searchProgress.setVisibility(mSearching ? View.VISIBLE : View.GONE);
-                if (!mSearching) showGroups();
+                updateSearchProgress(finished, total, failed, discovering);
+                updateLoading();
                 if (!discovering && total == 0) {
                     mBinding.searchEmpty.setText(R.string.phone_search_no_sources);
                     mBinding.searchEmpty.setVisibility(View.VISIBLE);
@@ -154,13 +171,25 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         });
     }
 
+    private void updateSearchProgress(int finished, int total, int failed, boolean discovering) {
+        mBinding.searchStatus.setVisibility(View.VISIBLE);
+        int percent = discovering || total == 0 ? 0 : (int) ((long) finished * 100 / total);
+        mBinding.searchStatusText.setText(getString(R.string.phone_search_progress_percent, percent));
+    }
+
     private void showGroups() {
         TitleGroups<Vod> groups = new TitleGroups<>(vod -> Trans.t2s(vod.getName()), vod -> vod.getSiteKey() + "\u0000" + vod.getId());
         groups.addAll(mBuckets.get(mSelected).getList());
         List<TitleGroups.Group<Vod>> snapshot = groups.snapshot();
         mAdapter.setGroups(snapshot);
-        mBinding.searchEmpty.setText(mSearching ? R.string.phone_search_loading : R.string.phone_search_no_results);
-        mBinding.searchEmpty.setVisibility(snapshot.isEmpty() ? View.VISIBLE : View.GONE);
+        updateLoading();
+    }
+
+    private void updateLoading() {
+        boolean empty = mBuckets.get(0).getList().isEmpty();
+        mAdapter.setLoading(false);
+        mBinding.searchEmpty.setText(R.string.phone_search_no_results);
+        mBinding.searchEmpty.setVisibility(!mSearching && empty ? View.VISIBLE : View.GONE);
     }
 
     private void onGroupClick(TitleGroups.Group<Vod> group) {
@@ -182,7 +211,7 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         if (mSelected == 0) return false;
         if (mPageSearch != null) mPageSearch.close();
         mPageSearch = new SearchCoordinator<>(1, App::post);
-        mPageSearch.start(List.of(activated.getSite()), 15000, site -> new MobileSearchTask(site, getKeyword(), page), new SearchCoordinator.Listener<>() {
+        mPageSearch.start(List.of(activated.getSite()), 15000, site -> new com.fongmi.android.tv.search.SearchResultCache.Request(site, getKeyword(), page, false), new SearchCoordinator.Listener<>() {
             public void onResult(Site site, Result result) {
                 activated.getList().addAll(result.getList());
                 mBuckets.get(0).getList().addAll(result.getList());

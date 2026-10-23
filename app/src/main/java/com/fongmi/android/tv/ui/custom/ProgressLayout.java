@@ -75,6 +75,11 @@ public class ProgressLayout extends RelativeLayout {
         switchState(State.EMPTY);
     }
 
+    public void showEmpty(String message) {
+        ViewEmptyBinding.bind(mEmptyView).text.setText(message);
+        showEmpty();
+    }
+
     public void showContent() {
         switchState(State.CONTENT);
     }

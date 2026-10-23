@@ -93,6 +93,7 @@ public final class SearchSessionTest {
 
     private static final class SlowRequest implements Callable<Integer>, SearchSession.Cancellable {
         final AtomicInteger canceled = new AtomicInteger();
+        final AtomicInteger timedOut = new AtomicInteger();
         final CountDownLatch started = new CountDownLatch(1);
         @Override public Integer call() throws Exception {
             started.countDown();
@@ -100,6 +101,7 @@ public final class SearchSessionTest {
             return 1;
         }
         @Override public void cancel() { canceled.incrementAndGet(); }
+        @Override public void timeout() { timedOut.incrementAndGet(); cancel(); }
     }
 
     private static void timeoutsAndQueueBudget() throws Exception {
@@ -112,7 +114,8 @@ public final class SearchSessionTest {
             });
             session.finishDiscovery();
             await(() -> events.terminal.get() == 1, "timeout did not release queued requests");
-            require(events.failed == 1 && slow.canceled.get() == 1, "timeout must cancel transport once");
+            require(events.failed == 1 && slow.canceled.get() == 1 && slow.timedOut.get() == 1,
+                    "timeout must signal timeout and cancel transport exactly once");
             require(events.results.equals(Set.of(2, 3)), "queue waiting consumed request timeout");
         }
     }
@@ -128,8 +131,9 @@ public final class SearchSessionTest {
         require(slow.started.await(1, TimeUnit.SECONDS), "slow request not started");
         session.close();
         session.close();
-        require(slow.canceled.get() == 1, "close must cancel active transport once");
-        require(queued.canceled.get() == 1 && queued.started.getCount() == 1,
+        require(slow.canceled.get() == 1 && slow.timedOut.get() == 0,
+                "close must cancel active transport once without classifying a timeout");
+        require(queued.canceled.get() == 1 && queued.timedOut.get() == 0 && queued.started.getCount() == 1,
                 "close must cancel queued transport without executing it");
         for (Runnable callback : new ArrayList<>(pending)) callback.run();
         session.add(List.of(3), source -> () -> source);

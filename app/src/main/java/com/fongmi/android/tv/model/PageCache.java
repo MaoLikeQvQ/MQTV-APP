@@ -18,7 +18,7 @@ public final class PageCache {
     private static final int MAX_ENTRIES = 240;
 
     private PageCache() {}
-    public record Entry(Result result, long savedAt) {
+    public record Entry(Result result, long savedAt, long requestMs) {
         public boolean fresh() {
             long age = System.currentTimeMillis() - savedAt;
             return age >= 0 && age < MAX_AGE;
@@ -33,17 +33,25 @@ public final class PageCache {
         return new AtomicFile(new File(directory(), Crypto.md5(key) + ".json"));
     }
 
+    public static synchronized void remove(String key) {
+        file(key).delete();
+    }
+
     public static synchronized Entry read(String key) {
         try {
             var json = JsonParser.parseString(new String(file(key).readFully(), StandardCharsets.UTF_8)).getAsJsonObject();
             Result result = App.gson().fromJson(json.get("result"), Result.class);
-            return result == null ? null : new Entry(result, json.get("savedAt").getAsLong());
+            return result == null ? null : new Entry(result, json.get("savedAt").getAsLong(), json.has("requestMs") ? json.get("requestMs").getAsLong() : -1);
         } catch (Exception e) {
             return null;
         }
     }
 
-    public static synchronized void write(String key, Result result) {
+    public static void write(String key, Result result) {
+        write(key, result, -1);
+    }
+
+    public static synchronized void write(String key, Result result, long requestMs) {
         // Empty responses can be plugin failures disguised as success; preserve the last useful page.
         if (result == null || (result.getList().isEmpty() && result.getTypes().isEmpty())) return;
         File folder = directory();
@@ -53,6 +61,7 @@ public final class PageCache {
         try {
             JsonObject json = new JsonObject();
             json.addProperty("savedAt", System.currentTimeMillis());
+            json.addProperty("requestMs", requestMs);
             json.add("result", App.gson().toJsonTree(result));
             stream = target.startWrite();
             stream.write(json.toString().getBytes(StandardCharsets.UTF_8));

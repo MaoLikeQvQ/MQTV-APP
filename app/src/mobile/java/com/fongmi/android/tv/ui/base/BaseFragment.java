@@ -26,10 +26,14 @@ public abstract class BaseFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         isViewCreated = true;
-        if (getUserVisibleHint()) {
+        if (getUserVisibleHint() || loadWhenHidden()) {
             lazyLoad();
             isDataLoaded = true;
         }
+    }
+
+    protected boolean loadWhenHidden() {
+        return false;
     }
 
     private void lazyLoad() {

@@ -39,6 +39,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     private SiteViewModel mViewModel;
     private VodAdapter mAdapter;
     private boolean mRefreshPages;
+    private boolean mReplaceOnResult;
 
     public static TypeFragment newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder, int y) {
         Bundle args = new Bundle();
@@ -95,6 +96,11 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     @Override
+    protected boolean loadWhenHidden() {
+        return com.fongmi.android.tv.api.config.MobileHomeFeed.isChannel(getTypeId());
+    }
+
+    @Override
     protected void initView() {
         mBinding.progressLayout.showProgress();
         mScroller = new CustomScroller(this);
@@ -128,7 +134,8 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     private void getHome() {
-        mAdapter.clear(() -> mViewModel.homeContent(true));
+        mReplaceOnResult = true;
+        mViewModel.homeContent(true);
     }
 
     private void getVideo() {
@@ -137,26 +144,48 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
 
     private void getVideo(boolean forceRefresh) {
         mRefreshPages = forceRefresh;
-        mScroller.reset();
-        mAdapter.clear(() -> {
-            if (!mBinding.swipeLayout.isRefreshing()) mBinding.progressLayout.showProgress();
-            if (isHome()) setAdapter(getParent().getResult());
+        mReplaceOnResult = forceRefresh;
+        Runnable request = () -> {
+            if (!mBinding.swipeLayout.isRefreshing() && mAdapter.getItemCount() == 0) mBinding.progressLayout.showProgress();
+            if (com.fongmi.android.tv.api.config.MobileHomeFeed.isChannel(getTypeId())) mViewModel.mobileHomeContent(getTypeId(), "1", forceRefresh);
+            else if (isHome()) setAdapter(getParent().getResult());
             else mViewModel.categoryContent(getKey(), getTypeId(), "1", true, mExtends, forceRefresh);
-        });
+        };
+        if (forceRefresh) request.run();
+        else {
+            mScroller.reset();
+            mAdapter.clear(request);
+        }
     }
 
     private void getVideo(String typeId, String page) {
-        mViewModel.categoryContent(getKey(), typeId, page, true, mExtends, mRefreshPages);
+        if (com.fongmi.android.tv.api.config.MobileHomeFeed.isChannel(typeId)) mViewModel.mobileHomeContent(typeId, page, mRefreshPages);
+        else mViewModel.categoryContent(getKey(), typeId, page, true, mExtends, mRefreshPages);
     }
 
     private void setAdapter(Result result) {
+        boolean replace = mReplaceOnResult;
+        mReplaceOnResult = false;
+        if (replace && result.getList().isEmpty() && !result.getMsg().isEmpty() && mAdapter.getItemCount() > 0) {
+            mBinding.swipeLayout.setRefreshing(false);
+            Notify.show(result.getMsg());
+            return;
+        }
+        if (replace) mScroller.reset();
         if (isHome()) getParent().updateHomeResult(result);
+        if (!result.getMsg().isEmpty() && !result.getList().isEmpty()) Notify.show(result.getMsg());
         boolean first = mScroller.first();
         int size = result.getList().size();
         mBinding.progressLayout.showContent(first, size);
+        if (first && size == 0 && !result.getMsg().isEmpty()) mBinding.progressLayout.showEmpty(result.getMsg());
         mBinding.swipeLayout.setRefreshing(false);
         mScroller.endLoading(result);
-        if (size > 0) addVideo(result);
+        if (com.fongmi.android.tv.api.config.MobileHomeFeed.isChannel(getTypeId()) && result.getList().isEmpty()) mScroller.endLoading(false);
+        if (replace) {
+            Style style = result.getVod().getStyle(getStyle());
+            if (size > 0 && !style.equals(mAdapter.getStyle())) setStyle(style);
+            mAdapter.setItems(result.getList(), this::checkMore);
+        } else if (size > 0) addVideo(result);
     }
 
     private void addVideo(Result result) {
@@ -190,7 +219,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
 
     @Override
     public boolean onLoadMore(String page) {
-        if (isHome()) return false;
+        if (isHome() || mReplaceOnResult) return false;
         getVideo(getTypeId(), page);
         return true;
     }
@@ -202,7 +231,8 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
         } else if (item.isFolder()) {
             getParent().openFolder(item.getId(), mExtends);
         } else {
-            if (getSite().isIndex()) SearchActivity.start(requireActivity(), item.getName());
+            if (com.fongmi.android.tv.api.config.MobileHomeFeed.isChannel(getTypeId())) VideoActivity.start(requireActivity(), item.getSiteKey(), item.getId(), item.getName(), item.getPic(), null);
+            else if (getSite().isIndex()) SearchActivity.start(requireActivity(), item.getName());
             else VideoActivity.start(requireActivity(), getKey(), item.getId(), item.getName(), item.getPic(), isFolder() ? item.getName() : null);
         }
     }

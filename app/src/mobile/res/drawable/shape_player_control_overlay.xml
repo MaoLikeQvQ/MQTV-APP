@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape><solid android:color="#33000000" /></shape>
+    </item>
+    <item android:height="64dp" android:gravity="top" android:drawable="@drawable/shape_player_control_top" />
+    <item android:height="80dp" android:gravity="bottom" android:drawable="@drawable/shape_player_control_bottom" />
+</layer-list>

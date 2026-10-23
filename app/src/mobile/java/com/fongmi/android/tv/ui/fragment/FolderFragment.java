@@ -60,6 +60,11 @@ public class FolderFragment extends BaseFragment {
     }
 
     @Override
+    protected boolean loadWhenHidden() {
+        return com.fongmi.android.tv.api.config.MobileHomeFeed.isChannel(getType().getTypeId());
+    }
+
+    @Override
     protected void initView() {
         mType = getType();
         getChildFragmentManager().beginTransaction().replace(R.id.container, TypeFragment.newInstance(getKey(), mType.getTypeId(), mType.getStyle(), getExtend(), mType.isFolder(), getY())).commit();

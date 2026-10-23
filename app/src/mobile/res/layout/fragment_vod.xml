@@ -17,7 +17,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="56dp"
+            android:minHeight="36dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingStart="10dp"
@@ -28,10 +28,10 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/logo"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:layout_marginEnd="8dp"
-                android:padding="6dp"
+                android:padding="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/menu_site"
                 android:src="@drawable/ic_brand_paw" />
@@ -40,12 +40,12 @@
                 android:id="@+id/search"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="36dp"
                 android:layout_weight="1"
                 android:gravity="start|center_vertical"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minHeight="48dp"
+                android:minHeight="36dp"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:maxLines="1"
@@ -55,7 +55,7 @@
                 android:textColor="@color/night_muted"
                 android:textSize="14sp"
                 app:backgroundTint="@color/night_surface_high"
-                app:cornerRadius="12dp"
+                app:cornerRadius="4dp"
                 app:icon="@drawable/ic_action_search"
                 app:iconPadding="8dp"
                 app:iconSize="20dp"
@@ -73,7 +73,7 @@
             android:paddingStart="12dp"
             android:paddingTop="0dp"
             android:paddingEnd="12dp"
-            android:paddingBottom="0dp"
+            android:paddingBottom="8dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:listitem="@layout/adapter_type" />
 

@@ -60,11 +60,15 @@ public final class SearchSession<S, R> implements AutoCloseable {
                 complete(source, null, true);
                 continue;
             }
+            java.util.concurrent.atomic.AtomicBoolean timedOut = new java.util.concurrent.atomic.AtomicBoolean();
             FutureTask<R> task = new FutureTask<>(request) {
                 @Override
                 protected void done() {
                     try {
-                        if (isCancelled() && request instanceof SearchCoordinator.Cancellable transport) transport.cancel();
+                        if (isCancelled() && request instanceof SearchCoordinator.Cancellable transport) {
+                            if (timedOut.get()) transport.timeout();
+                            else transport.cancel();
+                        }
                     } finally {
                         R result = null;
                         boolean error = false;
@@ -81,16 +85,22 @@ public final class SearchSession<S, R> implements AutoCloseable {
                 }
             };
             tasks.add(task);
-            workers.execute(() -> run(task));
+            workers.execute(() -> run(task, timedOut));
         }
     }
 
-    private void run(FutureTask<R> task) {
+    private void run(FutureTask<R> task, java.util.concurrent.atomic.AtomicBoolean timedOut) {
         if (closed) return;
         java.util.concurrent.ScheduledFuture<?> deadline;
         try {
             // Only running requests consume their timeout; discovered sources may queue.
-            deadline = timer.schedule(() -> task.cancel(true), timeoutMs, TimeUnit.MILLISECONDS);
+            deadline = timer.schedule(() -> {
+                synchronized (SearchSession.this) {
+                    if (closed) return;
+                    timedOut.set(true);
+                    task.cancel(true);
+                }
+            }, timeoutMs, TimeUnit.MILLISECONDS);
         } catch (RejectedExecutionException e) {
             if (!closed) throw e;
             return;

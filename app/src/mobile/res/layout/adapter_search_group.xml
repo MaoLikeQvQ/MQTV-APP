@@ -4,9 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_margin="6dp"
+    android:layout_margin="4dp"
     android:foreground="?attr/selectableItemBackground"
-    android:paddingBottom="10dp">
+    android:paddingBottom="6dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -28,7 +28,7 @@
             android:id="@+id/site"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="6dp"
+            android:layout_margin="4dp"
             android:background="@drawable/shape_cinema_remark"
             android:paddingStart="6dp"
             android:paddingEnd="6dp"
@@ -44,7 +44,7 @@
         android:id="@+id/name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:minLines="2"
         android:maxLines="2"
         android:ellipsize="end"

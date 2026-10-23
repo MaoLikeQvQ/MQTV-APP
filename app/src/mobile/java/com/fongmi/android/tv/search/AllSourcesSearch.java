@@ -29,8 +29,14 @@ public final class AllSourcesSearch implements AutoCloseable {
     private final Set<String> identities = new HashSet<>();
     private final Future<?> bootstrap;
     private volatile boolean closed;
+    private final boolean refresh;
 
     public AllSourcesSearch(String keyword, SearchSession.Listener<Site, Result> listener) {
+        this(keyword, false, listener);
+    }
+
+    public AllSourcesSearch(String keyword, boolean refresh, SearchSession.Listener<Site, Result> listener) {
+        this.refresh = refresh;
         android.app.ActivityManager manager = App.get().getSystemService(android.app.ActivityManager.class);
         android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
         manager.getMemoryInfo(memory);
@@ -83,7 +89,7 @@ public final class AllSourcesSearch implements AutoCloseable {
             if (site.isSearchable() && !site.isEmpty() && !site.getApi().isEmpty()
                     && identities.add(SearchSources.identity(site))) fresh.add(site);
         }
-        nodes.add(fresh, site -> new MobileSearchTask(site, keyword));
+        nodes.add(SourcePerformance.prioritize(fresh), site -> new SearchResultCache.Request(site, keyword, refresh));
     }
 
     private void discover(List<Config> configs) {

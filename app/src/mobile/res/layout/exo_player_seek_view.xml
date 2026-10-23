@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@id/exo_position"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum"
+        android:textColor="@color/white"
+        android:textSize="12sp" />
+
+    <androidx.media3.ui.DefaultTimeBar
+        android:id="@id/exo_progress"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="8dp"
+        android:layout_weight="1"
+        android:focusable="true"
+        app:bar_height="3dp"
+        app:touch_target_height="48dp"
+        app:played_color="#FFFFFFFF"
+        app:buffered_color="#99FFFFFF"
+        app:unplayed_color="#66FFFFFF"
+        app:scrubber_color="#FFFFFFFF"
+        app:scrubber_enabled_size="10dp"
+        app:scrubber_dragged_size="14dp" />
+
+    <TextView
+        android:id="@id/exo_duration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum"
+        android:textColor="@color/white"
+        android:textSize="12sp" />
+</LinearLayout>

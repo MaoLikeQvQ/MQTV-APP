@@ -2,7 +2,6 @@ package com.fongmi.android.tv.api;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Config;
-import com.github.catvod.utils.Prefers;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -20,13 +19,10 @@ public final class BundledSources {
 
     public static void seed() {
         Config vod = Config.vod();
-        // Migrate the old built-in default once, so later manual selections remain respected.
-        if (vod.isEmpty() || (!Prefers.getBoolean("anime_default_v1") && "assets://sources/vod.json".equals(vod.getUrl()))) {
-            Config anime = Config.find(ANIME_URL, "动漫专用资源", 0);
-            anime.setHome("csp_Dm84_3");
-            anime.update();
+        // Move only the previous built-in defaults to the server pool; preserve manual subscriptions.
+        if (vod.isEmpty() || ANIME_URL.equals(vod.getUrl()) || "assets://sources/vod.json".equals(vod.getUrl())) {
+            Config.find(com.fongmi.android.tv.api.config.ResourceUpdates.URL, "资源池", 0).update();
         }
-        Prefers.put("anime_default_v1", true);
         if (Config.live().isEmpty()) Config.find("assets://sources/live.json", "内置直播资源", 1).update();
     }
 

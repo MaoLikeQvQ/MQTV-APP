@@ -60,6 +60,7 @@ public class EpisodeListDialog extends BaseSideSheetDialog implements EpisodeAda
     private void setRecyclerView() {
         binding.recycler.setHasFixedSize(true);
         binding.recycler.setItemAnimator(null);
+        binding.recycler.addItemDecoration(new com.fongmi.android.tv.ui.custom.SpaceItemDecoration(1, 8));
         binding.recycler.setAdapter(adapter = new EpisodeAdapter(this, ViewType.GRID));
     }
 

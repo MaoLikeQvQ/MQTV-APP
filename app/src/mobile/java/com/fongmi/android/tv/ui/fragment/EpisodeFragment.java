@@ -53,6 +53,7 @@ public class EpisodeFragment extends BaseFragment implements EpisodeAdapter.OnCl
         EpisodeAdapter adapter;
         mBinding.recycler.setHasFixedSize(true);
         mBinding.recycler.setItemAnimator(null);
+        mBinding.recycler.addItemDecoration(new com.fongmi.android.tv.ui.custom.SpaceItemDecoration(getSpanCount(), 8));
         mBinding.recycler.setLayoutManager(new GridLayoutManager(getContext(), getSpanCount()));
         mBinding.recycler.setAdapter(adapter = new EpisodeAdapter(this, ViewType.GRID, getItems()));
         mBinding.recycler.scrollToPosition(adapter.getPosition());

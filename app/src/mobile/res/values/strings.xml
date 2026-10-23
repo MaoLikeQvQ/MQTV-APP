@@ -85,6 +85,7 @@
     <string name="phone_search_movie">电影</string>
     <string name="phone_search_series">电视剧</string>
     <string name="phone_search_all_sources">来源</string>
+    <string name="phone_search_loading_more">正在加载其他资源</string>
     <string name="phone_search_loading">正在搜索，结果会陆续显示…</string>
     <string name="phone_fullscreen_enter">全屏</string>
     <string name="phone_fullscreen_exit">退出全屏</string>
@@ -97,4 +98,6 @@
     <string name="phone_resource_last">上次更新：%1$s · 每七天自动更新</string>
     <string name="phone_resource_result">已更新 %1$d 个配置，失败 %2$d 个；失败项保留本地缓存</string>
     <string name="phone_resource_failed">资源更新失败，已保留本地缓存</string>
+    <string name="phone_choose_source">选择播放来源</string>
+    <string name="phone_sources_expand">播放来源 · 点击选择 ▾</string>
 </resources>

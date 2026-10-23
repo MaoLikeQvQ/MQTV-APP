@@ -31,7 +31,17 @@
         <item name="windowSplashScreenBackground">@color/night_background</item>
     </style>
 
-    <style name="Theme.App" parent="Theme.Base" />
+    <style name="Theme.App" parent="Theme.Base">
+        <item name="selectableItemBackground">@drawable/shape_vod</item>
+        <item name="selectableItemBackgroundBorderless">@drawable/shape_vod</item>
+        <item name="shapeAppearanceSmallComponent">@style/Shape.Compact</item>
+        <item name="shapeAppearanceMediumComponent">@style/Shape.Compact</item>
+    </style>
+
+    <style name="Shape.Compact" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">4dp</item>
+    </style>
 
     <style name="Theme.Crash" parent="Theme.Base">
         <item name="android:windowDisablePreview">true</item>
@@ -63,13 +73,13 @@
     </style>
 
     <style name="Vod.Grid">
-        <item name="cornerSize">12dp</item>
-        <item name="cornerSizeTopLeft">12dp</item>
-        <item name="cornerSizeTopRight">12dp</item>
+        <item name="cornerSize">4dp</item>
+        <item name="cornerSizeTopLeft">4dp</item>
+        <item name="cornerSizeTopRight">4dp</item>
     </style>
 
     <style name="Vod.Grid.Large">
-        <item name="cornerSize">12dp</item>
+        <item name="cornerSize">4dp</item>
     </style>
 
     <style name="Cinema.NavigationText" parent="TextAppearance.Material3.LabelMedium">
@@ -96,7 +106,7 @@
     <style name="Cinema.SearchFilter" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="android:minHeight">36dp</item>
         <item name="android:layout_marginEnd">4dp</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>

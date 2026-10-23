@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SearchSources {
     private static final Map<String, VodConfig> contexts = new ConcurrentHashMap<>();
     private static final Map<String, List<Site>> subscriptions = new ConcurrentHashMap<>();
+    private static final Map<String, String> resourceIds = new ConcurrentHashMap<>();
     private static boolean loaded;
 
     private SearchSources() {}
@@ -116,7 +117,11 @@ public final class SearchSources {
         for (Site site : sites) contexts.put(site.getKey(), context);
         List<Site> previous = subscriptions.getOrDefault(url, List.of());
         java.util.Set<String> currentKeys = sites.stream().map(Site::getKey).collect(java.util.stream.Collectors.toSet());
-        for (Site old : previous) if (!currentKeys.contains(old.getKey())) contexts.remove(old.getKey());
+        for (Site old : previous) if (!currentKeys.contains(old.getKey())) {
+            contexts.remove(old.getKey());
+            resourceIds.remove(old.getKey());
+        }
+        if (ResourceUpdates.URL.equals(url)) resourceIds.putAll(originalKeys);
         subscriptions.put(url, sites);
         RuleConfig.get().invalidate();
         return sites;
@@ -132,6 +137,12 @@ public final class SearchSources {
         if (VodConfig.get().getSites().stream().anyMatch(site -> site.getKey().equals(key))) return VodConfig.get();
         ensureLoaded();
         return contexts.getOrDefault(key, VodConfig.get());
+    }
+
+    public static String resourceId(Site site) {
+        ensureLoaded();
+        Site current = find(site.getKey());
+        return current.isEmpty() || !identity(current).equals(identity(site)) ? "" : resourceIds.getOrDefault(site.getKey(), "");
     }
 
     public static String identity(Site site) {
