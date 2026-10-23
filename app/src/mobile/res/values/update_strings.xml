@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_update_download_progress">%1$d%%</string>
+    <string name="phone_update_download_complete">更新已下载完成，是否立即安装？</string>
+    <string name="phone_update_download_complete_title">下载完成</string>
+    <string name="phone_update_install_later">稍后安装</string>
+    <string name="phone_update_install_now">立即安装</string>
+    <string name="phone_update_download_failed">更新下载失败，请重试</string>
+    <string name="phone_update_pending_install">更新已下载，等待安装</string>
+</resources>

@@ -1,0 +1,12 @@
+gradle.beforeProject { p ->
+ if (p.path == ':app') p.plugins.withId('com.android.application') {
+  if(p.hasProperty('probeVersionCode')) {
+   p.androidComponents.finalizeDsl { dsl ->
+    dsl.defaultConfig.versionCode = Integer.parseInt(p.property('probeVersionCode'))
+    dsl.defaultConfig.versionName = '6.0.2-probe'
+   }
+  }
+  p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.AppUpdateProbe'
+  p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/app-update-probe'))
+ }
+}

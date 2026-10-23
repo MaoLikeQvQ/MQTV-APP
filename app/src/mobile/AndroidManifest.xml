@@ -19,6 +19,12 @@
         android:xlargeScreens="true" />
 
     <application android:name=".MobileApp" tools:replace="android:name">
+        <receiver android:name=".update.AppUpdateReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <service android:name=".api.ResourceUpdateJob"
             android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="false" />

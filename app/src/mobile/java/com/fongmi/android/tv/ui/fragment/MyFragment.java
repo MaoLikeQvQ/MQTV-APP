@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.ui.fragment;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
@@ -41,6 +42,15 @@ public class MyFragment extends BaseFragment {
     protected void initView() {
         binding.version.setText(getString(R.string.phone_version_update) + " · " + BuildConfig.VERSION_NAME);
         showResourceStatus();
+        Updater.create().state().observe(getViewLifecycleOwner(), state -> {
+            if (state.downloading()) {
+                var ring = new com.fongmi.android.tv.ui.custom.UpdateProgressDrawable(requireContext());
+                ring.setProgress(state.progress());
+                binding.versionIndicator.setImageDrawable(ring);
+                binding.versionPercent.setText(Math.max(0, state.progress()) + "%");
+            } else binding.versionIndicator.setImageResource(R.drawable.ic_list_chevron);
+            binding.versionPercent.setVisibility(state.downloading() ? View.VISIBLE : View.GONE);
+        });
     }
 
     @Override public void onResume() {
@@ -92,7 +102,7 @@ public class MyFragment extends BaseFragment {
 
     @Override
     protected void initEvent() {
-        binding.version.setOnClickListener(v -> Updater.create().force().start(requireActivity()));
+        binding.versionRow.setOnClickListener(v -> Updater.create().force().start(requireActivity()));
         binding.resources.setOnClickListener(v -> updateResources());
         binding.settings.setOnClickListener(v -> ((HomeActivity) requireActivity()).change(6));
     }
