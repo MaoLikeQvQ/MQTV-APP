@@ -1,0 +1,72 @@
+import { SvgIcon } from '@mui/material';
+import { styled } from '@mui/material/styles';
+
+const symbols = {
+  play: 'M8 5v14l11-7Z',
+  pause: 'M6 5h4v14H6Zm8 0h4v14h-4Z',
+  previous: 'M6 5h2v14H6Zm12 0v14L8 12Z',
+  next: 'M16 5h2v14h-2ZM6 5l10 7-10 7Z',
+  expand: 'M3 3h7v2H5v5H3Zm11 0h7v7h-2V5h-5ZM3 14h2v5h5v2H3Zm16 0h2v7h-7v-2h5Z',
+  collapse: 'M8 3h2v7H3V8h5Zm6 0h2v5h5v2h-7ZM3 14h7v7H8v-5H3Zm11 0h7v2h-5v5h-2Z',
+  episodes: 'M3 5h18v2H3Zm0 6h12v2H3Zm0 6h12v2H3Zm14-7 5 4-5 4Z',
+  settings: 'M4 5h16v2H4Zm0 6h16v2H4Zm0 6h16v2H4ZM7 3h2v6H7Zm8 6h2v6h-2Zm-8 6h2v6H7Z',
+  close: 'm6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4Z',
+};
+
+export function PlayerIcon({ name, size = 22 }: { name: keyof typeof symbols; size?: number }) {
+  return <SvgIcon sx={{ fontSize: size }}><path d={symbols[name]} /></SvgIcon>;
+}
+
+export const PlayerSurface = styled('div')({
+  userSelect: 'none',
+  position: 'relative', width: '100%', height: '100%', minHeight: 170, overflow: 'hidden',
+  color: '#fff', background: '#121416', isolation: 'isolate',
+  '& .player-artwork': { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 36%', zIndex: -2 },
+  '&::before': { content: '""', position: 'absolute', inset: 0, zIndex: -1,
+    opacity: 1, transition: 'opacity 180ms ease',
+    background: 'linear-gradient(180deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.20) 38%, rgba(0,0,0,.22) 50%, rgba(0,0,0,.88) 100%)' },
+  '&[data-controls-visible="false"]::before': { opacity: 0 },
+  '& .player-status': { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 64, maxWidth: 200, fontSize: 11, lineHeight: '14px', textAlign: 'center', pointerEvents: 'none', textShadow: '0 1px 4px #000' },
+  '& .player-network-speed': { color: '#d5d9dd', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+  '& .player-status-overlay': { position: 'absolute', inset: '44px 0 78px', display: 'grid', placeItems: 'center', pointerEvents: 'none' },
+  '&[data-buffering="true"] .player-status-overlay': { inset: 0 },
+  '&[data-buffering="true"] .player-status': { flexDirection: 'row', gap: 6, height: 24, maxWidth: 'none', whiteSpace: 'nowrap' },
+  '& .player-controls': { height: '100%', display: 'grid', gridTemplateRows: '40px minmax(48px, 1fr) auto', padding: '4px 12px 6px', opacity: 1, visibility: 'visible', transition: 'opacity 180ms ease, visibility 0s linear' },
+  '&[data-controls-visible="false"] .player-controls': { opacity: 0, visibility: 'hidden', pointerEvents: 'none', transition: 'opacity 180ms ease, visibility 0s linear 180ms' },
+  '& .player-top': { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 0 },
+  '& .player-title': { minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', fontSize: 13, fontWeight: 500, textShadow: '0 1px 4px #000' },
+  '& .player-preview-label': { flexShrink: 0, fontSize: 10, lineHeight: '20px', padding: '0 6px', border: '1px solid rgba(255,255,255,.3)', borderRadius: 4, color: '#e3e5e7', background: 'rgba(0,0,0,.18)' },
+  '& .player-center': { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20 },
+  '& .MuiIconButton-root': { width: 44, height: 44, color: '#fff', borderRadius: '50%', padding: 10,
+    '&:hover': { background: 'rgba(255,255,255,.12)' },
+    '&.Mui-focusVisible': { outline: '2px solid #fff', outlineOffset: -3 },
+    '&.Mui-disabled': { color: 'rgba(255,255,255,.3)' } },
+  '& .player-main-button.MuiIconButton-root': { width: 52, height: 52, border: 0 },
+  '& .player-center .MuiIconButton-root': { background: 'transparent', '&:hover': { background: 'transparent' } },
+  '& .player-speed-button.MuiButton-root': { background: 'transparent', border: 0, boxShadow: 'none', '&:hover': { background: 'transparent' },
+    '&.Mui-focusVisible, &:focus-visible': { outline: 'none', textDecoration: 'underline', textUnderlineOffset: '4px' } },
+  '& .player-timeline': { height: 36, display: 'flex', alignItems: 'center', gap: 12 },
+  '& .player-time': { flexShrink: 0, minWidth: 34, fontSize: 11, fontVariantNumeric: 'tabular-nums', letterSpacing: '.02em', color: '#f2f3f4' },
+  '& .player-duration': { color: '#cdd2d6' },
+  '& .MuiSlider-root': { color: '#fff', height: 3, padding: '16px 0',
+    '& .MuiSlider-rail': { opacity: 1, background: 'rgba(255,255,255,.24)' },
+    '& .MuiSlider-track': { border: 0 },
+    '& .MuiSlider-thumb': { width: 10, height: 10, boxShadow: '0 0 0 1px rgba(0,0,0,.12)',
+      '&:hover, &.Mui-focusVisible': { boxShadow: '0 0 0 6px rgba(255,255,255,.16)' },
+      '&.Mui-active': { width: 14, height: 14, boxShadow: '0 0 0 6px rgba(255,255,255,.12)' } } },
+  '& .player-actions': { display: 'flex', alignItems: 'center', gap: 4, height: 36 },
+  '& .MuiButton-root': { minHeight: 36, minWidth: 48, padding: '4px 8px', color: '#fff', fontSize: 12, borderRadius: 4,
+    '&:hover': { background: 'rgba(255,255,255,.12)' },
+    '&.Mui-focusVisible': { outline: '2px solid #fff', outlineOffset: -2 } },
+  '& .player-bottom': { minWidth: 0 },
+  '& .player-action-space': { flex: 1 },
+  '& .player-actions .MuiIconButton-root': { width: 44, height: 36, borderRadius: 4 },
+  '@container player (min-width: 600px)': {
+    '& .player-controls': { padding: '8px 24px 12px', gridTemplateRows: '44px minmax(48px, 1fr) auto' },
+    '& .player-title': { fontSize: 15 },
+    '& .player-main-button.MuiIconButton-root': { width: 64, height: 64 },
+    '& .player-center': { gap: 32 },
+    '& .player-status-overlay': { inset: '52px 0 84px' },
+    '& .player-time': { fontSize: 12 },
+  },
+});

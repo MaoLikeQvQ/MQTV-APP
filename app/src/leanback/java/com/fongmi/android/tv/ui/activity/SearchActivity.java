@@ -27,6 +27,7 @@ import com.fongmi.android.tv.ui.custom.CustomKeyboard;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
 import com.fongmi.android.tv.utils.KeyUtil;
+import com.fongmi.android.tv.utils.SearchKeyword;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.utils.ZhuToPin;
 import com.github.catvod.net.OkHttp;
@@ -62,7 +63,7 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     }
 
     private boolean empty() {
-        return mBinding.keyword.getText().toString().trim().isEmpty();
+        return SearchKeyword.normalize(mBinding.keyword.getText().toString()).isEmpty();
     }
 
     @Override
@@ -168,7 +169,8 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     @Override
     public void onSearch() {
         if (empty()) return;
-        String keyword = mBinding.keyword.getText().toString().trim();
+        String keyword = SearchKeyword.normalize(mBinding.keyword.getText().toString());
+        setKeyword(keyword);
         App.post(() -> mRecordAdapter.add(keyword), 250);
         Util.hideKeyboard(mBinding.keyword);
         CollectActivity.start(this, keyword);

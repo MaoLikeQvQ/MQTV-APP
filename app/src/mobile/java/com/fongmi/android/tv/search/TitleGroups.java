@@ -25,9 +25,20 @@ public final class TitleGroups<T> {
         return Normalizer.normalize(name, Normalizer.Form.NFKC).replaceAll("[\\s\\p{Z}]+", " ").trim().toLowerCase(Locale.ROOT);
     }
 
+    public static boolean matchesKeyword(String title, String keyword) {
+        String query = normalize(keyword).replaceAll("[\\s\\p{Z}\\p{P}\\p{S}]+", "");
+        return !query.isEmpty() && normalize(title).replaceAll("[\\s\\p{Z}\\p{P}\\p{S}]+", "").contains(query);
+    }
+
+    public static String titleKey(String name) {
+        // CMS copies of this anime differ only by an optional closing wave separator.
+        // Keep meaningful suffixes (season, movie commentary, language) in the identity.
+        return normalize(name).replaceAll("[~〜]+$", "").trim();
+    }
+
     public void addAll(List<T> items) {
         for (T item : items) {
-            String key = normalize(name.apply(item));
+            String key = titleKey(name.apply(item));
             if (key.isEmpty()) key = "\u0000" + identity.apply(item);
             groups.computeIfAbsent(key, ignored -> new LinkedHashMap<>()).putIfAbsent(identity.apply(item), item);
         }

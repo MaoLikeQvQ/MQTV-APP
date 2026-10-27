@@ -22,7 +22,7 @@ import java.util.List;
 public final class PlaybackSources {
 
     public static String title(String name) {
-        return TitleGroups.normalize(Trans.t2s(name));
+        return TitleGroups.titleKey(Trans.t2s(name));
     }
 
     private static SharedPreferences preferences() {
@@ -36,7 +36,10 @@ public final class PlaybackSources {
     public static List<Vod> load(int cid, String name) {
         List<Vod> items = new ArrayList<>();
         if (title(name).isEmpty()) return items;
-        JsonArray choices = JsonParser.parseString(preferences().getString(key(cid, name), "[]")).getAsJsonArray();
+        String legacyKey = cid + ":" + TitleGroups.normalize(Trans.t2s(name));
+        String saved = preferences().getString(key(cid, name), null);
+        if (saved == null) saved = preferences().getString(legacyKey, "[]");
+        JsonArray choices = JsonParser.parseString(saved).getAsJsonArray();
         for (JsonElement element : choices) {
             JsonObject choice = element.getAsJsonObject();
             Site site = VodConfig.get().getSite(choice.get("key").getAsString());

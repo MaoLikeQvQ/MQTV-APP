@@ -36,9 +36,9 @@ final class SourcePerformance {
         return Crypto.md5(SearchSources.identity(site));
     }
 
-    static synchronized void record(Site site, long elapsedMs, boolean success, int returned, int matched) {
+    static synchronized void record(Site site, long elapsedMs, boolean success, int returned, int matched, Double relevance) {
         if (Setting.isIncognito()) return;
-        com.fongmi.android.tv.quality.ResourceQualityReporter.search(site, success, elapsedMs, returned, matched);
+        com.fongmi.android.tv.quality.ResourceQualityReporter.search(site, success, elapsedMs, returned, matched, relevance);
         load();
         String key = identity(site);
         SourceScore score = scores.remove(key);

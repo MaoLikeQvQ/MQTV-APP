@@ -1,7 +1,5 @@
 package com.fongmi.android.tv.ui.fragment;
 
-import static androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_OPEN;
-
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -33,6 +31,7 @@ import com.fongmi.android.tv.ui.adapter.RecordAdapter;
 import com.fongmi.android.tv.ui.adapter.WordAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
+import com.fongmi.android.tv.utils.SearchKeyword;
 import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.net.OkHttp;
 import com.google.android.flexbox.FlexDirection;
@@ -65,7 +64,7 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
     }
 
     private boolean empty() {
-        return mBinding.keyword.getText().toString().trim().isEmpty();
+        return SearchKeyword.normalize(mBinding.keyword.getText().toString()).isEmpty();
     }
 
     @Override
@@ -101,6 +100,7 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
 
     @Override
     protected void initEvent() {
+        mBinding.submit.setOnClickListener(view -> search());
         mBinding.keyword.setOnEditorActionListener((textView, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) search();
             return true;
@@ -108,7 +108,6 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
         mBinding.keyword.addTextChangedListener(new CustomTextListener() {
             @Override
             public void afterTextChanged(Editable s) {
-                requireActivity().invalidateOptionsMenu();
                 getWord(s.toString());
             }
         });
@@ -136,7 +135,8 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
 
     private void search() {
         if (empty()) return;
-        String keyword = mBinding.keyword.getText().toString().trim();
+        String keyword = SearchKeyword.normalize(mBinding.keyword.getText().toString());
+        setKeyword(keyword);
         App.post(() -> mRecordAdapter.add(keyword), 250);
         Util.hideKeyboard(mBinding.keyword);
         collect(keyword);
@@ -147,7 +147,8 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
         String collectTag = CollectFragment.class.getSimpleName();
         if (fm.findFragmentByTag(collectTag) != null) return;
         String searchTag = SearchFragment.class.getSimpleName();
-        FragmentTransaction ft = fm.beginTransaction().setTransition(TRANSIT_FRAGMENT_OPEN);
+        FragmentTransaction ft = fm.beginTransaction().setCustomAnimations(
+                R.anim.page_enter_right, R.anim.page_exit_left, R.anim.page_enter_left, R.anim.page_exit_right);
         ft.add(R.id.container, CollectFragment.newInstance(keyword), collectTag);
         Optional.ofNullable(fm.findFragmentByTag(searchTag)).ifPresent(ft::hide);
         ft.setReorderingAllowed(true).addToBackStack(null).commit();
@@ -181,14 +182,9 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
     }
 
     private void setWordAdapter(String result, boolean save) {
-        if (!save && mBinding.keyword.getText().toString().trim().isEmpty()) return;
+        if (!save && SearchKeyword.normalize(mBinding.keyword.getText().toString()).isEmpty()) return;
         mWordAdapter.setItems(Word.objectFrom(result).getData());
         if (save) Setting.putHot(result);
-    }
-
-    private void onReset() {
-        mBinding.keyword.setText("");
-        requireActivity().invalidateOptionsMenu();
     }
 
     @Override
@@ -210,14 +206,8 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
     }
 
     @Override
-    public void onPrepareMenu(@NonNull Menu menu) {
-        menu.findItem(R.id.action_reset).setVisible(!empty());
-    }
-
-    @Override
     public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
         if (menuItem.getItemId() == android.R.id.home) requireActivity().getOnBackPressedDispatcher().onBackPressed();
-        if (menuItem.getItemId() == R.id.action_reset) onReset();
         return true;
     }
 

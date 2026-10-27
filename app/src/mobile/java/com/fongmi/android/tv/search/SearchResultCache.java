@@ -50,10 +50,17 @@ public final class SearchResultCache {
             // Site configuration is live; do not revive serialized runtime objects or renamed sites.
             for (Vod vod : result.getList()) vod.setSite(site);
             android.util.Log.d("SearchResultCache", "Disk cache hit " + site.getKey());
-            return result;
+            return relevant(result, keyword);
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private static Result relevant(Result result, String keyword) {
+        // Apply on disk hits as well: older snapshots may contain a source's unrelated recommendations.
+        result.setList(result.getList().stream().filter(vod ->
+                TitleGroups.matchesKeyword(Trans.t2s(vod.getName()), Trans.t2s(keyword))).toList());
+        return result;
     }
 
     private static synchronized void write(Site site, String keyword, String page, Result result) {
@@ -119,30 +126,32 @@ public final class SearchResultCache {
                 if (!privateSession && !canceled && !Thread.currentThread().isInterrupted()) {
                     boolean success = result != null && (result.getMsg().isEmpty() || !result.getList().isEmpty());
                     int returned = result == null ? 0 : result.getList().size();
-                    String query = TitleGroups.normalize(Trans.t2s(keyword)).replaceAll("[\\s\\p{P}]+", "");
-                    int matched = result == null || query.isEmpty() ? 0 : (int) result.getList().stream().filter(vod ->
-                            TitleGroups.normalize(Trans.t2s(vod.getName())).replaceAll("[\\s\\p{P}]+", "").contains(query)).count();
-                    report(success, returned, matched);
-                    write(site, keyword, page, result);
+                    int matched = result == null ? 0 : (int) result.getList().stream().filter(vod ->
+                            TitleGroups.matchesKeyword(Trans.t2s(vod.getName()), Trans.t2s(keyword))).count();
+                    Double relevance = success && result != null ? SearchRelevance.aggregate(Trans.t2s(keyword),
+                            result.getList().stream().map(vod -> Trans.t2s(vod.getName())).toList()) : null;
+                    report(success, returned, matched, relevance);
                 }
+                result = relevant(result, keyword);
+                if (!privateSession && !canceled && !Thread.currentThread().isInterrupted()) write(site, keyword, page, result);
                 return result;
             } catch (Exception e) {
                 if (!privateSession && !canceled && !Thread.currentThread().isInterrupted() && !(e instanceof InterruptedException))
-                    report(false, 0, 0);
+                    report(false, 0, 0, null);
                 throw e;
             }
         }
 
-        private void report(boolean success, int returned, int matched) {
+        private void report(boolean success, int returned, int matched, Double relevance) {
             long start = networkStarted;
             if (!privateSession && start > 0 && reported.compareAndSet(false, true))
-                SourcePerformance.record(site, android.os.SystemClock.elapsedRealtime() - start, success, returned, matched);
+                SourcePerformance.record(site, android.os.SystemClock.elapsedRealtime() - start, success, returned, matched, relevance);
         }
 
         @Override
         public void timeout() {
             cancel();
-            report(false, 0, 0);
+            report(false, 0, 0, null);
         }
 
         @Override

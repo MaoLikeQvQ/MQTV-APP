@@ -26,11 +26,14 @@ public final class ResourceQualityReporter {
 
     private ResourceQualityReporter() {}
 
-    public static void search(Site site, boolean success, long durationMs, int resultCount, int matchedCount) {
+    public static void search(Site site, boolean success, long durationMs, int resultCount, int matchedCount, Double relevance) {
         JsonObject event = base(site, "search", success, durationMs);
         if (event == null) return;
         event.addProperty("resultCount", Math.max(0, Math.min(10000, resultCount)));
         event.addProperty("matchedCount", Math.max(0, Math.min(Math.min(10000, resultCount), matchedCount)));
+        event.addProperty("relevanceVersion", 1);
+        if (success && resultCount > 0 && relevance != null && Double.isFinite(relevance)
+                && relevance >= 0 && relevance <= 1) event.addProperty("relevanceScore", relevance);
         enqueue(event);
     }
 

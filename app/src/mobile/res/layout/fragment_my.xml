@@ -65,18 +65,15 @@
                         android:src="@drawable/ic_list_chevron" />
                 </LinearLayout>
                 <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/resource_period"
+                    style="@style/Cinema.MyRow"
+                    android:text="@string/phone_resource_auto"
+                    app:drawableStartCompat="@drawable/ic_list_network" />
+                <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/resources"
                     style="@style/Cinema.MyRow"
                     android:text="@string/phone_resource_update"
                     app:drawableStartCompat="@drawable/ic_list_network" />
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/resourceStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="16dp"
-                    android:paddingBottom="16dp"
-                    android:textSize="13sp"
-                    android:textColor="@color/night_muted" />
             </androidx.appcompat.widget.LinearLayoutCompat>
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.core.widget.NestedScrollView>

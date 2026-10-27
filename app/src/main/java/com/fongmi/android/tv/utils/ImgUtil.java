@@ -15,12 +15,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.Priority;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.LazyHeaders;
 import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.transition.Transition;
 import com.bumptech.glide.request.target.Target;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
@@ -88,6 +90,71 @@ public class ImgUtil {
             else builder.fitCenter().into(view);
         } catch (Throwable e) {
             e.printStackTrace();
+        }
+    }
+
+    /** Search posters start only when their card is visible and outrank background artwork loads. */
+    public static void loadSearchPoster(String url, ImageView view, Runnable onReady, Runnable onFailure) {
+        view.setScaleType(CENTER_CROP);
+        view.setImageDrawable(null);
+        if (TextUtils.isEmpty(url)) return;
+        try {
+            Object model = getUrl(url);
+            if (model == null) {
+                if (onFailure != null) onFailure.run();
+                return;
+            }
+            Glide.with(view).load(model).priority(Priority.HIGH)
+                    .listener(new RequestListener<>() {
+                        @Override
+                        public boolean onLoadFailed(@Nullable GlideException e, Object model, @NonNull Target<Drawable> target, boolean isFirstResource) {
+                            if (onFailure != null) onFailure.run();
+                            return false;
+                        }
+
+                        @Override
+                        public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
+                            if (onReady != null) onReady.run();
+                            return false;
+                        }
+                    }).centerCrop().into(view);
+        } catch (Throwable e) {
+            if (onFailure != null) onFailure.run();
+        }
+    }
+
+    /** Downloads a search poster into Glide's cache without binding it to a card. */
+    public static Target<Drawable> prefetchSearchPoster(String url, View view, Runnable onReady, Runnable onFailure) {
+        if (TextUtils.isEmpty(url)) {
+            if (onFailure != null) onFailure.run();
+            return null;
+        }
+        try {
+            Object model = getUrl(url);
+            if (model == null) {
+                if (onFailure != null) onFailure.run();
+                return null;
+            }
+            com.bumptech.glide.request.target.CustomTarget<Drawable> target = new com.bumptech.glide.request.target.CustomTarget<>() {
+                @Override
+                public void onResourceReady(@NonNull Drawable resource, @Nullable Transition<? super Drawable> transition) {
+                    if (onReady != null) onReady.run();
+                }
+
+                @Override
+                public void onLoadFailed(@Nullable Drawable errorDrawable) {
+                    if (onFailure != null) onFailure.run();
+                }
+
+                @Override
+                public void onLoadCleared(@Nullable Drawable placeholder) {
+                }
+            };
+            Glide.with(view).load(model).priority(Priority.LOW).into(target);
+            return target;
+        } catch (Throwable e) {
+            if (onFailure != null) onFailure.run();
+            return null;
         }
     }
 

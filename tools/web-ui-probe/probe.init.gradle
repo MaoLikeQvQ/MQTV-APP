@@ -1,0 +1,51 @@
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.TaskAction
+import javax.inject.Inject
+
+abstract class WebUiProbeAssets extends DefaultTask {
+    @InputDirectory abstract DirectoryProperty getInputDirectory()
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+    @Inject abstract FileSystemOperations getFileSystemOperations()
+
+    @TaskAction void copyAssets() {
+        fileSystemOperations.sync {
+            from(inputDirectory) { into 'webui' }
+            into outputDirectory
+        }
+    }
+}
+
+// Opt-in only: inject the host into mobileDebug; normal APKs never contain this Activity.
+gradle.beforeProject { p ->
+    if (p.path == ':app') p.plugins.withId('com.android.application') {
+        p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.WebUiProbe'
+        p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/web-ui-probe/instrumentation'))
+        def probeSource = p.android.sourceSets.maybeCreate('mobileDebug')
+        probeSource.java.srcDir(p.rootProject.file('tools/web-ui-probe/host'))
+        probeSource.manifest.srcFile(p.rootProject.file('tools/web-ui-probe/AndroidManifest.xml'))
+        def generatedAssets = p.layout.buildDirectory.dir('generated/webUiProbeAssets')
+        def buildWeb = p.tasks.register('buildWebUiProbe', Exec) {
+            workingDir p.rootProject.file('web-ui')
+            commandLine 'npm', 'run', 'build'
+            inputs.dir(p.rootProject.file('web-ui/src'))
+            inputs.dir(p.rootProject.file('web-ui/public'))
+            inputs.files(p.rootProject.file('web-ui/package-lock.json'), p.rootProject.file('web-ui/index.html'),
+                    p.rootProject.file('web-ui/vite.config.ts'), p.rootProject.file('web-ui/tsconfig.json'))
+            outputs.dir(p.rootProject.file('web-ui/dist'))
+        }
+        def copyAssets = p.tasks.register('syncWebUiProbeAssets', WebUiProbeAssets) {
+            dependsOn buildWeb
+            inputDirectory.set(p.rootProject.layout.projectDirectory.dir('web-ui/dist'))
+            outputDirectory.set(generatedAssets)
+        }
+        // Generated assets must be wired into AGP's variant source graph, not only
+        // scheduled before merge: the APK otherwise omitted this task's output.
+        p.androidComponents.onVariants(p.androidComponents.selector().withName('mobileDebug')) { variant ->
+            variant.sources.assets.addGeneratedSourceDirectory(copyAssets) { task -> task.outputDirectory }
+        }
+    }
+}

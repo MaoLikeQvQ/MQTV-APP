@@ -43,6 +43,11 @@ public abstract class BaseActivity extends AppCompatActivity {
         enableEdgeToEdge();
         enableDynamicColor();
         super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= 34) {
+            // Override the platform's Activity transition as well as the legacy theme animations.
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, R.anim.page_enter_right, R.anim.page_exit_left);
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, R.anim.page_enter_left, R.anim.page_exit_right);
+        }
         setContentView(getBinding().getRoot());
         EventBus.getDefault().register(this);
         initView(savedInstanceState);

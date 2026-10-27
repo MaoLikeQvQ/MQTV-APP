@@ -24,6 +24,7 @@ public class SiteViewModel extends ViewModel {
 
     private final ViewModelTaskRunner<TaskType> tasks;
     private final ViewModelSearchRunner searches;
+    private long mobileHomeRequest;
 
     public SiteViewModel() {
         result = new MutableLiveData<>();
@@ -53,11 +54,20 @@ public class SiteViewModel extends ViewModel {
     }
 
     public void mobileHomeContent(String channel, String page, boolean refresh) {
+        mobileHomeContent(channel, page, refresh, "");
+    }
+
+    public void mobileHomeContent(String channel, String page, boolean refresh, String animeCategory) {
+        long request = ++mobileHomeRequest;
         tasks.execute(TaskType.RESULT, java.util.concurrent.TimeUnit.SECONDS.toMillis(120),
-                () -> com.fongmi.android.tv.api.config.MobileHomeFeed.page(channel, page, refresh),
-                result::postValue, error -> {
+                () -> com.fongmi.android.tv.api.config.MobileHomeFeed.page(channel, page, refresh, animeCategory),
+                value -> com.fongmi.android.tv.App.post(() -> {
+                    if (request == mobileHomeRequest) result.setValue(value);
+                }), error -> {
                     android.util.Log.w("MobileHomeFeed", "Home channel failed", error);
-                    result.postValue(Result.error(error.getMessage() == null ? "首页加载失败" : error.getMessage()));
+                    com.fongmi.android.tv.App.post(() -> {
+                        if (request == mobileHomeRequest) result.setValue(Result.error(error.getMessage() == null ? "首页加载失败" : error.getMessage()));
+                    });
                 });
     }
 
@@ -140,6 +150,7 @@ public class SiteViewModel extends ViewModel {
 
     @Override
     protected void onCleared() {
+        mobileHomeRequest++;
         stopSearch();
         tasks.cancelAll();
     }

@@ -76,8 +76,8 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
     @Override
     protected void initView() {
         binding.decode.setText(parent.control.action.decode.getText());
-        binding.ending.setText(parent.control.action.ending.getText());
-        binding.opening.setText(parent.control.action.opening.getText());
+        setSkipText(binding.ending, parent.control.action.ending);
+        setSkipText(binding.opening, parent.control.action.opening);
         binding.repeat.setSelected(parent.control.action.repeat.isSelected());
         binding.timer.setSelected(Timer.get().isRunning());
         SpeedSetting.setup(binding.speed);
@@ -146,13 +146,23 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
 
     private void click(TextView view, TextView target) {
         target.performClick();
-        view.setText(target.getText());
+        if (view == binding.opening || view == binding.ending) setSkipText(view, target);
+        else view.setText(target.getText());
     }
 
     private boolean longClick(TextView view, TextView target) {
         target.performLongClick();
-        view.setText(target.getText());
+        if (view == binding.opening || view == binding.ending) setSkipText(view, target);
+        else view.setText(target.getText());
         return true;
+    }
+
+    private void setSkipText(TextView view, TextView target) {
+        boolean opening = view == binding.opening;
+        String value = target.getText().toString();
+        String unset = getString(opening ? R.string.play_op : R.string.play_ed);
+        view.setText(getString(opening ? R.string.phone_skip_opening : R.string.phone_skip_ending)
+                + (value.equals(unset) ? "" : " · " + value));
     }
 
     private void dismiss(View view) {
@@ -177,7 +187,8 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         binding.text.setVisibility(parent.control.action.text.getVisibility());
         binding.audio.setVisibility(parent.control.action.audio.getVisibility());
         binding.video.setVisibility(parent.control.action.video.getVisibility());
-        binding.track.setVisibility(binding.text.getVisibility() == View.GONE && binding.audio.getVisibility() == View.GONE && binding.video.getVisibility() == View.GONE ? View.GONE : View.VISIBLE);
+        // Keep the native track actions available to the host, outside this simplified panel.
+        binding.track.setVisibility(View.GONE);
     }
 
     public void setMediaOptionVisible() {

@@ -16,6 +16,8 @@ public class MobileSearchTest {
 
     public static void main(String[] args) throws Exception {
         grouping();
+        keywordMatching();
+        punctuationGrouping();
         streamingAndConcurrency();
         burstAndFailures();
         timeoutStartsWhenRunning();
@@ -35,6 +37,26 @@ public class MobileSearchTest {
         require(result.get(1).title().equals("第二部"), "first-arrival order preserved");
         groups.addAll(List.of(new Video("D", "8", "abc 第一季")));
         require(result.get(0).sources().size() == 2, "old UI snapshot remains immutable from further arrivals");
+    }
+
+    static void keywordMatching() {
+        String keyword = "粪作猎手挑战神作";
+        require(TitleGroups.matchesKeyword("香格里拉·开拓异境～粪作猎手挑战神作～第二季", keyword), "keep full title containing requested subtitle");
+        for (String title : List.of("林中男孩", "神探飞机头2", "帝王之旅", "挑粪三年"))
+            require(!TitleGroups.matchesKeyword(title, keyword), "reject unrelated source result: " + title);
+        require(TitleGroups.matchesKeyword("ＡＢＣ：第一季", "abc 第一季"), "ignore width, case, separators");
+        require(TitleGroups.matchesKeyword("Re：从零开始的异世界生活", "Re:从零开始"), "punctuation variants match");
+        require(!TitleGroups.matchesKeyword("任何片名", "  "), "empty query does not match every title");
+    }
+
+    static void punctuationGrouping() {
+        TitleGroups<Video> groups = new TitleGroups<>(Video::name, v -> v.site() + "\0" + v.id());
+        groups.addAll(List.of(new Video("A", "1", "香格里拉·开拓异境～粪作猎手挑战神作"),
+                new Video("B", "2", "香格里拉·开拓异境～粪作猎手挑战神作～"),
+                new Video("C", "3", "香格里拉·开拓异境～粪作猎手挑战神作～第二季"),
+                new Video("D", "4", "香格里拉·开拓异境～粪作猎手挑战神作～[电影解说]")));
+        require(groups.snapshot().size() == 3, "punctuation-only title variants merge but seasons and commentary stay separate");
+        require(groups.snapshot().get(0).sources().size() == 2, "both providers remain available for playback");
     }
 
     static void streamingAndConcurrency() throws Exception {

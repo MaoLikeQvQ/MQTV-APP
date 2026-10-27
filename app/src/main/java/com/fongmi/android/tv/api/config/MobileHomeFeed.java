@@ -1,8 +1,11 @@
 package com.fongmi.android.tv.api.config;
 
+import android.util.AtomicFile;
+
+import androidx.annotation.Keep;
+
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Class;
-import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
@@ -10,8 +13,11 @@ import com.fongmi.android.tv.model.PageCache;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.JsonObject;
+import com.google.gson.annotations.SerializedName;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,8 +34,15 @@ public final class MobileHomeFeed {
     private static final java.util.Map<String, Selection> selections = new java.util.concurrent.ConcurrentHashMap<>();
     private record Selection(Site site, Result metadata, List<Class> categories, long checkedAt, long latency) {}
 
-    private record SavedSelection(String siteKey, String identity, List<Class> categories,
-                                  long checkedAt, long latency) {}
+    // Gson reads this model reflectively. Keep its generic category type in release builds.
+    // Alternate names restore selections written by the previous obfuscated 6.0.1 build.
+    @Keep
+    private record SavedSelection(
+            @SerializedName(value = "siteKey", alternate = "c") String siteKey,
+            @SerializedName(value = "identity", alternate = "h") String identity,
+            @SerializedName(value = "categories", alternate = "i") List<Class> categories,
+            @SerializedName(value = "checkedAt", alternate = "j") long checkedAt,
+            @SerializedName(value = "latency", alternate = "k") long latency) {}
 
     private static Selection restore(String channel, List<Site> sites) {
         try {
@@ -52,8 +65,81 @@ public final class MobileHomeFeed {
     }
 
     private static String cacheKey(String channel, String page, Selection selected) {
+        return cacheKey(channel, page, selected, "");
+    }
+
+    private static String cacheKey(String channel, String page, Selection selected, String animeCategory) {
         return "mobile-home-v2:" + channel + ":" + page + ":" + selected.site().getKey() + ":"
-                + SearchSources.identity(selected.site()) + ":" + App.gson().toJson(selected.categories());
+                + SearchSources.identity(selected.site()) + ":" + App.gson().toJson(selected.categories()) + (animeCategory.isEmpty() ? "" : ":category:" + animeCategory);
+    }
+
+    /** First pages are startup snapshots, independent of evictable page/image caches. */
+    private static AtomicFile snapshotFile(String channel) {
+        return new AtomicFile(new File(new File(App.get().getFilesDir(), "mobile-home"),
+                com.github.catvod.utils.Crypto.md5(channel) + ".json"));
+    }
+
+    private static Result readSnapshot(String channel, Selection selected) {
+        try {
+            JsonObject json = com.google.gson.JsonParser.parseString(new String(snapshotFile(channel).readFully(), StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!cacheKey(channel, "1", selected).equals(json.get("identity").getAsString())) return null;
+            Result result = App.gson().fromJson(json.get("result"), Result.class);
+            if (result == null || result.getList().isEmpty()) return null;
+            for (Vod vod : result.getList()) vod.setSite(selected.site());
+            return result;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void saveSnapshot(String channel, Selection selected, Result result) throws IOException {
+        File directory = new File(App.get().getFilesDir(), "mobile-home");
+        if (!directory.exists() && !directory.mkdirs()) throw new IOException("Cannot create home snapshot directory");
+        JsonObject json = new JsonObject();
+        json.addProperty("identity", cacheKey(channel, "1", selected));
+        json.add("result", App.gson().toJsonTree(result));
+        AtomicFile target = snapshotFile(channel);
+        java.io.FileOutputStream stream = null;
+        try {
+            stream = target.startWrite();
+            stream.write(json.toString().getBytes(StandardCharsets.UTF_8));
+            target.finishWrite(stream);
+        } catch (IOException e) {
+            if (stream != null) target.failWrite(stream);
+            throw e;
+        }
+    }
+
+    public interface InitializationProgress {
+        void channel(int completed, int total, String name);
+    }
+
+    public static boolean initialized() {
+        if (!Prefers.getBoolean("mobile_home_initialized_v1")) return false;
+        List<Site> sites = SearchSources.initialSites();
+        for (Class tab : tabs()) {
+            Selection selected = restore(tab.getTypeId(), sites);
+            if (selected == null || readSnapshot(tab.getTypeId(), selected) == null) return false;
+        }
+        return true;
+    }
+
+    public static void initialize(InitializationProgress progress) throws Exception {
+        List<Class> channels = tabs();
+        for (int i = 0; i < channels.size(); i++) {
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+            Class channel = channels.get(i);
+            progress.channel(i, channels.size(), channel.getTypeName());
+            Result result = page(channel.getTypeId(), "1", false);
+            Selection selected = restore(channel.getTypeId(), SearchSources.initialSites());
+            if (selected == null || result.getList().isEmpty()) throw new IOException("频道初始化失败：" + channel.getTypeName());
+            if (readSnapshot(channel.getTypeId(), selected) == null) saveSnapshot(channel.getTypeId(), selected, result);
+        }
+        progress.channel(channels.size(), channels.size(), "");
+        // Do not mark an interrupted or partial initialization as complete.
+        if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+        if (!Prefers.getPrefers().edit().putBoolean("mobile_home_initialized_v1", true).commit())
+            throw new IOException("Cannot save initialization state");
     }
 
     private MobileHomeFeed() {}
@@ -73,10 +159,34 @@ public final class MobileHomeFeed {
         return tabs;
     }
 
-    public static Result page(String channel, String page, boolean refresh) throws Exception {
-        if ((refresh && "1".equals(page)) || SearchSources.initialSites().isEmpty()) {
-            SearchSources.refresh(Config.find(ResourceUpdates.URL, "聚合搜索资源", 0), "mobile-home");
+    /** Use persisted source categories; no network or invented region mapping on tab entry. */
+    public static List<Class> animeCategories() {
+        List<Class> result = new ArrayList<>();
+        Class all = new Class();
+        all.setTypeId("");
+        all.setTypeName("全部");
+        result.add(all);
+        Selection selected = restore(PREFIX + "anime", SearchSources.initialSites());
+        if (selected == null) return result;
+        for (Class category : selected.categories()) {
+            Class item = new Class();
+            item.setTypeId(category.getTypeId());
+            item.setTypeName(category.getTypeName());
+            result.add(item);
         }
+        return result;
+    }
+
+    public static Result page(String channel, String page, boolean refresh) throws Exception {
+        return page(channel, page, refresh, "");
+    }
+
+    public static Result page(String channel, String page, boolean refresh, String animeCategory) throws Exception {
+        if (animeCategory == null || (!animeCategory.isEmpty() && !channel.equals(PREFIX + "anime")))
+            throw new IllegalArgumentException("Invalid anime category");
+        SearchSources.ensureLoaded();
+        // Pull-to-refresh updates videos; source configuration has its own manual/periodic update.
+        ResourceUpdates.ensureAvailable();
         List<Site> sites = SearchSources.initialSites();
         String kind = channel.substring(PREFIX.length());
         String pool = com.github.catvod.utils.Crypto.md5(App.gson().toJson(sites));
@@ -84,24 +194,22 @@ public final class MobileHomeFeed {
         Selection selected = selections.get(selectionKey);
         if (selected == null) selected = restore(channel, sites);
         if (selected != null && !refresh) {
-            PageCache.Entry local = PageCache.read(cacheKey(channel, page, selected));
-            if (local != null && local.fresh() && System.currentTimeMillis() - selected.checkedAt() < PageCache.MAX_AGE) {
+            if ("1".equals(page)) {
+                Result snapshot = animeCategory.isEmpty() ? readSnapshot(channel, selected) : null;
+                if (snapshot != null) {
+                    selections.put(selectionKey, selected);
+                    return snapshot;
+                }
+            }
+            PageCache.Entry local = PageCache.read(cacheKey(channel, page, selected, animeCategory));
+            if (local != null && local.fresh()) {
                 selections.put(selectionKey, selected);
                 android.util.Log.i("MobileHomeFeed", "Disk cache hit " + kind + " / " + page);
                 return local.result();
             }
         }
-        if ("1".equals(page) && (refresh || selected == null || System.currentTimeMillis() - selected.checkedAt() > TimeUnit.HOURS.toMillis(24))) {
-            try {
-                selected = select(sites, kind);
-            } catch (Exception e) {
-                if (selected == null) throw e;
-                PageCache.Entry fallback = PageCache.read(cacheKey(channel, page, selected));
-                if (fallback == null) throw e;
-                selections.put(selectionKey, selected);
-                fallback.result().setMsg("更新失败，正在显示本地缓存内容");
-                return fallback.result();
-            }
+        if ("1".equals(page) && selected == null) {
+            selected = select(sites, kind);
             selections.keySet().removeIf(key -> key.startsWith(channel + ":"));
             selections.put(selectionKey, selected);
             save(channel, selected);
@@ -109,9 +217,10 @@ public final class MobileHomeFeed {
         if (selected == null) throw new IOException("资源池已更新，请下拉刷新首页");
         Site site = selected.site();
         List<Callable<Result>> jobs = new ArrayList<>();
-        List<Class> types = selected.categories();
+        List<Class> types = selected.categories().stream().filter(type -> matchesAnimeCategory(type, animeCategory)).toList();
+        if (types.isEmpty()) throw new IOException("当前资源没有该动漫分类");
         for (Class type : types) jobs.add(() -> fetch(site, type.getTypeId(), page));
-        String cacheKey = cacheKey(channel, page, selected);
+        String cacheKey = cacheKey(channel, page, selected, animeCategory);
         PageCache.Entry cached = PageCache.read(cacheKey);
         if (!refresh && cached != null && cached.fresh()) return cached.result();
         var futures = requests.invokeAll(jobs, 12, TimeUnit.SECONDS);
@@ -147,7 +256,12 @@ public final class MobileHomeFeed {
         Result result = App.gson().fromJson(data, Result.class);
         if (succeeded < jobs.size()) result.setMsg("部分分类加载失败，可下拉重试");
         PageCache.write(cacheKey, result);
+        if ("1".equals(page) && animeCategory.isEmpty()) saveSnapshot(channel, selected, result);
         return result;
+    }
+
+    private static boolean matchesAnimeCategory(Class type, String category) {
+        return category.isEmpty() || type.getTypeId().equals(category);
     }
 
     private static synchronized Selection select(List<Site> sites, String kind) throws Exception {

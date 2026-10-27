@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.utils;
 
 import android.net.TrafficStats;
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.TextView;
 
@@ -19,18 +20,22 @@ public class Traffic {
     private static long lastTimeStamp;
 
     public static void setSpeed(TextView view) {
-        if (TrafficStats.getUidRxBytes(UID) == TrafficStats.UNSUPPORTED) return;
-        view.setVisibility(View.VISIBLE);
-        view.setText(getSpeed());
+        String speed = getSpeed();
+        view.setVisibility(speed.isEmpty() ? View.GONE : View.VISIBLE);
+        view.setText(speed);
     }
 
-    private static String getSpeed() {
-        long nowTimeStamp = System.currentTimeMillis();
-        long nowTotalRxBytes = TrafficStats.getUidRxBytes(UID) / 1024;
-        long speed = (nowTotalRxBytes - lastTotalRxBytes) * 1000 / Math.max(nowTimeStamp - lastTimeStamp, 1);
+    /** App UID receive rate; an empty sample means unsupported or still establishing a baseline. */
+    public static String getSpeed() {
+        long nowTimeStamp = SystemClock.elapsedRealtime();
+        long nowTotalRxBytes = TrafficStats.getUidRxBytes(UID);
+        if (nowTotalRxBytes == TrafficStats.UNSUPPORTED) return "";
+        long elapsed = nowTimeStamp - lastTimeStamp;
+        boolean measured = lastTimeStamp != 0 && elapsed > 0 && nowTotalRxBytes >= lastTotalRxBytes;
+        double speed = measured ? (nowTotalRxBytes - lastTotalRxBytes) * 1000.0 / elapsed / 1024 : 0;
         lastTimeStamp = nowTimeStamp;
         lastTotalRxBytes = nowTotalRxBytes;
-        return speed < 1000 ? speed + UNIT_KB : format.format(speed / 1024f) + UNIT_MB;
+        return !measured ? "" : speed < 1024 ? (long) speed + UNIT_KB : format.format(speed / 1024) + UNIT_MB;
     }
 
     public static void reset() {

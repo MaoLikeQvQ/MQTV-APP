@@ -37,6 +37,7 @@ public class SettingPreloadFragment extends BaseFragment {
 
     @Override
     protected void initEvent() {
+        mBinding.toolbar.setNavigationOnClickListener(view -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         mBinding.preload.setOnClickListener(this::setPreload);
         mBinding.preloadNext.setOnClickListener(this::setPreloadNext);
         mBinding.preloadSize.setOnClickListener(view -> PreloadDialog.show(this, PreloadDialog.SIZE));

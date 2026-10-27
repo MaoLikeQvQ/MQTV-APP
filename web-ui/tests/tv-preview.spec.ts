@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test';
+
+for (const size of [{ width: 1920, height: 1080 }, { width: 2560, height: 1440 }]) {
+  test('TV D-pad, detail and overlay at ' + size.width, async ({ page }) => {
+    await page.setViewportSize(size);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/?device=tv');
+    await expect(page.getByRole('button', { name: '推荐', exact: true })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('button', { name: '动漫', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: '动漫', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.tv-card')).toHaveCount(4);
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('button', { name: '查看影片' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: '播放第1集' })).toBeFocused();
+    await page.screenshot({ path: '../output/tv-preview/detail-' + size.width + '.png' });
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: '暂停', exact: true })).toBeFocused();
+    await page.getByRole('button', { name: '线路与选集' }).click();
+    const drawer = page.getByRole('dialog', { name: '线路与选集' });
+    await expect(drawer).toBeVisible();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))).toBe(true);
+    await drawer.getByRole('button', { name: '量子资源' }).click();
+    await expect(drawer.getByRole('button', { name: '量子资源' })).toHaveAttribute('aria-pressed', 'true');
+    await page.screenshot({ path: '../output/tv-preview/player-episodes-' + size.width + '.png' });
+    await drawer.getByRole('button', { name: '第5集', exact: true }).click();
+    await expect(drawer).not.toBeVisible();
+    await expect(page.getByRole('heading', { name: '夏目友人帐 · 第5集' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: '播放第5集' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: '查看影片' })).toBeFocused();
+    await page.getByRole('button', { name: '推荐', exact: true }).click();
+    await expect(page.locator('.tv-card')).toHaveCount(8);
+    await expect.poll(() => page.locator('.tv-card img').evaluateAll(images => images.every(image => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: '../output/tv-preview/home-' + size.width + '.png' });
+    expect(errors).toEqual([]);
+  });
+}
+
+test('TV search, favorites, settings and return', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/?device=tv');
+  const nav = page.getByRole('navigation', { name: '主导航' });
+  await nav.getByRole('button', { name: '搜索', exact: true }).click();
+  await page.getByRole('textbox', { name: '搜索影片' }).fill('星际');
+  await expect(page.locator('.tv-card')).toHaveCount(1);
+  await page.getByRole('textbox').press('Enter');
+  await expect(page.getByRole('button', { name: '星际穿越', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: '已收藏', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: '星际穿越', exact: true })).toBeFocused();
+  await nav.getByRole('button', { name: '收藏', exact: true }).click();
+  await expect(page.getByRole('button', { name: '星际穿越', exact: true })).toHaveCount(0);
+  await nav.getByRole('button', { name: '设置', exact: true }).click();
+  await page.getByRole('button', { name: '跳过片头 关闭' }).click();
+  await expect(page.getByRole('button', { name: '跳过片头 90 秒' })).toBeVisible();
+  await page.getByRole('button', { name: '立即更新资源' }).click();
+  await expect(page.getByRole('dialog')).toContainText('连接原生服务后启用');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: '立即更新资源' })).toBeFocused();
+  await page.screenshot({ path: '../output/tv-preview/settings-1920.png' });
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: '查看影片' })).toBeVisible();
+});

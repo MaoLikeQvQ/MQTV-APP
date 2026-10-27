@@ -63,6 +63,15 @@ storePassword=your-keystore-password
 
 APK 按 ABI 分包並輸出至 `Release/apk/`。簽章不同的 APK 不能直接覆蓋既有安裝。網站位於 `website/`，可獨立建置，不需編譯 Android App。
 
+手機正式版如需包含目前的 React 播放器控件，需另備 Node.js 22.12+，安裝 `web-ui` 依賴後使用以下入口。此入口會重新建置並打包前端資源，不包含 Debug 測試 Activity：
+
+```bash
+npm --prefix web-ui ci
+bash ./gradlew -I tools/web-ui-release.init.gradle :app:assembleMobileRelease --console=plain
+```
+
+帶有上述 Web UI 資源的手機/平板正式包也會使用 React/MUI 顯示發現新版提示和下載進度；檢查更新、下載、校驗和系統安裝仍由 Android 原生處理。普通不帶資源的手機包會回退原生彈窗，`leanback` 電視版保持原生更新界面。
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=FongMi/TV&type=Date)](https://www.star-history.com/#FongMi/TV&Date)

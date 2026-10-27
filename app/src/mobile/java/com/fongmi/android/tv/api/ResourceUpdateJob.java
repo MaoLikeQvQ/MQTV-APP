@@ -18,10 +18,16 @@ public class ResourceUpdateJob extends JobService {
 
     public static void schedule(Context context) {
         JobScheduler scheduler = context.getSystemService(JobScheduler.class);
-        if (scheduler.getPendingJob(ID) == null) {
-            scheduler.schedule(new JobInfo.Builder(ID, new ComponentName(context, ResourceUpdateJob.class))
+        if (!ResourceUpdates.autoEnabled()) {
+            scheduler.cancel(ID);
+            return;
+        }
+        JobInfo existing = scheduler.getPendingJob(ID);
+        if (existing == null || existing.getIntervalMillis() != ResourceUpdates.intervalMillis()) {
+            int result = scheduler.schedule(new JobInfo.Builder(ID, new ComponentName(context, ResourceUpdateJob.class))
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setPeriodic(ResourceUpdates.INTERVAL).setPersisted(true).build());
+                    .setPeriodic(ResourceUpdates.intervalMillis()).setPersisted(true).build());
+            if (result != JobScheduler.RESULT_SUCCESS) android.util.Log.w("ResourceUpdateJob", "Cannot schedule resource update");
         }
     }
 
@@ -33,7 +39,7 @@ public class ResourceUpdateJob extends JobService {
     @Override public boolean onStartJob(JobParameters params) {
         task = Task.submit(() -> {
             try {
-                if (!ResourceUpdates.isRunning()) ResourceUpdates.refresh();
+                if (ResourceUpdates.isDue() && !ResourceUpdates.isRunning()) ResourceUpdates.refresh();
             } catch (Exception e) {
                 android.util.Log.w("ResourceUpdateJob", "Resource update failed", e);
             } finally {

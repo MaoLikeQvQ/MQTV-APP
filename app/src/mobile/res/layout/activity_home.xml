@@ -42,4 +42,10 @@
         app:itemTextColor="@color/selector_nav"
         app:menu="@menu/menu_nav" />
 
+    <include
+        android:id="@+id/initialization"
+        layout="@layout/view_home_initialization"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
 </RelativeLayout>

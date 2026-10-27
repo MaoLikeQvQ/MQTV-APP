@@ -1,0 +1,46 @@
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.TaskAction
+import javax.inject.Inject
+
+abstract class WebUiReleaseAssets extends DefaultTask {
+    @InputDirectory abstract DirectoryProperty getInputDirectory()
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+    @Inject abstract FileSystemOperations getFileSystemOperations()
+
+    @TaskAction void copyAssets() {
+        fileSystemOperations.sync {
+            from(inputDirectory) { into 'webui' }
+            into outputDirectory
+        }
+    }
+}
+
+// Bundle player controls and the update prompt into mobileRelease without test hosts.
+gradle.beforeProject { p ->
+    if (p.path == ':app') p.plugins.withId('com.android.application') {
+        def generatedAssets = p.layout.buildDirectory.dir('generated/webUiReleaseAssets')
+        def buildWeb = p.tasks.register('buildWebUiRelease', Exec) {
+            workingDir p.rootProject.file('web-ui')
+            commandLine 'npm', 'run', 'build'
+            inputs.dir(p.rootProject.file('web-ui/src'))
+            inputs.dir(p.rootProject.file('web-ui/public'))
+            inputs.files(p.rootProject.file('web-ui/package-lock.json'), p.rootProject.file('web-ui/index.html'),
+                    p.rootProject.file('web-ui/vite.config.ts'), p.rootProject.file('web-ui/tsconfig.json'))
+            outputs.dir(p.rootProject.file('web-ui/dist'))
+        }
+        def copyAssets = p.tasks.register('syncWebUiReleaseAssets', WebUiReleaseAssets) {
+            dependsOn buildWeb
+            inputDirectory.set(p.rootProject.layout.projectDirectory.dir('web-ui/dist'))
+            outputDirectory.set(generatedAssets)
+        }
+        // Generated assets must be wired into AGP's variant source graph, not only
+        // scheduled before merge: the APK otherwise omitted this task's output.
+        p.androidComponents.onVariants(p.androidComponents.selector().withName('mobileRelease')) { variant ->
+            variant.sources.assets.addGeneratedSourceDirectory(copyAssets) { task -> task.outputDirectory }
+        }
+    }
+}

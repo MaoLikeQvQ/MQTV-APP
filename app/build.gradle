@@ -19,8 +19,8 @@ android {
         applicationId "com.fongmi.android.tv"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
-        versionCode 601
-        versionName "6.0.1"
+        versionCode 602
+        versionName "6.0.2"
         buildConfigField "String", "APP_UPDATE_URL", groovy.json.JsonOutput.toJson(providers.gradleProperty("appUpdateUrl").getOrElse("http://tvadmin.maolike.cn/api/update"))
         javaCompileOptions {
             annotationProcessorOptions {
@@ -121,6 +121,7 @@ dependencies {
     implementation libs.textdrawable
     leanbackImplementation libs.leanback
     leanbackImplementation libs.androidautosize
+    mobileImplementation libs.webkit
     mobileImplementation libs.biometric
     mobileImplementation libs.zxing.android.embedded
     annotationProcessor libs.room.compiler

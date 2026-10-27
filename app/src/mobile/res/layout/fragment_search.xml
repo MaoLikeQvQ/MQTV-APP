@@ -13,24 +13,46 @@
         app:menu="@menu/menu_search"
         app:navigationIconTint="?attr/colorOnSurface">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/keyword"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:background="@drawable/shape_cinema_search"
-            android:minHeight="36dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:hint="@string/search_keyword"
-            android:imeOptions="actionSearch"
-            android:inputType="textCapWords|textAutoCorrect|textAutoComplete"
-            android:maxLength="255"
-            android:singleLine="true"
-            android:textSize="16sp"
-            android:textColor="@color/night_text"
-            android:textColorHint="@color/night_muted"
-            android:textCursorDrawable="@drawable/shape_cursor" />
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/keyword"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/shape_cinema_search"
+                android:minHeight="36dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:hint="@string/search_keyword"
+                android:imeOptions="actionSearch"
+                android:inputType="textCapWords|textAutoCorrect|textAutoComplete"
+                android:maxLength="255"
+                android:singleLine="true"
+                android:textSize="16sp"
+                android:textColor="@color/night_text"
+                android:textColorHint="@color/night_muted"
+                android:textCursorDrawable="@drawable/shape_cursor" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/submit"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/menu_search"
+                android:textColor="@color/night_text"
+                app:cornerRadius="4dp" />
+
+        </LinearLayout>
 
     </com.google.android.material.appbar.MaterialToolbar>
 

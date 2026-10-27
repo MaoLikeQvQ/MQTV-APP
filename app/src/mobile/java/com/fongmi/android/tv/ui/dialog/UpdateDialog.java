@@ -16,7 +16,7 @@ import com.fongmi.android.tv.databinding.DialogUpdateBinding;
 import com.fongmi.android.tv.impl.UpdateListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class UpdateDialog extends BaseAlertDialog {
+public class UpdateDialog extends BaseAlertDialog implements UpdateProgressPresenter {
 
     private DialogUpdateBinding binding;
     private UpdateListener listener;
@@ -103,6 +103,7 @@ public class UpdateDialog extends BaseAlertDialog {
     @Override
     public void onStart() {
         super.onStart();
+        Updater.create().registerDialog(this);
         AlertDialog dialog = (AlertDialog) getDialog();
         if (dialog == null) return;
         dialog.setCanceledOnTouchOutside(true);

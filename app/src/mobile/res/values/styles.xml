@@ -23,6 +23,14 @@
         <item name="android:statusBarColor">@color/transparent</item>
         <item name="android:navigationBarColor">@color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowAnimationStyle">@style/Cinema.PageAnimations</item>
+    </style>
+
+    <style name="Cinema.PageAnimations" parent="">
+        <item name="android:activityOpenEnterAnimation">@anim/page_enter_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/page_exit_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/page_enter_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/page_exit_right</item>
     </style>
 
     <style name="Theme.Splash" parent="Theme.SplashScreen">

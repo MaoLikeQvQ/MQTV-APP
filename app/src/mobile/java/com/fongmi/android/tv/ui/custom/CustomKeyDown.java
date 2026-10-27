@@ -26,6 +26,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
     private final Listener listener;
     private final Activity activity;
     private final View videoView;
+    private boolean vodGestureSides;
     private boolean changeBright;
     private boolean changeVolume;
     private boolean changeSpeed;
@@ -58,9 +59,13 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
         int action = e.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) multiTouch = false;
         if (action == MotionEvent.ACTION_POINTER_DOWN) multiTouch = true;
-        if (action == MotionEvent.ACTION_UP) listener.onTouchEnd();
-        if (changeSpeed && action == MotionEvent.ACTION_UP) listener.onSpeedEnd();
-        if (changeTime && action == MotionEvent.ACTION_UP) listener.onSeekEnd(time);
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            listener.onTouchEnd();
+            if (changeSpeed) listener.onSpeedEnd();
+            if (changeTime && action == MotionEvent.ACTION_UP) listener.onSeekEnd(time);
+            changeSpeed = false;
+            changeTime = false;
+        }
         return e.getPointerCount() == 2 ? scaleDetector.onTouchEvent(e) : detector.onTouchEvent(e);
     }
 
@@ -71,6 +76,10 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
             videoView.setPivotX(videoView.getWidth() / 2.0f);
             scale = 1.0f;
         }).start();
+    }
+
+    public void setVodGestureSides() {
+        vodGestureSides = true;
     }
 
     public void setLock(boolean lock) {
@@ -124,7 +133,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
         if (isMultiple(e1) || isEdge(e1) || changeScale || lock || changeSpeed) return true;
         float deltaX = e2.getX() - e1.getX();
         float deltaY = e1.getY() - e2.getY();
-        if (touch) checkFunc(Math.abs(deltaX), Math.abs(deltaY), e2);
+        if (touch) checkFunc(Math.abs(deltaX), Math.abs(deltaY), vodGestureSides ? e1 : e2);
         if (changeTime) listener.onSeeking(time = (long) (deltaX * 50));
         if (changeBright) setBright(deltaY);
         if (changeVolume) setVolume(deltaY);
@@ -147,7 +156,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
 
     @Override
     public boolean onFling(MotionEvent e1, @NonNull MotionEvent e2, float velocityX, float velocityY) {
-        if (isMultiple(e1) || isEdge(e1) || isSide(e1) || changeScale || lock || animating) return true;
+        if (isMultiple(e1) || isEdge(e1) || isSide(e1) || changeScale || lock || animating || (vodGestureSides && (changeBright || changeVolume))) return true;
         checkFunc(e1, e2);
         return true;
     }
@@ -155,7 +164,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
     private void checkFunc(float distanceX, float distanceY, MotionEvent e2) {
         if ((float) Math.sqrt(distanceX * distanceX + distanceY * distanceY) < ResUtil.dp2px(20)) return;
         if (distanceX >= distanceY) changeTime = true;
-        else if (isSide(e2)) checkSide(e2);
+        else if (vodGestureSides || isSide(e2)) checkSide(e2);
         touch = false;
     }
 
@@ -171,7 +180,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
     }
 
     private void checkSide(MotionEvent e2) {
-        int half = ResUtil.getScreenWidth(activity) / 2;
+        int half = vodGestureSides ? videoView.getWidth() / 2 : ResUtil.getScreenWidth(activity) / 2;
         if (e2.getX() > half) changeVolume = true;
         else changeBright = true;
     }

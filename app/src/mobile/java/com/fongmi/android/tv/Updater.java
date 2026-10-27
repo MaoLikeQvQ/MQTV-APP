@@ -16,6 +16,7 @@ import android.provider.Settings;
 import android.view.View;
 
 import androidx.core.app.NotificationCompat;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -23,7 +24,9 @@ import androidx.lifecycle.MutableLiveData;
 import com.fongmi.android.tv.impl.UpdateListener;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
+import com.fongmi.android.tv.ui.dialog.ReactUpdateDialog;
 import com.fongmi.android.tv.ui.dialog.UpdateDialog;
+import com.fongmi.android.tv.ui.dialog.UpdateProgressPresenter;
 import com.fongmi.android.tv.update.UpdatePackageVerifier;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Github;
@@ -58,10 +61,12 @@ public final class Updater implements UpdateListener {
     private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
     private final Runnable poll = () -> refresh(null);
     private volatile PackageUpdate pending;
-    private WeakReference<UpdateDialog> dialog = new WeakReference<>(null);
+    private WeakReference<DialogFragment> dialog = new WeakReference<>(null);
     private androidx.appcompat.app.AlertDialog installDialog;
     private boolean manual, launchHandled, permissionPending, offeredReady;
     private boolean installOnReturn, installUiVisible;
+    private boolean nativeFallbackPending;
+    private final AtomicBoolean startingDownload = new AtomicBoolean();
     private final Runnable markBackground = () -> {
         if (App.activity() == null && pending != null && pending.ready && pending.nextLaunch && !installUiVisible)
             installOnReturn = true;
@@ -175,19 +180,68 @@ public final class Updater implements UpdateListener {
 
     private void show(FragmentActivity activity) {
         if (pending == null || !canShow(activity)) return;
-        UpdateDialog current = dialog.get();
+        DialogFragment current = dialog.get();
         if (current != null && current.isAdded()) return;
-        current = UpdateDialog.create().title(App.get().getString(R.string.update_version, pending.version))
-                .desc(pending.notes).listener(this).show(activity);
         State progress = state.getValue();
-        if (progress != null && progress.downloading()) current.setProgress(progress.progress());
-        dialog = new WeakReference<>(current);
+        if (!ReactUpdateDialog.hasBundle(activity)) {
+            showNativeFallback(activity);
+            return;
+        }
+        FragmentActivity hostActivity = activity;
+        try {
+            ReactUpdateDialog react = ReactUpdateDialog.create()
+                    .versions(BuildConfig.VERSION_NAME, pending.version)
+                    .notes(pending.notes)
+                    .initialState(progress)
+                    .listener(this)
+                    .fallback(() -> {
+                        Activity currentActivity = App.activity();
+                        if (currentActivity instanceof FragmentActivity fragment && canShow(fragment)) showNativeFallback(fragment);
+                        else showNativeFallback(hostActivity);
+                    })
+                    .show(activity);
+            dialog = new WeakReference<>(react);
+            if (progress != null && progress.downloading()) react.setProgress(progress.progress());
+        } catch (RuntimeException error) {
+            android.util.Log.w("Updater", "Cannot create React update prompt; using native fallback", error);
+            showNativeFallback(activity);
+        }
+    }
+
+    public void showNativeFallback(FragmentActivity activity) {
+        if (pending == null) return;
+        if (!canShow(activity)) {
+            nativeFallbackPending = true;
+            return;
+        }
+        nativeFallbackPending = false;
+        DialogFragment current = dialog.get();
+        if (current instanceof UpdateDialog && current.isAdded()) return;
+        if (current != null && current.isAdded()) {
+            try {
+                if (!activity.getSupportFragmentManager().isStateSaved()) current.dismissNow();
+                else current.dismissAllowingStateLoss();
+            } catch (IllegalStateException ignored) {
+                current.dismissAllowingStateLoss();
+            }
+        }
+        UpdateDialog nativeDialog = UpdateDialog.create()
+                .title(App.get().getString(R.string.update_version, pending.version))
+                .desc(pending.notes).listener(this).show(activity);
+        dialog = new WeakReference<>(nativeDialog);
+        State progress = state.getValue();
+        if (progress != null && progress.downloading()) nativeDialog.setProgress(progress.progress());
+    }
+
+    public void registerDialog(DialogFragment active) {
+        dialog = new WeakReference<>(active);
     }
 
     @Override public void onConfirm(View view) {
         PackageUpdate item = pending;
-        if (item == null || item.downloadId >= 0) return;
+        if (item == null || item.downloadId >= 0 || !startingDownload.compareAndSet(false, true)) return;
         try {
+            if (pending != item || item.downloadId >= 0) return;
             file(item).delete();
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(item.url))
                     .setTitle(App.get().getString(R.string.app_name) + " " + item.version)
@@ -200,19 +254,21 @@ public final class Updater implements UpdateListener {
             publish(new State(true, 0, false));
             refresh(null);
         } catch (Exception e) { fail("无法开始下载，请稍后重试"); }
+        finally { startingDownload.set(false); }
     }
 
     @Override public void onCancel(View view) {
         // Dismissing UI must never cancel a task the user has already started.
         if (pending != null && pending.downloadId < 0) Setting.putUpdate(false);
-        UpdateDialog current = dialog.get();
+        DialogFragment current = dialog.get();
         if (current != null) current.dismiss();
     }
 
     private void publish(State value) {
         state.setValue(value);
-        UpdateDialog current = dialog.get();
-        if (current != null && current.isAdded() && value.downloading()) current.setProgress(value.progress());
+        DialogFragment current = dialog.get();
+        if (current instanceof UpdateProgressPresenter presenter && current.isAdded() && value.downloading())
+            presenter.setProgress(value.progress());
     }
 
     /** Activity resumes and DownloadManager completion broadcasts both reconcile the persisted task. */
@@ -269,7 +325,7 @@ public final class Updater implements UpdateListener {
     }
 
     private void dismissDownload() {
-        UpdateDialog current = dialog.get();
+        DialogFragment current = dialog.get();
         if (current != null && current.isAdded()) current.dismissAllowingStateLoss();
         dialog.clear();
     }
@@ -304,6 +360,7 @@ public final class Updater implements UpdateListener {
                 && wrapper.getBaseContext() instanceof Activity old && (old.isFinishing() || old.isDestroyed())) installDialog = null;
         if (pending != null && !pending.ready) refresh(null);
         else if (pending != null && pending.ready && !pending.nextLaunch && !offeredReady) offerInstall(activity);
+        if (nativeFallbackPending && pending != null && !pending.ready) showNativeFallback(activity);
     }
 
     private void offerInstall(FragmentActivity activity) {

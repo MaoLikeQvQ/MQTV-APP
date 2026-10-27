@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -113,6 +114,10 @@ import com.fongmi.android.tv.utils.Timer;
 import com.fongmi.android.tv.utils.Traffic;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
+import com.fongmi.android.tv.webui.NativePlayerControls;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
@@ -164,6 +169,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private ViewGroup.LayoutParams mFrameParams;
     private ValueAnimator mAnimator;
     private CustomKeyDown mKeyDown;
+    private Float mGestureSpeed;
+    private Drawable mSpeedHintBackground;
+    private float mGestureInitial;
+    private String mGestureKind = "";
+    private String mGestureFeedback = "";
     private Clock mClock;
     private PiP mPiP;
     private Runnable mR1;
@@ -174,6 +184,15 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private boolean fullscreen;
     private boolean useParse;
     private boolean rotate;
+    private NativePlayerControls mWebControls;
+    private boolean mWebStartupReady;
+    private List<QuickAdapter.Route> mWebRoutes = List.of();
+    private long mWebRevision;
+    private String mWebOptions = "";
+    private String mWebError = "";
+    private String mWebNetworkSpeed = "";
+    private boolean mWebBuffering;
+    private int mWebPreviousOrientation;
 
     public static void push(FragmentActivity activity, String text) {
         Uri uri = UrlUtil.uri(text);
@@ -365,6 +384,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         super.initView(savedInstanceState);
         ViewCompat.setOnApplyWindowInsetsListener(mBinding.getRoot(), (v, insets) -> setStatusBar(insets));
         mKeyDown = CustomKeyDown.create(this, mBinding.player);
+        mKeyDown.setVodGestureSides();
         mFrameParams = mBinding.video.getLayoutParams();
         updatePlaybackLayout();
         mBinding.progressLayout.showContent();
@@ -384,6 +404,147 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         showProgress();
         setAnimator();
         checkId();
+        NativePlayerControls.prepare(this, () -> {
+            if (isFinishing() || isDestroyed()) return;
+            mWebStartupReady = true;
+            if (getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) attachWebControls();
+        });
+    }
+
+    private void attachWebControls() {
+        if (!mWebStartupReady || mWebControls != null || isFinishing() || isDestroyed()) return;
+        mWebControls = NativePlayerControls.attach(this, mBinding.video, new NativePlayerControls.Host() {
+            @Override public JSONObject state() throws JSONException { return webPlayerState(); }
+            @Override public void command(JSONObject command) throws JSONException { webPlayerCommand(command); }
+            @Override public void ready() {
+                mBinding.control.getRoot().setVisibility(View.GONE);
+                mBinding.playbackTouch.setVisibility(View.GONE);
+                mBinding.progress.getRoot().setVisibility(View.GONE);
+                mBinding.widget.error.setVisibility(View.GONE);
+            }
+            @Override public void unavailable() {
+                endWebGesture();
+                mBinding.playbackTouch.setVisibility(View.VISIBLE);
+                if (mWebBuffering) showProgress();
+                if (!mWebError.isEmpty()) showError(mWebError);
+                showControl();
+            }
+        });
+        if (mWebControls != null) mWebControls.start();
+    }
+
+    private boolean webControlsActive() { return mWebControls != null && mWebControls.active(); }
+
+    private JSONObject webPlayerState() throws JSONException {
+        boolean connected = service() != null && controller() != null && isBindingOwner();
+        String flag = mFlagAdapter.getItemCount() == 0 ? "" : mFlagAdapter.get(mFlagAdapter.getPosition()).getFlag();
+        JSONArray sources = new JSONArray();
+        for (int i = 0; i < mWebRoutes.size(); i++) {
+            QuickAdapter.Route route = mWebRoutes.get(i);
+            String name = route.source().getSiteName().replaceAll("[\\s\\p{Z}]+", "");
+            if (name.isEmpty()) name = "当前来源";
+            name = name.substring(0, name.offsetByCodePoints(0, Math.min(4, name.codePointCount(0, name.length()))));
+            boolean selected = route.flag() != null && route.source().getSiteKey().equals(getKey())
+                    && route.source().getId().equals(getId()) && route.flag().getFlag().equals(flag);
+            sources.put(new JSONObject().put("id", "line:" + i).put("name", name + " · 线路" + route.line())
+                    .put("selected", selected).put("enabled", route.flag() != null || !"加载中".equals(route.status())));
+        }
+        JSONArray episodes = new JSONArray();
+        String episodeTitle = "";
+        for (int i = 0; i < mEpisodeAdapter.getItemCount(); i++) {
+            Episode item = mEpisodeAdapter.getItems().get(i);
+            if (item.isSelected()) episodeTitle = item.getName();
+            episodes.put(new JSONObject().put("id", "episode:" + i).put("name", item.getName()).put("selected", item.isSelected()));
+        }
+        // List commands carry this revision so an old drawer cannot select an index
+        // that now belongs to a different source or episode list.
+        String options = getKey() + ":" + getId() + ":" + flag + sources + episodes;
+        if (!options.equals(mWebOptions)) { mWebOptions = options; mWebRevision++; }
+        long duration = connected ? Math.max(0, player().getDuration()) : 0;
+        String title = getName().startsWith("http://") || getName().startsWith("https://") ? "视频播放" : getName();
+        return new JSONObject().put("revision", mWebRevision).put("title", title).put("episodeTitle", episodeTitle)
+                .put("playing", connected && player().isPlaying()).put("positionMs", connected ? Math.max(0, player().getPosition()) : 0)
+                .put("playWhenReady", connected && controller().getPlayWhenReady())
+                .put("durationMs", duration).put("speed", connected ? player().getSpeed() : 1)
+                .put("fullscreen", isFullscreen()).put("buffering", mWebBuffering || connected && isBuffering()).put("error", mWebError)
+                .put("networkSpeed", mWebNetworkSpeed).put("gestureFeedback", mGestureFeedback).put("gestureSpeedActive", mGestureSpeed != null)
+                .put("canSeek", connected && duration > 0 && controller().isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM))
+                .put("canPrevious", connected && !mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() > 0)
+                .put("canNext", connected && !mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() < mEpisodeAdapter.getItemCount() - 1)
+                .put("sources", sources).put("episodes", episodes);
+    }
+
+    private void webPlayerCommand(JSONObject command) throws JSONException {
+        if (service() == null || controller() == null || !isBindingOwner()) return;
+        switch (command.getString("action")) {
+            case "play" -> { if (!player().isPlaying()) checkPlay(); }
+            case "pause" -> onPaused();
+            case "previous" -> { if (!mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() > 0) checkPrev(); }
+            case "next" -> { if (!mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() < mEpisodeAdapter.getItemCount() - 1) checkNext(); }
+            case "seek" -> {
+                double value = command.getDouble("value");
+                long duration = player().getDuration();
+                if (!Double.isFinite(value) || value < 0 || duration <= 0 || !controller().isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)) return;
+                if (mQuality != null) mQuality.seek(qualityNow());
+                controller().seekTo((long) Math.min(value, duration));
+            }
+            case "speed" -> {
+                double value = command.getDouble("value");
+                if (!Double.isFinite(value) || value < .5 || value > 2) return;
+                SpeedSetting.putPlayback(player().setSpeed((float) value));
+            }
+            case "gestureSpeedStart" -> {
+                if (player().isPlaying() && mGestureSpeed == null) {
+                    mGestureSpeed = player().getSpeed();
+                    player().setSpeed(2.0f);
+                    mGestureFeedback = "2× 倍速播放中";
+                }
+            }
+            case "gestureAdjust" -> {
+                String kind = command.getString("kind");
+                double delta = command.getDouble("delta");
+                if (!Double.isFinite(delta) || Math.abs(delta) > 2 || !(kind.equals("volume") || kind.equals("brightness"))) return;
+                AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+                if (!kind.equals(mGestureKind)) {
+                    mGestureKind = kind;
+                    mGestureInitial = kind.equals("volume") ? (float) audio.getStreamVolume(AudioManager.STREAM_MUSIC) / audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) : Util.getBrightness(this);
+                }
+                float value = Math.max(0f, Math.min(1f, mGestureInitial + (float) delta));
+                if (kind.equals("volume")) audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(value * audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0);
+                else {
+                    android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
+                    attrs.screenBrightness = value;
+                    getWindow().setAttributes(attrs);
+                }
+                mGestureFeedback = (kind.equals("volume") ? "音量 " : "亮度 ") + Math.round(value * 100) + "%";
+            }
+            case "gestureEnd" -> endWebGesture();
+            case "fullscreen" -> { if (!isFullscreen()) enterFullscreen(); }
+            case "exitFullscreen" -> { if (isFullscreen()) exitFullscreen(); }
+            case "settings" -> onSetting();
+            case "episode", "source" -> {
+                webPlayerState();
+                if (command.getLong("revision") != mWebRevision) return;
+                String action = command.getString("action"), id = command.getString("id");
+                String prefix = "episode".equals(action) ? "episode:" : "line:";
+                if (!id.startsWith(prefix)) return;
+                int index;
+                try { index = Integer.parseInt(id.substring(prefix.length())); }
+                catch (NumberFormatException invalid) { return; }
+                if (index < 0) return;
+                if ("episode".equals(action) && index < mEpisodeAdapter.getItemCount()) mVod.selectEpisode(mEpisodeAdapter.getItems().get(index));
+                else if ("source".equals(action) && index < mWebRoutes.size()) onRouteClick(mWebRoutes.get(index));
+            }
+        }
+    }
+
+    private void endWebGesture() {
+        if (mGestureSpeed != null && service() != null && controller() != null && isBindingOwner()) player().setSpeed(mGestureSpeed);
+        if (mSpeedHintBackground != null) PlaybackAction.hideSpeedHint(mBinding.widget.message);
+        restoreSpeedHintBackground();
+        mGestureSpeed = null;
+        mGestureKind = "";
+        mGestureFeedback = "";
     }
 
     @Override
@@ -902,6 +1063,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             if (flags == null || flags.isEmpty()) routes.add(new QuickAdapter.Route(source, null, status, 1));
             else for (int i = 0; i < flags.size(); i++) routes.add(new QuickAdapter.Route(source, flags.get(i), status.equals("加载中") ? "" : status, i + 1));
         }
+        mWebRoutes = List.copyOf(routes);
         String flag = mFlagAdapter.getItemCount() == 0 ? "" : mFlagAdapter.get(mFlagAdapter.getPosition()).getFlag();
         mQuickAdapter.setItems(routes, getKey(), getId(), flag);
         if (mSourceDialogAdapter != null) mSourceDialogAdapter.setItems(routes, getKey(), getId(), flag);
@@ -1433,7 +1595,9 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         setFullscreen(true);
         if (isLand() && !player().isPortrait()) setTransition();
         mBinding.video.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT));
-        setRequestedOrientation(PlaybackOrientation.getEnterFullscreenOrientation(player().isPortrait()));
+        mWebPreviousOrientation = getRequestedOrientation();
+        setRequestedOrientation(webControlsActive() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                : PlaybackOrientation.getEnterFullscreenOrientation(player().isPortrait()));
         mBinding.control.title.setVisibility(View.INVISIBLE);
         setRotate(player().isPortrait());
         mKeyDown.resetScale();
@@ -1445,7 +1609,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (!isFullscreen()) return;
         setFullscreen(false);
         if (isLand() && !player().isPortrait()) setTransition();
-        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        setRequestedOrientation(webControlsActive() ? mWebPreviousOrientation : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         mBinding.episode.postDelayed(() -> mBinding.episode.scrollToPosition(mEpisodeAdapter.getPosition()), 100);
         mBinding.control.title.setVisibility(View.INVISIBLE);
         mBinding.video.setLayoutParams(mFrameParams);
@@ -1468,25 +1632,35 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void showProgress() {
-        mBinding.progress.getRoot().setVisibility(View.VISIBLE);
+        if (!mWebBuffering) {
+            Traffic.reset();
+            mWebNetworkSpeed = "";
+        }
+        mWebBuffering = true;
+        mBinding.progress.getRoot().setVisibility(webControlsActive() ? View.GONE : View.VISIBLE);
+        App.removeCallbacks(mR2);
         App.post(mR2, 0);
         hideError();
     }
 
     private void hideProgress() {
+        mWebBuffering = false;
+        mWebNetworkSpeed = "";
         mBinding.progress.getRoot().setVisibility(View.GONE);
         App.removeCallbacks(mR2);
         Traffic.reset();
     }
 
     private void showError(String text) {
+        mWebError = getString(R.string.phone_playback_try_line);
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        mBinding.widget.error.setVisibility(View.VISIBLE);
+        mBinding.widget.error.setVisibility(webControlsActive() ? View.GONE : View.VISIBLE);
         mBinding.widget.error.setText(R.string.phone_playback_try_line);
         hideProgress();
     }
 
     private void hideError() {
+        mWebError = "";
         mBinding.widget.error.setVisibility(View.GONE);
         mBinding.widget.error.setText("");
     }
@@ -1501,6 +1675,13 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private void showControl() {
         if (service() == null || isInPictureInPictureMode()) return;
+        if (webControlsActive()) {
+            mBinding.control.getRoot().setVisibility(View.GONE);
+            mWebControls.setVisible(true);
+            mWebControls.showControls();
+            mWebControls.publish();
+            return;
+        }
         mBinding.control.danmaku.setVisibility(isLock() || !player().haveDanmaku() ? View.GONE : View.VISIBLE);
         mBinding.control.setting.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);
         mBinding.control.right.rotate.setVisibility(isFullscreen() && !isLock() ? View.VISIBLE : View.GONE);
@@ -1521,6 +1702,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private void hideControl() {
         mBinding.control.getRoot().setVisibility(View.GONE);
+        if (webControlsActive()) mWebControls.hideControls();
         App.removeCallbacks(mR1);
     }
 
@@ -1529,7 +1711,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setTraffic() {
-        Traffic.setSpeed(mBinding.progress.traffic);
+        if (!mWebBuffering) return;
+        mWebNetworkSpeed = Traffic.getSpeed();
+        mBinding.progress.traffic.setText(mWebNetworkSpeed);
+        mBinding.progress.traffic.setVisibility(mWebNetworkSpeed.isEmpty() ? View.GONE : View.VISIBLE);
+        if (webControlsActive()) mWebControls.publish();
         App.post(mR2, 1000);
     }
 
@@ -1767,6 +1953,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void checkOrientation() {
+        if (webControlsActive()) return;
         if (isFullscreen() && !isRotate() && player().isPortrait()) {
             setRequestedOrientation(PlaybackOrientation.getPortraitVideoSizeOrientation());
             setRotate(true);
@@ -1867,13 +2054,25 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     public void onSpeedUp() {
         if (!player().isPlaying()) return;
-        PlaybackAction.startSpeedPress(player(), mBinding.widget.message);
+        if (mGestureSpeed != null) return;
+        mGestureSpeed = player().getSpeed();
+        mSpeedHintBackground = mBinding.widget.message.getBackground();
+        mBinding.widget.message.setBackground(null);
+        PlaybackAction.showSpeedPress(mBinding.widget.message, player().setSpeed(2.0f));
     }
 
     @Override
     public void onSpeedEnd() {
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        player().setSpeed(SpeedSetting.getPlayback());
+        if (mGestureSpeed != null) player().setSpeed(mGestureSpeed);
+        restoreSpeedHintBackground();
+        mGestureSpeed = null;
+    }
+
+    private void restoreSpeedHintBackground() {
+        if (mSpeedHintBackground == null) return;
+        mBinding.widget.message.setBackground(mSpeedHintBackground);
+        mSpeedHintBackground = null;
     }
 
     @Override
@@ -1974,6 +2173,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onEnterPictureInPicture() {
+        if (mWebControls != null) mWebControls.setVisible(false);
         if (!isFullscreen()) setVideoView(true);
         dismissDialogs();
         hideControl();
@@ -1981,6 +2181,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onExitPictureInPicture() {
+        if (mWebControls != null) mWebControls.setVisible(true);
         if (!isFullscreen()) setVideoView(false);
         syncDanmakuEnabled();
         if (isStop()) finish();
@@ -2003,6 +2204,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     protected void onStart() {
         super.onStart();
+        if (mWebControls != null) mWebControls.start();
+        else attachWebControls();
         if (mQuality != null) mQuality.resume(qualityNow());
         mClock.stop().start();
         setAudioOnly(false);
@@ -2011,6 +2214,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onStop() {
+        endWebGesture();
+        if (mWebControls != null) mWebControls.stop();
         if (mQuality != null) mQuality.pause(qualityNow());
         finishQuality(false);
         super.onStop();
@@ -2021,6 +2226,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onBackInvoked() {
+        if (webControlsActive() && mWebControls.closePanel()) return;
+        if (webControlsActive() && isFullscreen()) { exitFullscreen(); return; }
         if (isVisible(mBinding.control.getRoot())) {
             hideControl();
         } else if (isFullscreen() && !isLock()) {
@@ -2036,6 +2243,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onDestroy() {
+        if (mWebControls != null) mWebControls.close();
         finishQuality(false);
         if (mSourceDialog != null) mSourceDialog.dismiss();
         stopSourceSearch();

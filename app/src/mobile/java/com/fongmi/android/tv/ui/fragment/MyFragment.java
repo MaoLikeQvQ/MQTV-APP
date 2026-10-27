@@ -13,8 +13,7 @@ import com.fongmi.android.tv.api.ResourceUpdateJob;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.Notify;
-import java.text.DateFormat;
-import java.util.Date;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,6 +26,7 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 public class MyFragment extends BaseFragment {
 
     private FragmentMyBinding binding;
+    private static final int[] UPDATE_DAYS = {0, 1, 3, 7, 30};
     private final Runnable refreshStatus = this::showResourceStatus;
 
     public static MyFragment newInstance() {
@@ -68,33 +68,43 @@ public class MyFragment extends BaseFragment {
         boolean running = ResourceUpdates.isRunning();
         binding.resources.setEnabled(!running);
         if (running && isResumed()) App.post(refreshStatus, 1000);
-        long last = ResourceUpdates.lastUpdated();
-        binding.resourceStatus.setText(running ? getString(R.string.phone_resource_updating)
-                : last == 0 ? getString(R.string.phone_resource_never)
-                : getString(R.string.phone_resource_last, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(last))));
+    }
+
+    private int periodIndex() {
+        for (int i = 0; i < UPDATE_DAYS.length; i++) if (UPDATE_DAYS[i] == ResourceUpdates.intervalDays()) return i;
+        return 3;
+    }
+
+    private void chooseResourcePeriod() {
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.phone_resource_auto)
+                .setSingleChoiceItems(R.array.phone_resource_periods, periodIndex(), (dialog, which) -> {
+                    ResourceUpdates.setIntervalDays(UPDATE_DAYS[which]);
+                    ResourceUpdateJob.restartSchedule(App.get());
+                    showResourceStatus();
+                    dialog.dismiss();
+                }).setNegativeButton(R.string.dialog_negative, null).show();
     }
 
     private void updateResources() {
         binding.resources.setEnabled(false);
-        binding.resourceStatus.setText(R.string.phone_resource_updating);
         Task.execute(() -> {
-            String message;
+            boolean updated;
             try {
                 var result = ResourceUpdates.refresh();
                 if (result.updated() > 0) ResourceUpdateJob.restartSchedule(App.get());
-                message = App.get().getString(R.string.phone_resource_result, result.updated(), result.failed());
+                updated = true;
             } catch (Exception e) {
                 android.util.Log.w("MyFragment", "Resource update failed", e);
-                message = App.get().getString(R.string.phone_resource_failed);
+                updated = false;
             }
-            String text = message;
+            boolean success = updated;
+            String text = App.get().getString(success ? R.string.phone_resource_result : R.string.phone_resource_failed);
             App.post(() -> {
                 if (!isAdded() || getView() == null) return;
                 showResourceStatus();
-                VodConfig.get().init().load(new Callback() {
-                    @Override public void error(String message) { Notify.show(message); }
+                if (success) VodConfig.get().init().load(new Callback() {
+                    @Override public void error(String message) { android.util.Log.w("MyFragment", "Cannot reload resource configuration: " + message); }
                 });
-                binding.resourceStatus.setText(text);
                 Notify.show(text);
             });
         });
@@ -104,6 +114,7 @@ public class MyFragment extends BaseFragment {
     protected void initEvent() {
         binding.versionRow.setOnClickListener(v -> Updater.create().force().start(requireActivity()));
         binding.resources.setOnClickListener(v -> updateResources());
+        binding.resourcePeriod.setOnClickListener(v -> chooseResourcePeriod());
         binding.settings.setOnClickListener(v -> ((HomeActivity) requireActivity()).change(6));
     }
 }

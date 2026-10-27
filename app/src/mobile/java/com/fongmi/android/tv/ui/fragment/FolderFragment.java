@@ -67,7 +67,9 @@ public class FolderFragment extends BaseFragment {
     @Override
     protected void initView() {
         mType = getType();
-        getChildFragmentManager().beginTransaction().replace(R.id.container, TypeFragment.newInstance(getKey(), mType.getTypeId(), mType.getStyle(), getExtend(), mType.isFolder(), getY())).commit();
+        if (getChild() != null) return;
+        TypeFragment child = TypeFragment.newInstance(getKey(), mType.getTypeId(), mType.getStyle(), getExtend(), mType.isFolder(), getY());
+        getChildFragmentManager().beginTransaction().replace(R.id.container, child).commit();
     }
 
     private HashMap<String, String> getExtend() {
@@ -78,7 +80,8 @@ public class FolderFragment extends BaseFragment {
 
     public void openFolder(String typeId, HashMap<String, String> extend) {
         TypeFragment next = TypeFragment.newInstance(getKey(), typeId, mType.getStyle(), extend, mType.isFolder(), getY());
-        FragmentTransaction ft = getChildFragmentManager().beginTransaction();
+        FragmentTransaction ft = getChildFragmentManager().beginTransaction().setCustomAnimations(
+                R.anim.page_enter_right, R.anim.page_exit_left, R.anim.page_enter_left, R.anim.page_exit_right);
         Optional.ofNullable(getChild()).ifPresent(ft::hide);
         ft.add(R.id.container, next);
         ft.addToBackStack(null);

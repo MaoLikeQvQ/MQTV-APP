@@ -9,12 +9,12 @@ import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.core.splashscreen.SplashScreen;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.Updater;
-import com.fongmi.android.tv.api.BundledSources;
 import com.fongmi.android.tv.api.ResourceUpdateJob;
 import com.fongmi.android.tv.api.config.ResourceUpdates;
 import com.fongmi.android.tv.utils.Task;
@@ -29,6 +29,7 @@ import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.event.ServerEvent;
 import com.fongmi.android.tv.event.StateEvent;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.model.HomeInitializationViewModel;
 import com.fongmi.android.tv.player.extractor.Source;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.service.PlaybackService;
@@ -64,6 +65,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     private ActivityHomeBinding mBinding;
     private int orientation;
     private NavigationBarView mNavigation;
+    private boolean homeReady;
+    private boolean checkingLocalInitialization = true;
+    private boolean loadingInitialConfig;
 
     @Override
     protected ViewBinding getBinding() {
@@ -73,13 +77,15 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
+        if (!homeReady) return;
         if (intent.getBooleanExtra("home", false)) change(0);
         checkAction(intent);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        SplashScreen.installSplashScreen(this);
+        SplashScreen.installSplashScreen(this).setKeepOnScreenCondition(() -> checkingLocalInitialization);
         super.onCreate(savedInstanceState);
     }
 
@@ -89,10 +95,35 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         setNavigation();
         orientation = getResources().getConfiguration().orientation;
         mNavigation.setOnItemSelectedListener(this);
-        PermissionUtil.requestNotify(this);
         initFragment(savedInstanceState);
-        Updater.create().start(this);
-        initConfig();
+        HomeInitializationViewModel initialization = new ViewModelProvider(this).get(HomeInitializationViewModel.class);
+        mBinding.initialization.retry.setOnClickListener(v -> initialization.start());
+        initialization.state().observe(this, state -> {
+            checkingLocalInitialization = !state.ready() && !state.showInitialization();
+            if (state.ready()) {
+                if (homeReady) return;
+                homeReady = true;
+                mBinding.initialization.getRoot().setVisibility(android.view.View.GONE);
+                updateNavigationLayout();
+                if (getSupportFragmentManager().getPrimaryNavigationFragment() == null) change(0);
+                PermissionUtil.requestNotify(this);
+                Updater.create().start(this);
+                initConfig();
+            } else if (state.showInitialization()) {
+                mBinding.initialization.getRoot().setVisibility(android.view.View.VISIBLE);
+                mBinding.navigation.setVisibility(android.view.View.GONE);
+                mBinding.navigationRail.setVisibility(android.view.View.GONE);
+                mBinding.initialization.progress.setProgress(state.percent());
+                mBinding.initialization.title.setText(state.percent() == 0 ? R.string.phone_init_starting : R.string.phone_init_title);
+                mBinding.initialization.percent.setText(state.percent() + "%");
+                mBinding.initialization.status.setText(state.message());
+                mBinding.initialization.retry.setVisibility(state.failed() ? android.view.View.VISIBLE : android.view.View.GONE);
+            } else {
+                // The system splash covers the short local read; only first-use work gets a setup page.
+                mBinding.initialization.getRoot().setVisibility(android.view.View.GONE);
+            }
+        });
+        initialization.start();
     }
 
     private void checkAction(Intent intent) {
@@ -132,12 +163,10 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
             case KEEP -> KeepFragment.newInstance();
             default -> null;
         });
-        if (savedInstanceState == null) change(0);
     }
 
     private void initConfig() {
         Task.execute(() -> {
-            BundledSources.seed();
             ResourceUpdateJob.schedule(this);
             Task.execute(() -> {
                 if (ResourceUpdates.isDue()
@@ -155,6 +184,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     private void loadConfig() {
         if (isFinishing() || isDestroyed()) return;
+        loadingInitialConfig = true;
         VodConfig.get().init().load(getCallback());
         LiveConfig.get().init().load();
         WallConfig.get().init();
@@ -196,8 +226,8 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         next.getMenu().findItem(R.id.my).setVisible(true);
         next.setItemActiveIndicatorEnabled(false);
         next.setSelectedItemId(selected);
-        mBinding.navigation.setVisibility(landscape ? android.view.View.GONE : android.view.View.VISIBLE);
-        mBinding.navigationRail.setVisibility(landscape ? android.view.View.VISIBLE : android.view.View.GONE);
+        mBinding.navigation.setVisibility(homeReady && !landscape ? android.view.View.VISIBLE : android.view.View.GONE);
+        mBinding.navigationRail.setVisibility(homeReady && landscape ? android.view.View.VISIBLE : android.view.View.GONE);
         mNavigation = next;
         mNavigation.setOnItemSelectedListener(this);
     }
@@ -225,7 +255,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     public void onConfigEvent(ConfigEvent event) {
         switch (event.type()) {
             case VOD:
-                RefreshEvent.home();
+                // The initialized homepage already restored its snapshots before this startup load.
+                if (loadingInitialConfig) loadingInitialConfig = false;
+                else RefreshEvent.home();
                 break;
             case COMMON:
                 setNavigation();
@@ -249,6 +281,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+        if (!homeReady) return false;
         if (item.getItemId() == R.id.recent) return mManager.change(RECENT);
         if (item.getItemId() == R.id.keep) return mManager.change(KEEP);
         if (item.getItemId() == R.id.my) return mManager.change(1);
@@ -272,6 +305,10 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     @Override
     protected void onBackInvoked() {
+        if (!homeReady) {
+            super.onBackInvoked();
+            return;
+        }
         if (!mNavigation.getMenu().findItem(R.id.vod).isVisible()) {
             setNavigation();
         } else if (mManager.isVisible(4) || mManager.isVisible(5)) {

@@ -1,13 +1,12 @@
 package com.fongmi.android.tv.ui.custom;
 
-import static androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_OPEN;
-
 import android.view.ViewGroup;
 
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 
 import java.util.function.IntFunction;
@@ -28,9 +27,14 @@ public class FragmentStateManager {
         String tag = getTag(position);
         Fragment fragment = fm.findFragmentByTag(tag);
         fragment = (fragment == null) ? factory.apply(position) : fragment;
-        FragmentTransaction ft = fm.beginTransaction().setTransition(TRANSIT_FRAGMENT_OPEN);
-        if (fm.findFragmentByTag(tag) == null) ft.add(container.getId(), fragment, tag);
         Fragment current = fm.getPrimaryNavigationFragment();
+        FragmentTransaction ft = fm.beginTransaction();
+        if (current != null && current != fragment) {
+            boolean forward = position > Integer.parseInt(current.getTag().substring("android:switcher:".length()));
+            ft.setCustomAnimations(forward ? R.anim.page_enter_right : R.anim.page_enter_left,
+                    forward ? R.anim.page_exit_left : R.anim.page_exit_right);
+        }
+        if (fm.findFragmentByTag(tag) == null) ft.add(container.getId(), fragment, tag);
         if (current != null && current != fragment) ft.hide(current);
         ft.show(fragment).setPrimaryNavigationFragment(fragment).setReorderingAllowed(true).commitNowAllowingStateLoss();
         return true;
