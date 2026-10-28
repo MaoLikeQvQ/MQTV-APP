@@ -40,7 +40,7 @@
 
 - **JDK 21、Android SDK、Python 3.10**。SDK 平台版本依 `compileSdk` 設定；Python 可用 `py -3.10 --version` 確認，找不到時在 [chaquo/build.gradle](chaquo/build.gradle) 的 Python 區塊設定 `buildPython`。
 - **配套 AAR**：放入 `app/libs/`。`lib-*.aar` 未納入 Git，單純 clone 不包含完整播放器依賴。
-- **自己的簽章檔與 `local.properties`**：在儲存庫根目錄建立下列設定，將所有範例值替換成自己的資料。
+- **固定簽章檔與 `local.properties`**：晴雨影视的正式包和测试包均须使用 6.0.2（602）的原始签名密钥。在儲存庫根目錄建立下列設定，填写该密钥对应的本地路径和凭据，不得重新生成或替换密钥。
 
 ```properties
 sdk.dir=C:/Android/Sdk
@@ -50,6 +50,18 @@ storePassword=your-keystore-password
 ```
 
 金鑰密碼與 keystore 密碼共用 `storePassword`；不要提交簽章檔或真實密碼。
+
+### 固定签名规则（602 起）
+
+- 手机、平板、TV 盒子的所有 ABI、`release` 正式包和 `debug` 测试包，统一使用同一个 `signingConfigs.release`，不得使用默认 Android Debug 证书。
+- 固定证书：`CN=Qingyu Video, OU=Android Release, O=Qingyu`。
+- 固定证书 SHA-256：`1b195a17fa1167e906e023b1ec1a27cad0677284c502f0b7f52aa49ca14322a6`。
+- `:app:verifyAppSigningCertificate` 在 `preBuild` 前置流程中校验密钥证书。指纹不符会终止构建，不允许通过换签名解决构建问题。
+- 原始 keystore 和凭据应安全备份，不得提交仓库或分享。新机器必须恢复同一份密钥，不能只创建相同名称或 alias 的新密钥。
+- 历史 Android Debug 签名的 601 测试包仍无法直接升级到统一签名包；这项配置不会改变已安装旧包的证书。覆盖安装还需满足 Android 的版本号规则。
+- 测试包同样拥有正式签名，必须仅分发给测试人员，不能作为正式版本发布。
+
+构建完成后可用 Android SDK 的 `apksigner verify --print-certs <APK路径>` 检查实际 APK，确认 SHA-256 与上述值完全一致。检查证书指纹，不要使用 APK 文件的 SHA-256 代替证书指纹。
 
 在儲存庫根目錄以 PowerShell 執行：
 
@@ -63,14 +75,16 @@ storePassword=your-keystore-password
 
 APK 按 ABI 分包並輸出至 `Release/apk/`。簽章不同的 APK 不能直接覆蓋既有安裝。網站位於 `website/`，可獨立建置，不需編譯 Android App。
 
-手機正式版如需包含目前的 React 播放器控件，需另備 Node.js 22.12+，安裝 `web-ui` 依賴後使用以下入口。此入口會重新建置並打包前端資源，不包含 Debug 測試 Activity：
+手機、平板與電視的正式入口現在共用打包在 APK 內的 React 應用，透過受來源限制的 Android 原生橋接讀取資源、搜尋、歷史、收藏和設定。手機/平板詳情在 React 測量的區域內嵌原生影片，電視沿用 React TV 詳情與全螢幕控件。解析、解碼、播放服務、資料庫、背景下載和系統權限/安裝仍由 Android 處理。
+
+一般 Debug/Release 構建均自動建置並注入 `web-ui`，需 Node.js 22.12+、已安裝前端依賴，以及系統 WebView 109+。舊的 `tools/web-ui-release.init.gradle` 保留相容入口，無需另外啟用。
 
 ```bash
 npm --prefix web-ui ci
-bash ./gradlew -I tools/web-ui-release.init.gradle :app:assembleMobileRelease --console=plain
+bash ./gradlew :app:assembleMobileRelease :app:assembleLeanbackRelease --console=plain
 ```
 
-帶有上述 Web UI 資源的手機/平板正式包也會使用 React/MUI 顯示發現新版提示和下載進度；檢查更新、下載、校驗和系統安裝仍由 Android 原生處理。普通不帶資源的手機包會回退原生彈窗，`leanback` 電視版保持原生更新界面。
+兩種 flavor 暫時保留各自的 Android 播放/電視系統整合，但不再用舊原生首頁作正式入口。兩者均帶有 React 更新提示；下載、校驗與安裝仍走原生更新器。WebView 不符合要求時顯示明確恢復提示，不靜默切回舊首頁。測試入口、證據邊界與橋接協定見 `tools/react-native/README.md` 和 `tools/react-native-contract.md`。
 
 ## Star History
 

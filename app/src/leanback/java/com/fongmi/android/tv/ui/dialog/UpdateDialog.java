@@ -11,7 +11,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Locale;
 
-public class UpdateDialog extends BaseAlertDialog {
+public class UpdateDialog extends BaseAlertDialog implements UpdateProgressPresenter {
 
     private DialogUpdateBinding binding;
     private UpdateListener listener;

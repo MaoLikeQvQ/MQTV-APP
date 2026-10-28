@@ -9,7 +9,7 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
-import android.webkit.JavascriptInterface;
+import androidx.webkit.WebViewFeature;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -36,7 +36,8 @@ import java.util.concurrent.Executors;
 /** Local UI only: playback, source URLs, headers and persistence remain in the native host. */
 public final class NativePlayerControls {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
-    private static final String PAGE = ORIGIN + "/webui/index.html?nativePlayer=1";
+    private static final String PLAYER_PAGE = ORIGIN + "/webui/index.html?nativePlayer=1";
+    private final String page;
     private static final Executor STARTUP_EXECUTOR = Executors.newSingleThreadExecutor();
     public interface Host {
         JSONObject state() throws JSONException;
@@ -63,11 +64,18 @@ public final class NativePlayerControls {
                     new WebViewOutcomeReceiver<WebViewStartUpResult, WebViewStartupException>() {
                         @Override public void onResult(@NonNull WebViewStartUpResult result) { onReady.run(); }
                         @Override public void onError(@NonNull WebViewStartupException error) {
-                            Log.w("NativePlayerControls", "WebView startup failed; keeping native controls", error);
+                            Log.w("NativePlayerControls", "WebView startup failed", error);
+                            if (activity.getIntent().getBooleanExtra("reactPlayback", false)) {
+                                com.fongmi.android.tv.utils.Notify.show("播放界面启动失败，请更新系统 WebView 后重试");
+                                activity.finish();
+                            }
                         }
                     });
         } catch (IOException absent) {
-            // Native controls remain in use when the bundle is absent.
+            if (activity.getIntent().getBooleanExtra("reactPlayback", false)) {
+                com.fongmi.android.tv.utils.Notify.show("安装包缺少播放界面，请重新安装正式版本");
+                activity.finish();
+            }
         }
     }
 
@@ -75,14 +83,20 @@ public final class NativePlayerControls {
         // The current integration package includes the Web bundle explicitly. Standard
         // builds without it retain the existing native controller.
         try (var ignored = activity.getAssets().open("webui/index.html")) {
-            return new NativePlayerControls(activity, parent, host);
-        } catch (IOException absent) {
+            return new NativePlayerControls(activity, parent, host, PLAYER_PAGE);
+        } catch (IOException | RuntimeException failure) {
+            host.unavailable();
             return null;
         }
     }
 
+    public static NativePlayerControls attachDetail(Activity activity, FrameLayout parent, Host host) {
+        try { return new NativePlayerControls(activity, parent, host, ORIGIN + "/webui/index.html?nativeDetail=1"); }
+        catch (RuntimeException error) { host.unavailable(); return null; }
+    }
     @SuppressLint("SetJavaScriptEnabled")
-    private NativePlayerControls(Activity activity, FrameLayout parent, Host host) {
+    private NativePlayerControls(Activity activity, FrameLayout parent, Host host, String page) {
+        this.page = page;
         this.host = host;
         view = new WebView(activity);
         view.setTag("native-player-controls");
@@ -94,15 +108,24 @@ public final class NativePlayerControls {
         view.getSettings().setAllowContentAccess(false);
         view.getSettings().setDomStorageEnabled(false);
         view.getSettings().setSupportMultipleWindows(false);
-        view.addJavascriptInterface(new Commands(), "NativePlayer");
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            view.destroy();
+            throw new IllegalStateException("系统 WebView 不支持安全播放器通信");
+        }
+        Commands commands = new Commands();
+        WebViewCompat.addWebMessageListener(view, "NativePlayer", java.util.Set.of(ORIGIN),
+                (web, message, sourceOrigin, isMainFrame, reply) -> {
+                    if (isMainFrame && ORIGIN.equals(sourceOrigin.toString()) && page.equals(web.getUrl()))
+                        commands.postMessage(message.getData());
+                });
         view.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) { return true; }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String path = uri.getPath();
                 if (!"https".equals(uri.getScheme()) || !"appassets.androidplatform.net".equals(uri.getHost())
-                        || uri.getPort() != -1 || !"GET".equals(request.getMethod())
-                        || path == null || !path.startsWith("/webui/") || path.contains("..") || path.contains("\\")) return blocked();
+                        || uri.getPort() != -1 || uri.getUserInfo() != null || !"GET".equals(request.getMethod())
+                        || !NativePagePolicy.isLocal(uri.toString())) return blocked();
                 String mime = path.endsWith(".html") ? "text/html" : path.endsWith(".js") ? "text/javascript"
                         : path.endsWith(".css") ? "text/css" : path.endsWith(".svg") ? "image/svg+xml" : "application/octet-stream";
                 try {
@@ -120,7 +143,7 @@ public final class NativePlayerControls {
             }
         });
         parent.addView(view, new FrameLayout.LayoutParams(-1, -1));
-        view.loadUrl(PAGE);
+        view.loadUrl(page);
         handler.postDelayed(() -> { if (!ready && !closed) fail("Player UI did not become ready"); }, 15000);
     }
 
@@ -128,10 +151,10 @@ public final class NativePlayerControls {
         return new WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", Map.of(), new ByteArrayInputStream(new byte[0]));
     }
     private final class Commands {
-        @JavascriptInterface public void postMessage(String json) {
+        public void postMessage(String json) {
             if (json == null || json.length() > 4096) return;
             handler.post(() -> {
-                if (closed || !PAGE.equals(view.getUrl())) return;
+                if (closed || !page.equals(view.getUrl())) return;
                 try {
                     JSONObject command = new JSONObject(json);
                     String action = command.getString("action");
@@ -148,6 +171,12 @@ public final class NativePlayerControls {
                 }
             });
         }
+    }
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (!active()) return false;
+        showControls();
+        view.requestFocus();
+        return view.dispatchKeyEvent(event);
     }
     public boolean active() { return ready && !closed; }
     public boolean closePanel() {
@@ -192,7 +221,8 @@ public final class NativePlayerControls {
         closed = true;
         ready = false;
         handler.removeCallbacksAndMessages(null);
-        view.removeJavascriptInterface("NativePlayer");
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
+            WebViewCompat.removeWebMessageListener(view, "NativePlayer");
         view.stopLoading();
         if (view.getParent() instanceof ViewGroup parent) parent.removeView(view);
         view.destroy();

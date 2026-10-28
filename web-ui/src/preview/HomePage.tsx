@@ -9,8 +9,8 @@ import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { alpha, styled } from '@mui/material/styles';
 import { Icon } from '../components/Icon';
-import { PosterCard } from '../components/PosterCard';
-import { channels, type Channel, type PreviewVideo } from './catalog';
+import { PosterCard, type PosterVideo } from '../components/PosterCard';
+import { channels } from './catalog';
 
 const HomeBar = styled(AppBar)(({ theme }) => ({
   // A screen-local skin: legacy search, detail and library dimensions stay independent.
@@ -71,12 +71,13 @@ const HomeGrid = styled(Box)(({ theme }) => ({
   '& .poster-card:active .poster-surface': { opacity: .9 },
 }));
 
-export function HomePage({ channel, videos, onChannelChange, onSearch, onOpen }: {
-  channel: Channel;
-  videos: PreviewVideo[];
-  onChannelChange: (channel: Channel) => void;
+export function HomePage<T extends PosterVideo, C extends string>({ channel, videos, onChannelChange, onSearch, onOpen, channelItems }: {
+  channel: C;
+  videos: T[];
+  onChannelChange: (channel: C) => void;
   onSearch: () => void;
-  onOpen: (video: PreviewVideo) => void;
+  onOpen: (video: T) => void;
+  channelItems?: readonly { key: C; label: string }[];
 }) {
   return <>
     <HomeBar position="sticky" elevation={0}>
@@ -87,9 +88,9 @@ export function HomePage({ channel, videos, onChannelChange, onSearch, onOpen }:
         </Paper>
       </Toolbar>
       <Box className="home-categories">
-        <Tabs className="home-tabs" value={channel} onChange={(_, value: Channel) => onChannelChange(value)}
+        <Tabs className="home-tabs" value={channel} onChange={(_, value: C) => onChannelChange(value)}
           slotProps={{ indicator: { children: <span /> } }} selectionFollowsFocus aria-label="影视分类">
-          {channels.map(item => <Tab className="home-category" key={item.key} label={item.label} value={item.key} />)}
+          {(channelItems ?? channels).map(item => <Tab className="home-category" key={item.key} label={item.label} value={item.key} />)}
         </Tabs>
       </Box>
     </HomeBar>

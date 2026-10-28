@@ -60,7 +60,7 @@ public final class DeviceEnvironment {
 
     public JSONObject snapshot(Activity activity, String displayOverride, double contentWidthCssPx,
                                double contentHeightCssPx) throws JSONException {
-        if (!Set.of("auto", "phone", "tablet").contains(displayOverride)) {
+        if (!Set.of("auto", "phone", "tablet", "tv").contains(displayOverride)) {
             throw new IllegalArgumentException("Unsupported display mode");
         }
         if (!Double.isFinite(contentWidthCssPx) || !Double.isFinite(contentHeightCssPx)

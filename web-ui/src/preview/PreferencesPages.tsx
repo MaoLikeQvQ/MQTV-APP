@@ -21,7 +21,7 @@ import type { UpdatePromptState } from '../update/updatePrompt';
 type IconName = ComponentProps<typeof Icon>['name'];
 type Notice = { title: string; description: string } | null;
 
-const PreferencesPage = styled('main')(({ theme }) => ({
+export const PreferencesPage = styled('main')(({ theme }) => ({
   minHeight: '100dvh', backgroundColor: theme.palette.background.default,
   '.has-bottom-nav &': { minHeight: 'calc(100dvh - 72px - env(safe-area-inset-bottom))' },
   '& .preferences-toolbar': {
@@ -58,7 +58,7 @@ const PreferencesPage = styled('main')(({ theme }) => ({
   },
 }));
 
-function PreferenceRow({ label, icon, value, accessibleLabel, onClick }: {
+export function PreferenceRow({ label, icon, value, accessibleLabel, onClick }: {
   label: string; icon: IconName; value?: string; accessibleLabel?: string; onClick: () => void;
 }) {
   return <ListItem className="preference-item" disablePadding>

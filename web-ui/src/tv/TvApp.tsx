@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { NativeTvApp } from '../native/NativeTvApp';
+import type { NativeAppModel } from '../native/useNativeApp';
+import { TvSearch } from './TvSearch';
 import { Icon } from '../components/Icon';
 import { catalog, channels, sourceFixtures, type Channel, type PreviewVideo } from '../preview/catalog';
 import { useTvFocus } from './useTvFocus';
@@ -16,7 +19,11 @@ const nav = [
   { page: 'settings', label: '设置', icon: 'person' },
 ] as const;
 
-export function TvApp() {
+export function TvApp({ model }: { model?: NativeAppModel } = {}) {
+  return model ? <NativeTvApp model={model} /> : <TvPreviewApp />;
+}
+
+function TvPreviewApp() {
   const [page, setPage] = useState<Page>('home');
   const [origin, setOrigin] = useState<Page>('home');
   const [channel, setChannel] = useState<Channel>('recommend');
@@ -62,14 +69,14 @@ export function TvApp() {
   function episodes() { return <div className="tv-episodes">{Array.from({ length: video.category === 'movie' ? 1 : 12 }, (_, i) => i + 1).map(value => <button key={value} {...focus('episode-' + value)} aria-pressed={episode === value} onClick={() => play(value)}>{video.category === 'movie' ? '正片' : '第' + value + '集'}</button>)}</div>; }
   return <div className="tv-app">
     <div {...(!notice && !drawer ? { 'data-tv-screen': true } : {})} inert={notice || drawer ? true : undefined}>
-      {page !== 'player' && <aside className="tv-rail"><a className="tv-brand" href="?device=tv" aria-label="晴雨影视">晴<span>雨</span></a><nav aria-label="主导航">{nav.map(item => <button key={item.page} {...focus('nav-' + item.page)} className={page === item.page ? 'is-active' : ''} aria-current={page === item.page ? 'page' : undefined} onClick={() => setPage(item.page)}><Icon name={item.icon} size={25} /><span>{item.label}</span></button>)}</nav><span className="tv-edition">TV</span></aside>}
+      {page !== 'player' && <aside className="tv-rail"><a className="tv-brand" href="?device=tv" aria-label="晴雨影视"><img src="./brand.svg" alt="晴雨影视" /></a><nav aria-label="主导航">{nav.map(item => <button key={item.page} {...focus('nav-' + item.page)} className={page === item.page ? 'is-active' : ''} aria-current={page === item.page ? 'page' : undefined} onClick={() => setPage(item.page)}><Icon name={item.icon} size={25} /><span>{item.label}</span></button>)}</nav><span className="tv-edition">TV</span></aside>}
       <main className={page === 'player' ? 'tv-playback' : 'tv-main'} data-controls-visible={chrome.visible} {...(page === 'player' ? chrome.surfaceEvents : {})}>
         {page === 'home' && <>
           <header className="tv-header"><nav aria-label="内容分类">{channels.map(item => <button key={item.key} {...focus('channel-' + item.key)} data-tv-default={item.key === channel || undefined} aria-pressed={item.key === channel} onClick={() => setChannel(item.key)}>{item.label}</button>)}</nav><span className="tv-preview-mark">电视版 · 页面预览</span></header>
           <section className="tv-feature"><img className="tv-feature-art" src={'./posters/' + featured.image + '.jpg'} alt="" /><div className="tv-feature-copy"><span className="tv-eyebrow">{channel === 'recommend' ? '今日精选' : channels.find(item => item.key === channel)?.label}</span><h1>{featured.title}</h1><p className="tv-subtitle">{featured.subtitle}</p><p className="tv-description">{descriptions[featured.id] ?? '留一点时间，给一个好故事。选择影片，开始今天的大屏观影。'}</p><button className="tv-primary" {...focus('featured')} onClick={() => open(featured)}><Icon name="play" />查看影片</button></div></section>
           <section className="tv-section"><div className="tv-section-heading"><h2>{channel === 'recommend' ? '发现好故事' : channels.find(item => item.key === channel)?.label}</h2><span>{listing.length} 部影片</span></div><div className="tv-grid">{listing.map(item => card(item))}</div></section>
         </>}
-        {page === 'search' && <section className="tv-page"><div className="tv-page-heading"><h1>搜索</h1><span>找一部想看的影片</span></div><form onSubmit={event => { event.preventDefault(); document.querySelector<HTMLElement>('.tv-card')?.focus(); }} className="tv-search"><Icon name="search" size={28} /><input {...focus('query')} data-tv-default aria-label="搜索影片" placeholder="输入影片名称" value={keyword} onChange={event => setKeyword(event.target.value)} /><button {...focus('clear')} type="button" onClick={() => setKeyword('')}>清空</button></form><h2>{keyword ? '搜索结果' : '试试这些影片'}</h2><div className="tv-grid">{catalog.filter(item => item.title.toLowerCase().includes(keyword.trim().toLowerCase())).map(item => card(item))}</div>{keyword && !catalog.some(item => item.title.toLowerCase().includes(keyword.trim().toLowerCase())) && <div className="tv-empty"><h2>没有找到相关影片</h2><p>试试更短的片名，或换一个关键词。</p></div>}</section>}
+        {page === 'search' && <TvSearch keyword={keyword} setKeyword={setKeyword} renderCard={item => card(item)} />}
         {(page === 'recent' || page === 'favorites') && <section className="tv-page"><div className="tv-page-heading"><h1>{page === 'recent' ? '最近观看' : '我的收藏'}</h1><span>{page === 'recent' ? '接着上次的故事' : '把喜欢的故事留在这里'}</span></div><div className="tv-grid">{page === 'recent' ? history.map(item => card(catalog.find(v => v.id === item.id)!, item.episode)) : catalog.filter(item => favorites.includes(item.id)).map(item => card(item))}</div>{page === 'favorites' && !favorites.length && <div className="tv-empty"><h2>还没有收藏</h2><p>在影片详情页选择“收藏”，就能在这里找到。</p></div>}</section>}
         {page === 'settings' && <section className="tv-page tv-settings"><div className="tv-page-heading"><h1>设置</h1><span>让大屏更合你的习惯</span></div><h2>播放</h2><p className="tv-setting-help">设置跳过时长后，播放时可以自动跳过片头和片尾。</p>{[
           { title: '跳过片头', value: skipIntro ? '90 秒' : '关闭', action: () => setSkipIntro(v => !v) },

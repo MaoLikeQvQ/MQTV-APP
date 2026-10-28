@@ -134,6 +134,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     protected boolean lightSystemBars() { return true; }
 
+    private final com.fongmi.android.tv.webui.ReactPlayerSearch mReactSearch = new com.fongmi.android.tv.webui.ReactPlayerSearch(this::player);
+    private final com.fongmi.android.tv.webui.ReactPlayerFiles mReactFiles = new com.fongmi.android.tv.webui.ReactPlayerFiles(this, this::player);
+    private boolean mReactCastStarted;
+    private String mReactCastStatus = "";
+    private Result mReactQuality = Result.empty();
     private ActivityVideoBinding mBinding;
     private boolean mDescriptionExpanded;
     private VideoViewModel mViewModel;
@@ -185,6 +190,47 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private boolean useParse;
     private boolean rotate;
     private NativePlayerControls mWebControls;
+    private NativePlayerControls mDetailControls;
+    private android.widget.FrameLayout mDetailHolder;
+    private JSONObject mReactViewport;
+    private boolean mReactDetailPanel;
+    private boolean embeddedReactDetail() {
+        return getIntent().getBooleanExtra("reactPlayback", false)
+                && getIntent().getBooleanExtra("reactEmbeddedDetail", false) && !SiteApi.PUSH.equals(getKey());
+    }
+    private void attachReactDetail() {
+        if (!embeddedReactDetail() || mDetailControls != null || isFinishing() || isDestroyed()) return;
+        mBinding.playbackToolbar.setVisibility(View.GONE);
+        mBinding.swipeLayout.setVisibility(View.GONE);
+        mBinding.statusBar.setVisibility(View.GONE);
+        mBinding.video.setVisibility(View.INVISIBLE);
+        mDetailHolder = new android.widget.FrameLayout(this);
+        mDetailHolder.setBackgroundColor(android.graphics.Color.rgb(252, 252, 251));
+        mBinding.getRoot().addView(mDetailHolder, new RelativeLayout.LayoutParams(-1, -1));
+        mBinding.video.bringToFront();
+        mDetailControls = NativePlayerControls.attachDetail(this, mDetailHolder, new NativePlayerControls.Host() {
+            public JSONObject state() throws JSONException { return webPlayerState(); }
+            public void command(JSONObject command) throws JSONException { webPlayerCommand(command); }
+            public void ready() { ViewCompat.requestApplyInsets(mBinding.getRoot()); }
+            public void unavailable() { Notify.show("影片详情加载失败，请更新系统 WebView 后重试"); finish(); }
+        });
+        if (mDetailControls != null) mDetailControls.start();
+    }
+    private void updateReactViewport(JSONObject viewport) throws JSONException {
+        if (isFinishing() || isDestroyed()) return;
+        mReactViewport = viewport;
+        if (!embeddedReactDetail() || isFullscreen() || isInPictureInPictureMode() || mDetailHolder == null) return;
+        int hostWidth = mDetailHolder.getWidth(), hostHeight = mDetailHolder.getHeight();
+        if (hostWidth <= 0 || hostHeight <= 0) { mDetailHolder.post(() -> { try { updateReactViewport(viewport); } catch (JSONException | IllegalArgumentException ignored) {} }); return; }
+        var box = com.fongmi.android.tv.webui.ReactVideoViewport.resolve(viewport.getDouble("x"), viewport.getDouble("y"),
+                viewport.getDouble("width"), viewport.getDouble("height"), viewport.getDouble("viewportWidth"), viewport.getDouble("viewportHeight"), hostWidth, hostHeight);
+        RelativeLayout.LayoutParams layout = new RelativeLayout.LayoutParams(box.width(), box.height());
+        layout.leftMargin = box.x(); layout.topMargin = box.y();
+        mBinding.video.setLayoutParams(layout);
+        mBinding.video.setClipBounds(new android.graphics.Rect(box.clipLeft(), box.clipTop(), box.clipRight(), box.clipBottom()));
+        mBinding.video.setVisibility(box.visible() && !mReactDetailPanel ? View.VISIBLE : View.INVISIBLE);
+    }
+
     private boolean mWebStartupReady;
     private List<QuickAdapter.Route> mWebRoutes = List.of();
     private long mWebRevision;
@@ -404,6 +450,13 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         showProgress();
         setAnimator();
         checkId();
+        if (embeddedReactDetail()) {
+            mBinding.playbackToolbar.setVisibility(View.GONE);
+            mBinding.swipeLayout.setVisibility(View.GONE);
+            mBinding.statusBar.setVisibility(View.GONE);
+            mBinding.video.setVisibility(View.INVISIBLE);
+        }
+        if (getIntent().getBooleanExtra("reactPlayback", false) && !embeddedReactDetail()) mBinding.video.post(() -> { if (!isFullscreen()) enterFullscreen(); });
         NativePlayerControls.prepare(this, () -> {
             if (isFinishing() || isDestroyed()) return;
             mWebStartupReady = true;
@@ -423,6 +476,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
                 mBinding.widget.error.setVisibility(View.GONE);
             }
             @Override public void unavailable() {
+                if (getIntent().getBooleanExtra("reactPlayback", false)) {
+                    Notify.show("播放界面加载失败，请更新系统 WebView 后重试");
+                    finish();
+                    return;
+                }
                 endWebGesture();
                 mBinding.playbackTouch.setVisibility(View.VISIBLE);
                 if (mWebBuffering) showProgress();
@@ -431,9 +489,25 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             }
         });
         if (mWebControls != null) mWebControls.start();
+        attachReactDetail();
     }
 
     private boolean webControlsActive() { return mWebControls != null && mWebControls.active(); }
+
+    private JSONArray reactCastDevices() throws JSONException {
+        JSONArray result = new JSONArray();
+        if (mReactCastStarted) for (com.fongmi.android.tv.bean.Device item : com.fongmi.android.tv.dlna.DLNACastManager.get().getRegistered())
+            result.put(new JSONObject().put("id", item.getUuid()).put("name", item.getName()).put("selected", false).put("enabled", true));
+        return result;
+    }
+
+    private JSONArray reactQualityOptions() throws JSONException {
+        JSONArray result = new JSONArray();
+        for (int i = 0; i < mReactQuality.getUrl().getValues().size(); i++) result.put(new JSONObject()
+                .put("id", "quality:" + i + ":" + com.github.catvod.utils.Util.base64(mReactQuality.getUrl().n(i)))
+                .put("name", mReactQuality.getUrl().n(i)).put("selected", mReactQuality.getUrl().getPosition() == i).put("enabled", true));
+        return result;
+    }
 
     private JSONObject webPlayerState() throws JSONException {
         boolean connected = service() != null && controller() != null && isBindingOwner();
@@ -462,7 +536,9 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (!options.equals(mWebOptions)) { mWebOptions = options; mWebRevision++; }
         long duration = connected ? Math.max(0, player().getDuration()) : 0;
         String title = getName().startsWith("http://") || getName().startsWith("https://") ? "视频播放" : getName();
-        return new JSONObject().put("revision", mWebRevision).put("title", title).put("episodeTitle", episodeTitle)
+        return new JSONObject().put("revision", mWebRevision).put("title", title)
+                .put("detail", new JSONObject().put("remark", mBinding.remark.getText().toString()).put("content", mBinding.content.getText().toString())
+                        .put("favorite", Keep.find(getHistoryKey()) != null).put("deviceProfile", getIntent().getStringExtra("reactDeviceProfile") != null ? getIntent().getStringExtra("reactDeviceProfile") : getResources().getConfiguration().smallestScreenWidthDp >= 600 ? "tablet" : "phone")).put("episodeTitle", episodeTitle)
                 .put("playing", connected && player().isPlaying()).put("positionMs", connected ? Math.max(0, player().getPosition()) : 0)
                 .put("playWhenReady", connected && controller().getPlayWhenReady())
                 .put("durationMs", duration).put("speed", connected ? player().getSpeed() : 1)
@@ -471,12 +547,29 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
                 .put("canSeek", connected && duration > 0 && controller().isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM))
                 .put("canPrevious", connected && !mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() > 0)
                 .put("canNext", connected && !mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() < mEpisodeAdapter.getItemCount() - 1)
-                .put("sources", sources).put("episodes", episodes);
+                .put("sources", sources).put("episodes", episodes)
+                .put("castDevices", reactCastDevices()).put("castSupported", true).put("castStatus", mReactCastStatus)
+                .put("tracks", connected ? com.fongmi.android.tv.webui.ReactPlayerTracks.snapshot(player()) : new JSONArray())
+                .put("search", mReactSearch.snapshot())
+                .put("options", connected ? com.fongmi.android.tv.webui.ReactPlayerOptions.snapshot(player()).put("qualities", reactQualityOptions()) : new JSONObject())
+                .put("scaleName", ResUtil.getStringArray(R.array.select_scale)[getScale()])
+                .put("openingMs", mHistory == null ? 0 : Math.max(0, mHistory.getOpening()))
+                .put("endingMs", mHistory == null ? 0 : Math.max(0, mHistory.getEnding()));
     }
 
     private void webPlayerCommand(JSONObject command) throws JSONException {
+        String actionName = command.getString("action");
+        if (actionName.equals("detailBack")) { if (isFullscreen()) exitFullscreen(); else finish(); return; }
+        if (actionName.equals("viewport")) { updateReactViewport(command); return; }
+        if (actionName.equals("detailPanel")) {
+            mReactDetailPanel = command.getBoolean("open");
+            if (mReactDetailPanel) mBinding.video.setVisibility(View.INVISIBLE);
+            else if (mReactViewport != null) updateReactViewport(mReactViewport);
+            return;
+        }
         if (service() == null || controller() == null || !isBindingOwner()) return;
         switch (command.getString("action")) {
+            case "favorite" -> onKeep();
             case "play" -> { if (!player().isPlaying()) checkPlay(); }
             case "pause" -> onPaused();
             case "previous" -> { if (!mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() > 0) checkPrev(); }
@@ -521,7 +614,47 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             case "gestureEnd" -> endWebGesture();
             case "fullscreen" -> { if (!isFullscreen()) enterFullscreen(); }
             case "exitFullscreen" -> { if (isFullscreen()) exitFullscreen(); }
-            case "settings" -> onSetting();
+            case "castDiscover" -> {
+                mReactCastStarted = true;
+                mReactCastStatus = "正在发现局域网投屏设备";
+                com.fongmi.android.tv.dlna.DLNACastManager.get().init(this);
+                com.fongmi.android.tv.dlna.DLNACastManager.get().search();
+            }
+            case "cast" -> {
+                if (!mReactCastStarted) return;
+                String identity = command.getString("id");
+                com.fongmi.android.tv.bean.Device target = com.fongmi.android.tv.dlna.DLNACastManager.get().getRegistered().stream().filter(item -> identity.equals(item.getUuid())).findFirst().orElse(null);
+                if (target == null) { mReactCastStatus = "设备已离线，请重新发现"; return; }
+                mReactCastStatus = "正在连接 " + target.getName();
+                var video = com.fongmi.android.tv.bean.CastVideo.create(player(), player().getPosition());
+                new com.fongmi.android.tv.dlna.DLNACast(video, () -> { mReactCastStatus = "投屏已开始"; onCasted(); }, error -> mReactCastStatus = "投屏失败：" + error).cast(target);
+            }
+            case "subtitleSearch" -> mReactSearch.search("subtitle", command.getString("keyword"));
+            case "danmakuSearch" -> mReactSearch.search("danmaku", command.getString("keyword"));
+            case "searchSelect" -> mReactSearch.select(command.getString("id"));
+            case "chooseSubtitle" -> mReactFiles.chooseSubtitle();
+            case "chooseDanmaku" -> mReactFiles.chooseDanmaku();
+            case "danmakuVisible" -> { boolean enabled = command.getBoolean("enabled"); DanmakuSetting.putShow(enabled); player().setDanmakuEnabled(enabled); }
+            case "danmaku", "chapter", "edition", "parse" -> com.fongmi.android.tv.webui.ReactPlayerOptions.select(player(), command.getString("action"), command.getString("id"), this::onParse);
+            case "quality" -> {
+                String identity = command.getString("id");
+                JSONArray options = reactQualityOptions();
+                for (int i = 0; i < options.length(); i++) if (identity.equals(options.getJSONObject(i).getString("id"))) {
+                    mReactQuality.getUrl().set(i);
+                    mVod.selectQuality(mReactQuality);
+                    break;
+                }
+            }
+            case "engine" -> { int value = command.getInt("value"); if (value == 0 || value == 1) player().setEngine(value); }
+            case "decode" -> player().toggleDecode();
+            case "replay" -> mVod.replay();
+            case "refresh" -> mVod.refresh();
+            case "track" -> com.fongmi.android.tv.webui.ReactPlayerTracks.select(player(), command.getString("id"));
+            case "scale" -> onScale();
+            case "opening" -> { if (mHistory != null) onOpening(); }
+            case "ending" -> { if (mHistory != null) onEnding(); }
+            case "resetOpening" -> { if (mHistory != null) onOpeningReset(); }
+            case "resetEnding" -> { if (mHistory != null) onEndingReset(); }
             case "episode", "source" -> {
                 webPlayerState();
                 if (command.getLong("revision") != mWebRevision) return;
@@ -602,6 +735,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private WindowInsetsCompat setStatusBar(WindowInsetsCompat insets) {
+        if (embeddedReactDetail()) {
+            var safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            mBinding.getRoot().setPadding(isFullscreen() ? 0 : safe.left, isFullscreen() ? 0 : safe.top, isFullscreen() ? 0 : safe.right, isFullscreen() ? 0 : safe.bottom);
+            return insets;
+        }
         int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
         ViewGroup.LayoutParams lp = mBinding.statusBar.getLayoutParams();
         lp.height = top;
@@ -614,6 +752,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void updatePlaybackLayout() {
+        if (embeddedReactDetail()) {
+            if (mDetailHolder != null) mDetailHolder.post(() -> { if (mReactViewport != null) try { updateReactViewport(mReactViewport); } catch (JSONException | IllegalArgumentException ignored) {} });
+            return;
+        }
         if (isFullscreen() || isInPictureInPictureMode()) return;
         int width = getResources().getConfiguration().screenWidthDp;
         boolean wide = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE || width >= 720;
@@ -929,6 +1071,17 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             mSourceStatus.put(identity, latency >= 0 ? latency + " ms" : "");
         }
         mFlagAdapter.addAll(items);
+        String requestedSource = getIntent().getStringExtra("reactSourceId");
+        if (requestedSource != null) {
+            getIntent().removeExtra("reactSourceId");
+            for (int i = 0; i < items.size(); i++) {
+                Flag selected = items.get(i);
+                if (requestedSource.equals(selected.getFlag()) || requestedSource.equals("line:" + i)) {
+                    mBinding.video.post(() -> mVod.selectFlag(selected));
+                    break;
+                }
+            }
+        }
         renderRouteChoices();
         updateSwitchPlayback();
     }
@@ -959,6 +1112,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void renderQuality(Result result, boolean visible) {
+        mReactQuality = result;
         mBinding.swipeLayout.setRefreshing(false);
         mQualityAdapter.addAll(result);
         setQualityVisible(visible);
@@ -1357,6 +1511,17 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(items.size() < 10 ? View.GONE : View.VISIBLE);
         mEpisodeAdapter.addAll(items);
+        String requestedEpisode = getIntent().getStringExtra("reactEpisodeId");
+        if (requestedEpisode != null && !items.isEmpty()) {
+            for (int i = 0; i < items.size(); i++) {
+                Episode selected = items.get(i);
+                if (requestedEpisode.equals(selected.getUrl()) || requestedEpisode.equals(selected.getName()) || requestedEpisode.equals("episode:" + i)) {
+                    getIntent().removeExtra("reactEpisodeId");
+                    mBinding.video.post(() -> mVod.selectEpisode(selected));
+                    break;
+                }
+            }
+        }
     }
 
     private void setQualityVisible(boolean visible) {
@@ -1593,6 +1758,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private void enterFullscreen() {
         if (isFullscreen()) return;
         setFullscreen(true);
+        if (embeddedReactDetail()) {
+            mBinding.video.setClipBounds(null);
+            mBinding.video.setVisibility(View.VISIBLE);
+            if (mDetailHolder != null) mDetailHolder.setVisibility(View.INVISIBLE);
+        }
         if (isLand() && !player().isPortrait()) setTransition();
         mBinding.video.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT));
         mWebPreviousOrientation = getRequestedOrientation();
@@ -1606,7 +1776,16 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void exitFullscreen() {
+        if (getIntent().getBooleanExtra("reactPlayback", false) && !embeddedReactDetail()) { finish(); return; }
         if (!isFullscreen()) return;
+        if (embeddedReactDetail()) {
+            setFullscreen(false);
+            setRequestedOrientation(mWebPreviousOrientation);
+            if (mDetailHolder != null) mDetailHolder.setVisibility(View.VISIBLE);
+            mBinding.video.setVisibility(View.INVISIBLE);
+            if (mDetailControls != null) mDetailControls.publish();
+            return;
+        }
         setFullscreen(false);
         if (isLand() && !player().isPortrait()) setTransition();
         setRequestedOrientation(webControlsActive() ? mWebPreviousOrientation : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
@@ -2004,6 +2183,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         ViewCompat.requestApplyInsets(mBinding.getRoot());
         mBinding.control.fullscreen.setImageResource(fullscreen ? androidx.media3.ui.R.drawable.exo_icon_fullscreen_exit : androidx.media3.ui.R.drawable.exo_icon_fullscreen_enter);
         mBinding.control.fullscreen.setContentDescription(getString(fullscreen ? R.string.phone_fullscreen_exit : R.string.phone_fullscreen_enter));
+        if (embeddedReactDetail()) {
+            mBinding.swipeLayout.setVisibility(View.GONE);
+            mBinding.statusBar.setVisibility(View.GONE);
+            mBinding.playbackToolbar.setVisibility(View.GONE);
+            return;
+        }
         mBinding.swipeLayout.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         mBinding.statusBar.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         mBinding.playbackToolbar.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
@@ -2206,6 +2391,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         super.onStart();
         if (mWebControls != null) mWebControls.start();
         else attachWebControls();
+        if (mDetailControls != null) mDetailControls.start();
         if (mQuality != null) mQuality.resume(qualityNow());
         mClock.stop().start();
         setAudioOnly(false);
@@ -2216,6 +2402,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     protected void onStop() {
         endWebGesture();
         if (mWebControls != null) mWebControls.stop();
+        if (mDetailControls != null) mDetailControls.stop();
         if (mQuality != null) mQuality.pause(qualityNow());
         finishQuality(false);
         super.onStop();
@@ -2226,6 +2413,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onBackInvoked() {
+        if (mDetailControls != null && mDetailControls.closePanel()) return;
         if (webControlsActive() && mWebControls.closePanel()) return;
         if (webControlsActive() && isFullscreen()) { exitFullscreen(); return; }
         if (isVisible(mBinding.control.getRoot())) {
@@ -2243,7 +2431,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onDestroy() {
+        mReactSearch.close();
+        if (mReactCastStarted) com.fongmi.android.tv.dlna.DLNACastManager.get().release(this);
         if (mWebControls != null) mWebControls.close();
+        if (mDetailControls != null) mDetailControls.close();
         finishQuality(false);
         if (mSourceDialog != null) mSourceDialog.dismiss();
         stopSourceSearch();

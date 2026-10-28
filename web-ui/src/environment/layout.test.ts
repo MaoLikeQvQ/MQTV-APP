@@ -37,7 +37,10 @@ describe('resolveLayout', () => {
     expect(resolveLayout(environment({ displayOverride: 'tablet',
       contentWidthCssPx: 1000, contentHeightCssPx: 700 }))).toBe('tablet-wide');
   });
-  it('keeps TVs on their legacy path even with a saved mobile override', () => {
-    expect(resolveLayout(environment({ deviceProfile: 'tv', displayOverride: 'tablet' }))).toBe('legacy-tv');
+  it('honors an explicit mobile override on a TV', () => {
+    expect(resolveLayout(environment({ deviceProfile: 'tv', displayOverride: 'phone' }))).toBe('phone');
+  });
+  it('supports an explicit TV display override', () => {
+    expect(resolveLayout(environment({ displayOverride: 'tv' }))).toBe('legacy-tv');
   });
 });

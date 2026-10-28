@@ -50,6 +50,14 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(video[start:end + 1])
             return
+        if path.path == '/live.m3u':
+            body = f'#EXTM3U\n#EXTINF:-1 group-title="测试分组",测试频道\n{base}/video.mp4\n'.encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'audio/x-mpegurl; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path.path == '/config':
             result = {'sites': [{'key': 'control_a', 'name': '线路甲', 'type': 1, 'api': base + '/a/api'},
                                 {'key': 'control_b', 'name': '线路乙', 'type': 1, 'api': base + '/b/api'}]}

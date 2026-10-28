@@ -34,6 +34,23 @@ describe('native playback state boundary', () => {
       .toMatchObject({ playing: false, playWhenReady: true });
     expect(readNativePlayerState({ ...state, playWhenReady: undefined, playing: true })?.playWhenReady).toBe(true);
   });
+  it('rejects malformed optional settings instead of crashing the React controls', () => {
+    expect(readNativePlayerState({ ...state, tracks: [{ id: 'x' }] })).toBeNull();
+    expect(readNativePlayerState({ ...state, options: { chapters: 'bad' } })).toBeNull();
+    expect(readNativePlayerState({ ...state, options: { engine: 9 } })).toBeNull();
+  });
+  it('accepts real live channel/EPG state and rejects malformed programme choices', () => {
+    const live = { ...state, live: true, canSeek: false, durationMs: 0, epg: [{id: 'epg:0', name: '新闻', enabled: true, selected: false}] };
+    expect(readNativePlayerState(live)).toMatchObject({live: true, canSeek: false, epg: live.epg});
+    expect(readNativePlayerState({...live, live: 'yes'})).toBeNull();
+    expect(readNativePlayerState({...live, epg: [{id: 'epg:0', name: '新闻'}]})).toBeNull();
+  });
+  it('validates embedded detail metadata before rendering the native playback page', () => {
+    const detail = {remark: '更新至2集', content: '简介', favorite: true, deviceProfile: 'tablet'};
+    expect(readNativePlayerState({...state, detail})).toMatchObject({detail});
+    expect(readNativePlayerState({...state, detail: {...detail, deviceProfile: 'bad'}})).toBeNull();
+    expect(readNativePlayerState({...state, detail: {...detail, favorite: 'yes'}})).toBeNull();
+  });
   it('formats native milliseconds without NaN, including durations over an hour', () => {
     expect(timeLabelMs(65_000)).toBe('01:05');
     expect(timeLabelMs(3_666_000)).toBe('61:06');

@@ -27,7 +27,7 @@
             android:value="540" />
 
         <activity
-            android:name=".ui.activity.HomeActivity"
+            android:name=".webui.NativeAppActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="true"
             android:launchMode="singleTop"
@@ -114,7 +114,7 @@
         <activity
             android:name=".ui.activity.LiveActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|uiMode|orientation"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:parentActivityName=".ui.activity.HomeActivity"
             android:screenOrientation="sensorLandscape" />
@@ -192,5 +192,9 @@
             </intent-filter>
         </receiver>
 
+        <activity-alias
+            android:name=".ui.activity.HomeActivity"
+            android:targetActivity=".webui.NativeAppActivity"
+            android:exported="false" />
     </application>
 </manifest>

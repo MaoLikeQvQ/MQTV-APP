@@ -57,6 +57,57 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     private boolean bound;
     private long position;
     private int scale;
+    private com.fongmi.android.tv.webui.NativePlayerControls mReactControls;
+    private String mReactError = "";
+    private boolean reactActive() { return mReactControls != null && mReactControls.active(); }
+    private void attachReactControls() {
+        getIntent().putExtra("reactPlayback", true);
+        com.fongmi.android.tv.webui.NativePlayerControls.prepare(this, () -> {
+            if (isFinishing() || isDestroyed() || mReactControls != null) return;
+            mReactControls = com.fongmi.android.tv.webui.NativePlayerControls.attach(this, mBinding.video,
+                    new com.fongmi.android.tv.webui.NativePlayerControls.Host() {
+                public org.json.JSONObject state() throws org.json.JSONException { return reactState(); }
+                public void command(org.json.JSONObject command) throws org.json.JSONException { reactCommand(command); }
+                public void ready() {
+                    mBinding.control.getRoot().setVisibility(View.GONE);
+                    mBinding.widget.getRoot().setVisibility(View.GONE);
+                    mBinding.progress.getRoot().setVisibility(View.GONE);
+                }
+                public void unavailable() { com.fongmi.android.tv.utils.Notify.show("投屏界面加载失败，请更新系统 WebView 后重试"); finish(); }
+            });
+            if (mReactControls != null) mReactControls.start();
+        });
+    }
+    private org.json.JSONObject reactState() throws org.json.JSONException {
+        boolean connected = service() != null && controller() != null && isOwner();
+        long duration = connected ? Math.max(0, player().getDuration()) : 0;
+        return new org.json.JSONObject().put("externalPlayback", true).put("revision", 0)
+                .put("title", mAction == null ? "投屏视频" : getName()).put("episodeTitle", "")
+                .put("playing", connected && player().isPlaying()).put("playWhenReady", connected && controller().getPlayWhenReady())
+                .put("positionMs", connected ? Math.max(0, player().getPosition()) : 0).put("durationMs", duration)
+                .put("speed", connected ? player().getSpeed() : 1).put("fullscreen", true).put("buffering", connected && isBuffering())
+                .put("error", mReactError).put("canSeek", connected && !player().isLive() && duration > 0)
+                .put("canPrevious", false).put("canNext", false).put("episodes", new org.json.JSONArray()).put("sources", new org.json.JSONArray())
+                .put("scaleName", ResUtil.getStringArray(R.array.select_scale)[scale])
+                .put("tracks", connected ? com.fongmi.android.tv.webui.ReactPlayerTracks.snapshot(player()) : new org.json.JSONArray())
+                .put("options", connected ? new org.json.JSONObject().put("engine", PlaybackAction.getEngine(player())) : new org.json.JSONObject());
+    }
+    private void reactCommand(org.json.JSONObject command) throws org.json.JSONException {
+        if (controller() == null || !isOwner()) return;
+        switch (command.getString("action")) {
+            case "play" -> onPlay();
+            case "pause" -> onPaused();
+            case "exitFullscreen" -> finish();
+            case "seek" -> { if (!player().isLive()) controller().seekTo(Math.max(0, Math.min(command.getLong("value"), player().getDuration()))); }
+            case "speed" -> { float value = (float) command.getDouble("value"); if (Float.isFinite(value) && value >= .25f && value <= 3) player().setSpeed(value); }
+            case "scale" -> onScale();
+            case "track" -> com.fongmi.android.tv.webui.ReactPlayerTracks.select(player(), command.getString("id"));
+            case "engine" -> { int value = command.getInt("value"); if (value == 0 || value == 1) player().setEngine(value); }
+            case "decode" -> onDecode();
+            case "replay", "refresh" -> { if (mAction != null) onReset(); }
+        }
+    }
+
 
     @Override
     protected boolean customWall() {
@@ -113,6 +164,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
         mR1 = this::hideControl;
         mR2 = this::setTraffic;
         setVideoView();
+        attachReactControls();
     }
 
     @Override
@@ -141,7 +193,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
         try {
             return new DIDLParser().parse(mAction.getCurrentURIMetaData()).getItems().get(0).getTitle();
         } catch (Exception e) {
-            return mAction.getCurrentURI();
+            return "投屏视频";
         }
     }
 
@@ -220,6 +272,8 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void showProgress() {
+        mReactError = "";
+        if (reactActive()) return;
         mBinding.progress.getRoot().setVisibility(View.VISIBLE);
         App.post(mR2, 0);
         hideCenter();
@@ -233,6 +287,8 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void showError(String text) {
+        mReactError = text;
+        if (reactActive()) return;
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
         mBinding.widget.error.setVisibility(View.VISIBLE);
         mBinding.widget.text.setText(text);
@@ -245,6 +301,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void showInfo() {
+        if (reactActive()) return;
         mBinding.widget.top.setVisibility(View.VISIBLE);
         mBinding.widget.center.setVisibility(View.VISIBLE);
         mBinding.widget.duration.setText(player().getDurationTime());
@@ -257,6 +314,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void showControl() {
+        if (reactActive()) { mReactControls.showControls(); return; }
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
         mBinding.control.action.reset.requestFocus();
         setR1Callback();
@@ -410,6 +468,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() != KeyEvent.KEYCODE_BACK && reactActive()) return mReactControls.dispatchKeyEvent(event);
         if (KeyUtil.isMenuKey(event)) onToggle();
         if (isVisible(mBinding.control.getRoot())) setR1Callback();
         if (isGone(mBinding.control.getRoot()) && mKeyDown.hasEvent(event) && service() != null) return mKeyDown.onKeyDown(event);
@@ -475,17 +534,20 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     @Override
     protected void onStart() {
         super.onStart();
+        if (mReactControls != null) mReactControls.start();
         mClock.stop().start();
     }
 
     @Override
     protected void onStop() {
+        if (mReactControls != null) mReactControls.stop();
         super.onStop();
         if (PlayerSetting.isBackgroundOff()) mClock.stop();
     }
 
     @Override
     protected void onBackInvoked() {
+        if (reactActive()) { if (!mReactControls.closePanel()) super.onBackInvoked(); return; }
         if (isVisible(mBinding.control.getRoot())) {
             hideControl();
         } else if (isVisible(mBinding.widget.center)) {
@@ -504,6 +566,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
 
     @Override
     protected void onDestroy() {
+        if (mReactControls != null) mReactControls.close();
         mClock.release();
         releaseRenderer();
         App.removeCallbacks(mR1, mR2);

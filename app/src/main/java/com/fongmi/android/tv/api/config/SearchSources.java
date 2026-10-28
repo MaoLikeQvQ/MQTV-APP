@@ -26,6 +26,11 @@ public final class SearchSources {
 
     private SearchSources() {}
 
+    /** Discard runtime identities after a database restore; persisted configuration is read again. */
+    public static synchronized void invalidateRuntime() {
+        contexts.clear();subscriptions.clear();resourceIds.clear();loaded=false;
+    }
+
     public static synchronized void ensureLoaded() {
         if (loaded || !"mobile".equals(BuildConfig.FLAVOR)) return;
         Config config = Config.find(ResourceUpdates.URL, "聚合搜索资源", 0);

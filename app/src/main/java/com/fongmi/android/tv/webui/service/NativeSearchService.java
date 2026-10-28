@@ -1,0 +1,108 @@
+package com.fongmi.android.tv.webui.service;
+
+import com.fongmi.android.tv.bean.Result;
+import com.fongmi.android.tv.bean.Site;
+import com.fongmi.android.tv.bean.Vod;
+import com.fongmi.android.tv.search.AllSourcesSearch;
+import com.fongmi.android.tv.search.SearchSession;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.LinkedHashMap;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+
+final class NativeSearchService implements AutoCloseable {
+    private final NativeVideoMapper mapper;
+    private final BiConsumer<String,JSONObject> events;
+    private final LinkedHashMap<String,JSONObject> items=new LinkedHashMap<>();
+    private AllSourcesSearch search;
+    private String sessionId="",keyword="";
+    private int finished,total,failed;
+    private long revision;
+    private boolean discovering,closed,active;
+    NativeSearchService(NativeVideoMapper mapper,BiConsumer<String,JSONObject> events) { this.mapper=mapper;this.events=events; }
+    interface Initializer { void run() throws Exception; }
+    JSONObject start(JSONObject params, Initializer initialize) throws Exception {
+        String nextKeyword=NativeAppInput.text(params.opt("keyword"),"keyword",128).trim();
+        boolean refresh=params.has("refresh")&&NativeAppInput.bool(params.opt("refresh"),"refresh");
+        final String id=UUID.randomUUID().toString();
+        AllSourcesSearch previous;
+        synchronized(this) {
+            if(closed) throw new IllegalStateException("Search service closed");
+            previous=search;search=null;
+            active=true;sessionId=id;keyword=nextKeyword;items.clear();finished=total=failed=0;discovering=true;revision++;
+        }
+        // Reserve identity before resource initialization: a slower older start may never replace a newer one.
+        if(previous!=null)previous.close();
+        try { initialize.run(); }
+        catch(Exception error) {
+            synchronized(this) { if(id.equals(sessionId)){active=false;discovering=false;revision++;} }
+            throw error;
+        }
+        synchronized(this) {
+            if(closed||!active||!id.equals(sessionId))throw new IllegalArgumentException("Search session is stale");
+        }
+        AllSourcesSearch next=new AllSourcesSearch(nextKeyword,refresh,new SearchSession.Listener<>() {
+            @Override public void onResult(Site site,Result result) {
+                synchronized(NativeSearchService.this) {
+                    if(closed||!active||!id.equals(sessionId)) return;
+                    try {
+                        for(Vod vod:result.getList()) {
+                            JSONObject video=mapper.video(vod,site.getKey());items.put(video.getString("id"),video);
+                        }
+                        revision++;
+                    } catch(Exception error) { android.util.Log.w("NativeSearch","Cannot map search result",error);failed++; }
+                }
+            }
+            @Override public void onProgress(int done,int count,int errors,boolean pending) {
+                JSONObject state;
+                synchronized(NativeSearchService.this) {
+                    if(closed||!active||!id.equals(sessionId)) return;
+                    finished=done;total=count;failed=errors;discovering=pending;revision++;
+                    try { state=snapshotLocked(); } catch(Exception error) { throw new IllegalStateException(error); }
+                }
+                events.accept("search.changed",state);
+            }
+        });
+        synchronized(this) {
+            if(!closed&&active&&id.equals(sessionId)) {search=next;return snapshotLocked();}
+        }
+        next.close();
+        throw new IllegalArgumentException("Search session is stale");
+    }
+    synchronized JSONObject snapshot(JSONObject params) throws Exception { require(params);return snapshotLocked(); }
+    JSONObject cancel(JSONObject params) throws Exception {
+        AllSourcesSearch current;
+        JSONObject state;
+        synchronized(this) {
+            require(params);
+            current=search;search=null;active=false;discovering=false;finished=total;revision++;
+            state=snapshotLocked();
+        }
+        // Never close while holding this monitor: callbacks hold SearchSession's monitor first.
+        if(current!=null)current.close();
+        return state;
+    }
+    private void require(JSONObject params) {
+        if(!sessionId.equals(NativeAppInput.text(params.opt("sessionId"),"sessionId",128))) throw new IllegalArgumentException("Search session is stale");
+    }
+    private JSONObject snapshotLocked() throws Exception {
+        return new JSONObject().put("sessionId",sessionId).put("keyword",keyword).put("revision",revision)
+                .put("items",new JSONArray(items.values())).put("completed",!discovering&&finished>=total)
+                .put("progress",new JSONObject().put("finished",finished).put("total",total).put("failed",failed).put("discovering",discovering));
+    }
+    private void cancelCurrent() {
+        AllSourcesSearch current;
+        synchronized(this) { current=search;search=null;active=false; }
+        if(current!=null) current.close();
+    }
+    void reset() {
+        AllSourcesSearch current;
+        synchronized(this) {
+            current=search;search=null;active=false;sessionId="";keyword="";items.clear();
+            discovering=false;finished=total=failed=0;revision++;
+        }
+        if(current!=null)current.close();
+    }
+    @Override public void close() { synchronized(this){closed=true;}cancelCurrent(); }
+}

@@ -8,8 +8,8 @@ JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 "$JAVAC" -encoding UTF-8 -d "$TEST_OUTPUT" \
  "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/utils/SearchKeyword.java" \
  "$PROJECT_ROOT/tools/tests/SearchKeywordTest.java" \
- "$PROJECT_ROOT/app/src/mobile/java/com/fongmi/android/tv/search/SearchCoordinator.java" \
- "$PROJECT_ROOT/app/src/mobile/java/com/fongmi/android/tv/search/TitleGroups.java" \
+ "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/search/SearchCoordinator.java" \
+ "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/search/TitleGroups.java" \
  "$PROJECT_ROOT/tools/tests/MobileSearchTest.java"
 "$JAVA" -cp "$TEST_OUTPUT" MobileSearchTest
 "$JAVA" -cp "$TEST_OUTPUT" SearchKeywordTest

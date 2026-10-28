@@ -1,5 +1,31 @@
 import { test, expect } from '@playwright/test';
 
+test('TV three-column search and keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/?device=tv');
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '搜索', exact: true }).click();
+  const keyboard = page.getByRole('group', { name: '虚拟键盘' });
+  await expect(keyboard.getByRole('button', { name: 'A', exact: true })).toBeFocused();
+  for (const key of ['X', 'J', 'C', 'Y']) await keyboard.getByRole('button', { name: key, exact: true }).click();
+  const candidate = page.getByRole('group', { name: '片名候选' }).getByRole('button', { name: '星际穿越', exact: true });
+  await expect(candidate).toBeVisible();
+  const inputBox = await page.getByRole('textbox').boundingBox();
+  const keyboardBox = await keyboard.boundingBox();
+  const candidateBox = await candidate.boundingBox();
+  const resultBox = await page.locator('.tv-search-results').boundingBox();
+  expect(inputBox!.y + inputBox!.height).toBeLessThan(keyboardBox!.y);
+  expect(keyboardBox!.x + keyboardBox!.width).toBeLessThan(candidateBox!.x);
+  expect(candidateBox!.x).toBeLessThan(resultBox!.x);
+  await keyboard.getByRole('button', { name: 'F', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(candidate).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.tv-card')).toHaveCount(1);
+  await expect(page.locator('.tv-card')).toBeFocused();
+  await page.screenshot({ path: '../output/tv-preview/search-three-columns.png' });
+  await expect(keyboard).toBeVisible();
+});
+
 for (const size of [{ width: 1920, height: 1080 }, { width: 2560, height: 1440 }]) {
   test('TV D-pad, detail and overlay at ' + size.width, async ({ page }) => {
     await page.setViewportSize(size);
@@ -50,14 +76,14 @@ test('TV search, favorites, settings and return', async ({ page }) => {
   await nav.getByRole('button', { name: '搜索', exact: true }).click();
   await page.getByRole('textbox', { name: '搜索影片' }).fill('星际');
   await expect(page.locator('.tv-card')).toHaveCount(1);
-  await page.getByRole('textbox').press('Enter');
-  await expect(page.getByRole('button', { name: '星际穿越', exact: true })).toBeFocused();
+  await page.getByRole('group', { name: '虚拟键盘' }).getByRole('button', { name: '搜索', exact: true }).click();
+  await expect(page.locator('.tv-card').filter({ hasText: '星际穿越' })).toBeFocused();
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: '已收藏', exact: true }).click();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: '星际穿越', exact: true })).toBeFocused();
+  await expect(page.locator('.tv-card').filter({ hasText: '星际穿越' })).toBeFocused();
   await nav.getByRole('button', { name: '收藏', exact: true }).click();
-  await expect(page.getByRole('button', { name: '星际穿越', exact: true })).toHaveCount(0);
+  await expect(page.locator('.tv-card').filter({ hasText: '星际穿越' })).toHaveCount(0);
   await nav.getByRole('button', { name: '设置', exact: true }).click();
   await page.getByRole('button', { name: '跳过片头 关闭' }).click();
   await expect(page.getByRole('button', { name: '跳过片头 90 秒' })).toBeVisible();

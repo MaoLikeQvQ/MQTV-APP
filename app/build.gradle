@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import com.fongmi.gradle.AbiApkPackaging
+import com.fongmi.gradle.ReactUiAssets
 
 plugins {
     alias libs.plugins.android.application
@@ -56,6 +57,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.release
+        }
         release {
             minifyEnabled = true
             shrinkResources = true
@@ -85,7 +89,27 @@ android {
     }
 }
 
+// All installable variants must retain the certificate shipped with 6.0.2.
+def verifyAppSigningCertificate = tasks.register('verifyAppSigningCertificate') {
+    doLast {
+        def signing = android.signingConfigs.release
+        def keyStore = java.security.KeyStore.getInstance(signing.storeType ?: java.security.KeyStore.defaultType)
+        signing.storeFile.withInputStream { stream ->
+            keyStore.load(stream, signing.storePassword.toCharArray())
+        }
+        def certificate = keyStore.getCertificate(signing.keyAlias)
+        if (certificate == null) throw new GradleException('Application signing certificate not found for the configured alias.')
+        def actual = java.security.MessageDigest.getInstance('SHA-256').digest(certificate.encoded).encodeHex().toString()
+        def expected = '1b195a17fa1167e906e023b1ec1a27cad0677284c502f0b7f52aa49ca14322a6'
+        if (actual != expected) {
+            throw new GradleException("Application signing certificate differs from 6.0.2. Expected SHA-256: ${expected}; actual: ${actual}. Use the original keystore; do not generate a replacement.")
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn verifyAppSigningCertificate }
+
 AbiApkPackaging.configure(project, SingleArtifact.APK.INSTANCE)
+ReactUiAssets.configure(project)
 
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.aar"], exclude: ["thunder-release.aar"])
@@ -121,7 +145,7 @@ dependencies {
     implementation libs.textdrawable
     leanbackImplementation libs.leanback
     leanbackImplementation libs.androidautosize
-    mobileImplementation libs.webkit
+    implementation libs.webkit
     mobileImplementation libs.biometric
     mobileImplementation libs.zxing.android.embedded
     annotationProcessor libs.room.compiler

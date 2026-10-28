@@ -1,0 +1,188 @@
+import { test, expect, type Page } from '@playwright/test';
+
+async function nativeHost(page: Page, profile: 'phone' | 'tablet' | 'tv', ready = true) {
+  await page.addInitScript(({ profile, ready }) => {
+    const video = { id: 'site:real-id', siteKey: 'site', vodId: 'real-id', title: '接口返回影片', pic: '/posters/natsume.jpg', remark: '第2集', subtitle: '真实接口样例', content: '详情内容', cid: 7, key: 'site$$$real-id$$$7' };
+    const requests: { action: string; params: Record<string, unknown> }[] = [];
+    (window as unknown as { nativeRequests: typeof requests }).nativeRequests = requests;
+    let selected = false;
+    let activeKeyword = '影片';
+    let mpvContent = 'profile=fast\n';
+    const settings: Record<string, unknown> = { displayMode: 'auto', incognito: false, engine: 0, render: 0, scale: 0, speed: 1, background: 0, buffer: 2, adblock: true, autoUpdate: true, libass: false, mpvGpuNext: false, mpvVulkan: false, mpvVulkanSupported: true, userAgent: 'Qingyu/6.0.2' };
+    window.NativeApp = { postMessage(message) {
+      const request = JSON.parse(message);
+      requests.push(request);
+      let result: unknown = {};
+      if (request.action === 'bootstrap') result = { ready, error: ready ? '' : '资源初始化失败，可在设置中修复', environment: { revision: 1, deviceProfile: profile, displayOverride: 'auto', windowWidthDp: innerWidth, windowHeightDp: innerHeight, contentWidthCssPx: innerWidth, contentHeightCssPx: innerHeight, orientation: innerWidth > innerHeight ? 'landscape' : 'portrait', insetsCssPx: { top: 0, right: 0, bottom: 0, left: 0 }, inputs: profile === 'tv' ? ['dpad'] : ['touch'], activeInput: null, fontScale: 1, reducedMotion: false }, version: '6.0.2', versionCode: 602, channels: [{ id: 'recommend', name: '推荐' }, { id: 'anime', name: '动漫' }], settings, config: { configured: true, sites: [{ key: 'site', name: '测试站点' }], currentHomeKey: 'site' } };
+      if (request.action === 'home.load') result = { items: [video], page: 1, pageCount: 1 };
+      if (request.action === 'detail.load') result = { video, favorite: selected, sources: [{ id: '线路一', name: '线路一', episodes: [{ id: 'episode-real-url', name: '正片' }] }] };
+      if (request.action === 'favorites.set') { selected = request.params.selected; result = { selected }; }
+      if (request.action === 'history.list' || request.action === 'favorites.list') result = { items: [video] };
+      if (request.action === 'history.delete') result = { items: [] };
+      if (request.action === 'search.start') activeKeyword = request.params.keyword;
+      if (request.action === 'search.start' || request.action === 'search.snapshot') result = { sessionId: 's1', keyword: activeKeyword, revision: 2, completed: true, items: [video], progress: { finished: 2, total: 2, failed: 0, discovering: false } };
+      if (request.action === 'settings.get') result = settings;
+      if (request.action === 'settings.mpv.get') result = { content: mpvContent, managedOptions: [] };
+      if (request.action === 'settings.mpv.set') { mpvContent = request.params.content; result = { content: mpvContent, managedOptions: [] }; }
+      if (request.action === 'settings.set') { settings[request.params.key] = request.params.value; result = settings; }
+      if (request.action === 'live.groups') result = { name: '直播', items: [{ id: 'g1', name: '央视', locked: false, count: 1 }] };
+      if (request.action === 'live.channels') result = { groupId: 'g1', items: [{ id: 'c1', name: '频道一', number: '1', lineCount: 1 }] };
+      if (request.action === 'backup.list') result = { items: [{ id: 'b1', name: '备份1', size: 1024, modifiedAt: 1000 }] };
+      if (request.action === 'backup.restore') result = { restored: true };
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent('native-app-response', { detail: { requestId: request.requestId, result } })));
+    } };
+  }, { profile, ready });
+}
+
+for (const profile of ['phone', 'tablet', 'tv'] as const) {
+  test(`production ${profile} uses native data and playback commands`, async ({ page }) => {
+    await page.setViewportSize(profile === 'tv' ? { width: 1920, height: 1080 } : profile === 'tablet' ? { width: 1280, height: 800 } : { width: 390, height: 844 });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await nativeHost(page, profile);
+    await page.goto('/?nativeApp=1');
+    await expect(page.locator('[data-device-profile]').first()).toHaveAttribute('data-device-profile', profile);
+    await expect(page.getByRole('button', { name: profile === 'tv' ? '接口返回影片' : '查看 接口返回影片', exact: true })).toBeVisible();
+    await expect(page.getByText('夏目友人帐', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: profile === 'tv' ? '接口返回影片' : '查看 接口返回影片', exact: true }).click();
+    if (profile !== 'tv') {
+      await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'playback.open').at(-1)?.params)).toMatchObject({ siteKey: 'site', vodId: 'real-id', cid: 7 });
+      await expect(page.getByRole('heading', { name: '接口返回影片', exact: true })).toHaveCount(0);
+      expect(errors).toEqual([]);
+      return;
+    }
+    await expect(page.getByRole('heading', { name: '接口返回影片', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '收藏', exact: true }).filter({ has: page.locator('svg') }).last().click();
+    await expect(page.getByRole('button', { name: profile === 'tv' ? '已收藏' : '取消收藏', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '正片', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'playback.open').at(-1)?.params)).toMatchObject({ siteKey: 'site', vodId: 'real-id', sourceId: '线路一', episodeId: 'episode-real-url' });
+    await page.evaluate(() => window.dispatchEvent(new Event('native-app-back')));
+    await expect(page.getByRole('button', { name: profile === 'tv' ? '接口返回影片' : '查看 接口返回影片', exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
+
+test('production without bridge is visibly unavailable and never shows fixtures', async ({ page }) => {
+  await page.goto('/?nativeApp=1');
+  await expect(page.getByRole('alert')).toContainText('原生应用连接不可用');
+  await expect(page.getByText('夏目友人帐', { exact: true })).toHaveCount(0);
+});
+
+test('React settings live and restore flows use real actions and require restore confirmation', async ({ page }) => {
+  await nativeHost(page, 'tv');
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '设置', exact: true }).click();
+  await page.getByRole('button', { name: '直播', exact: true }).click();
+  await page.getByRole('button', { name: '央视 1 个频道' }).click();
+  await page.getByRole('button', { name: '1 频道一 1 条线路' }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string }[] }).nativeRequests.some(x => x.action === 'playback.live.open'))).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('native-app-back')));
+  await expect(page.getByRole('button', { name: '央视 1 个频道' })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('native-app-back')));
+  await page.getByRole('button', { name: '恢复备份', exact: true }).click();
+  await page.getByRole('button', { name: /备份1/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('确认从');
+  expect(await page.evaluate(() => (window as unknown as { nativeRequests: { action: string }[] }).nativeRequests.some(x => x.action === 'backup.restore'))).toBe(false);
+  await page.getByRole('button', { name: '取消', exact: true }).click();
+  expect(await page.evaluate(() => (window as unknown as { nativeRequests: { action: string }[] }).nativeRequests.some(x => x.action === 'backup.restore'))).toBe(false);
+});
+
+
+test('external Android search intent opens real search and resize uses the shared environment action', async ({ page }) => {
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await expect(page.getByRole('button', { name: '查看 接口返回影片', exact: true })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('native-app-event', { detail: { type: 'navigation.search', payload: { keyword: '影片' } } })));
+  await expect(page.getByRole('searchbox', { name: '搜索影片' })).toHaveValue('影片');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string }[] }).nativeRequests.some(x => x.action === 'search.start'))).toBe(true);
+  await page.setViewportSize({ width: 400, height: 850 });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string }[] }).nativeRequests.some(x => x.action === 'environment.get'))).toBe(true);
+});
+
+
+for (const profile of ['phone', 'tv'] as const) {
+  test(`production ${profile} can delete an explicit history identity`, async ({ page }) => {
+    await nativeHost(page, profile);
+    await page.goto('/?nativeApp=1');
+    await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '最近', exact: true }).click();
+    await expect(page.getByRole('heading', { name: profile === 'tv' ? '最近观看' : '最近播放' })).toBeVisible();
+    await page.getByRole('button', { name: '删除记录', exact: true }).click();
+    await page.getByRole('button', { name: '删除记录 接口返回影片', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.find(x => x.action === 'history.delete')?.params)).toEqual({ key: 'site$$$real-id$$$7', cid: 7 });
+    await expect(page.getByText('暂无记录', { exact: true })).toBeVisible();
+  });
+}
+
+
+test('failed native resource bootstrap keeps React settings accessible', async ({ page }) => {
+  await nativeHost(page, 'phone', false);
+  await page.goto('/?nativeApp=1');
+  await expect(page.getByRole('alert')).toContainText('资源初始化失败');
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '我的', exact: true }).click();
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await expect(page.getByRole('button', { name: '资源配置 修改配置地址' })).toBeVisible();
+});
+
+test('Android alias and live imports navigate React and expose import errors', async ({ page }) => {
+  await nativeHost(page, 'tv');
+  await page.goto('/?nativeApp=1');
+  await expect(page.getByRole('button', { name: '接口返回影片', exact: true })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('native-app-event', { detail: { type: 'navigation.route', payload: { route: 'recent' } } })));
+  await expect(page.getByRole('heading', { name: '最近观看' })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('native-app-event', { detail: { type: 'navigation.live', payload: {} } })));
+  await expect(page.getByRole('button', { name: '央视 1 个频道' })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('native-app-event', { detail: { type: 'app.error', payload: { message: '导入失败，请检查文件' } } })));
+  await expect(page.getByRole('alert')).toContainText('导入失败，请检查文件');
+});
+
+
+test('production TV preserves three-column pinyin candidates using only native titles', async ({ page }) => {
+  await nativeHost(page, 'tv');
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/?nativeApp=1');
+  await expect(page.getByRole('button', { name: '接口返回影片', exact: true })).toBeVisible();
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '搜索', exact: true }).click();
+  await page.getByRole('textbox', { name: '搜索影片' }).fill('jkfhyp');
+  const candidate = page.getByRole('group', { name: '片名候选' }).getByRole('button', { name: '接口返回影片', exact: true });
+  await expect(candidate).toBeVisible();
+  const keyboardBox = await page.getByRole('group', { name: '虚拟键盘' }).boundingBox();
+  const candidateBox = await candidate.boundingBox();
+  const resultBox = await page.locator('.tv-search-results').boundingBox();
+  expect(keyboardBox!.x + keyboardBox!.width).toBeLessThan(candidateBox!.x);
+  expect(candidateBox!.x).toBeLessThan(resultBox!.x);
+  await candidate.click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'search.start').at(-1)?.params.keyword)).toBe('接口返回影片');
+  await expect(page.getByText('星际穿越', { exact: true })).toHaveCount(0);
+});
+
+
+for (const profile of ['phone', 'tv'] as const) {
+  test(`production ${profile} edits native advanced playback settings and MPV config`, async ({ page }) => {
+    await nativeHost(page, profile);
+    await page.goto('/?nativeApp=1');
+    const nav = page.getByRole('navigation', { name: '主导航' });
+    await nav.getByRole('button', { name: profile === 'tv' ? '设置' : '我的', exact: true }).click();
+    if (profile !== 'tv') await page.getByRole('button', { name: '设置', exact: true }).click();
+    await page.getByRole('switch', { name: 'Libass 字幕渲染' }).check();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'settings.set').at(-1)?.params)).toEqual({ key: 'libass', value: true });
+    await page.getByRole('combobox', { name: '播放内核' }).click();
+    await page.getByRole('option', { name: 'MPV', exact: true }).click();
+    await page.getByRole('switch', { name: 'MPV GPU Next' }).check();
+    await page.getByRole('switch', { name: 'MPV Vulkan' }).check();
+    await page.getByRole('button', { name: 'MPV 配置 编辑' }).click();
+    const editor = page.getByRole('dialog', { name: 'MPV 配置' });
+    await expect(editor.getByRole('textbox', { name: '配置内容' })).toHaveValue('profile=fast\n');
+    await editor.getByRole('textbox', { name: '配置内容' }).fill('profile=gpu-hq\n# 保留换行\n');
+    await editor.getByRole('button', { name: '保存', exact: true }).click();
+    await expect(editor).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'settings.mpv.set').at(-1)?.params.content)).toBe('profile=gpu-hq\n# 保留换行\n');
+    await page.getByRole('button', { name: 'User-Agent 修改' }).click();
+    const ua = page.getByRole('dialog', { name: 'User-Agent' });
+    await expect(ua.getByRole('textbox', { name: 'User-Agent' })).toHaveValue('Qingyu/6.0.2');
+    await ua.getByRole('textbox', { name: 'User-Agent' }).fill('');
+    await ua.getByRole('button', { name: '保存', exact: true }).click();
+    await expect(ua).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'settings.set').at(-1)?.params)).toEqual({ key: 'userAgent', value: '' });
+  });
+}

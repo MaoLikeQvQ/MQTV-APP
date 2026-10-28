@@ -32,6 +32,7 @@ public final class MobileHomeFeed {
     private static final Pattern EXCLUDED = Pattern.compile("伦理|倫理|理论|理論|三级|三級|短剧|短劇|解说|解說|预告|預告|体育|體育");
     private static final java.util.concurrent.ExecutorService requests = Executors.newFixedThreadPool(6);
     private static final java.util.Map<String, Selection> selections = new java.util.concurrent.ConcurrentHashMap<>();
+    public static void invalidateRuntime() { selections.clear(); }
     private record Selection(Site site, Result metadata, List<Class> categories, long checkedAt, long latency) {}
 
     // Gson reads this model reflectively. Keep its generic category type in release builds.

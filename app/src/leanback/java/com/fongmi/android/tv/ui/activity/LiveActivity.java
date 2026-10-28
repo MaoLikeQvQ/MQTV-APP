@@ -99,6 +99,122 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     private Channel mChannel;
     private String mPlaybackKey;
     private int count;
+    private com.fongmi.android.tv.webui.NativePlayerControls mReactControls;
+    private String mReactIdentity = "";
+    private long mReactRevision;
+    private String mReactError = "";
+
+    private boolean reactPlayback() { return getIntent().getBooleanExtra("reactPlayback", false); }
+    private boolean reactActive() { return mReactControls != null && mReactControls.active(); }
+    private void attachReactControls() {
+        if (!reactPlayback()) return;
+        com.fongmi.android.tv.webui.NativePlayerControls.prepare(this, () -> {
+            if (isFinishing() || isDestroyed() || mReactControls != null) return;
+            mReactControls = com.fongmi.android.tv.webui.NativePlayerControls.attach(this, mBinding.video,
+                    new com.fongmi.android.tv.webui.NativePlayerControls.Host() {
+                public org.json.JSONObject state() throws org.json.JSONException { return reactState(); }
+                public void command(org.json.JSONObject command) throws org.json.JSONException { reactCommand(command); }
+                public void ready() {
+                    mBinding.control.getRoot().setVisibility(View.GONE);
+                    mBinding.widget.getRoot().setVisibility(View.GONE);
+                    mBinding.progress.getRoot().setVisibility(View.GONE);
+                    mBinding.recycler.setVisibility(View.GONE);
+                }
+                public void unavailable() { mReactError = "播放界面加载失败，请更新系统 WebView 后重试"; finish(); }
+            });
+            if (mReactControls != null) mReactControls.start();
+        });
+    }
+    private org.json.JSONObject reactState() throws org.json.JSONException {
+        boolean connected = service() != null && controller() != null && isOwner();
+        org.json.JSONArray channels = new org.json.JSONArray(), lines = new org.json.JSONArray(), epg = new org.json.JSONArray(), groups = new org.json.JSONArray();
+        for (int i = 0; i < mGroupAdapter.getItemCount(); i++) {
+            Group group = mGroupAdapter.get(i);
+            groups.put(new org.json.JSONObject().put("id", "group:" + i).put("name", group.getName()).put("selected", group.equals(mGroup)).put("enabled", !group.isEmpty()));
+        }
+        if (mGroup != null) for (int i = 0; i < mGroup.getChannel().size(); i++) {
+            Channel item = mGroup.getChannel().get(i);
+            channels.put(new org.json.JSONObject().put("id", "channel:" + i).put("name", item.getNumber() + " " + item.getName()).put("selected", item.equals(mChannel)));
+        }
+        if (mChannel != null) {
+            for (int i = 0; i < mChannel.getUrls().size(); i++) lines.put(new org.json.JSONObject()
+                    .put("id", "line:" + i).put("name", "线路 " + (i + 1)).put("enabled", true).put("selected", i == mChannel.getIndex()));
+            java.util.List<EpgData> entries = mChannel.getData(mViewModel.getZoneId()).getList();
+            for (int i = 0; i < entries.size(); i++) {
+                EpgData entry = entries.get(i);
+                epg.put(new org.json.JSONObject().put("id", "epg:" + i).put("name", entry.format()).put("selected", entry.isSelected()).put("enabled", mChannel.hasCatchup() || mChannel.isRtsp()));
+            }
+        }
+        String identity = (mGroup == null ? "" : mGroup.getName()) + groups + channels + lines + epg;
+        if (!identity.equals(mReactIdentity)) { mReactIdentity = identity; mReactRevision++; }
+        long duration = connected ? Math.max(0, player().getDuration()) : 0;
+        return new org.json.JSONObject().put("live", true).put("revision", mReactRevision)
+                .put("title", mChannel == null ? "直播" : mChannel.getShow()).put("episodeTitle", mChannel == null ? "" : mChannel.getLine())
+                .put("playing", connected && player().isPlaying()).put("playWhenReady", connected && controller().getPlayWhenReady())
+                .put("positionMs", connected ? Math.max(0, player().getPosition()) : 0).put("durationMs", duration)
+                .put("speed", connected ? player().getSpeed() : 1).put("fullscreen", true).put("buffering", connected && isBuffering())
+                .put("error", mReactError).put("canSeek", connected && !player().isLive() && duration > 0)
+                .put("canPrevious", mGroup != null && mGroup.getChannel().size() > 1).put("canNext", mGroup != null && mGroup.getChannel().size() > 1)
+                .put("episodes", channels).put("sources", lines).put("epg", epg).put("liveGroups", groups)
+                .put("favorite", mChannel != null && Keep.exist(mChannel.getName()))
+                .put("invert", LiveSetting.isInvert()).put("across", LiveSetting.isAcross()).put("autoChange", LiveSetting.isChange())
+                .put("scaleName", ResUtil.getStringArray(R.array.select_scale)[LiveSetting.getScale()])
+                .put("tracks", connected ? com.fongmi.android.tv.webui.ReactPlayerTracks.snapshot(player()) : new org.json.JSONArray())
+                .put("options", connected ? new org.json.JSONObject().put("engine", com.fongmi.android.tv.playback.PlaybackAction.getEngine(player())) : new org.json.JSONObject());
+    }
+    private void reactCommand(org.json.JSONObject command) throws org.json.JSONException {
+        if (controller() == null || !isOwner()) return;
+        switch (command.getString("action")) {
+            case "play" -> controller().play();
+            case "pause" -> controller().pause();
+            case "previous" -> mLive.prevChannel();
+            case "next" -> mLive.nextChannel();
+            case "exitFullscreen" -> finish();
+            case "seek" -> { if (!player().isLive()) controller().seekTo(Math.max(0, Math.min(command.getLong("value"), player().getDuration()))); }
+            case "speed" -> { float value = (float) command.getDouble("value"); if (Float.isFinite(value) && value >= .25f && value <= 3) player().setSpeed(value); }
+            case "scale" -> onScale();
+            case "track" -> com.fongmi.android.tv.webui.ReactPlayerTracks.select(player(), command.getString("id"));
+            case "engine" -> { int value = command.getInt("value"); if (value == 0 || value == 1) player().setEngine(value); }
+            case "decode" -> player().toggleDecode();
+            case "replay", "refresh" -> mLive.refresh();
+            case "liveFavorite" -> { if (mChannel != null && !mGroup.isHidden()) { if (Keep.exist(mChannel.getName())) delKeep(mChannel); else addKeep(mChannel); } }
+            case "liveInvert" -> LiveSetting.putInvert(!LiveSetting.isInvert());
+            case "liveAcross" -> LiveSetting.putAcross(!LiveSetting.isAcross());
+            case "liveAutoChange" -> LiveSetting.putChange(!LiveSetting.isChange());
+            case "source", "episode", "liveEpg", "liveGroup" -> {
+                reactState();
+                if (command.getLong("revision") != mReactRevision || mChannel == null || mGroup == null) return;
+                String action = command.getString("action"), id = command.getString("id");
+                String prefix = action.equals("source") ? "line:" : action.equals("episode") ? "channel:" : action.equals("liveGroup") ? "group:" : "epg:";
+                if (!id.startsWith(prefix)) return;
+                int index;
+                try { index = Integer.parseInt(id.substring(prefix.length())); } catch (NumberFormatException invalid) { return; }
+                if (index < 0) return;
+                if (action.equals("liveGroup") && index < mGroupAdapter.getItemCount()) {
+                    Group target = mGroupAdapter.get(index);
+                    if (!target.isEmpty()) { mGroup = target; mLive.selectGroup(target); mLive.selectChannel(target.current()); }
+                }
+                if (action.equals("source") && index < mChannel.getUrls().size()) { mChannel.setIndex(index); mLive.refresh(); }
+                if (action.equals("episode") && index < mGroup.getChannel().size()) mLive.selectChannel(mGroup.getChannel().get(index).group(mGroup));
+                if (action.equals("liveEpg") && index < mChannel.getData(mViewModel.getZoneId()).getList().size()) mLive.selectEpg(mChannel.getData(mViewModel.getZoneId()).getList().get(index), player().getPosition());
+            }
+        }
+    }
+    private boolean selectReactChannel(Live live) {
+        if (!reactPlayback() || !getIntent().hasExtra("reactLiveGroupIndex")) return false;
+        int groupIndex = getIntent().getIntExtra("reactLiveGroupIndex", -1), channelIndex = getIntent().getIntExtra("reactLiveChannelIndex", -1);
+        if (getIntent().getIntExtra("reactLiveConfigId", -1) != LiveConfig.get().getConfig().getId()
+                || groupIndex < 0 || groupIndex >= live.getGroups().size()) { finish(); return true; }
+        Group group = live.getGroups().get(groupIndex);
+        if (channelIndex < 0 || channelIndex >= group.getChannel().size()) { finish(); return true; }
+        if (mGroupAdapter.indexOf(group) < 0) mGroupAdapter.add(mGroupAdapter.getItemCount(), group);
+        mGroup = group;
+        mLive.selectGroup(group);
+        mLive.selectChannel(group.getChannel().get(channelIndex).group(group));
+        getIntent().removeExtra("reactLiveGroupIndex");
+        return true;
+    }
+
 
     public static void start(Context context) {
         context.startActivity(new Intent(context, LiveActivity.class).putExtra("empty", LiveConfig.isEmpty()));
@@ -166,6 +282,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         setVideoView();
         setViewModel();
         checkLive();
+        attachReactControls();
     }
 
     @Override
@@ -284,7 +401,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         List<Group> items = new ArrayList<>();
         for (Group group : live.getGroups()) (group.isHidden() ? mHides : items).add(group);
         mGroupAdapter.addAll(items);
-        setPosition(LiveConfig.get().findKeepPosition(items));
+        if (!selectReactChannel(live)) setPosition(LiveConfig.get().findKeepPosition(items));
     }
 
     private void setWidth(Live live) {
@@ -440,6 +557,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void showUI() {
+        if (reactActive()) { mReactControls.showControls(); return; }
         if (isVisible(mBinding.recycler) || mGroupAdapter.getItemCount() == 0) return;
         mBinding.recycler.setVisibility(View.VISIBLE);
         setPosition();
@@ -540,6 +658,8 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public void showProgress() {
+        mReactError = "";
+        if (reactActive()) return;
         mBinding.progress.getRoot().setVisibility(View.VISIBLE);
         App.post(mR2, 0);
         hideCenter();
@@ -553,6 +673,8 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void showError(String text) {
+        mReactError = text;
+        if (reactActive()) return;
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
         mBinding.widget.error.setVisibility(View.VISIBLE);
         mBinding.widget.text.setText(text);
@@ -565,6 +687,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void showControl(View view) {
+        if (reactActive()) { mReactControls.showControls(); return; }
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
         mBinding.widget.top.setVisibility(View.VISIBLE);
         App.post(view::requestFocus, 25);
@@ -584,6 +707,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void showInfo() {
+        if (reactActive()) { setInfo(); return; }
         mBinding.widget.bottom.setVisibility(View.VISIBLE);
         setR3Callback();
         setInfo();
@@ -943,6 +1067,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() != KeyEvent.KEYCODE_BACK && reactActive()) return mReactControls.dispatchKeyEvent(event);
         if (isVisible(mBinding.control.getRoot())) setR1Callback();
         if (isVisible(mBinding.control.getRoot())) mFocus2 = getCurrentFocus();
         if (mKeyDown.hasEvent(event) && service() != null) mKeyDown.onKeyDown(event);
@@ -1031,17 +1156,20 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     @Override
     protected void onStart() {
         super.onStart();
+        if (mReactControls != null) mReactControls.start();
         mClock.stop().start();
     }
 
     @Override
     protected void onStop() {
+        if (mReactControls != null) mReactControls.stop();
         super.onStop();
         if (PlayerSetting.isBackgroundOff()) mClock.stop();
     }
 
     @Override
     protected void onBackInvoked() {
+        if (reactActive()) { if (!mReactControls.closePanel()) finish(); return; }
         if (isVisible(mBinding.control.getRoot())) {
             hideControl();
         } else if (isVisible(mBinding.widget.bottom)) {
@@ -1056,6 +1184,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     protected void onDestroy() {
+        if (mReactControls != null) mReactControls.close();
         mClock.release();
         Source.get().exit();
         App.removeCallbacks(mR0, mR1, mR2, mR3, mR4);

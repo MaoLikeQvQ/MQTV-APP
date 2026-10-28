@@ -440,4 +440,5 @@
 
     <string name="error_thunder_unsupported">Thunder, magnet, eDonkey and torrent playback are no longer supported</string>
     <string name="phone_page_cache_fallback">刷新失败，正在显示本地缓存</string>
+    <string name="phone_search_partial_sources">部分资源暂时无法连接，已继续搜索其他来源</string>
 </resources>

@@ -429,4 +429,5 @@
     </string-array>
 
     <string name="error_thunder_unsupported">已停止支持迅雷、磁力、电驴和种子播放</string>
+    <string name="phone_search_partial_sources">部分资源暂时无法连接，已继续搜索其他来源</string>
 </resources>

@@ -1,0 +1,6 @@
+gradle.beforeProject { p ->
+    if (p.path == ':app') p.plugins.withId('com.android.application') {
+        p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.NativeAppProbe'
+        p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/react-native/instrumentation'))
+    }
+}

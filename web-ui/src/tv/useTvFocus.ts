@@ -9,7 +9,7 @@ export function useTvFocus(screen: string, back: () => void) {
     const root = document.querySelector<HTMLElement>('[data-tv-screen]');
     if (!root) return;
     const controls = () => [...root.querySelectorAll<HTMLElement>('[data-tv-focus]')]
-      .filter(node => node.getClientRects().length && !node.matches(':disabled'));
+      .filter(node => node.getClientRects().length && !node.matches(':disabled') && !node.closest('[inert]'));
     const previous = remembered.current[screen];
     const initial = controls().find(node => node.dataset.tvFocus === previous)
       ?? root.querySelector<HTMLElement>('[data-tv-default]') ?? controls()[0];
@@ -19,6 +19,7 @@ export function useTvFocus(screen: string, back: () => void) {
       if (target.dataset.tvFocus) remembered.current[screen] = target.dataset.tvFocus;
     };
     const keydown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || (event.target instanceof Element && !root.contains(event.target) && event.target.closest('[role="dialog"], [role="listbox"], [role="menu"]'))) return;
       const input = event.target instanceof HTMLInputElement;
       if (event.key === 'Escape' || event.key === 'GoBack' || (event.key === 'Backspace' && !input)) {
         event.preventDefault(); backRef.current(); return;

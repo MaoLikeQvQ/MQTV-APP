@@ -23,7 +23,10 @@ import org.jupnp.support.model.item.VideoItem;
 
 import java.util.Locale;
 
-public record DLNACast(CastVideo video, Runnable runnable) {
+public record DLNACast(CastVideo video, Runnable runnable, java.util.function.Consumer<String> error) {
+    public DLNACast(CastVideo video, Runnable runnable) { this(video, runnable, message -> Notify.show(message)); }
+    private void failure(String message) { App.post(() -> error.accept(message)); }
+
 
     public void cast(Device item) {
         DLNACastManager mgr = DLNACastManager.get();
@@ -32,7 +35,7 @@ public record DLNACast(CastVideo video, Runnable runnable) {
         if (service != null && control != null) {
             control.execute(uriAction(control, service));
         } else {
-            App.post(() -> Notify.show(R.string.device_offline));
+            failure(App.get().getString(R.string.device_offline));
         }
     }
 
@@ -57,7 +60,7 @@ public record DLNACast(CastVideo video, Runnable runnable) {
 
             @Override
             public void failure(ActionInvocation i, UpnpResponse r, String msg) {
-                App.post(() -> Notify.show(msg));
+                DLNACast.this.failure(msg);
             }
         };
     }
@@ -72,7 +75,7 @@ public record DLNACast(CastVideo video, Runnable runnable) {
 
             @Override
             public void failure(ActionInvocation i, UpnpResponse r, String msg) {
-                App.post(() -> Notify.show(msg));
+                DLNACast.this.failure(msg);
             }
         };
     }
