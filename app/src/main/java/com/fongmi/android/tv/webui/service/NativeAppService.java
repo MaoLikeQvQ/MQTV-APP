@@ -64,7 +64,14 @@ public final class NativeAppService implements AutoCloseable {
         }
         // Search reserves its identity before potentially slow configuration initialization.
         if("search.terms".equals(action)){requireAvailable();return searchTerms(params);}
-        if("search.start".equals(action)){requireAvailable();return search.start(params,this::prepare);}
+        if("search.history".equals(action)){requireAvailable();return new JSONObject().put("items",com.fongmi.android.tv.search.RecentSearches.list());}
+        if("search.history.clear".equals(action)){requireAvailable();return new JSONObject().put("items",com.fongmi.android.tv.search.RecentSearches.clear());}
+        if("search.start".equals(action)){
+            requireAvailable();
+            String keyword=NativeAppInput.text(params.opt("keyword"),"keyword",128).trim();
+            com.fongmi.android.tv.search.RecentSearches.add(keyword);
+            return search.start(params,this::prepare);
+        }
         if("search.snapshot".equals(action)){requireAvailable();return search.snapshot(params);}
         if("search.cancel".equals(action)){requireAvailable();return search.cancel(params);}
         if("settings.get".equals(action)){requireAvailable();return NativeSettingsService.get();}

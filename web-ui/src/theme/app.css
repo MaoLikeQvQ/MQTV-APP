@@ -110,3 +110,6 @@ h1, h2 { font-weight: 500; }
 .embedded[data-route="detail"] .detail-content { display: block; padding: 0; height: auto; }
 .embedded .detail-info { overflow: visible; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.search-history-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.search-history-heading h2 { margin-bottom: 0; }

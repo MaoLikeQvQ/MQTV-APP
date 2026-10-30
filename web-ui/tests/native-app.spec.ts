@@ -19,13 +19,21 @@ async function nativeHost(page: Page, profile: 'phone' | 'tablet' | 'tv', ready 
       if (request.action === 'favorites.set') { selected = request.params.selected; result = { selected }; }
       if (request.action === 'history.list' || request.action === 'favorites.list') result = { items: [video] };
       if (request.action === 'history.delete') result = { items: [] };
-      if (request.action === 'search.start') activeKeyword = request.params.keyword;
+      if (request.action === 'search.history') result = { items: settings.incognito ? [] : JSON.parse(localStorage.getItem('fixture-recent-searches') || '[]') };
+      if (request.action === 'search.history.clear') { localStorage.removeItem('fixture-recent-searches'); result = { items: [] }; }
+      if (request.action === 'search.start') {
+        activeKeyword = request.params.keyword;
+        if (!settings.incognito) {
+          const previous: string[] = JSON.parse(localStorage.getItem('fixture-recent-searches') || '[]');
+          localStorage.setItem('fixture-recent-searches', JSON.stringify([activeKeyword, ...previous.filter(item => item !== activeKeyword)].slice(0, 10)));
+        }
+      }
       if (request.action === 'search.start' || request.action === 'search.snapshot') result = { sessionId: 's1', keyword: activeKeyword, revision: 2, completed: true, items: [video], progress: { finished: 2, total: 2, failed: 0, discovering: false } };
       if (request.action === 'authorization.get') result = { cached: false, local: false };
       if (request.action === 'authorization.code') result = { cached: true, local: false, name: '测试账号' };
       if (request.action === 'authorization.qr.create') result = { id: 'qr-session', qr: 'data:image/png;base64,iVBORw0KGgo=' };
       if (request.action === 'authorization.qr.poll') result = { state: 'waiting' };
-      if (request.action === 'settings.get') result = settings;
+      if (request.action === 'settings.get') result = { ...settings };
       if (request.action === 'settings.mpv.get') result = { content: mpvContent, managedOptions: [] };
       if (request.action === 'settings.mpv.set') { mpvContent = request.params.content; result = { content: mpvContent, managedOptions: [] }; }
       if (request.action === 'settings.set') { settings[request.params.key] = request.params.value; result = settings; }
@@ -101,6 +109,29 @@ test('home initialization has a dedicated screen and clears before channel loadi
   await page.getByRole('tab', { name: '动漫' }).click();
   await expect(page.getByText(/正在初始化/)).toHaveCount(0);
 });
+
+for (const delayed of [false, true]) {
+  test(`reopening search starts empty after returning home (delayed reply: ${delayed})`, async ({ page }) => {
+    await nativeHost(page, 'phone');
+    if (delayed) await holdNativeAction(page, 'search.start');
+    await page.goto('/?nativeApp=1');
+    await page.getByRole('button', { name: '打开搜索' }).click();
+    const input = page.getByRole('searchbox', { name: '搜索影片' });
+    await input.fill('凡人修仙传');
+    await input.press('Enter');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string }[] }).nativeRequests.filter(item => item.action === 'search.start').length)).toBe(1);
+    if (!delayed) await expect(page.locator('.search-results')).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('native-app-back')));
+    await page.getByRole('button', { name: '打开搜索' }).click();
+    if (delayed) await page.evaluate(() => (window as unknown as { releaseNativeAction: () => void }).releaseNativeAction());
+    await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(item => item.action === 'search.cancel').at(-1)?.params.sessionId)).toBe('s1');
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('native-app-event', { detail: { type: 'search.changed', payload: { sessionId: 's1', keyword: '凡人修仙传', revision: 3, completed: true, items: [], progress: { finished: 2, total: 2, failed: 0, discovering: false } } } })));
+    await expect(input).toHaveValue('');
+    await expect(page.locator('.search-results')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: '热门搜索' })).toBeVisible();
+    await expect(page.getByRole('region', { name: '最近搜索' }).getByRole('button', { name: '凡人修仙传' })).toBeVisible();
+  });
+}
 
 test('search input action submits without clearing the keyword', async ({ page }) => {
   await nativeHost(page, 'phone');
@@ -200,7 +231,8 @@ test('failed native resource bootstrap keeps React settings accessible', async (
   await expect(page.getByRole('alert')).toContainText('资源初始化失败');
   await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '我的', exact: true }).click();
   await page.getByRole('button', { name: '设置', exact: true }).click();
-  await expect(page.getByRole('button', { name: '资源配置 修改配置地址' })).toBeVisible();
+  await expect(page.getByRole('region', { name: '播放与显示设置' }).locator('.native-setting-row')).toHaveCount(4);
+  await expect(page.getByRole('button', { name: '资源配置 修改配置地址' })).toHaveCount(0);
 });
 
 test('Android alias and live imports navigate React and expose import errors', async ({ page }) => {
@@ -236,19 +268,21 @@ test('production TV preserves three-column pinyin candidates using only native t
 });
 
 
-for (const profile of ['phone', 'tv'] as const) {
+for (const profile of ['tv'] as const) {
   test(`production ${profile} edits native advanced playback settings and MPV config`, async ({ page }) => {
     await nativeHost(page, profile);
     await page.goto('/?nativeApp=1');
     const nav = page.getByRole('navigation', { name: '主导航' });
     await nav.getByRole('button', { name: profile === 'tv' ? '设置' : '我的', exact: true }).click();
-    if (profile !== 'tv') await page.getByRole('button', { name: '设置', exact: true }).click();
-    await page.getByRole('switch', { name: 'Libass 字幕渲染' }).check();
+    await page.getByRole('switch', { name: 'Libass 字幕渲染' }).click();
+    await expect(page.getByRole('switch', { name: 'Libass 字幕渲染' })).toBeChecked();
     await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'settings.set').at(-1)?.params)).toEqual({ key: 'libass', value: true });
     await page.getByRole('combobox', { name: '播放内核' }).click();
     await page.getByRole('option', { name: 'MPV', exact: true }).click();
-    await page.getByRole('switch', { name: 'MPV GPU Next' }).check();
-    await page.getByRole('switch', { name: 'MPV Vulkan' }).check();
+    await page.getByRole('switch', { name: 'MPV GPU Next' }).click();
+    await expect(page.getByRole('switch', { name: 'MPV GPU Next' })).toBeChecked();
+    await page.getByRole('switch', { name: 'MPV Vulkan' }).click();
+    await expect(page.getByRole('switch', { name: 'MPV Vulkan' })).toBeChecked();
     await page.getByRole('button', { name: 'MPV 配置 编辑' }).click();
     const editor = page.getByRole('dialog', { name: 'MPV 配置' });
     await expect(editor.getByRole('textbox', { name: '配置内容' })).toHaveValue('profile=fast\n');
@@ -309,4 +343,56 @@ test('authorization management redeems code and cancels QR on close', async ({ p
   await expect(page.locator('[data-route="my"]')).toBeVisible();
   await page.getByRole('button', { name: '设置', exact: true }).click();
   await expect(page.getByRole('button', { name: /授权管理/ })).toHaveCount(0);
+});
+
+
+test('recent search terms survive reopening and can be searched again or cleared', async ({ page }) => {
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '打开搜索' }).click();
+  await expect(page.getByRole('region', { name: '最近搜索' })).toHaveCount(0);
+  await page.getByRole('searchbox', { name: '搜索影片' }).fill('凡人修仙传');
+  await page.getByRole('searchbox', { name: '搜索影片' }).press('Enter');
+  await expect(page.locator('.search-results')).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: '打开搜索' }).click();
+  const recent = page.getByRole('region', { name: '最近搜索' });
+  await expect(recent.getByRole('button', { name: '凡人修仙传', exact: true })).toBeVisible();
+  await recent.getByRole('button', { name: '凡人修仙传', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: { keyword?: string } }[] }).nativeRequests.filter(item => item.action === 'search.start').at(-1)?.params.keyword)).toBe('凡人修仙传');
+  await page.reload();
+  await page.getByRole('button', { name: '打开搜索' }).click();
+  await recent.getByRole('button', { name: '清空', exact: true }).click();
+  await expect(recent).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: '打开搜索' }).click();
+  await expect(recent).toHaveCount(0);
+});
+
+test('mobile settings only show the eight requested playback controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '我的', exact: true }).click();
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  const settings = page.getByRole('region', { name: '播放与显示设置' });
+  await expect(settings.locator('.native-setting-row')).toHaveCount(4);
+  await expect(settings.getByLabel('预加载下一集', { exact: true })).toHaveCount(0);
+  await settings.getByLabel('启用预加载', { exact: true }).click();
+  await expect(settings.locator('.native-setting-row')).toHaveCount(8);
+  for (const label of ['优先音频解码器', '优先视频解码器', '启用预加载', '预加载下一集', '预加载线程数', '预加载大小（MiB）', '预加载时长（秒）', '广告过滤']) {
+    await expect(settings.getByLabel(label, { exact: true })).toBeVisible();
+  }
+  await expect(settings.getByRole('button')).toHaveCount(0);
+  await settings.getByLabel('优先音频解码器', { exact: true }).click();
+  await expect(settings.getByLabel('优先音频解码器', { exact: true })).toBeChecked();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: { key?: string; value?: unknown } }[] }).nativeRequests.filter(item => item.action === 'settings.set').at(-1)?.params)).toEqual({ key: 'audioPrefer', value: true });
+  await settings.getByLabel('预加载下一集', { exact: true }).click();
+  await expect(settings.getByLabel('预加载下一集', { exact: true })).toBeChecked();
+  await settings.getByLabel('启用预加载', { exact: true }).click();
+  await expect(settings.locator('.native-setting-row')).toHaveCount(4);
+  await settings.getByLabel('启用预加载', { exact: true }).click();
+  await expect(settings.locator('.native-setting-row')).toHaveCount(8);
+  await expect(settings.getByLabel('预加载下一集', { exact: true })).toBeChecked();
+  await page.screenshot({ path: '/tmp/tv-mobile-settings-visible.png', fullPage: true });
 });

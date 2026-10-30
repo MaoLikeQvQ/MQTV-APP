@@ -132,7 +132,17 @@ export function useNativeApp() {
     window.addEventListener('pagehide', save);
     return () => { clearTimeout(timer); window.removeEventListener('pagehide', save); };
   }, [navigationReady, route, channel, keyword, detail?.video.id, origin]);
-  function navigate(next: NativeRoute) { scroll.current[route] = window.scrollY; setError(''); setRoute(next); }
+  function navigate(next: NativeRoute) {
+    scroll.current[route] = window.scrollY;
+    if (next !== 'search' && next !== 'detail') {
+      ++searchSequence.current;
+      const sessionId = activeSearch.current.sessionId;
+      activeSearch.current = { sessionId: '', keyword: '' };
+      setSearch(null); setKeyword(''); scroll.current.search = 0;
+      if (sessionId) void operation('search.cancel', { sessionId });
+    }
+    setError(''); setRoute(next);
+  }
   async function open(video: Video) {
     const profile = settings.displayMode && settings.displayMode !== 'auto' ? settings.displayMode : bootstrap?.environment.deviceProfile;
     if (profile !== 'tv') {
@@ -165,7 +175,10 @@ export function useNativeApp() {
     setSearch(null); setKeyword(value); navigate('search'); setError('');
     try {
       const next = await request<SearchSnapshot>('search.start', { keyword: trimmed });
-      if (sequence !== searchSequence.current) return;
+      if (sequence !== searchSequence.current) {
+        if (isSearchSnapshot(next)) void operation('search.cancel', { sessionId: next.sessionId });
+        return;
+      }
       if (!isSearchSnapshot(next)) throw new Error('搜索结果数据无效');
       activeSearch.current.sessionId = next.sessionId;
       setSearch(current => newerSearch(current, next, next.sessionId, trimmed));

@@ -58,6 +58,15 @@ function NativeMobileApp({ model }: { model: NativeAppModel }) {
   if (reverse) episodes.reverse();
   const [terms, setTerms] = useState<string[]>([]);
   const [termsWarning, setTermsWarning] = useState('');
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  useEffect(() => {
+    if (model.route !== 'search' || model.search) return;
+    let active = true;
+    void model.operation<{ items: string[] }>('search.history').then(value => {
+      if (active) setRecentSearches(value?.items ?? []);
+    });
+    return () => { active = false; };
+  }, [model.route, Boolean(model.search)]);
   useEffect(() => {
     if (model.route !== 'search' || model.search) return;
     let active = true;
@@ -98,7 +107,7 @@ function NativeMobileApp({ model }: { model: NativeAppModel }) {
         {model.home.hasMore && <Button disabled={model.busy} onClick={() => void model.loadMore()}>加载更多</Button>}</>}
       {model.route === 'search' && <main className={`search-page${model.search ? ' search-results' : ''}`} aria-label="搜索">
         <div className="search-progress-slot">{model.search && !model.search.completed && <LinearProgress aria-label="搜索进度" variant={model.search.progress.total ? 'determinate' : 'indeterminate'} value={progress} />}</div>
-        {!model.search ? <div className="search-suggestions"><section aria-label={model.keyword.trim() ? '关键词联想' : '热门搜索'}><h2>{model.keyword.trim() ? '关键词联想' : '热门搜索'}</h2><div className="search-terms">{terms.map(term => <ButtonBase key={term} onClick={() => void model.startSearch(term)}>{term}</ButtonBase>)}</div>{termsWarning && <p role="status">{termsWarning}</p>}</section><Button disabled={!model.keyword.trim()} onClick={() => void model.startSearch()}>搜索</Button></div> : <><div className="poster-grid">{model.search.items.map(video => <PosterCard key={video.id} video={video} search onOpen={() => void model.open(video)} />)}</div>{model.search.completed && !model.search.items.length && <div className="empty-state"><p>没有找到相关影片</p><span className="muted">试试更短的片名</span></div>}</>}
+        {!model.search ? <div className="search-suggestions">{recentSearches.length > 0 && <section aria-label="最近搜索"><div className="search-history-heading"><h2>最近搜索</h2><Button size="small" onClick={() => { void model.operation<{ items: string[] }>('search.history.clear').then(value => { if (value) setRecentSearches(value.items); }); }}>清空</Button></div><div className="search-terms">{recentSearches.map(term => <ButtonBase key={term} onClick={() => void model.startSearch(term)}>{term}</ButtonBase>)}</div></section>}<section aria-label={model.keyword.trim() ? '关键词联想' : '热门搜索'}><h2>{model.keyword.trim() ? '关键词联想' : '热门搜索'}</h2><div className="search-terms">{terms.map(term => <ButtonBase key={term} onClick={() => void model.startSearch(term)}>{term}</ButtonBase>)}</div>{termsWarning && <p role="status">{termsWarning}</p>}</section><Button disabled={!model.keyword.trim()} onClick={() => void model.startSearch()}>搜索</Button></div> : <><div className="poster-grid">{model.search.items.map(video => <PosterCard key={video.id} video={video} search onOpen={() => void model.open(video)} />)}</div>{model.search.completed && !model.search.items.length && <div className="empty-state"><p>没有找到相关影片</p><span className="muted">试试更短的片名</span></div>}</>}
       </main>}
       {(model.route === 'recent' || model.route === 'favorites') && <main className="library-page" aria-label={model.route === 'recent' ? '最近播放' : '我的收藏'}><div className="library-toolbar"><h1>{model.route === 'recent' ? '最近播放' : '我的收藏'}</h1>{model.route === 'recent' && <IconButton aria-label={deleteRecords ? '完成删除' : '删除记录'} aria-pressed={deleteRecords} onClick={() => setDeleteRecords(value => !value)}><Icon name={deleteRecords ? 'close' : 'delete'} size={24} /></IconButton>}</div><div className="poster-grid">{model.library.map(video => <PosterCard key={video.id} video={video} label={deleteRecords && model.route === 'recent' ? `删除记录 ${video.title}` : undefined}
         progress={video.durationMs && video.positionMs ? Math.min(100, video.positionMs / video.durationMs * 100) : undefined} onOpen={() => void (deleteRecords && model.route === 'recent' ? model.deleteHistory(video) : model.open(video))} />)}</div>{!model.busy && !model.library.length && <div className="empty-state">暂无记录</div>}</main>}

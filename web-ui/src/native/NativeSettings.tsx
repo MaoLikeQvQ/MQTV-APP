@@ -6,6 +6,7 @@ import { NativeTools } from './NativeTools';
 import type { NativeAppModel } from './useNativeApp';
 
 type SettingDefinition = { key: string; label: string } & ({ kind: 'boolean' } | { kind: 'number'; min: number; max: number; step?: number } | { options: readonly (readonly [string | number, string])[] });
+const mobileSettingKeys = new Set(['audioPrefer', 'videoPrefer', 'preloadEnabled', 'preloadNextEpisode', 'preloadThreads', 'preloadSizeMb', 'preloadTimeSeconds', 'adblock']);
 const settings: SettingDefinition[] = [
   { key: 'incognito', label: '不保存观看记录', kind: 'boolean' },
   { key: 'displayMode', label: '显示模式', options: [['auto', '自动'], ['phone', '手机'], ['tablet', '平板'], ['tv', '电视']] },
@@ -63,7 +64,7 @@ export function NativeSettings({ model, tv = false }: { model: NativeAppModel; t
   const [managedOptions, setManagedOptions] = useState<string[]>([]);
   const [originalContent, setOriginalContent] = useState('');
   const mpv = model.settings.engine === 1;
-  const visibleSettings = settings.filter(item => item.key === 'libass' ? !mpv : item.key === 'mpvGpuNext' || item.key === 'mpvVulkan' ? mpv : true);
+  const visibleSettings = settings.filter(item => tv ? (item.key === 'libass' ? !mpv : item.key === 'mpvGpuNext' || item.key === 'mpvVulkan' ? mpv : true) : mobileSettingKeys.has(item.key) && (item.key === 'preloadEnabled' || !item.key.startsWith('preload') || model.settings.preloadEnabled === true));
   useNativeBack(() => { if (openSelect) setOpenSelect(''); else if (!saving) { if (editor) setEditor(null); else setConfigurationOpen(false); } }, 20, configurationOpen || Boolean(openSelect) || Boolean(editor));
   const sites = Array.isArray(model.bootstrap?.config.sites) ? model.bootstrap.config.sites as { key: string; name: string }[] : [];
   async function saveConfiguration() {
@@ -102,6 +103,7 @@ export function NativeSettings({ model, tv = false }: { model: NativeAppModel; t
             {item.options.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
           </Select>}
       </label>)}
+      {tv && <>
       {mpv && <button className={tv ? 'tv-setting-row' : 'native-setting-row'} data-tv-focus="mpv-config" onClick={() => void openEditor('mpv')}><span>MPV 配置</span><span>编辑</span></button>}
       {mpv && model.settings.mpvVulkanSupported === false && <p className="muted">当前设备不支持 MPV Vulkan。</p>}
       <button className={tv ? 'tv-setting-row' : 'native-setting-row'} data-tv-focus="user-agent" onClick={() => void openEditor('userAgent')}><span>User-Agent</span><span>修改</span></button>
@@ -115,6 +117,7 @@ export function NativeSettings({ model, tv = false }: { model: NativeAppModel; t
       <h2>其他功能</h2>
       {([['live', '直播'], ['backup', '备份设置'], ['restore', '恢复备份']] as const).map(([target, label]) => <button key={target} className={tv ? 'tv-setting-row' : 'native-setting-row'} data-tv-focus={'tool-' + target} onClick={() => setTool(target)}>{label}</button>)}
       <button className={tv ? 'tv-setting-row' : 'native-setting-row'} data-tv-focus="files" onClick={() => void model.operation('platform.open', { target: 'files' })}>本地文件</button>
+      </>}
     </section>
     <Dialog open={Boolean(editor)} onClose={() => !saving && setEditor(null)} fullWidth maxWidth="sm" aria-labelledby="native-editor-title">
       <DialogTitle id="native-editor-title">{editor === 'mpv' ? 'MPV 配置' : 'User-Agent'}</DialogTitle>
