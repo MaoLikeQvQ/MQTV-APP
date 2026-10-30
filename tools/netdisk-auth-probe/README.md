@@ -14,7 +14,7 @@ bash ./gradlew \
 adb reverse tcp:3101 tcp:3101
 ```
 
-构建前必须设置 `APP_UPDATE_URL` 和 `RESOURCE_FEED_URL`（或对应的 `-PappUpdateUrl`、`-PresourceFeedUrl`）；环境变量优先，探针使用 `-P` 时需先清除同名环境变量。`QUARK_AUTH_URL`（或 `-PquarkAuthUrl`）可显式指定；未指定时沿用资源地址的协议、主机和端口，派生 `/api/authorizations/quark`。仅当资源后台配置为 HTTP，且授权地址与其主机、端口一致并使用上述路径时，允许远程 HTTP；授权码和返回凭据在传输途中没有 TLS 保护。其他远程后台仍需 HTTPS，Debug 额外允许回环地址和模拟器宿主 10.0.2.2。已有本机扫码授权优先复用，无需 APP_AUTH_TOKEN。
+构建前设置 `BACKEND_BASE_URL`，代码自动拼接更新和资源接口路径；隔离探针也可同时传入 `-PappUpdateUrl` 和 `-PresourceFeedUrl` 覆盖这两个接口。`-PquarkAuthUrl` 可显式指定授权接口；未指定时沿用资源地址的协议、主机和端口，派生 `/api/authorizations/quark`。仅当资源后台配置为 HTTP，且授权地址与其主机、端口一致并使用上述路径时，允许远程 HTTP；授权码和返回凭据在传输途中没有 TLS 保护。其他远程后台仍需 HTTPS，Debug 额外允许回环地址和模拟器宿主 10.0.2.2。已有本机扫码授权优先复用，无需 APP_AUTH_TOKEN。
 
 请求首次访问 `https://pan.quark.cn` 或 `https://drive-pc.quark.cn` 时领取授权；同一后台复用一个加密缓存，并发合并。Cookie/accountId 使用 Android Keystore AES-GCM 保存到 noBackupFilesDir，不进入网页 UI 或日志。受管请求使用独立的系统 TLS 校验客户端，不沿用旧插件网络层的宽松证书策略，也不跟随重定向。HTTP401 清除当前账号并在本进程后续请求时排除该账号，最多20个；不自动重放转存/写请求。超时、限流和普通播放失败不换号。新启动恢复已有有效缓存，失效排除重新开始一个尝试轮次。
 

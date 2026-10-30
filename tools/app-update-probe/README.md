@@ -17,4 +17,4 @@ adb -s emulator-5580 shell am instrument -w -e phase restart com.fongmi.android.
 
 探针验证下载按钮消失、说明下方内联进度、关闭弹窗继续下载、版本更新行右侧圆环与其左侧百分比、完成后恢复箭头（左侧信息图标和底部导航不变）、重开弹窗、完成提示、稍后安装持久化、真实 APK 校验与错误摘要/大小拒绝。第二阶段验证冷启动打开系统安装器并取消。探针拒绝真实手机。
 
-测试构建修改 APP_UPDATE_URL，只供模拟器使用。环境变量优先于 -P 参数，运行上述命令前需清除 APP_UPDATE_URL，并提供隔离环境的 RESOURCE_FEED_URL；发布前必须改用正式环境变量重新构建。
+测试构建通过 -PappUpdateUrl 覆盖更新接口，只供模拟器使用；资源接口需通过 BACKEND_BASE_URL 或 -PresourceFeedUrl 配置为隔离环境。发布前必须去掉测试覆盖参数，并设置正式 BACKEND_BASE_URL 重新构建。

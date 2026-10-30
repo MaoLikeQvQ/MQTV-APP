@@ -53,33 +53,33 @@ storePassword=your-keystore-password
 
 ### 后台地址环境变量
 
-构建前设置以下环境变量，仓库不保存真实后台地址：
+构建前只需设置 `BACKEND_BASE_URL`，值为后台的协议、域名和可选端口，不包含接口路径。真实值只在本机构建环境中设置，不写入源码。
 
-| 环境变量 | 用途 | 必填 |
-| --- | --- | --- |
-| `APP_UPDATE_URL` | 版本更新接口完整 URL | 是 |
-| `RESOURCE_FEED_URL` | 聚合资源接口完整 URL | 是 |
-| `QUARK_AUTH_URL` | 夸克授权接口完整 URL | 否，默认从资源地址派生 `/api/authorizations/quark`，保留协议、主机和端口 |
+代码保留接口路径，并自动拼接：
 
-PowerShell 示例（将示例地址替换为自己的后台）：
+| 用途 | 构建时生成的地址 |
+| --- | --- |
+| 版本更新 | `${BACKEND_BASE_URL}/api/update` |
+| 聚合资源 | `${BACKEND_BASE_URL}/api/resources` |
+| 夸克授权 | 默认使用资源后台的 `/api/authorizations/quark` |
 
-```powershell
-$env:APP_UPDATE_URL = "https://backend.example.com/api/update"
-$env:RESOURCE_FEED_URL = "https://backend.example.com/api/resources"
-.\gradlew.bat :app:assembleMobileRelease
-```
-
-macOS / Linux 示例：
+macOS / Linux 示例（将示例地址替换为自己的后台）：
 
 ```sh
-export APP_UPDATE_URL="https://backend.example.com/api/update"
-export RESOURCE_FEED_URL="https://backend.example.com/api/resources"
+export BACKEND_BASE_URL="https://backend.example.com"
 bash ./gradlew :app:assembleMobileRelease
 ```
 
-缺少必填地址时构建会明确报错。仍兼容 `-PappUpdateUrl`、`-PresourceFeedUrl`、`-PquarkAuthUrl`，同名环境变量优先；运行旧探针命令时应先清除对应环境变量，避免请求到正式后台。推荐使用 HTTPS；远程 HTTP 授权仅允许资源地址同主机、同端口的 `/api/authorizations/quark`，其传输不受 TLS 保护。
+PowerShell 示例：
 
-环境变量仅在构建时读取，地址仍会写入 APK；不要提交包含真实值的脚本或配置文件。
+```powershell
+$env:BACKEND_BASE_URL = "https://backend.example.com"
+.\gradlew.bat :app:assembleMobileRelease
+```
+
+基础地址末尾的 `/` 会自动移除。未设置基础地址时构建会报错；隔离测试仍可用原有 `-PappUpdateUrl` 和 `-PresourceFeedUrl` 同时提供测试接口，也可用 `-PquarkAuthUrl` 覆盖授权接口。显式 `-P` 参数优先于基础地址拼接结果。
+
+推荐使用 HTTPS；远程 HTTP 授权仅允许资源地址同主机、同端口的 `/api/authorizations/quark`，其传输不受 TLS 保护。环境变量仅在构建时读取，生成的地址仍会写入 APK；不要提交包含真实值的脚本或配置文件。
 
 ### 固定签名规则（602 起）
 

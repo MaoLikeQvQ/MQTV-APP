@@ -11,10 +11,11 @@ rootProject.file('local.properties').withInputStream {
     localProps.load(it)
 }
 
-// Environment variables take precedence; -P overrides remain available for isolated probes.
-def appUpdateUrl = providers.environmentVariable("APP_UPDATE_URL").orElse(providers.gradleProperty("appUpdateUrl")).getOrElse("").trim()
-def resourceFeedUrl = providers.environmentVariable("RESOURCE_FEED_URL").orElse(providers.gradleProperty("resourceFeedUrl")).getOrElse("").trim()
-def quarkAuthUrl = providers.environmentVariable("QUARK_AUTH_URL").orElse(providers.gradleProperty("quarkAuthUrl")).getOrElse("").trim()
+// Keep API paths in source; inject only the private backend origin at build time.
+def backendBaseUrl = providers.environmentVariable("BACKEND_BASE_URL").getOrElse("").trim().replaceAll('/+$', '')
+def appUpdateUrl = providers.gradleProperty("appUpdateUrl").getOrElse(backendBaseUrl.isEmpty() ? "" : backendBaseUrl + "/api/update")
+def resourceFeedUrl = providers.gradleProperty("resourceFeedUrl").getOrElse(backendBaseUrl.isEmpty() ? "" : backendBaseUrl + "/api/resources")
+def quarkAuthUrl = providers.gradleProperty("quarkAuthUrl").getOrElse("")
 
 android {
     namespace = 'com.fongmi.android.tv'
@@ -101,7 +102,7 @@ android {
 }
 
 if (appUpdateUrl.isEmpty() || resourceFeedUrl.isEmpty()) {
-    throw new GradleException("Set APP_UPDATE_URL and RESOURCE_FEED_URL before building (or use -PappUpdateUrl and -PresourceFeedUrl).")
+    throw new GradleException("Set BACKEND_BASE_URL before building (or use both -PappUpdateUrl and -PresourceFeedUrl for isolated probes).")
 }
 
 // All installable variants must retain the certificate shipped with 6.0.2.
