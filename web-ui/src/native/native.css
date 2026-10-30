@@ -1,5 +1,14 @@
-.native-startup { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-.native-message { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 10px 16px; background: #f8eee6; color: #68452e; }
+.native-startup { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; text-align: center; }
+.native-startup > img { width: 48px; height: 48px; flex-shrink: 0; object-fit: contain; }
+.native-startup > h1 { font-size: 20px; }
+.native-startup-progress { width: min(360px, 100%); display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: #6f6c6b; overflow-wrap: anywhere; }
+.native-startup-percent { font-size: 16px; color: #373534; }
+.native-message { position: fixed; z-index: 1600; top: calc(16px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 11px 12px 11px 16px; border: 1px solid #fde2e2; border-radius: 4px; background: #fef0f0; color: #f56c6c; font-size: 14px; line-height: 1.5; box-shadow: 0 2px 12px #0000000d; animation: native-message-enter .2s ease-out; }
+.native-message-icon { display: grid; place-items: center; flex-shrink: 0; width: 16px; height: 16px; color: #f56c6c; }
+.native-message-content { min-width: 0; overflow-wrap: anywhere; }
+.native-message .native-message-close { flex-shrink: 0; padding: 6px; color: #909399; }
+@keyframes native-message-enter { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .native-message { animation: none; } }
 .native-settings h2 { margin: 20px 0 8px; font-size: 14px; }
 .native-setting-row { display: flex; width: 100%; min-height: 60px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4px; border: 0; border-bottom: 1px solid #e8e6e4; background: transparent; color: inherit; font: inherit; text-align: left; }
 button.native-setting-row { cursor: pointer; }
@@ -15,4 +24,22 @@ button.native-setting-row { cursor: pointer; }
 .native-tool-form { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
 .native-app.tv-app .native-tools .MuiInputBase-input, .native-app.tv-app .native-tools .MuiInputLabel-root { color: #eee; }
 .native-app.tv-app .native-tools .MuiOutlinedInput-notchedOutline { border-color: #ffffff40; }
-.native-initialization { margin: 0; padding: 8px 16px; font-size: 12px; }
+
+.native-authorization .authorization-header { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 0 16px -8px; }
+.native-authorization .authorization-header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.authorization-options { border-top: 1px solid #e8e6e4; }
+.authorization-code-row { display: flex; align-items: center; gap: 12px; min-height: 80px; padding: 16px 0; border-bottom: 1px solid #e8e6e4; }
+.authorization-code-row .MuiTextField-root { flex: 1; min-width: 0; }
+.authorization-code-row .MuiButton-root { min-width: 72px; height: 40px; flex-shrink: 0; border-radius: 8px; }
+.authorization-code-row .MuiOutlinedInput-root { border-radius: 8px; font-size: 14px; }
+.authorization-account-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; padding: 16px 0; border: 0; border-bottom: 1px solid #e8e6e4; background: transparent; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.authorization-account-end { display: flex; align-items: center; gap: 8px; color: #86817e; }
+.authorization-status { font-size: 13px; }
+.authorization-status.is-authorized { color: #39775a; }
+.authorization-account-row:disabled { opacity: .5; cursor: default; }
+.authorization-account-row:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.native-app.tv-app .authorization-options, .native-app.tv-app .authorization-code-row, .native-app.tv-app .authorization-account-row { border-color: #ffffff30; }
+.native-app.tv-app .native-authorization .MuiInputBase-input { color: inherit; }
+.native-app.tv-app .native-authorization .MuiOutlinedInput-notchedOutline { border-color: #ffffff40; }
+.native-app.tv-app .authorization-account-end { color: #bbb; }
+.native-app.tv-app .authorization-status.is-authorized { color: #86c9a5; }

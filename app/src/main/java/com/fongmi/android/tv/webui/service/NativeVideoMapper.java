@@ -49,7 +49,12 @@ final class NativeVideoMapper {
         String key=item.getSiteKey().isEmpty()?fallback:item.getSiteKey();
         return video(key,item.getId(),item.getName(),item.getPic(),item.getRemarks(),item.getSiteName())
                 .put("content",android.text.Html.fromHtml(item.getContent(),android.text.Html.FROM_HTML_MODE_LEGACY).toString())
-                .put("cid",com.fongmi.android.tv.api.config.VodConfig.getCid());
+                .put("cid",com.fongmi.android.tv.api.config.VodConfig.getCid())
+                .put("netdisk", netdisk(key));
+    }
+    private boolean netdisk(String key) {
+        var site = com.fongmi.android.tv.api.config.VodConfig.get().getSite(key);
+        return com.fongmi.android.tv.api.policy.SourcePolicy.netdiskSource(site.getName(), site.getKey(), site.getApi());
     }
     JSONObject video(History item) throws Exception {
         return video(item.getSiteKey(),item.getVodId(),item.getVodName(),item.getVodPic(),item.getVodRemarks(),item.getSiteName())

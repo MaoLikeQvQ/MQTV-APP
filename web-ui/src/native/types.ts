@@ -1,6 +1,7 @@
 import type { EnvironmentSnapshot } from '../environment/layout';
 export interface Video {
   id: string; siteKey: string; vodId: string; title: string; pic: string; remark: string; subtitle: string;
+  searchSources?: Video[]; sourceCount?: number; netdisk?: boolean;
   content?: string; positionMs?: number; durationMs?: number; cid?: number; key?: string;
 }
 export interface Channel { id: string; name: string }

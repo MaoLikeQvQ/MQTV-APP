@@ -88,8 +88,25 @@ final class NativeSearchService implements AutoCloseable {
     }
     private JSONObject snapshotLocked() throws Exception {
         return new JSONObject().put("sessionId",sessionId).put("keyword",keyword).put("revision",revision)
-                .put("items",new JSONArray(items.values())).put("completed",!discovering&&finished>=total)
+                .put("items",groupedItems()).put("completed",!discovering&&finished>=total)
                 .put("progress",new JSONObject().put("finished",finished).put("total",total).put("failed",failed).put("discovering",discovering));
+    }
+    private JSONArray groupedItems() throws Exception {
+        var groups = new com.fongmi.android.tv.search.TitleGroups<JSONObject>(
+                item -> com.github.catvod.utils.Trans.t2s(item.optString("title")),
+                item -> item.optString("id"));
+        groups.addAll(new java.util.ArrayList<>(items.values()));
+        JSONArray result = new JSONArray();
+        for (var group : groups.snapshot()) {
+            var choices = new java.util.ArrayList<>(group.sources());
+            choices.sort(java.util.Comparator.comparing(item -> !item.optBoolean("netdisk")));
+            JSONObject representative = new JSONObject(choices.get(0).toString());
+            representative.put("id", "title:" + group.key());
+            representative.put("searchSources", new JSONArray(choices));
+            representative.put("sourceCount", choices.size());
+            result.put(representative);
+        }
+        return result;
     }
     private void cancelCurrent() {
         AllSourcesSearch current;

@@ -25,6 +25,12 @@ import dalvik.system.DexClassLoader;
 
 public class JarLoader {
 
+    public static final class IncompatiblePluginException extends IllegalArgumentException {
+        private IncompatiblePluginException() {
+            super("资源插件与当前应用不兼容：该版本会主动终止应用，请更换来源或更新插件");
+        }
+    }
+
     private final ConcurrentHashMap<String, DexClassLoader> loaders;
     private final ConcurrentHashMap<String, Method> methods;
     private final ConcurrentHashMap<String, Spider> spiders;
@@ -53,6 +59,11 @@ public class JarLoader {
 
     private void load(String key, File file) {
         if (Thread.interrupted()) return;
+        // This plugin build starts Init$3, which calls Process.killProcess on the
+        // host (confirmed by a debugger). Reject it before invoking any plugin code.
+        // Match content, not URL/site name, so other versions remain usable.
+        if (Crypto.equals(file, "c1978e5cec469f66f07efd37d39ec26a"))
+            throw new IncompatiblePluginException();
         if (!Path.exists(file) || !file.setReadOnly()) return;
         String cachePath = Path.jar().getAbsolutePath();
         DexClassLoader loader = new DexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.get().getClassLoader());
@@ -124,6 +135,8 @@ public class JarLoader {
                 spider.siteKey = key;
                 spider.init(App.get(), ext);
                 return spider;
+            } catch (IncompatiblePluginException error) {
+                throw error;
             } catch (Throwable e) {
                 e.printStackTrace();
                 return new SpiderNull();

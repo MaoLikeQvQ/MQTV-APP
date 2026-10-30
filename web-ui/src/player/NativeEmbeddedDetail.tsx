@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, GlobalStyles, IconButton } from '@mui/material';
 import { Icon } from '../components/Icon';
+import { EpisodeLabel, episodeFileName, numberedEpisodes } from '../components/EpisodeLabel';
 import { readNativePlayerState, type NativePlayerState } from './nativePlayer';
 
 /** Android places its video and control WebView in this page's measured slot. */
@@ -15,7 +16,8 @@ export function NativeEmbeddedDetail() {
   const backRef = useRef<() => void>(() => {});
   const landscape = size.width > size.height;
   const profile = state?.detail?.deviceProfile === 'tablet' ? 'tablet' : 'phone';
-  const episodes = reverse ? [...(state?.episodes ?? [])].reverse() : state?.episodes ?? [];
+  const episodes = numberedEpisodes(state?.episodes ?? []);
+  if (reverse) episodes.reverse();
   function send(command: Record<string, unknown>) {
     try {
       if (!window.NativePlayer) { setError('原生播放器连接不可用'); return; }
@@ -67,10 +69,10 @@ export function NativeEmbeddedDetail() {
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('resize', report); window.removeEventListener('scroll', report, true); };
   }, [Boolean(state), state?.fullscreen, profile, landscape, error]);
   function sourceButtons() {
-    return state?.sources.map(item => <ButtonBase key={item.id} disabled={!item.enabled} className={`source-button${item.selected ? ' selected' : ''}`} aria-pressed={item.selected} onClick={() => { send({ action: 'source', id: item.id, revision: state.revision }); setPanel(null); }}>{item.name}</ButtonBase>);
+    return state?.sources.map(item => <ButtonBase key={item.id} disabled={!item.enabled} className={`source-button${item.selected ? ' selected' : ''}`} aria-pressed={item.selected} onClick={() => { send({ action: 'source', id: item.id, revision: state.revision }); setPanel(null); }}>{item.netdisk && <Icon name="netdisk" size={16} />}{item.name}</ButtonBase>);
   }
   function episodeButtons() {
-    return episodes.map(item => <ButtonBase key={item.id} className={`episode-button${item.selected ? ' selected' : ''}`} aria-pressed={item.selected} onClick={() => { send({ action: 'episode', id: item.id, revision: state!.revision }); setPanel(null); }}>{item.name}</ButtonBase>);
+    return episodes.map(({ episode: item, number }) => <ButtonBase key={item.id} className={`episode-button episode-tile${item.selected ? ' selected' : ''}`} title={episodeFileName(item.name)} aria-label={episodeFileName(item.name)} aria-pressed={item.selected} onClick={() => { send({ action: 'episode', id: item.id, revision: state!.revision }); setPanel(null); }}><EpisodeLabel name={item.name} number={number} /></ButtonBase>);
   }
   return <>
     <GlobalStyles styles={{ 'html, body, #root': { height: '100%', overflow: 'hidden' } }} />
@@ -86,7 +88,8 @@ export function NativeEmbeddedDetail() {
           <Button aria-pressed={Boolean(state.detail?.favorite)} onClick={() => send({ action: 'favorite' })} startIcon={<Icon name="favorite" />}>{state.detail?.favorite ? '取消收藏' : '收藏'}</Button>
           <div className="source-heading"><h2>播放来源</h2><IconButton aria-label="选择播放来源" onClick={() => setPanel('sources')}><Icon name="more" size={20} /></IconButton></div>
           <div className="source-strip">{sourceButtons()}</div>
-          <div className="episode-heading"><h2>选集 · {episodes.length}</h2><IconButton aria-label="倒序" aria-pressed={reverse} onClick={() => setReverse(value => !value)}><Icon name="reverse" size={20} /></IconButton><IconButton aria-label="选择全部选集" onClick={() => setPanel('episodes')}><Icon name="more" size={20} /></IconButton></div>
+          <div className="episode-heading"><h2>选集 · {episodes.length}{state.detail?.scanning && <span className="episode-scan-status" role="status">正在扫描…</span>}</h2><IconButton aria-label="倒序" aria-pressed={reverse} onClick={() => setReverse(value => !value)}><Icon name="reverse" size={20} /></IconButton><IconButton aria-label="选择全部选集" onClick={() => setPanel('episodes')}><Icon name="more" size={20} /></IconButton></div>
+          {state.detail?.scanError && <p className="episode-scan-error" role="status">扫描未完成：{state.detail.scanError}</p>}
           <div className="episode-grid">{episodeButtons()}</div>
         </section>
       </main>}

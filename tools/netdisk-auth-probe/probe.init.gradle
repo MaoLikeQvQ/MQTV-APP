@@ -1,0 +1,7 @@
+gradle.beforeProject { p ->
+    if (p.path == ':app') p.plugins.withId('com.android.application') {
+        p.android.buildTypes.debug.applicationIdSuffix = '.netdiskprobe'
+        p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.NetdiskAuthProbe'
+        p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/netdisk-auth-probe'))
+    }
+}

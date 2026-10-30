@@ -90,13 +90,113 @@ public final class NativeAppProbe extends Instrumentation {
     @Override public void onStart(){
         Bundle result=new Bundle(); NativeAppActivity activity=null;
         try {
+            if ("true".equals(args.getString("quarkOnly"))) {
+                result.putAll(com.fongmi.android.tv.api.netdisk.NativeQuarkChecks.run(args));
+                return;
+            }
             if (java.util.Set.of("phone", "tablet", "tv").contains(args.getString("displayMode", "auto"))) com.github.catvod.utils.Prefers.put("react_display_mode", args.getString("displayMode"));
             activity=(NativeAppActivity)startActivitySync(new Intent(getTargetContext(),NativeAppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             NativeAppActivity host=activity;
             runOnMainSync(()->web=host.getWindow().getDecorView().findViewWithTag("native-react-app"));
             check(web!=null,"Production WebView missing");
             dom("window.NativeApp && document.querySelector('#root')?.children.length",30000);
+            if ("true".equals(args.getString("safeAreaOnly"))) {
+                AtomicReference<String> failure = new AtomicReference<>();
+                runOnMainSync(() -> {
+                    var decor = host.getWindow().getDecorView();
+                    var insets = androidx.core.view.ViewCompat.getRootWindowInsets(decor);
+                    if (insets == null) { failure.set("System insets missing"); return; }
+                    var safe = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                            | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+                    int[] origin = new int[2], content = new int[2];
+                    decor.getLocationOnScreen(origin);
+                    web.getLocationOnScreen(content);
+                    if (content[1] < origin[1] + safe.top
+                            || content[1] + web.getHeight() > origin[1] + decor.getHeight() - safe.bottom
+                            || content[0] < origin[0] + safe.left
+                            || content[0] + web.getWidth() > origin[0] + decor.getWidth() - safe.right)
+                        failure.set("WebView viewport overlaps system bars/cutout: top=" + content[1]
+                                + ", required=" + (origin[1] + safe.top));
+                    if (!insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars()))
+                        failure.set("Status bar hidden on ordinary page");
+                });
+                check(failure.get() == null, failure.get());
+                result.putString("result", "PASS");
+                result.putString("checks", "ordinary page status bar visible; WebView bounds clear system bars and cutout");
+                return;
+            }
             dom("!document.querySelector('.native-startup')",180000);
+            if ("true".equals(args.getString("quarkAuthUiOnly"))) {
+                js("window.dispatchEvent(new CustomEvent('native-app-event',{detail:{type:'navigation.route',payload:{route:'my'}}}))");
+                dom("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='授权管理')",10000);
+                js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='授权管理').click()");
+                dom("document.body.textContent.includes('管理保存在本机的网盘授权')",10000);
+                JSONObject metadata = call("authorization.get",new JSONObject());
+                check(!metadata.has("cookie") && !metadata.has("authorizationCode"), "Credential leaked into metadata");
+                js("document.querySelector('[data-tv-focus=authorization-qr]').click()");
+                dom("document.querySelector('img[alt=夸克网盘登录二维码]')?.naturalWidth>0",30000);
+                result.putString("result", "PASS");
+                result.putString("checks", "packaged React authorization entry; native metadata excludes credentials; real Quark QR generated and rendered");
+                return;
+            }
+            if ("true".equals(args.getString("playbackStartupOnly"))) {
+                JSONObject home = call("home.load", new JSONObject().put("channel", "recommend").put("page", 1));
+                check(home.getJSONArray("items").length() > 0, "No current home item to open");
+                JSONObject video = home.getJSONArray("items").getJSONObject(0);
+                if (args.containsKey("searchKeyword")) {
+                    JSONObject search = call("search.start", new JSONObject().put("keyword", args.getString("searchKeyword")));
+                    long deadline = SystemClock.elapsedRealtime() + 90000;
+                    while (!search.optBoolean("completed") && SystemClock.elapsedRealtime() < deadline) {
+                        SystemClock.sleep(500);
+                        search = call("search.snapshot", new JSONObject().put("sessionId", search.getString("sessionId")));
+                    }
+                    check(search.getJSONArray("items").length() > 0, "No search result to open");
+                    video = search.getJSONArray("items").getJSONObject(0);
+                    if (args.containsKey("sourceKey")) {
+                        JSONObject selected = null;
+                        for (int i = 0; i < search.getJSONArray("items").length() && selected == null; i++) {
+                            JSONObject group = search.getJSONArray("items").getJSONObject(i);
+                            var sources = group.getJSONArray("searchSources");
+                            for (int j = 0; j < sources.length(); j++) {
+                                JSONObject source = sources.getJSONObject(j);
+                                if (source.getString("siteKey").equals(args.getString("sourceKey"))) {
+                                    selected = new JSONObject(source.toString()).put("searchSources", sources); break;
+                                }
+                            }
+                        }
+                        check(selected != null, "Requested source absent from results");
+                        video = selected;
+                    }
+                }
+                var monitor = addMonitor("com.fongmi.android.tv.ui.activity.VideoActivity", null, false);
+                call("playback.open", new JSONObject().put("siteKey", video.getString("siteKey"))
+                        .put("vodId", video.getString("vodId")).put("cid", video.getInt("cid"))
+                        .put("searchSources", video.optJSONArray("searchSources")));
+                android.app.Activity player = waitForMonitorWithTimeout(monitor, 30000);
+                removeMonitor(monitor);
+                check(player != null, "Playback activity not opened");
+                try {
+                    web = playerPage(player, "nativeDetail=1");
+                    dom("document.querySelector('[data-native-video-viewport]')", 20000);
+                    web = playerPage(player, "nativePlayer=1");
+                    dom("document.querySelector('#root')?.children.length", 20000);
+                    js("window.__startupPlayer=null;window.addEventListener('native-player-state',e=>window.__startupPlayer=e.detail)");
+                    dom("window.__startupPlayer?.positionMs>0 && window.__startupPlayer?.playing", 45000);
+                    js("window.NativePlayer.postMessage(JSON.stringify({action:'pause'}))");
+                    dom("window.__startupPlayer && !window.__startupPlayer.playing", 10000);
+                    js("window.NativePlayer.postMessage(JSON.stringify({action:'play'}))");
+                    dom("window.__startupPlayer?.playing", 10000);
+                    js("window.NativePlayer.postMessage(JSON.stringify({action:'fullscreen'}))");
+                    dom("window.__startupPlayer?.fullscreen", 10000);
+                    js("window.NativePlayer.postMessage(JSON.stringify({action:'exitFullscreen'}))");
+                    dom("window.__startupPlayer && !window.__startupPlayer.fullscreen", 10000);
+                    SystemClock.sleep(20000);
+                    check(!player.isFinishing() && !player.isDestroyed(), "Playback page closed during startup");
+                    result.putString("result", "PASS");
+                    result.putString("checks", "selected item decodes and advances, pause/resume, fullscreen/exit command; process survives for 20 seconds");
+                } finally { runOnMainSync(player::finish); }
+                return;
+            }
             if ("tv".equals(args.getString("displayMode"))) dom("document.querySelector('.tv-app')",10000);
             JSONObject before=call("settings.get",new JSONObject());
             call("settings.set",new JSONObject().put("key","displayMode").put("value","tv"));

@@ -30,6 +30,7 @@ public final class NativeAppService implements AutoCloseable {
     public record ImageRequest(String url, Map<String,String> headers) {}
     private static final Object CONFIG_LOCK=new Object();
     private static volatile boolean restoring;
+    private final NativeAuthorizationService authorization=new NativeAuthorizationService();
     private final NativeVideoMapper mapper=new NativeVideoMapper();
     private final NativeSearchService search;
     private final NativeBackupService backups=new NativeBackupService();
@@ -52,7 +53,17 @@ public final class NativeAppService implements AutoCloseable {
     }
     public JSONObject execute(String action,JSONObject params) throws Exception {
         if(params==null)params=new JSONObject();
+        if(action.startsWith("authorization.")){
+            requireAvailable();
+            try { return authorization.execute(action,params); }
+            catch (java.io.IOException error) {
+                String message = error.getMessage();
+                if (message == null || message.contains("://") || message.contains("\n")) message = "授权请求失败，请检查网络后重试；当前授权保留";
+                throw new IllegalArgumentException(message);
+            }
+        }
         // Search reserves its identity before potentially slow configuration initialization.
+        if("search.terms".equals(action)){requireAvailable();return searchTerms(params);}
         if("search.start".equals(action)){requireAvailable();return search.start(params,this::prepare);}
         if("search.snapshot".equals(action)){requireAvailable();return search.snapshot(params);}
         if("search.cancel".equals(action)){requireAvailable();return search.cancel(params);}
@@ -67,6 +78,33 @@ public final class NativeAppService implements AutoCloseable {
             return executeLocked(action,params);
         }
     }
+    private JSONObject searchTerms(JSONObject params) throws Exception {
+        String keyword = params.optString("keyword", "").trim();
+        if (keyword.length() > 200) throw new IllegalArgumentException("搜索关键词过长");
+        String cached = keyword.isEmpty() ? com.fongmi.android.tv.setting.Setting.getHot() : "";
+        String body = cached;
+        String warning = "";
+        try {
+            String url = keyword.isEmpty() ? "https://api.web.360kan.com/v1/rank?cat=1"
+                    : "https://suggest.video.iqiyi.com/?if=mobile&key=" + Uri.encode(keyword);
+            Map<String, String> headers = keyword.isEmpty() ? Map.of("Referer", "https://www.360kan.com/rank/general") : Map.of();
+            try (okhttp3.Response response = com.github.catvod.net.OkHttp.newCall(url, headers).execute()) {
+                if (!response.isSuccessful() || response.body() == null) throw new java.io.IOException("热词服务暂不可用");
+                body = response.body().string();
+                if (com.fongmi.android.tv.bean.Word.objectFrom(body).getData().isEmpty()) throw new java.io.IOException("暂无推荐词");
+                if (keyword.isEmpty()) com.fongmi.android.tv.setting.Setting.putHot(body);
+            }
+        } catch (Exception error) {
+            body = cached;
+            warning = keyword.isEmpty() ? "热词暂时无法更新" : "关键词联想暂不可用";
+        }
+        JSONArray items = new JSONArray();
+        for (var word : com.fongmi.android.tv.bean.Word.objectFrom(body).getData()) {
+            if (!word.getTitle().isBlank() && items.length() < 30) items.put(word.getTitle());
+        }
+        return new JSONObject().put("items", items).put("warning", warning);
+    }
+
     private void requireAvailable() {
         if(closed)throw new IllegalStateException("Application service closed");
         if(restoring)throw new IllegalArgumentException("备份仍在恢复，请完成后重试");
@@ -215,7 +253,7 @@ public final class NativeAppService implements AutoCloseable {
         for(Flag flag:video.getFlags()) {
             JSONArray episodes=new JSONArray();
             for(var episode:flag.getEpisodes())episodes.put(new JSONObject().put("id",episode.getUrl()).put("name",episode.getName()));
-            sources.put(new JSONObject().put("id",flag.getFlag()).put("name",flag.getShow()).put("episodes",episodes));
+            sources.put(new JSONObject().put("id",flag.getFlag()).put("name",flag.getShow()).put("netdisk",flag.isNetdisk() || com.fongmi.android.tv.api.policy.SourcePolicy.netdiskSource(site.getName(), site.getKey(), site.getApi())).put("episodes",episodes));
         }
         return new JSONObject().put("video",mapper.video(video,site.getKey())).put("sources",sources)
                 .put("favorite",Keep.find(key(site.getKey(),video.getId(),VodConfig.getCid()))!=null);
@@ -264,5 +302,5 @@ public final class NativeAppService implements AutoCloseable {
         return new JSONObject().put("running",ResourceUpdates.isRunning()).put("lastUpdated",ResourceUpdates.lastUpdated())
                 .put("lastResult",ResourceUpdates.lastResult()).put("intervalDays",ResourceUpdates.intervalDays()).put("autoEnabled",ResourceUpdates.autoEnabled());
     }
-    @Override public void close(){closed=true;search.close();mapper.clear();backups.close();live.close();}
+    @Override public void close(){closed=true;authorization.close();search.close();mapper.clear();backups.close();live.close();}
 }

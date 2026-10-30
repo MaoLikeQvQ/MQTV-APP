@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NativeAppClient } from '../bridge/nativeApp';
 import { isSearchSnapshot, newerSearch, type Bootstrap, type Detail, type Listing, type SearchSnapshot, type Video } from './types';
 
-export type NativeRoute = 'home' | 'search' | 'recent' | 'favorites' | 'my' | 'settings' | 'detail' | 'live';
+export type NativeRoute = 'home' | 'search' | 'recent' | 'favorites' | 'my' | 'settings' | 'authorization' | 'detail' | 'live';
 const errorText = (error: unknown) => error instanceof Error ? error.message : '操作失败，请重试';
 export function useNativeApp() {
   const clientRef = useRef<NativeAppClient | null>(null);
@@ -79,7 +79,7 @@ export function useNativeApp() {
         setBootstrap(value); setSettings(value.settings ?? {});
         return client.request<{ route?: NativeRoute; channel?: string; keyword?: string; origin?: NativeRoute; detail?: { siteKey: string; vodId: string; cid?: number }; scroll?: Record<string, number> }>('navigation.get').then(saved => {
           if (!live) return;
-          const routes = ['home', 'search', 'recent', 'favorites', 'my', 'settings', 'detail', 'live'];
+          const routes = ['home', 'search', 'recent', 'favorites', 'my', 'settings', 'authorization', 'detail', 'live'];
           setChannel(value.channels.some(item => item.id === saved?.channel) ? saved.channel! : value.channels[0]?.id ?? '');
           if (externalNavigation.current) return;
           if (typeof saved?.keyword === 'string') setKeyword(saved.keyword);
@@ -97,11 +97,11 @@ export function useNativeApp() {
   useEffect(() => {
     if (!bootstrap || !channel) return;
     const sequence = ++homeSequence.current;
-    setHomeBusy(true);
+    setHomeBusy(true); setInitialization(null);
     request<Listing>('home.load', { channel, page: 1 }).then(value => {
       if (sequence === homeSequence.current) setHome({ ...value, hasMore: value.hasMore ?? Boolean(value.pageCount && (value.page ?? 1) < value.pageCount) });
     }).catch(error => { if (sequence === homeSequence.current) setError(errorText(error)); })
-      .finally(() => { if (sequence === homeSequence.current) setHomeBusy(false); });
+      .finally(() => { if (sequence === homeSequence.current) { setHomeBusy(false); setInitialization(null); } });
     return () => { ++homeSequence.current; };
   }, [channel, Boolean(bootstrap)]);
   useEffect(() => {
@@ -143,7 +143,7 @@ export function useNativeApp() {
       try {
         // Keep the originating list and scroll position while Android owns the embedded React detail player.
         await request('navigation.save', { route, channel, keyword, origin, scroll: scroll.current });
-        await request('playback.open', { siteKey: video.siteKey, vodId: video.vodId, cid: video.cid });
+        await request('playback.open', { siteKey: video.siteKey, vodId: video.vodId, cid: video.cid, searchSources: video.searchSources });
       } catch (error) { setError(errorText(error)); }
       finally { launchingPlayer.current = false; }
       return;
@@ -177,7 +177,7 @@ export function useNativeApp() {
   function back() {
     ++detailSequence.current;
     if (route === 'detail') navigate(origin);
-    else if (route === 'settings') navigate('my');
+    else if ((route === 'settings' || route === 'authorization')) navigate('my');
     else if (route !== 'home') navigate('home');
     else void operation('app.exit');
   }

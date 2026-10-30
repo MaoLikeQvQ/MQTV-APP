@@ -2,6 +2,7 @@ import { SvgIcon } from '@mui/material';
 import { legacyIcons } from '../theme/legacyIcons';
 
 const paths = {
+  netdisk: 'M19.35 10.04C18.67 6.59 15.64 4 12 4c-2.89 0-5.4 1.64-6.65 4.04C2.34 8.36 0 10.9 0 14c0 3.31 2.69 6 6 6h13a5 5 0 0 0 .35-9.96ZM19 18H6a4 4 0 0 1 0-8h.71A5.5 5.5 0 0 1 17.5 11.5v.5H19a3 3 0 0 1 0 6Z',
   search: 'M10 3a7 7 0 1 0 4.9 12l5.2 5.2 1.4-1.4-5.2-5.2A7 7 0 0 0 10 3Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z',
   home: 'm12 3-9 8 1.3 1.5L5 12v9h6v-6h2v6h6v-9l.7.5L21 11Zm5 16h-2v-6H9v6H7v-8.8l5-4.5 5 4.5Z',
   back: 'm14.7 5.3-1.4-1.4L5.2 12l8.1 8.1 1.4-1.4L8 12Z',

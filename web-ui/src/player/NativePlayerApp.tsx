@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, CircularProgress, ClickAwayListener, Drawer, GlobalStyles, IconButton, MenuItem, MenuList, Paper, Slider, TextField } from '@mui/material';
+import { Icon } from '../components/Icon';
+import { EpisodeLabel, episodeFileName } from '../components/EpisodeLabel';
 import { PlayerIcon, PlayerSurface } from './PlayerChrome';
 import { readNativePlayerState, timeLabelMs, type NativePlayerCommand, type NativePlayerState } from './nativePlayer';
 import { usePlayerGestures } from './usePlayerGestures';
@@ -177,13 +179,13 @@ export function NativePlayerApp() {
         sx={{ position: 'absolute', inset: 0, '& .MuiDrawer-paper': { position: 'absolute', width: 'min(100%, clamp(264px, 36%, 380px))', height: '100%', borderRadius: 0,
           borderLeft: '1px solid rgba(255,255,255,.12)', color: '#fff', background: 'rgba(22,25,29,.96)', boxShadow: '-12px 0 36px rgba(0,0,0,.25)' } }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, padding: '12px 12px 8px 20px', borderBottom: '1px solid rgba(255,255,255,.10)' }}>
-          <div><div style={{ fontSize: 16, fontWeight: 500 }}>{state?.live ? '频道' : '选集'}</div><div style={{ fontSize: 12, color: '#b9bdc3', marginTop: 4 }}>{state?.episodeTitle || (state?.live ? '尚未选择频道' : '尚未选择集数')} · 共{state?.episodes.length ?? 0}{state?.live ? '个频道' : '集'}</div></div>
+          <div><div style={{ fontSize: 16, fontWeight: 500 }}>{state?.live ? '频道' : '选集'}{state?.detail?.scanning && <span className="episode-scan-status" role="status">正在扫描…</span>}</div><div style={{ fontSize: 12, color: '#b9bdc3', marginTop: 4 }}>{state?.episodeTitle ? state.live ? state.episodeTitle : episodeFileName(state.episodeTitle) : (state?.live ? '尚未选择频道' : '尚未选择集数')} · 共{state?.episodes.length ?? 0}{state?.live ? '个频道' : '集'}</div></div>
           <IconButton aria-label="关闭选集" onClick={() => setEpisodesOpen(false)}><PlayerIcon name="close" size={20} /></IconButton>
         </div>
         <div data-testid="native-source-header" style={{ flexShrink: 0, padding: '12px 16px 14px', borderBottom: '1px solid rgba(255,255,255,.10)', maxHeight: '42%', overflowY: 'auto' }}>
           <div style={{ fontSize: 12, color: '#b9bdc3', marginBottom: 8 }}>播放线路</div>
           <div role="group" aria-label="播放线路" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-            {state?.sources.map(item => <Button key={item.id} aria-label={`切换到${item.name}`} aria-pressed={item.selected} disabled={!item.enabled}
+            {state?.sources.map(item => <Button startIcon={item.netdisk ? <Icon name="netdisk" size={16} /> : undefined} key={item.id} aria-label={`切换到${item.name}`} aria-pressed={item.selected} disabled={!item.enabled}
               onClick={() => send({ action: 'source', id: item.id, revision: state.revision })}
               sx={{ ...selectionStyle(item.selected), '&&': { ...selectionStyle(item.selected)['&&'], minHeight: 36, fontSize: 11, whiteSpace: 'normal', lineHeight: '16px', overflowWrap: 'anywhere' } }}>{item.name}</Button>)}
           </div>
@@ -191,10 +193,11 @@ export function NativePlayerApp() {
         </div>
         <div data-testid="native-episode-scroll" style={{ overflowY: 'auto', padding: 16, minHeight: 0, flex: 1 }}>
           <div style={{ fontSize: 12, color: '#b9bdc3', marginBottom: 12 }}>{state?.live ? '当前分组频道' : '全部选集'}</div>
+          {state?.detail?.scanError && <p className="episode-scan-error" role="status">扫描未完成：{state.detail.scanError}</p>}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
-            {state?.episodes.map(item => <Button key={item.id} aria-label={item.name} aria-pressed={item.selected}
+            {state?.episodes.map((item, index) => <Button key={item.id} className={state.live ? undefined : 'episode-tile'} title={state.live ? item.name : episodeFileName(item.name)} aria-label={state.live ? item.name : episodeFileName(item.name)} aria-pressed={item.selected}
               onClick={() => { send({ action: 'episode', id: item.id, revision: state.revision }); setEpisodesOpen(false); }}
-              sx={{ ...selectionStyle(item.selected), '&&': { ...selectionStyle(item.selected)['&&'], minHeight: 44, fontSize: 12, overflowWrap: 'anywhere' } }}>{item.name}</Button>)}
+              sx={{ ...selectionStyle(item.selected), '&&': { ...selectionStyle(item.selected)['&&'], minHeight: 44, fontSize: 12, overflowWrap: 'anywhere' } }}>{state.live ? item.name : <EpisodeLabel name={item.name} number={index + 1} />}</Button>)}
           </div>
           {state?.episodes.length === 0 && <div role="status" style={{ fontSize: 12, color: '#b9bdc3' }}>暂无可用选集</div>}
         </div>

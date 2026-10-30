@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Select, Switch, TextField } from '@mui/material';
 import { useNativeBack } from './nativeBack';
+import { NativeAuthorization } from './NativeAuthorization';
 import { NativeTools } from './NativeTools';
 import type { NativeAppModel } from './useNativeApp';
 
@@ -51,7 +52,7 @@ const settings: SettingDefinition[] = [
 ];
 
 export function NativeSettings({ model, tv = false }: { model: NativeAppModel; tv?: boolean }) {
-  const [tool, setTool] = useState<'live' | 'backup' | 'restore' | null>(null);
+  const [tool, setTool] = useState<'live' | 'backup' | 'restore' | 'authorization' | null>(null);
   const [url, setUrl] = useState('');
   const [configurationOpen, setConfigurationOpen] = useState(false);
   const [openSelect, setOpenSelect] = useState('');
@@ -87,6 +88,7 @@ export function NativeSettings({ model, tv = false }: { model: NativeAppModel; t
     if (saved) setEditor(null);
     else setEditorError('保存失败，请检查输入后重试。');
   }
+  if (tool === 'authorization') return <NativeAuthorization model={model} tv={tv} onClose={() => setTool(null)} />;
   if (tool) return <NativeTools model={model} kind={tool} tv={tv} onClose={() => setTool(null)} />;
   return <>
     <section className={tv ? 'tv-settings' : 'native-settings preferences-content'} aria-label="播放与显示设置">
@@ -104,6 +106,7 @@ export function NativeSettings({ model, tv = false }: { model: NativeAppModel; t
       {mpv && model.settings.mpvVulkanSupported === false && <p className="muted">当前设备不支持 MPV Vulkan。</p>}
       <button className={tv ? 'tv-setting-row' : 'native-setting-row'} data-tv-focus="user-agent" onClick={() => void openEditor('userAgent')}><span>User-Agent</span><span>修改</span></button>
       <h2>资源与应用</h2>
+      {tv && <button className="tv-setting-row" data-tv-focus="authorizations" onClick={() => setTool('authorization')}><span>授权管理</span><span>夸克网盘</span></button>}
       {sites.length > 0 && <label className={tv ? 'tv-setting-row' : 'native-setting-row'}><span>当前站点</span><Select size="small" value={String(model.bootstrap?.config.currentHomeKey ?? '')} open={openSelect === 'site'} onOpen={() => setOpenSelect('site')} onClose={() => setOpenSelect('')} inputProps={{ 'aria-label': '当前站点', 'data-tv-focus': 'setting-site' }} onChange={event => void model.selectSite(String(event.target.value))}>{sites.map(site => <MenuItem key={site.key} value={site.key}>{site.name}</MenuItem>)}</Select></label>}
       <button className={tv ? 'tv-setting-row' : 'native-setting-row'} data-tv-focus="config" onClick={() => { setUrl(''); setConfigurationOpen(true); }}><span>资源配置</span><span>修改配置地址</span></button>
       <button className={tv ? 'tv-setting-row' : 'native-setting-row'} data-tv-focus="resource-status" onClick={async () => { const value = await model.operation<{ lastResult?: string; running?: boolean }>('resources.status'); if (value) model.setError(value.running ? '资源正在更新' : value.lastResult || '资源状态已读取'); }}><span>资源更新状态</span><span>查看</span></button>

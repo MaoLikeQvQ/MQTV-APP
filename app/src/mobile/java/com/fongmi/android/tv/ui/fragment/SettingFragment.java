@@ -112,6 +112,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
 
     @Override
     protected void initEvent() {
+        mBinding.authorizations.setOnClickListener(v -> new com.fongmi.android.tv.ui.dialog.AuthorizationDialog().show(getParentFragmentManager(), "authorizations"));
         mBinding.toolbar.setNavigationOnClickListener(v -> getRoot().change(1));
         mBinding.toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() != R.id.watch_live) return false;

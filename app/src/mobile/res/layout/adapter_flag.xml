@@ -18,6 +18,9 @@
     android:textSize="13sp"
     android:insetTop="6dp"
     android:insetBottom="6dp"
+    app:iconSize="18dp"
+    app:iconPadding="4dp"
+    app:iconGravity="textStart"
     app:cornerRadius="4dp"
     app:strokeWidth="0dp"
     app:backgroundTint="@color/selector_player_route" />

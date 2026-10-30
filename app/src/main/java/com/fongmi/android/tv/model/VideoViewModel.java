@@ -43,7 +43,10 @@ public class VideoViewModel extends SiteViewModel implements VodDataSource {
         com.fongmi.android.tv.bean.Site site = com.fongmi.android.tv.api.config.VodConfig.get().getSite(key);
         String identity = detailCacheKey(key, id);
         boolean privateSession = com.fongmi.android.tv.setting.Setting.isIncognito();
-        PageCache.Entry cached = privateSession ? null : PageCache.read(identity);
+        // Native Quark IDs require the matching persisted file registry. Its encrypted
+        // snapshot owns refresh and ordering; legacy page snapshots cannot restore it.
+        boolean nativeQuark = com.fongmi.android.tv.api.netdisk.WoggSpider.supports(site.getApi());
+        PageCache.Entry cached = privateSession || nativeQuark ? null : PageCache.read(identity);
         if (cached != null && cached.fresh() && cached.requestMs() >= 0) {
             routeLatencies.put(identity, cached.requestMs());
             android.util.Log.d("VodTiming", "detail disk cache hit " + key);
@@ -66,7 +69,7 @@ public class VideoViewModel extends SiteViewModel implements VodDataSource {
                     !flag.getEpisodes().isEmpty() && com.fongmi.android.tv.utils.Sniffer.isVideoFormat(flag.getEpisodes().get(0).getUrl()) ? 0 : 1));
         }
         android.util.Log.d("VodTiming", "detail " + key + " " + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
-        if (!privateSession && !com.fongmi.android.tv.setting.Setting.isIncognito()
+        if (!privateSession && !nativeQuark && !com.fongmi.android.tv.setting.Setting.isIncognito()
                 && !result.getList().isEmpty() && !result.getVod().getFlags().isEmpty()) {
             PageCache.write(identity, result, requestMs);
         }

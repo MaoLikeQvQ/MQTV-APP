@@ -103,7 +103,8 @@ final class SettingsBackProbe {
             config.save();
             SearchSources.ensureLoaded();
             SearchSources.register(ResourceUpdates.URL, json, false);
-            ResourceUpdates.setIntervalDays(0);
+            // Keep the isolated fixture fresh under the fixed weekly update policy.
+            com.github.catvod.utils.Prefers.put("resource_pool_update_success", System.currentTimeMillis());
             home = (HomeActivity) test.startActivitySync(new Intent(test.getTargetContext(), HomeActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             HomeActivity activity = home;

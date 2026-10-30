@@ -51,8 +51,13 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         return this;
     }
 
+    private boolean netdisk(Site site) {
+        return com.fongmi.android.tv.api.policy.SourcePolicy.netdiskSource(site.getName(), site.getKey(), site.getApi());
+    }
+
     private void addAll() {
         for (Site site : VodConfig.get().getSites()) if (!site.isHide()) mItems.add(site);
+        mItems.sort(java.util.Comparator.comparing(site -> !netdisk(site)));
     }
 
     public List<Site> getItems() {
@@ -74,9 +79,12 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Site item = mItems.get(position);
         boolean on = !search || change;
+        holder.binding.text.setIconResource(netdisk(item) ? R.drawable.ic_netdisk : 0);
+        holder.binding.text.setIconTint(holder.binding.text.getTextColors());
         holder.binding.text.setText(holder.itemView.getContext().getString(R.string.phone_playback_line, position + 1));
         holder.binding.text.setEnabled(on);
         holder.binding.text.setFocusable(on);
+        holder.binding.text.setContentDescription((netdisk(item) ? "网盘，" : "") + holder.binding.text.getText());
         holder.binding.text.setSelected(on && item.isSelected());
         holder.binding.search.setImageResource(getSearchIcon(item));
         holder.binding.change.setImageResource(getChangeIcon(item));

@@ -34,6 +34,18 @@ public final class NativeSearchServiceTest {
   reject(()->service.snapshot(id(beforeReset)));
   JSONObject afterReset=service.start(params("after reset"),()->{});
   check("after reset".equals(service.snapshot(id(afterReset)).getString("keyword")),"reset permits a new search");
+  AllSourcesSearch grouped = AllSourcesSearch.latest;
+  grouped.listener.onResult(new Site(), new Result(new Vod("normal", "凡人修仙传", false), new Vod("drama", "凡人修仙传(剧版)", false)));
+  grouped.listener.onResult(new Site(), new Result(new Vod("cloud", "凡人修仙传", true), new Vod("normal", "凡人修仙传", false)));
+  var cards = service.snapshot(id(afterReset)).getJSONArray("items");
+  check(cards.length() == 2, "same title grouped, drama separate");
+  var card = cards.getJSONObject(0);
+  check(card.getInt("sourceCount") == 2, "all distinct source identities retained");
+  check(card.getString("vodId").equals("cloud"), "netdisk representative opens first");
+  check(card.getJSONArray("searchSources").getJSONObject(1).getString("vodId").equals("normal"), "ordinary source retained for switching");
+  String stableId = card.getString("id");
+  grouped.listener.onResult(new Site(), new Result(new Vod("third", "凡人修仙传", true)));
+  check(service.snapshot(id(afterReset)).getJSONArray("items").getJSONObject(0).getString("id").equals(stableId), "group identity stable as sources arrive");
   service.close();System.out.println("NativeSearchServiceTest passed: ordering, stale cancellation, stale events");
  }
  static JSONObject params(String keyword)throws Exception{return new JSONObject().put("keyword",keyword);}

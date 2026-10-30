@@ -6,6 +6,8 @@
 
 Node.js >= 22.12，npm。依赖采用单一 lockfile 和精确版本。
 
+Android 构建会执行 `buildWebUiRelease`，将前端资源打入 APK。该任务优先使用 PATH 中的 Node/npm；Android Studio 未加载终端环境时，也会查找 nvm 和 macOS 常见安装目录。nvm 回退按版本从新到旧选择。需要指定版本或使用自定义安装位置时，在 `~/.gradle/gradle.properties` 中设置 `webUiNodeBin=/absolute/path/to/node/bin`（目录中须同时包含 Node 和 npm）。选定目录会加入构建进程的 PATH，供 npm 脚本使用。
+
 ```sh
 npm --prefix web-ui ci
 npm --prefix web-ui run dev -- --port 4176

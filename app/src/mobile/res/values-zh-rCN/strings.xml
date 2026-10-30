@@ -108,5 +108,4 @@
     <string name="phone_fullscreen_enter">全屏</string>
     <string name="phone_fullscreen_exit">退出全屏</string>
     <string name="phone_playback_sources_unavailable">暂时无法获取其他来源，可点击片名重新搜索</string>
-    <string name="phone_search_partial_sources">部分资源暂时无法连接，已继续搜索其他来源</string>
 </resources>

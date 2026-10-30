@@ -302,6 +302,8 @@ public class Vod implements Parcelable, Diffable<Vod> {
         if ("mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) getFlags().removeIf(flag ->
                 com.fongmi.android.tv.api.policy.SourcePolicy.blockedLine(flag.getFlag() + " " + flag.getShow())
                         || flag.getEpisodes().stream().anyMatch(episode -> com.fongmi.android.tv.api.policy.SourcePolicy.blockedShareUrl(episode.getUrl())));
+        if ("mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR))
+            getFlags().sort(java.util.Comparator.comparing(flag -> !flag.isNetdisk()));
         return this;
     }
 

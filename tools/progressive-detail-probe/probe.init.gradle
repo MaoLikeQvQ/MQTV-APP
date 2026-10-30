@@ -1,0 +1,6 @@
+gradle.beforeProject { p ->
+    if (p.path == ':app') p.plugins.withId('com.android.application') {
+        p.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.playback.vod.ProgressiveDetailProbe'
+        p.android.sourceSets.androidTest.java.srcDir(p.rootProject.file('tools/progressive-detail-probe'))
+    }
+}

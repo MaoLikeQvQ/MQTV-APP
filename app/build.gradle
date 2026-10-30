@@ -30,6 +30,12 @@ android {
         }
     }
 
+    // Local debug overrides; never require changing the production resource subscription.
+    buildTypes.configureEach {
+        buildConfigField "String", "RESOURCE_FEED_URL", groovy.json.JsonOutput.toJson(providers.gradleProperty("resourceFeedUrl").getOrElse("http://tvadmin.maolike.cn/api/resources"))
+        buildConfigField "String", "QUARK_AUTH_URL", groovy.json.JsonOutput.toJson(providers.gradleProperty("quarkAuthUrl").getOrElse(""))
+    }
+
     flavorDimensions = ["device"]
 
     productFlavors {
@@ -139,6 +145,7 @@ dependencies {
     implementation libs.material
     implementation libs.materialdesigncolors
     implementation libs.nanohttpd
+    implementation libs.jsoup
     implementation libs.newpipeextractor
     implementation libs.permissionx
     implementation libs.simple.xml

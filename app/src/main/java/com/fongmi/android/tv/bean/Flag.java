@@ -68,6 +68,12 @@ public class Flag implements Parcelable, Diffable<Flag> {
         return item;
     }
 
+    public boolean isNetdisk() {
+        return com.fongmi.android.tv.api.policy.SourcePolicy.netdiskLine(getFlag() + " " + getShow())
+                || com.fongmi.android.tv.api.policy.SourcePolicy.netdiskLine(getFlag())
+                || getEpisodes().stream().anyMatch(episode -> com.fongmi.android.tv.api.policy.SourcePolicy.netdiskShare(episode.getUrl()));
+    }
+
     public String getShow() {
         return TextUtils.isEmpty(show) ? getFlag() : show;
     }
@@ -140,11 +146,21 @@ public class Flag implements Parcelable, Diffable<Flag> {
     }
 
     public void mergeEpisodes(List<Episode> items, boolean rev) {
+        Episode selected = isPositionValid() ? getEpisodes().get(getPosition()) : null;
         for (Episode item : items) {
+            if (item.getUrl().startsWith("quark-native:")) {
+                Episode existing = getEpisodes().stream().filter(episode -> episode.getUrl().equals(item.getUrl())).findFirst().orElse(null);
+                if (existing != null) {
+                    existing.setName(item.getName());
+                    continue;
+                }
+            }
             if (getEpisodes().contains(item)) continue;
             if (rev) getEpisodes().add(0, item);
             else getEpisodes().add(item);
         }
+        // Prepending discoveries in reverse order must not move the active episode.
+        if (selected != null) setPosition(getEpisodes().indexOf(selected));
     }
 
     public Flag trans() {

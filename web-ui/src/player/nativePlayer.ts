@@ -3,7 +3,7 @@ export interface PlayerOption {id: string; name: string; selected: boolean; enab
 export interface NativePlayerState {
   live?: boolean;
   externalPlayback?: boolean;
-  detail?: {remark: string; content: string; favorite: boolean; deviceProfile: 'phone' | 'tablet'};
+  detail?: {remark: string; content: string; favorite: boolean; deviceProfile: 'phone' | 'tablet'; scanning?: boolean; scanError?: string};
   rotateSupported?: boolean;
   favorite?: boolean;
   invert?: boolean;
@@ -38,7 +38,7 @@ export interface NativePlayerState {
   canPrevious: boolean;
   canNext: boolean;
   episodes: { id: string; name: string; selected: boolean }[];
-  sources: { id: string; name: string; selected: boolean; enabled: boolean }[];
+  sources: { netdisk?: boolean; id: string; name: string; selected: boolean; enabled: boolean }[];
 }
 
 export type NativePlayerCommand =
@@ -83,7 +83,9 @@ export function readNativePlayerState(value: unknown): NativePlayerState | null 
   const option = (item: unknown) => record(item) && typeof item.id === 'string' && typeof item.name === 'string'
     && typeof item.selected === 'boolean' && typeof item.enabled === 'boolean';
   if (value.detail !== undefined && (!record(value.detail) || typeof value.detail.remark !== 'string' || typeof value.detail.content !== 'string'
-    || typeof value.detail.favorite !== 'boolean' || !['phone', 'tablet'].includes(String(value.detail.deviceProfile)))) return null;
+    || typeof value.detail.favorite !== 'boolean' || !['phone', 'tablet'].includes(String(value.detail.deviceProfile))
+    || (value.detail.scanning !== undefined && typeof value.detail.scanning !== 'boolean')
+    || (value.detail.scanError !== undefined && typeof value.detail.scanError !== 'string'))) return null;
   if (value.externalPlayback !== undefined && typeof value.externalPlayback !== 'boolean') return null;
   if (value.live !== undefined && typeof value.live !== 'boolean') return null;
   if (value.liveGroups !== undefined && (!Array.isArray(value.liveGroups) || !value.liveGroups.every(option))) return null;

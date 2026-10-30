@@ -10,10 +10,12 @@ public class NativePagePolicyTest {
     check(!NativePagePolicy.isLocal("https://appassets.androidplatform.net/webui/../private"));
     check(!NativePagePolicy.isLocal("https://appassets.androidplatform.net/webui/a\\b"));
     check(NativePagePolicy.validRequest("request-1", "home.load", 1));
+    check(NativePagePolicy.validRequest("terms-1", "search.terms", 1));
+    check(!NativePagePolicy.validRequest("terms-1", "search.terms", 2));
     check(!NativePagePolicy.validRequest("", "home.load", 1));
     check(!NativePagePolicy.validRequest("r", "java.exec", 1));
     check(!NativePagePolicy.validRequest("r", "bootstrap", 2));
-    System.out.println("NativePagePolicyTest passed (12 checks)");
+    System.out.println("NativePagePolicyTest passed (14 checks)");
   }
   static void check(boolean value) { if (!value) throw new AssertionError(); }
 }

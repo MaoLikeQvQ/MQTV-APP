@@ -85,6 +85,13 @@ public class VodPlaybackController {
         publishActivePlaybackMetadata();
     }
 
+    /** Merge directory discoveries only; never cancel a preload, seek or request playback. */
+    public void mergeDetailUpdate(Vod item) {
+        if (state.getHistory() == null) return;
+        mergeFlags(item.getFlags());
+        publishActivePlaybackMetadata();
+    }
+
     private void updateHistory(History history, Vod item) {
         String pic = item.getPic();
         String name = item.getName();

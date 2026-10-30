@@ -16,6 +16,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -143,12 +144,18 @@ public final class NativeAppActivity extends AppCompatActivity {
                     return true;
                 }
             });
-            setContentView(web);
-            ViewCompat.setOnApplyWindowInsetsListener(web, (view, insets) -> {
+            // WebView padding does not constrain the page viewport. Inset its parent so
+            // sticky headers and fixed navigation remain inside the usable window.
+            FrameLayout content = new FrameLayout(this);
+            content.setBackgroundColor(Color.rgb(252, 252, 251));
+            content.addView(web, new FrameLayout.LayoutParams(-1, -1));
+            ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
                 var bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 return insets;
             });
+            setContentView(content);
+            ViewCompat.requestApplyInsets(content);
             web.loadUrl(NativePagePolicy.PAGE);
 
         } catch (Exception error) {
@@ -251,7 +258,7 @@ public final class NativeAppActivity extends AppCompatActivity {
             }
             case "playback.open": {
                 // detail.load validates the entity and ensures stale/deleted identities cannot be played.
-                JSONObject detail = service.execute("detail.load", params);
+                JSONObject detail = playbackDetail(params);
                 JSONObject video = detail.getJSONObject("video");
                 JSONObject environment = snapshot(new JSONObject());
                 String override = environment.optString("displayOverride", "auto");
@@ -262,6 +269,31 @@ public final class NativeAppActivity extends AppCompatActivity {
                         .putExtra("reactPlayback", true).putExtra("reactEmbeddedDetail", !"tv".equals(profile)).putExtra("reactDeviceProfile", profile)
                         .putExtra("reactSourceId", params.optString("sourceId"))
                         .putExtra("reactEpisodeId", params.optString("episodeId"));
+                org.json.JSONArray candidates = params.optJSONArray("searchSources");
+                if (candidates != null) {
+                    if (candidates.length() > 500) throw new IllegalArgumentException("来源过多");
+                    java.util.ArrayList<Bundle> choices = new java.util.ArrayList<>();
+                    for (int i = 0; i < candidates.length(); i++) {
+                        JSONObject candidate = candidates.getJSONObject(i);
+                        if (!com.fongmi.android.tv.search.TitleGroups.titleKey(com.github.catvod.utils.Trans.t2s(candidate.optString("title"))).equals(
+                                com.fongmi.android.tv.search.TitleGroups.titleKey(com.github.catvod.utils.Trans.t2s(video.getString("title"))))) continue;
+                        Bundle choice = new Bundle();
+                        choice.putString("key", candidate.optString("siteKey"));
+                        choice.putString("id", candidate.optString("vodId"));
+                        choice.putString("name", candidate.optString("title"));
+                        choices.add(choice);
+                    }
+                    intent.putParcelableArrayListExtra("playbackChoices", choices);
+                }
+                if (params.optString("sourceId").isEmpty()) {
+                    org.json.JSONArray sources = detail.getJSONArray("sources");
+                    for (int i = 0; i < sources.length(); i++) {
+                        if (sources.getJSONObject(i).optBoolean("netdisk")) {
+                            intent.putExtra("reactSourceId", sources.getJSONObject(i).getString("id"));
+                            break;
+                        }
+                    }
+                }
                 runOnUiThread(() -> { if (active(current)) startActivity(intent); });
                 return new JSONObject().put("handled", true);
             }
@@ -290,6 +322,42 @@ public final class NativeAppActivity extends AppCompatActivity {
         double height = params.optDouble("contentHeightCssPx", getResources().getDisplayMetrics().heightPixels / density);
         return environment.snapshot(this, com.github.catvod.utils.Prefers.getString("react_display_mode", "auto"), width, height);
     }
+    private JSONObject playbackDetail(JSONObject params) throws Exception {
+        org.json.JSONArray candidates = params.optJSONArray("searchSources");
+        if (candidates != null && candidates.length() > 500) throw new IllegalArgumentException("来源过多");
+        try {
+            return service.execute("detail.load", params);
+        } catch (com.fongmi.android.tv.api.loader.JarLoader.IncompatiblePluginException incompatible) {
+            // A grouped search card represents a title, not an explicit source choice.
+            // Only this known compatibility failure may select another source automatically.
+            if (candidates == null || !params.optString("sourceId").isEmpty()
+                    || !params.optString("episodeId").isEmpty()) throw incompatible;
+            String title = null;
+            for (int i = 0; i < candidates.length(); i++) {
+                JSONObject candidate = candidates.getJSONObject(i);
+                if (params.optString("siteKey").equals(candidate.optString("siteKey"))
+                        && params.optString("vodId").equals(candidate.optString("vodId"))) {
+                    title = com.fongmi.android.tv.search.TitleGroups.titleKey(com.github.catvod.utils.Trans.t2s(candidate.optString("title")));
+                    break;
+                }
+            }
+            if (title == null || title.isEmpty()) throw incompatible;
+            for (int i = 0; i < candidates.length(); i++) {
+                JSONObject candidate = candidates.getJSONObject(i);
+                if (!title.equals(com.fongmi.android.tv.search.TitleGroups.titleKey(com.github.catvod.utils.Trans.t2s(candidate.optString("title"))))) continue;
+                if (params.optString("siteKey").equals(candidate.optString("siteKey"))
+                        && params.optString("vodId").equals(candidate.optString("vodId"))) continue;
+                JSONObject alternative = new JSONObject(params.toString())
+                        .put("siteKey", candidate.optString("siteKey")).put("vodId", candidate.optString("vodId"));
+                try { return service.execute("detail.load", alternative); }
+                catch (Exception unavailable) {
+                    android.util.Log.w("NativeApp", "Grouped playback alternative unavailable: " + unavailable.getClass().getSimpleName());
+                }
+            }
+            throw incompatible;
+        }
+    }
+
     private void respond(String id, JSONObject result, Exception error) {
         try {
             JSONObject payload = new JSONObject().put("requestId", id);
@@ -415,6 +483,7 @@ public final class NativeAppActivity extends AppCompatActivity {
     }
     @Override protected void onResume() {
         super.onResume();
+        if ("mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) NativePlatformLifecycle.start(this);
         if (web != null) web.onResume();
         if (ready) event("app.resume", new JSONObject());
     }

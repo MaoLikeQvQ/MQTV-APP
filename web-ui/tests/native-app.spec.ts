@@ -21,6 +21,10 @@ async function nativeHost(page: Page, profile: 'phone' | 'tablet' | 'tv', ready 
       if (request.action === 'history.delete') result = { items: [] };
       if (request.action === 'search.start') activeKeyword = request.params.keyword;
       if (request.action === 'search.start' || request.action === 'search.snapshot') result = { sessionId: 's1', keyword: activeKeyword, revision: 2, completed: true, items: [video], progress: { finished: 2, total: 2, failed: 0, discovering: false } };
+      if (request.action === 'authorization.get') result = { cached: false, local: false };
+      if (request.action === 'authorization.code') result = { cached: true, local: false, name: '测试账号' };
+      if (request.action === 'authorization.qr.create') result = { id: 'qr-session', qr: 'data:image/png;base64,iVBORw0KGgo=' };
+      if (request.action === 'authorization.qr.poll') result = { state: 'waiting' };
       if (request.action === 'settings.get') result = settings;
       if (request.action === 'settings.mpv.get') result = { content: mpvContent, managedOptions: [] };
       if (request.action === 'settings.mpv.set') { mpvContent = request.params.content; result = { content: mpvContent, managedOptions: [] }; }
@@ -33,6 +37,81 @@ async function nativeHost(page: Page, profile: 'phone' | 'tablet' | 'tv', ready 
     } };
   }, { profile, ready });
 }
+
+async function holdNativeAction(page: Page, action: string) {
+  await page.addInitScript(action => {
+    const held: unknown[] = [];
+    const ids = new Set<string>();
+    window.addEventListener('native-app-response', event => {
+      const detail = (event as CustomEvent).detail;
+      if (ids.has(detail.requestId)) { event.stopImmediatePropagation(); held.push(detail); }
+    }, true);
+    const state = window as unknown as { releaseNativeAction: () => void };
+    state.releaseNativeAction = () => {
+      ids.clear();
+      held.splice(0).forEach(detail => window.dispatchEvent(new CustomEvent('native-app-response', { detail })));
+    };
+    window.addEventListener('DOMContentLoaded', () => {
+      const host = window.NativeApp!;
+      const post = host.postMessage.bind(host);
+      host.postMessage = message => {
+        const request = JSON.parse(message);
+        if (request.action === action) ids.add(request.requestId);
+        post(message);
+      };
+    });
+  }, action);
+}
+
+test('startup brand keeps its square dimensions', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nativeHost(page, 'phone');
+  await holdNativeAction(page, 'bootstrap');
+  await page.goto('/?nativeApp=1');
+  const logo = page.getByRole('img', { name: '晴雨影视' });
+  await expect(logo).toBeVisible();
+  const box = await logo.boundingBox();
+  expect(box!.width).toBe(48);
+  expect(box!.height).toBe(48);
+  await page.screenshot({ path: testInfo.outputPath('startup.png') });
+});
+
+test('home initialization has a dedicated screen and clears before channel loading', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nativeHost(page, 'phone');
+  await holdNativeAction(page, 'home.load');
+  await page.goto('/?nativeApp=1');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string }[] }).nativeRequests.some(x => x.action === 'home.load'))).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('native-app-event', { detail: { type: 'home.initialization', payload: { completed: 1, total: 4, name: '推荐' } } })));
+  const startup = page.getByRole('main', { name: '应用初始化' });
+  await expect(startup).toBeVisible();
+  await expect(startup.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
+  await expect(startup.locator('.native-startup-percent')).toHaveText('25%');
+  await expect(startup).toContainText('推荐');
+  await expect(page.getByRole('button', { name: '打开搜索' })).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('initialization.png') });
+  for (const completed of [0, 2, 4]) {
+    await page.evaluate(completed => window.dispatchEvent(new CustomEvent('native-app-event', { detail: { type: 'home.initialization', payload: { completed, total: 4, name: '推荐' } } })), completed);
+    await expect(startup.locator('.native-startup-percent')).toHaveText(`${completed * 25}%`);
+    await expect(startup.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(completed * 25));
+  }
+  await page.evaluate(() => (window as unknown as { releaseNativeAction: () => void }).releaseNativeAction());
+  await expect(startup).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '查看 接口返回影片', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: '动漫' }).click();
+  await expect(page.getByText(/正在初始化/)).toHaveCount(0);
+});
+
+test('search input action submits without clearing the keyword', async ({ page }) => {
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '打开搜索' }).click();
+  const input = page.getByRole('searchbox', { name: '搜索影片' });
+  await input.fill('凡人修仙传');
+  await page.locator('.search-input button').click();
+  await expect(input).toHaveValue('凡人修仙传');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'search.start').at(-1)?.params.keyword)).toBe('凡人修仙传');
+});
 
 for (const profile of ['phone', 'tablet', 'tv'] as const) {
   test(`production ${profile} uses native data and playback commands`, async ({ page }) => {
@@ -186,3 +265,48 @@ for (const profile of ['phone', 'tv'] as const) {
     await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(x => x.action === 'settings.set').at(-1)?.params)).toEqual({ key: 'userAgent', value: '' });
   });
 }
+
+test('mobile messages float without shifting content and support auto and manual close', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '我的', exact: true }).click();
+  await page.getByRole('button', { name: '授权管理', exact: true }).click();
+  const header = page.getByRole('heading', { name: '授权管理', exact: true });
+  const before = await header.boundingBox();
+  await page.clock.install();
+  const message = '授权服务 HTTPS 证书校验失败，请检查后台域名证书；当前授权保留';
+  const show = () => page.evaluate(message => window.dispatchEvent(new CustomEvent('native-app-event', { detail: { type: 'app.error', payload: { message } } })), message);
+  await show();
+  await expect(page.getByRole('alert')).toHaveText(message);
+  await expect(page.getByRole('alert')).toHaveCSS('position', 'fixed');
+  expect((await header.boundingBox())?.y).toBe(before?.y);
+  await page.screenshot({ path: 'test-results/previews/native-message.png', animations: 'disabled' });
+  await page.clock.fastForward(3100);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await show();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByRole('button', { name: '关闭提示', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('authorization management redeems code and cancels QR on close', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '我的', exact: true }).click();
+  await page.getByRole('button', { name: '授权管理', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('待授权');
+  await expect(page.getByRole('button', { name: '验证', exact: true })).toBeDisabled();
+  await page.getByLabel('内测授权码', { exact: true }).fill('test-code');
+  await page.getByRole('button', { name: '验证', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('已授权');
+  await page.getByRole('button', { name: /夸克授权/ }).click();
+  await expect(page.getByRole('img', { name: '夸克网盘登录二维码' })).toBeVisible();
+  await page.getByRole('button', { name: '关闭', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(r => r.action === 'authorization.qr.cancel').length)).toBe(1);
+  await page.getByRole('button', { name: '返回我的' }).click();
+  await expect(page.locator('[data-route="my"]')).toBeVisible();
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await expect(page.getByRole('button', { name: /授权管理/ })).toHaveCount(0);
+});

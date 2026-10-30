@@ -62,7 +62,10 @@ public class FlagAdapter extends RecyclerView.Adapter<FlagAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Flag item = mItems.get(position);
         String name = item.getShow().trim();
-        holder.binding.text.setText(name.isEmpty() ? holder.itemView.getContext().getString(R.string.phone_playback_line, position + 1) : name);
+        holder.binding.text.setIconResource(item.isNetdisk() ? R.drawable.ic_netdisk : 0);
+        holder.binding.text.setIconTint(holder.binding.text.getTextColors());
+        holder.binding.text.setText((name.isEmpty() ? holder.itemView.getContext().getString(R.string.phone_playback_line, position + 1) : name));
+        holder.binding.text.setContentDescription((item.isNetdisk() ? "网盘，" : "") + holder.binding.text.getText());
         holder.binding.text.setSelected(item.isSelected());
         holder.binding.text.setOnClickListener(v -> listener.onItemClick(item));
     }

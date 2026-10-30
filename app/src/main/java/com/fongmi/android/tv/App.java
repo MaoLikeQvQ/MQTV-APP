@@ -81,6 +81,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onCreate() {
         super.onCreate();
+        com.fongmi.android.tv.api.config.QuarkAuthorization.install();
         Notify.createChannel();
         registerActivityLifecycleCallbacks(this);
     }

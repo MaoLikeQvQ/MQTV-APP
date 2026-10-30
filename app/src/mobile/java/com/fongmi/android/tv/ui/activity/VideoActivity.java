@@ -170,6 +170,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private boolean mDetailPresented;
     private final java.util.Map<String, List<Flag>> mSourceFlags = new LinkedHashMap<>();
     private final java.util.Map<String, String> mSourceStatus = new LinkedHashMap<>();
+    private final java.util.Map<String, Vod> mPendingScanDetails = new LinkedHashMap<>();
+    private final java.util.Set<String> mScanningSources = new java.util.HashSet<>();
+    private AutoCloseable mWoggDetails;
+    private long mScanGeneration;
+    private String mScanReadyIdentity = "";
+    private String mScanError = "";
     private record RouteDetail(List<Flag> flags, String status) {}
     private ViewGroup.LayoutParams mFrameParams;
     private ValueAnimator mAnimator;
@@ -412,6 +418,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (isSameVideo(intent)) {
             setIntent(intent);
             readSourceChoices(false);
+            refreshWoggDetail(getKey(), getId());
             return;
         }
         mBinding.swipeLayout.setRefreshing(true);
@@ -521,7 +528,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             boolean selected = route.flag() != null && route.source().getSiteKey().equals(getKey())
                     && route.source().getId().equals(getId()) && route.flag().getFlag().equals(flag);
             sources.put(new JSONObject().put("id", "line:" + i).put("name", name + " · 线路" + route.line())
-                    .put("selected", selected).put("enabled", route.flag() != null || !"加载中".equals(route.status())));
+                    .put("netdisk", QuickAdapter.isNetdisk(route)).put("selected", selected).put("enabled", route.flag() != null || !"加载中".equals(route.status())));
         }
         JSONArray episodes = new JSONArray();
         String episodeTitle = "";
@@ -538,7 +545,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         String title = getName().startsWith("http://") || getName().startsWith("https://") ? "视频播放" : getName();
         return new JSONObject().put("revision", mWebRevision).put("title", title)
                 .put("detail", new JSONObject().put("remark", mBinding.remark.getText().toString()).put("content", mBinding.content.getText().toString())
-                        .put("favorite", Keep.find(getHistoryKey()) != null).put("deviceProfile", getIntent().getStringExtra("reactDeviceProfile") != null ? getIntent().getStringExtra("reactDeviceProfile") : getResources().getConfiguration().smallestScreenWidthDp >= 600 ? "tablet" : "phone")).put("episodeTitle", episodeTitle)
+                        .put("favorite", Keep.find(getHistoryKey()) != null).put("scanning", !mScanningSources.isEmpty()).put("scanError", mScanError).put("deviceProfile", getIntent().getStringExtra("reactDeviceProfile") != null ? getIntent().getStringExtra("reactDeviceProfile") : getResources().getConfiguration().smallestScreenWidthDp >= 600 ? "tablet" : "phone")).put("episodeTitle", episodeTitle)
                 .put("playing", connected && player().isPlaying()).put("positionMs", connected ? Math.max(0, player().getPosition()) : 0)
                 .put("playWhenReady", connected && controller().getPlayWhenReady())
                 .put("durationMs", duration).put("speed", connected ? player().getSpeed() : 1)
@@ -952,6 +959,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void prepareSource(Vod item) {
+        mScanReadyIdentity = "";
+        mScanError = "";
         getIntent().putExtra("key", item.getSiteKey());
         getIntent().putExtra("id", item.getId());
         getIntent().putExtra("name", item.getName());
@@ -1018,6 +1027,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     public void renderDetail(Vod item, History history) {
         mHistory = history;
+        mScanReadyIdentity = getKey() + "\u0000" + getId();
         mBinding.swipeLayout.setRefreshing(false);
         mBinding.progressLayout.showContent();
         App.removeCallbacks(mR4);
@@ -1032,6 +1042,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         checkKeepImg();
         updateKeep();
         updateSourceChoices();
+        refreshWoggDetail(getKey(), getId());
+        final long generation = mScanGeneration;
+        App.post(() -> {
+            if (generation != mScanGeneration || isFinishing() || isDestroyed()) return;
+            applyPendingScanDetail();
+        });
     }
 
     @Override
@@ -1071,17 +1087,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             mSourceStatus.put(identity, latency >= 0 ? latency + " ms" : "");
         }
         mFlagAdapter.addAll(items);
-        String requestedSource = getIntent().getStringExtra("reactSourceId");
-        if (requestedSource != null) {
-            getIntent().removeExtra("reactSourceId");
-            for (int i = 0; i < items.size(); i++) {
-                Flag selected = items.get(i);
-                if (requestedSource.equals(selected.getFlag()) || requestedSource.equals("line:" + i)) {
-                    mBinding.video.post(() -> mVod.selectFlag(selected));
-                    break;
-                }
-            }
-        }
         renderRouteChoices();
         updateSwitchPlayback();
     }
@@ -1148,6 +1153,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             mSourceChoices.clear();
             mSourceFlags.clear();
             mSourceStatus.clear();
+            mPendingScanDetails.clear();
+            mScanningSources.clear();
+            mScanReadyIdentity = "";
+            mScanError = "";
+            observeWoggDetails();
         }
         ArrayList<Bundle> choices = getIntent().getParcelableArrayListExtra("playbackChoices");
         if (choices != null) for (Bundle choice : choices) {
@@ -1164,6 +1174,61 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         }
         updateSourceChoices();
         if (reset || mSourceChoices.size() < 2) restoreSources();
+    }
+
+    /** Observe progressive directory snapshots without replacing the running playback session. */
+    private void observeWoggDetails() {
+        closeWoggDetails();
+        final long generation = ++mScanGeneration;
+        final int cid = VodConfig.getCid();
+        mWoggDetails = com.fongmi.android.tv.api.netdisk.WoggSpider.observe((siteKey, vodId, result, complete, error) -> App.post(() -> {
+            if (generation != mScanGeneration || cid != VodConfig.getCid() || isFinishing() || isDestroyed()) return;
+            String identity = siteKey + "\u0000" + vodId;
+            boolean current = siteKey.equals(getKey()) && vodId.equals(getId());
+            if (!current && !mSourceChoices.containsKey(identity)) return;
+            if (current && complete) mScanError = error == null ? "" : error;
+            if (complete) mScanningSources.remove(identity);
+            else mScanningSources.add(identity);
+            if (result != null && !result.getList().isEmpty()) {
+                Vod item = result.getVod();
+                item.setSite(VodConfig.get().getSite(siteKey));
+                if (current) {
+                    mPendingScanDetails.put(identity, item);
+                    applyPendingScanDetail();
+                } else if (!item.getFlags().isEmpty()) {
+                    mSourceFlags.put(identity, new ArrayList<>(item.getFlags()));
+                }
+            }
+            mSourceStatus.put(identity, !complete ? "扫描中" : error == null || error.isEmpty() ? "" : error);
+            renderRouteChoices();
+            publishScanDetail();
+        }));
+    }
+
+    private void applyPendingScanDetail() {
+        String identity = getKey() + "\u0000" + getId();
+        if (!identity.equals(mScanReadyIdentity) || !mDetailPresented || mHistory == null || mVod == null) return;
+        Vod pending = mPendingScanDetails.remove(identity);
+        if (pending != null && !pending.getFlags().isEmpty()) mVod.mergeDetailUpdate(pending);
+    }
+
+    private void refreshWoggDetail(String siteKey, String vodId) {
+        if (siteKey.equals(getKey()) && vodId.equals(getId())) mScanError = "";
+        com.fongmi.android.tv.api.netdisk.WoggSpider.refresh(siteKey, vodId);
+        if (com.fongmi.android.tv.api.netdisk.WoggSpider.isScanning(siteKey, vodId)) mScanningSources.add(siteKey + "\u0000" + vodId);
+    }
+
+    private void publishScanDetail() {
+        if (mDetailControls != null) mDetailControls.publish();
+        if (mWebControls != null) mWebControls.publish();
+    }
+
+    private void closeWoggDetails() {
+        ++mScanGeneration;
+        if (mWoggDetails == null) return;
+        try { mWoggDetails.close(); }
+        catch (Exception error) { android.util.Log.w("WoggScan", "Cannot close detail observer", error); }
+        mWoggDetails = null;
     }
 
     private void restoreSources() {
@@ -1217,6 +1282,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             if (flags == null || flags.isEmpty()) routes.add(new QuickAdapter.Route(source, null, status, 1));
             else for (int i = 0; i < flags.size(); i++) routes.add(new QuickAdapter.Route(source, flags.get(i), status.equals("加载中") ? "" : status, i + 1));
         }
+        routes.sort(java.util.Comparator.comparing(route -> !QuickAdapter.isNetdisk(route)));
         mWebRoutes = List.copyOf(routes);
         String flag = mFlagAdapter.getItemCount() == 0 ? "" : mFlagAdapter.get(mFlagAdapter.getPosition()).getFlag();
         mQuickAdapter.setItems(routes, getKey(), getId(), flag);
@@ -1279,6 +1345,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
                 if (!result.flags().isEmpty() && !(source.getSiteKey().equals(getKey()) && source.getId().equals(getId()) && mFlagAdapter.getItemCount() > 0))
                     mSourceFlags.put(identity, result.flags());
                 mSourceStatus.put(identity, result.status());
+                refreshWoggDetail(source.getSiteKey(), source.getId());
                 renderRouteChoices();
             }
             @Override public void onProgress(int finished, int total, int failed) {
@@ -1331,6 +1398,17 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void renderHistory(History history) {
+        String requestedSource = getIntent().getStringExtra("reactSourceId");
+        if (requestedSource != null && !requestedSource.isEmpty()) {
+            getIntent().removeExtra("reactSourceId");
+            for (int i = 0; i < mFlagAdapter.getItemCount(); i++) {
+                Flag candidate = mFlagAdapter.get(i);
+                if (requestedSource.equals(candidate.getFlag()) || requestedSource.equals("line:" + i)) {
+                    history.setVodFlag(candidate.getFlag());
+                    break;
+                }
+            }
+        }
         mHistory = history;
         mBinding.control.action.opening.setText(history.getOpening() <= 0 ? getString(R.string.play_op) : Util.timeMs(history.getOpening()));
         mBinding.control.action.ending.setText(history.getEnding() <= 0 ? getString(R.string.play_ed) : Util.timeMs(history.getEnding()));
@@ -2431,6 +2509,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onDestroy() {
+        closeWoggDetails();
         mReactSearch.close();
         if (mReactCastStarted) com.fongmi.android.tv.dlna.DLNACastManager.get().release(this);
         if (mWebControls != null) mWebControls.close();

@@ -60,6 +60,12 @@ public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> 
         changes.dispatchUpdatesTo(this);
     }
 
+    public static boolean isNetdisk(Route route) {
+        var site = route.source().getSite();
+        return (route.flag() != null && route.flag().isNetdisk())
+                || (site != null && com.fongmi.android.tv.api.policy.SourcePolicy.netdiskSource(site.getName(), site.getKey(), site.getApi()));
+    }
+
     private static String routeFlag(Route route) { return route.flag() == null ? "" : route.flag().getFlag(); }
 
     private static boolean selected(Route route, String key, String id, String flag) {
@@ -115,11 +121,13 @@ public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> 
             int numberStart = text.length() - route.status().length();
             label.setSpan(new ForegroundColorSpan(color), numberStart, text.length() - 3, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
+        holder.binding.name.setIconResource(isNetdisk(route) ? R.drawable.ic_netdisk : 0);
+        holder.binding.name.setIconTint(holder.binding.name.getTextColors());
         holder.binding.name.setText(label);
         holder.binding.name.setSelected(selected);
         holder.itemView.setSelected(selected);
         holder.itemView.setEnabled(flag != null || !route.status().equals("加载中"));
-        holder.itemView.setContentDescription(text + (selected ? "，已选择" : ""));
+        holder.itemView.setContentDescription((isNetdisk(route) ? "网盘，" : "") + text + (selected ? "，已选择" : ""));
         holder.itemView.setOnClickListener(v -> listener.onRouteClick(route));
     }
 

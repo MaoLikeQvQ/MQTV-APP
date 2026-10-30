@@ -8,23 +8,18 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Refresh configuration snapshots without selecting a different home subscription. */
 public final class ResourceUpdates {
-    public static final String URL = "http://tvadmin.maolike.cn/api/resources";
+    public static final String URL = com.fongmi.android.tv.BuildConfig.RESOURCE_FEED_URL;
     public static final long INTERVAL = TimeUnit.DAYS.toMillis(7);
     private static final String LAST = "resource_pool_update_success";
-    private static final String PERIOD = "resource_pool_update_days";
     private static final String RESULT = "resource_pool_update_result";
     private static final AtomicBoolean running = new AtomicBoolean();
 
     private ResourceUpdates() {}
     public static long lastUpdated() { return Prefers.getLong(LAST); }
     public static int lastResult() { return Prefers.getInt(RESULT, lastUpdated() > 0 ? 1 : 0); }
-    public static int intervalDays() { return Prefers.getInt(PERIOD, 7); }
-    public static long intervalMillis() { return TimeUnit.DAYS.toMillis(intervalDays()); }
-    public static boolean autoEnabled() { return intervalDays() > 0; }
-    public static void setIntervalDays(int days) {
-        if (days != 0 && days != 1 && days != 3 && days != 7 && days != 30) throw new IllegalArgumentException("Invalid resource update period");
-        Prefers.put(PERIOD, days);
-    }
+    public static int intervalDays() { return 7; }
+    public static long intervalMillis() { return INTERVAL; }
+    public static boolean autoEnabled() { return true; }
     public static boolean isRunning() { return running.get(); }
     public static boolean isDue() { return autoEnabled() && System.currentTimeMillis() - lastUpdated() >= intervalMillis(); }
     public record Outcome(int updated, int failed) {}
