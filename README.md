@@ -51,6 +51,36 @@ storePassword=your-keystore-password
 
 金鑰密碼與 keystore 密碼共用 `storePassword`；不要提交簽章檔或真實密碼。
 
+### 后台地址环境变量
+
+构建前设置以下环境变量，仓库不保存真实后台地址：
+
+| 环境变量 | 用途 | 必填 |
+| --- | --- | --- |
+| `APP_UPDATE_URL` | 版本更新接口完整 URL | 是 |
+| `RESOURCE_FEED_URL` | 聚合资源接口完整 URL | 是 |
+| `QUARK_AUTH_URL` | 夸克授权接口完整 URL | 否，默认从资源地址派生 `/api/authorizations/quark`，保留协议、主机和端口 |
+
+PowerShell 示例（将示例地址替换为自己的后台）：
+
+```powershell
+$env:APP_UPDATE_URL = "https://backend.example.com/api/update"
+$env:RESOURCE_FEED_URL = "https://backend.example.com/api/resources"
+.\gradlew.bat :app:assembleMobileRelease
+```
+
+macOS / Linux 示例：
+
+```sh
+export APP_UPDATE_URL="https://backend.example.com/api/update"
+export RESOURCE_FEED_URL="https://backend.example.com/api/resources"
+bash ./gradlew :app:assembleMobileRelease
+```
+
+缺少必填地址时构建会明确报错。仍兼容 `-PappUpdateUrl`、`-PresourceFeedUrl`、`-PquarkAuthUrl`，同名环境变量优先；运行旧探针命令时应先清除对应环境变量，避免请求到正式后台。推荐使用 HTTPS；远程 HTTP 授权仅允许资源地址同主机、同端口的 `/api/authorizations/quark`，其传输不受 TLS 保护。
+
+环境变量仅在构建时读取，地址仍会写入 APK；不要提交包含真实值的脚本或配置文件。
+
 ### 固定签名规则（602 起）
 
 - 手机、平板、TV 盒子的所有 ABI、`release` 正式包和 `debug` 测试包，统一使用同一个 `signingConfigs.release`，不得使用默认 Android Debug 证书。

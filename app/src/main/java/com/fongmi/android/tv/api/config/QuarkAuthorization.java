@@ -37,8 +37,11 @@ public final class QuarkAuthorization implements QuarkAuthInterceptor.Provider {
         URI uri = URI.create(endpoint);
         boolean local = BuildConfig.DEBUG && "http".equals(uri.getScheme())
                 && ("127.0.0.1".equals(uri.getHost()) || "localhost".equals(uri.getHost()) || "10.0.2.2".equals(uri.getHost()));
-        // This backend is explicitly operated over HTTP, matching the desktop client.
-        boolean managedHttp = "http".equals(uri.getScheme()) && "tvadmin.maolike.cn".equalsIgnoreCase(uri.getHost())
+        // Permit HTTP only on the resource backend explicitly configured for this build.
+        URI feed = URI.create(BuildConfig.RESOURCE_FEED_URL);
+        boolean managedHttp = "http".equals(uri.getScheme()) && "http".equals(feed.getScheme())
+                && uri.getHost() != null && uri.getHost().equalsIgnoreCase(feed.getHost())
+                && uri.getPort() == feed.getPort()
                 && "/api/authorizations/quark".equals(uri.getPath());
         if ((!"https".equals(uri.getScheme()) && !local && !managedHttp) || uri.getHost() == null || uri.getUserInfo() != null)
             throw new IOException("夸克授权地址需要 HTTPS；指定后台和本地调试地址可使用 HTTP");
@@ -54,8 +57,7 @@ public final class QuarkAuthorization implements QuarkAuthInterceptor.Provider {
             String endpoint = BuildConfig.QUARK_AUTH_URL;
             if (endpoint.isEmpty()) {
                 URI feed = URI.create(BuildConfig.RESOURCE_FEED_URL);
-                String scheme = "http".equals(feed.getScheme()) && "tvadmin.maolike.cn".equalsIgnoreCase(feed.getHost()) ? "http" : "https";
-                endpoint = new URI(scheme, null, feed.getHost(), -1, "/api/authorizations/quark", null, null).toString();
+                endpoint = new URI(feed.getScheme(), null, feed.getHost(), feed.getPort(), "/api/authorizations/quark", null, null).toString();
             }
             // Keep existing local QR credentials readable when enabling the default backend.
             instance = new QuarkAuthorization(endpoint, BuildConfig.QUARK_AUTH_URL.isEmpty()

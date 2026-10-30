@@ -11,6 +11,11 @@ rootProject.file('local.properties').withInputStream {
     localProps.load(it)
 }
 
+// Environment variables take precedence; -P overrides remain available for isolated probes.
+def appUpdateUrl = providers.environmentVariable("APP_UPDATE_URL").orElse(providers.gradleProperty("appUpdateUrl")).getOrElse("").trim()
+def resourceFeedUrl = providers.environmentVariable("RESOURCE_FEED_URL").orElse(providers.gradleProperty("resourceFeedUrl")).getOrElse("").trim()
+def quarkAuthUrl = providers.environmentVariable("QUARK_AUTH_URL").orElse(providers.gradleProperty("quarkAuthUrl")).getOrElse("").trim()
+
 android {
     namespace = 'com.fongmi.android.tv'
 
@@ -22,7 +27,7 @@ android {
         targetSdk libs.versions.targetSdk.get().toInteger()
         versionCode 602
         versionName "6.0.2"
-        buildConfigField "String", "APP_UPDATE_URL", groovy.json.JsonOutput.toJson(providers.gradleProperty("appUpdateUrl").getOrElse("http://tvadmin.maolike.cn/api/update"))
+        buildConfigField "String", "APP_UPDATE_URL", groovy.json.JsonOutput.toJson(appUpdateUrl)
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
@@ -30,10 +35,10 @@ android {
         }
     }
 
-    // Local debug overrides; never require changing the production resource subscription.
+    // Backend endpoints are supplied at build time, without private defaults in source control.
     buildTypes.configureEach {
-        buildConfigField "String", "RESOURCE_FEED_URL", groovy.json.JsonOutput.toJson(providers.gradleProperty("resourceFeedUrl").getOrElse("http://tvadmin.maolike.cn/api/resources"))
-        buildConfigField "String", "QUARK_AUTH_URL", groovy.json.JsonOutput.toJson(providers.gradleProperty("quarkAuthUrl").getOrElse(""))
+        buildConfigField "String", "RESOURCE_FEED_URL", groovy.json.JsonOutput.toJson(resourceFeedUrl)
+        buildConfigField "String", "QUARK_AUTH_URL", groovy.json.JsonOutput.toJson(quarkAuthUrl)
     }
 
     flavorDimensions = ["device"]
@@ -93,6 +98,10 @@ android {
         sourceCompatibility JavaVersion.VERSION_21
         targetCompatibility JavaVersion.VERSION_21
     }
+}
+
+if (appUpdateUrl.isEmpty() || resourceFeedUrl.isEmpty()) {
+    throw new GradleException("Set APP_UPDATE_URL and RESOURCE_FEED_URL before building (or use -PappUpdateUrl and -PresourceFeedUrl).")
 }
 
 // All installable variants must retain the certificate shipped with 6.0.2.

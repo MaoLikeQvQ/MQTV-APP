@@ -83,8 +83,8 @@ QuarkMediaProxy 仅监听 127.0.0.1，随机资源路径，支持 Range、HLS UR
 
 React 设置中的授权管理支持内测码领取和扫码更新。已有凭证优先复用，更新成功才替换，普通错误保留凭证。
 明确 401 不自动重放转存写请求；下次显式请求可领取另一后台账号，本地扫码失效则需重新扫码。
-quarkAuthUrl 可显式指定，未指定时从 resourceFeedUrl 的主机派生 HTTPS /api/authorizations/quark。
-保留原有本地扫码存储标识以读取既有授权；后台 HTTPS 证书必须正常，不会回退明文或忽略证书校验。
+QUARK_AUTH_URL（或 -PquarkAuthUrl）可显式指定，未指定时沿用 RESOURCE_FEED_URL 的协议、主机和端口派生 /api/authorizations/quark；构建配置见根目录 README。
+保留原有本地扫码存储标识以读取既有授权；HTTPS 后台证书必须正常，证书错误不会自动回退明文或忽略校验。显式配置 HTTP 资源后台时，仅允许同主机、同端口的授权接口使用 HTTP。
 
 构建使用本文的 react-native probe.init.gradle。
 NativeAppProbe 参数 quarkOnly=true 包含 HTML、分享边界、Cookie 合并、隔离授权持久化与本机代理协议测试。
