@@ -1,6 +1,7 @@
 package com.fongmi.gradle
 
 import org.gradle.api.Project
+import org.gradle.api.tasks.Delete
 
 class AbiApkPackaging {
 
@@ -10,10 +11,13 @@ class AbiApkPackaging {
         def android = project.extensions.getByName('android')
         def components = project.extensions.getByName('androidComponents')
         configureAbis(android)
+        def cleanExport = project.tasks.register('cleanReleaseApkExport', Delete) {
+            delete project.fileTree(project.rootProject.file('Release/apk')) { include '**/*.apk' }
+        }
         components.onVariants(components.selector().withBuildType('release')) { variant ->
             def device = configureOutputFileNames(variant)
             configureFinalizer(project, android, components, variant, apkArtifact)
-            configureReleaseExport(project, variant, device)
+            configureReleaseExport(project, variant, device, cleanExport)
         }
     }
 
@@ -34,8 +38,8 @@ class AbiApkPackaging {
         def flavors = variant.productFlavors.collectEntries { [(it.first): it.second] }
         def device = flavors['device'] ?: 'device'
         variant.outputs.each { output ->
-            def abi = output.filters.find { it.filterType.name() == 'ABI' }?.identifier?.replace('-', '_') ?: 'universal'
-            output.outputFileName.set("${device}-${abi}.apk")
+            def abi = output.filters.find { it.filterType.name() == 'ABI' }?.identifier ?: 'universal'
+            output.outputFileName.set(output.versionName.map { version -> "晴雨影视-${version}-${abi}.apk" })
         }
         return device
     }
@@ -61,14 +65,15 @@ class AbiApkPackaging {
         }
     }
 
-    private static void configureReleaseExport(Project project, def variant, String device) {
+    private static void configureReleaseExport(Project project, def variant, String device, def cleanExport) {
         def taskName = "assemble${variant.name.capitalize()}"
         def apkDirectory = project.layout.buildDirectory.dir("outputs/apk/${device}/release").get().asFile
         project.tasks.matching { it.name == taskName }.configureEach {
+            dependsOn cleanExport
             doLast {
                 project.copy {
-                    from project.fileTree(dir: apkDirectory, include: "${device}-*.apk")
-                    into project.rootProject.file('Release/apk')
+                    from project.fileTree(dir: apkDirectory, includes: variant.outputs.collect { it.outputFileName.get() })
+                    into project.rootProject.file("Release/apk/${device}")
                     eachFile { it.path = it.name }
                     includeEmptyDirs = false
                 }

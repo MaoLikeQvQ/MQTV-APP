@@ -73,7 +73,7 @@ storePassword=your-keystore-password
 .\gradlew.bat :app:assembleMobileRelease
 ```
 
-APK 按 ABI 分包並輸出至 `Release/apk/`。簽章不同的 APK 不能直接覆蓋既有安裝。網站位於 `website/`，可獨立建置，不需編譯 Android App。
+APK 按 ABI 分包，命名为 `晴雨影视-版本号-架构.apk`（例如 `晴雨影视-6.0.2-arm64-v8a.apk`）。手机/平板输出至 `Release/apk/mobile/`，电视输出至 `Release/apk/leanback/`，避免同名覆盖。每次正式版 assemble 会统一清理 `Release/apk/`（含子目录）内的旧 APK，保留其他文件；同一次命令同时打包手机和电视时只清理一次，保留本次两端的安装包。簽章不同的 APK 不能直接覆蓋既有安裝。網站位於 `website/`，可獨立建置，不需編譯 Android App。
 
 手機、平板與電視的正式入口現在共用打包在 APK 內的 React 應用，透過受來源限制的 Android 原生橋接讀取資源、搜尋、歷史、收藏和設定。手機/平板詳情在 React 測量的區域內嵌原生影片，電視沿用 React TV 詳情與全螢幕控件。解析、解碼、播放服務、資料庫、背景下載和系統權限/安裝仍由 Android 處理。
 
