@@ -52,3 +52,17 @@
 
 - 既有播放器设置补齐：`libass/mpvGpuNext/mpvVulkan:boolean`、`userAgent:string`（允许空以恢复默认，最多2048字符，不接受控制字符）；只读`mpvVulkanSupported:boolean`。不支持Vulkan的设备显式拒绝启用。
 - `settings.mpv.get {}` / `settings.mpv.set {content}` → `{content,managedOptions:string[]}`。复用固定的MpvConfigFile文件读写，网页不能指定路径；内容允许空和换行，最多16000字符以保持在桥消息大小限制内。managedOptions提示界面设置优先覆盖的既有选项。
+
+
+## 网盘授权
+
+手机 flavor 的授权管理支持 `provider: "quark" | "uc"`；省略时保持原夸克行为。两类账号分别加密保存，网页只接触状态和二维码，不接触 Cookie。
+
+- `authorization.get {provider?}` → `{cached, local, name}`。`cached` 表示本地已有凭据，不代表实时验证有效性。
+- `authorization.refresh {provider?}` → 同上；原生层使用已加密保存的内测码主动重新领取对应后台授权，本提供商无码时可复用另一提供商已保存的码。个人扫码账号保持不变；领取失败保留原账号，两类网盘分别刷新。成功领取后使该提供商选集缓存失效并通知搜索上下文更新；网页不会收到或回传保存的内测码。
+- `authorization.code {provider?,code}` → 同上；仅成功领取对应后台账号后替换该网盘授权。
+- `authorization.qr.create {provider?}` → `{id,qr}`；创建前取消本页面旧扫码，`qr` 为本地 PNG data URL。
+- `authorization.qr.poll {provider?,id}` → `{state:"waiting"|"verified"|"expired"}`；会话必须属于指定网盘，确认且验证账号后才保存。
+- `authorization.qr.cancel {provider?,id}` → `{cancelled:true}`；关闭二维码或页面会取消未完成的请求，保留原账号。
+
+内测码领取使用同一资源后台的 `/api/authorizations/quark` 或 `/api/authorizations/uc`，请求 `{authorizationCode,excludeAccountIds}`，响应 `{provider,accountId,credential:{cookie},...}`。UC 扫码使用 UC 浏览器确认。

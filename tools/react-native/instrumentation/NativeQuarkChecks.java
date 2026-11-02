@@ -94,6 +94,7 @@ public final class NativeQuarkChecks {
         try { QuarkDrive.decode(200, "share/sharepage/token", new JSONObject().put("status", 200).put("code", 41006));throw new AssertionError("Expired share accepted"); }
         catch (java.io.IOException expected) { check(expected.getMessage().contains("授权保留"), "Expired share changed authorization"); }
         authorizationChecks();
+        NativeAuthorizationRefreshChecks.run();
         proxyChecks();
         result.putString("unitChecks", "PASS: adapter routing, HTML cards/posters, share validation, episode order, cookie merge, expired share, encrypted authorization reuse/restart/failed replacement, loopback HLS/key rewrite, ranges, CDN cookie isolation");
         if ("true".equals(args.getString("quarkLive"))) {

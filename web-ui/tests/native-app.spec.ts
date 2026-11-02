@@ -5,7 +5,9 @@ async function nativeHost(page: Page, profile: 'phone' | 'tablet' | 'tv', ready 
     const video = { id: 'site:real-id', siteKey: 'site', vodId: 'real-id', title: '接口返回影片', pic: '/posters/natsume.jpg', remark: '第2集', subtitle: '真实接口样例', content: '详情内容', cid: 7, key: 'site$$$real-id$$$7' };
     const requests: { action: string; params: Record<string, unknown> }[] = [];
     (window as unknown as { nativeRequests: typeof requests }).nativeRequests = requests;
+    const authorizations: Record<string, { cached: boolean; local: boolean; name?: string }> = { quark: { cached: false, local: false }, uc: { cached: false, local: false } };
     let selected = false;
+    let verifiedCode = false;
     let activeKeyword = '影片';
     let mpvContent = 'profile=fast\n';
     const settings: Record<string, unknown> = { displayMode: 'auto', incognito: false, engine: 0, render: 0, scale: 0, speed: 1, background: 0, buffer: 2, adblock: true, autoUpdate: true, libass: false, mpvGpuNext: false, mpvVulkan: false, mpvVulkanSupported: true, userAgent: 'Qingyu/6.0.2' };
@@ -29,8 +31,13 @@ async function nativeHost(page: Page, profile: 'phone' | 'tablet' | 'tv', ready 
         }
       }
       if (request.action === 'search.start' || request.action === 'search.snapshot') result = { sessionId: 's1', keyword: activeKeyword, revision: 2, completed: true, items: [video], progress: { finished: 2, total: 2, failed: 0, discovering: false } };
-      if (request.action === 'authorization.get') result = { cached: false, local: false };
-      if (request.action === 'authorization.code') result = { cached: true, local: false, name: '测试账号' };
+      if (request.action === 'authorization.get') result = authorizations[request.params.provider || 'quark'];
+      if (request.action === 'authorization.code') { verifiedCode = true; result = { cached: true, local: false, name: '测试账号' }; authorizations[request.params.provider || 'quark'] = result as { cached: boolean; local: boolean; name: string }; }
+      if (request.action === 'authorization.refresh') {
+        result = { cached: true, local: false, name: '刷新后的账号' };
+        if (!verifiedCode) throw new Error('refresh requires previously verified code in fixture');
+        authorizations[request.params.provider] = result as { cached: boolean; local: boolean; name: string };
+      }
       if (request.action === 'authorization.qr.create') result = { id: 'qr-session', qr: 'data:image/png;base64,iVBORw0KGgo=' };
       if (request.action === 'authorization.qr.poll') result = { state: 'waiting' };
       if (request.action === 'settings.get') result = { ...settings };
@@ -330,19 +337,46 @@ test('authorization management redeems code and cancels QR on close', async ({ p
   await page.goto('/?nativeApp=1');
   await page.getByRole('button', { name: '我的', exact: true }).click();
   await page.getByRole('button', { name: '授权管理', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('待授权');
+  await expect(page.getByRole('button', { name: /^K-K授权/ }).getByRole('status')).toHaveText('待授权');
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('待授权');
   await expect(page.getByRole('button', { name: '验证', exact: true })).toBeDisabled();
-  await page.getByLabel('内测授权码', { exact: true }).fill('test-code');
+  await page.getByLabel('权限码', { exact: true }).fill('test-code');
   await page.getByRole('button', { name: '验证', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('已授权');
-  await page.getByRole('button', { name: /夸克授权/ }).click();
-  await expect(page.getByRole('img', { name: '夸克网盘登录二维码' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^K-K授权/ }).getByRole('status')).toHaveText('已授权');
+  await expect(page.getByLabel('权限码', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('待授权');
+  await page.getByRole('button', { name: /^K-K授权/ }).click();
+  await expect(page.getByRole('img', { name: 'K-K网盘登录二维码' })).toBeVisible();
   await page.getByRole('button', { name: '关闭', exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(r => r.action === 'authorization.qr.cancel').length)).toBe(1);
   await page.getByRole('button', { name: '返回我的' }).click();
   await expect(page.locator('[data-route="my"]')).toBeVisible();
   await page.getByRole('button', { name: '设置', exact: true }).click();
   await expect(page.getByRole('button', { name: /授权管理/ })).toHaveCount(0);
+});
+
+
+test('UC authorization keeps provider state and QR cancellation separate from Quark', async ({ page }) => {
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '我的', exact: true }).click();
+  await page.getByRole('button', { name: '授权管理', exact: true }).click();
+  await page.getByRole('combobox', { name: '权限码授权网盘' }).click();
+  await page.getByRole('option', { name: 'U-C授权', exact: true }).click();
+  await page.getByLabel('权限码', { exact: true }).fill('uc-test-code');
+  await page.getByRole('button', { name: '验证', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('已授权');
+  await expect(page.getByRole('button', { name: /^K-K授权/ }).getByRole('status')).toHaveText('待授权');
+  await page.getByRole('button', { name: /^U-C授权/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('U-C授权');
+  await expect(page.getByRole('img', { name: 'U-C网盘登录二维码' })).toBeVisible();
+  await expect(page.getByRole('dialog')).not.toContainText('UC 浏览器');
+  await expect(page.getByRole('dialog')).not.toContainText('扫码完成前继续保留原授权');
+  await page.getByRole('button', { name: '关闭', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(r => r.action === 'authorization.qr.cancel' && r.params.provider === 'uc').length)).toBe(1);
+  const requests = await page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests);
+  expect(requests.find(r => r.action === 'authorization.code')?.params).toEqual({ code: 'uc-test-code', provider: 'uc' });
+  expect(requests.find(r => r.action === 'authorization.qr.create')?.params).toEqual({ provider: 'uc' });
 });
 
 
@@ -395,4 +429,76 @@ test('mobile settings only show the eight requested playback controls', async ({
   await expect(settings.locator('.native-setting-row')).toHaveCount(8);
   await expect(settings.getByLabel('预加载下一集', { exact: true })).toBeChecked();
   await page.screenshot({ path: '/tmp/tv-mobile-settings-visible.png', fullPage: true });
+});
+
+test('authorization refresh claims newly added UC with an already verified K-K code', async ({ page }) => {
+  await nativeHost(page, 'phone');
+  await holdNativeAction(page, 'authorization.refresh');
+  await page.clock.install();
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '我的', exact: true }).click();
+  await page.getByRole('button', { name: '授权管理', exact: true }).click();
+  const refresh = page.getByRole('button', { name: '刷新授权', exact: true });
+  await expect(refresh).toBeEnabled();
+  await page.getByLabel('权限码', { exact: true }).fill('test-code');
+  await page.getByRole('button', { name: '验证', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^K-K授权/ }).getByRole('status')).toHaveText('已授权');
+  await expect(page.getByLabel('权限码', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('待授权');
+  await page.clock.fastForward(60_000);
+  expect(await page.evaluate(() => (window as unknown as { nativeRequests: { action: string }[] }).nativeRequests.filter(r => r.action === 'authorization.refresh').length)).toBe(0);
+  await refresh.click();
+  await expect(page.getByRole('button', { name: '刷新授权', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('待授权');
+  await page.evaluate(() => (window as unknown as { releaseNativeAction: () => void }).releaseNativeAction());
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('已授权');
+  await expect(refresh).toBeEnabled();
+  const requests = await page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(r => r.action === 'authorization.refresh'));
+  expect(requests.map(r => r.params)).toEqual([{ provider: 'quark' }, { provider: 'uc' }]);
+});
+
+test('authorization refresh keeps an existing provider when its refresh fails and updates the other', async ({ page }) => {
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '我的', exact: true }).click();
+  await page.getByRole('button', { name: '授权管理', exact: true }).click();
+  await page.getByLabel('权限码', { exact: true }).fill('test-code');
+  await page.getByRole('button', { name: '验证', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^K-K授权/ }).getByRole('status')).toHaveText('已授权');
+  await expect(page.getByLabel('权限码', { exact: true })).toHaveCount(0);
+  await page.evaluate(() => {
+    const host = window.NativeApp!;
+    const original = host.postMessage.bind(host);
+    host.postMessage = message => {
+      const request = JSON.parse(message);
+      if (request.action === 'authorization.refresh' && request.params.provider === 'quark') {
+        queueMicrotask(() => window.dispatchEvent(new CustomEvent('native-app-response', { detail: { requestId: request.requestId, error: { code: 'NETWORK', message: 'K-K授权服务连接失败' } } })));
+      } else original(message);
+    };
+  });
+  await page.getByRole('button', { name: '刷新授权', exact: true }).click();
+  await expect(page.getByText('K-K刷新失败，原授权保留；U-C授权已刷新', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^K-K授权/ }).getByRole('status')).toHaveText('已授权');
+  await expect(page.getByLabel('权限码', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('已授权');
+});
+
+test('authorization uses one refresh icon beside permission information', async ({ page }) => {
+  await nativeHost(page, 'phone');
+  await page.goto('/?nativeApp=1');
+  await page.getByRole('button', { name: '我的', exact: true }).click();
+  await page.getByRole('button', { name: '授权管理', exact: true }).click();
+  await page.getByLabel('权限码', { exact: true }).fill('test-code');
+  await page.getByRole('button', { name: '验证', exact: true }).click();
+  await expect(page.getByLabel('权限码', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '权限信息', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /刷新授权|更新.*授权/ })).toHaveCount(1);
+  await page.getByRole('button', { name: '刷新授权', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('已授权');
+  const requests = await page.evaluate(() => (window as unknown as { nativeRequests: { action: string; params: Record<string, unknown> }[] }).nativeRequests.filter(request => request.action === 'authorization.refresh'));
+  expect(requests.map(request => request.params)).toEqual([{ provider: 'quark' }, { provider: 'uc' }]);
+  await page.getByRole('button', { name: '返回我的', exact: true }).click();
+  await page.getByRole('button', { name: '授权管理', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^U-C授权/ }).getByRole('status')).toHaveText('已授权');
+  await expect(page.getByLabel('权限码', { exact: true })).toHaveCount(0);
 });

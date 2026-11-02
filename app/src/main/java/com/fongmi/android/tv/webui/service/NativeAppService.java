@@ -55,7 +55,11 @@ public final class NativeAppService implements AutoCloseable {
         if(params==null)params=new JSONObject();
         if(action.startsWith("authorization.")){
             requireAvailable();
-            try { return authorization.execute(action,params); }
+            try {
+                JSONObject result=authorization.execute(action,params);
+                if("authorization.code".equals(action) || ("authorization.refresh".equals(action) && !result.optBoolean("local")) || ("authorization.qr.poll".equals(action) && "verified".equals(result.optString("state")))) search.authorizationChanged();
+                return result;
+            }
             catch (java.io.IOException error) {
                 String message = error.getMessage();
                 if (message == null || message.contains("://") || message.contains("\n")) message = "授权请求失败，请检查网络后重试；当前授权保留";

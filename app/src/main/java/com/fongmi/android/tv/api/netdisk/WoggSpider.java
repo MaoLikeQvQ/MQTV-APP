@@ -17,10 +17,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
-/** 内置 WoGG 站点适配，不加载第三方 JAR；分享选集由原生夸克模块解析。 */
+/** 内置 WoGG 站点适配，不加载第三方 JAR；分享选集由原生夸克与 UC 模块解析。 */
 public final class WoggSpider extends Spider {
     private static final Map<String, WoggSpider> INSTANCES = new ConcurrentHashMap<>();
-    private static final Pattern SHARE = Pattern.compile("https://pan\\.quark\\.cn/s/[A-Za-z0-9]+(?:\\?pwd=[A-Za-z0-9]+)?");
+    private static final Pattern SHARE = Pattern.compile("https://(?:pan\\.quark\\.cn|drive\\.uc\\.cn)/s/[A-Za-z0-9]+(?:\\?pwd=[A-Za-z0-9]+)?");
     public interface DetailListener {
         void onDetail(String siteKey, String vodId, Result result, boolean complete, String error);
     }
@@ -165,7 +165,8 @@ public final class WoggSpider extends Spider {
 
     private String body(String id, String title, String synopsis, Map<String, List<String>> lines) throws Exception {
         List<String> flags = new ArrayList<>(), lists = new ArrayList<>();
-        for (var line : lines.entrySet()) if (!line.getValue().isEmpty()) {
+        for (var line : lines.entrySet()) if (!line.getValue().isEmpty()
+                && com.fongmi.android.tv.api.config.NetdiskAccess.lineAllowed(line.getKey())) {
             flags.add(line.getKey()); lists.add(String.join("#", line.getValue()));
         }
         JSONObject video = new JSONObject().put("vod_id", id).put("vod_name", title).put("vod_content", synopsis)
@@ -173,13 +174,31 @@ public final class WoggSpider extends Spider {
         return new JSONObject().put("list", new JSONArray().put(video)).toString();
     }
 
+    private static String cachedAccount(boolean uc) {
+        try {
+            if (uc) {
+                var auth = com.fongmi.android.tv.api.config.UcAuthorization.get();
+                return auth.authorized() ? auth.session().accountId() : "";
+            }
+            var auth = com.fongmi.android.tv.api.config.QuarkAuthorization.get();
+            return auth.authorized() ? auth.session().accountId() : "";
+        } catch (IOException ignored) {
+            // An unavailable provider must not block the other one; its share scan reports the error.
+            return "";
+        }
+    }
+
     private void scan(String originalId, Scan scan) {
         boolean privateScan = com.fongmi.android.tv.setting.Setting.isIncognito();
         String failure = "";
         try {
-            String account = com.fongmi.android.tv.api.config.QuarkAuthorization.get().session().accountId();
+            String quarkAccount = cachedAccount(false), ucAccount = cachedAccount(true);
+            boolean quarkCached = !quarkAccount.isEmpty(), ucCached = !ucAccount.isEmpty();
+            // Include both account identities so cached lines never survive an account switch.
+            String account = quarkAccount;
+            if (ucCached) account += "\u0000uc:" + ucAccount;
             String cacheKey = "detail:" + com.github.catvod.utils.Crypto.md5(account + "\u0000" + siteKey + "\u0000" + config + "\u0000" + originalId);
-            JSONObject cached = QuarkPlaybackCache.get(cacheKey);
+            JSONObject cached = quarkCached ? QuarkPlaybackCache.get(cacheKey) : ucCached ? UcPlaybackCache.get(cacheKey) : null;
             if (cached != null && !cached.optString("body").isEmpty()) publish(originalId, scan, cached.getString("body"), false, "");
             String url = originalId;
             if (url.matches("[0-9]+")) url = java.net.URI.create(sites.get(0)).resolve("/index.php/voddetail/" + url + ".html").toString();
@@ -190,7 +209,7 @@ public final class WoggSpider extends Spider {
             JSONArray previousShares = cached == null ? null : cached.optJSONArray("shares");
             if (previousShares != null) for (int i = 0; i < previousShares.length(); i++) shares.add(previousShares.optString(i));
             while (matcher.find()) shares.add(matcher.group());
-            if (shares.isEmpty()) throw new IOException("该玩偶详情没有可用的夸克分享");
+            if (shares.isEmpty()) throw new IOException("该玩偶详情没有可用的夸克或 UC 分享");
             Element title = doc.selectFirst("h1");
             Element synopsis = doc.selectFirst(".vod_content,.module-info-introduction-content,.module-info-introduction,.video-info-content,.stui-content__desc");
             String name = title == null ? doc.title() : title.text();
@@ -208,27 +227,33 @@ public final class WoggSpider extends Spider {
             boolean complete = true;
             for (String share : shares) {
                 if (Thread.currentThread().isInterrupted() || INSTANCES.get(siteKey) != this) throw new java.io.InterruptedIOException();
-                final String flag = "夸克 · 分享" + (++index);
+                boolean uc = "drive.uc.cn".equals(Uri.parse(share).getHost());
+                if (!com.fongmi.android.tv.api.config.NetdiskAccess.authorized(uc)) continue;
+                final String flag = (uc ? "UC" : "夸克") + " · 分享" + (++index);
                 try {
-                    List<String> saved = QuarkDrive.get().cachedEpisodes(share);
+                    List<String> saved = uc ? UcDrive.get().cachedEpisodes(share) : QuarkDrive.get().cachedEpisodes(share);
                     if (!saved.isEmpty()) { lines.put(flag, saved); publish(originalId, scan, body(originalId, name, content, lines), false, ""); }
-                    List<String> merged = QuarkDrive.get().episodes(share, episodes -> {
+                    java.util.function.Consumer<List<String>> progress = episodes -> {
                         lines.put(flag, episodes);
                         try { publish(originalId, scan, body(originalId, name, content, lines), false, ""); }
                         catch (Exception e) { throw new IllegalStateException("无法更新选集", e); }
-                    });
+                    };
+                    List<String> merged = uc ? UcDrive.get().episodes(share, progress) : QuarkDrive.get().episodes(share, progress);
                     lines.put(flag, merged);
                     publish(originalId, scan, body(originalId, name, content, lines), false, "");
-                } catch (QuarkDrive.AuthorizationException e) { throw e; }
-                catch (IOException e) { complete = false; failure = publicError(e); }
+                } catch (IOException e) { complete = false; failure = publicError(e); }
             }
-            if (lines.isEmpty()) throw new IOException(failure.isEmpty() ? "夸克分享没有可播放选集" : failure);
+            if (lines.isEmpty()) throw new IOException(failure.isEmpty() ? "网盘分享没有可播放选集" : failure);
             String result = body(originalId, name, content, lines);
             // Never replace a complete disk snapshot with a failed or canceled scan.
-            if (complete && !privateScan) QuarkPlaybackCache.put(cacheKey, new JSONObject().put("body", result).put("shares", new JSONArray(shares)));
+            if (complete && !privateScan) {
+                JSONObject snapshot = new JSONObject().put("body", result).put("shares", new JSONArray(shares));
+                if (quarkCached) QuarkPlaybackCache.put(cacheKey, snapshot);
+                else if (ucCached) UcPlaybackCache.put(cacheKey, snapshot);
+            }
             scan.latest = result;
         } catch (Exception e) {
-            failure = e instanceof IOException io ? publicError(io) : "夸克详情扫描失败，请重试";
+            failure = e instanceof IOException io ? publicError(io) : "网盘详情扫描失败，请重试";
             if (scan.latest == null) scan.first.completeExceptionally(new IOException(failure));
         } finally {
             scans.remove(originalId, scan);
@@ -237,13 +262,13 @@ public final class WoggSpider extends Spider {
     }
 
     @Override public String playerContent(String flag, String id, List<String> vipFlags) throws Exception {
-        try { return new JSONObject().put("parse", 0).put("url", QuarkDrive.get().play(id)).toString(); }
+        try { return new JSONObject().put("parse", 0).put("url", id.startsWith("uc-native:") ? UcDrive.get().play(id) : QuarkDrive.get().play(id)).toString(); }
         catch (IOException e) { throw new IllegalArgumentException(publicError(e)); }
     }
 
     private static String publicError(IOException error) {
         String message = error.getMessage();
-        if (message == null || message.contains("://") || message.contains("\n")) return "夸克网络请求失败；当前授权保留，请重试";
+        if (message == null || message.contains("://") || message.contains("\n")) return "网盘网络请求失败；当前授权保留，请重试";
         return message;
     }
 }

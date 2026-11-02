@@ -46,6 +46,14 @@ public final class NativeSearchServiceTest {
   String stableId = card.getString("id");
   grouped.listener.onResult(new Site(), new Result(new Vod("third", "凡人修仙传", true)));
   check(service.snapshot(id(afterReset)).getJSONArray("items").getJSONObject(0).getString("id").equals(stableId), "group identity stable as sources arrive");
+  NativeVideoMapper.authorized=false;
+  var hidden=service.snapshot(id(afterReset)).getJSONArray("items").getJSONObject(0);
+  check(hidden.getInt("sourceCount")==1 && hidden.getString("vodId").equals("normal"),"authorization removal hides cached netdisk choices and selects ordinary representative");
+  NativeVideoMapper.authorized=true;
+  int beforeAuthorization=events.get();
+  service.authorizationChanged();
+  check(events.get()==beforeAuthorization+1,"authorization publishes existing search results");
+  check(service.snapshot(id(afterReset)).getJSONArray("items").getJSONObject(0).getInt("sourceCount")==3,"authorization success restores existing search choices without another search");
   service.close();System.out.println("NativeSearchServiceTest passed: ordering, stale cancellation, stale events");
  }
  static JSONObject params(String keyword)throws Exception{return new JSONObject().put("keyword",keyword);}

@@ -134,8 +134,15 @@ public final class QuarkAuthorization implements QuarkAuthInterceptor.Provider {
             JSONObject envelope = new JSONObject(new String(target.readFully(), StandardCharsets.UTF_8));
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(envelope.getString("iv"), Base64.NO_WRAP)));
+            if (!playbackCacheRevision().equals(envelope.optString("revision"))) return new JSONObject();
             return new JSONObject(new String(cipher.doFinal(Base64.decode(envelope.getString("data"), Base64.NO_WRAP)), StandardCharsets.UTF_8));
         } catch (Exception e) { throw new IOException("无法读取夸克选集缓存"); }
+    }
+
+    /** 拒绝构造快照后已刷新授权的缓存写入，防止旧快照被标记为新会话有效。 */
+    public synchronized void playbackCache(JSONObject value, String expectedRevision) throws IOException {
+        if (!playbackCacheRevision().equals(expectedRevision)) throw new IOException("夸克授权已更新，请重新打开详情");
+        playbackCache(value);
     }
 
     public synchronized void playbackCache(JSONObject value) throws IOException {
@@ -144,7 +151,7 @@ public final class QuarkAuthorization implements QuarkAuthInterceptor.Provider {
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE, key());
-            JSONObject envelope = new JSONObject().put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
+            JSONObject envelope = new JSONObject().put("revision", playbackCacheRevision()).put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
                     .put("data", Base64.encodeToString(cipher.doFinal(value.toString().getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP));
             stream = target.startWrite();
             stream.write(envelope.toString().getBytes(StandardCharsets.UTF_8));
@@ -177,6 +184,42 @@ public final class QuarkAuthorization implements QuarkAuthInterceptor.Provider {
         code = code.trim();
         if (code.isEmpty() || code.length() > 128) throw new IOException("请输入有效的内测授权码");
         claim(code, true);
+    }
+
+    /** 仅供原生授权类互取已保存的内测码，绝不经由网页元信息返回。 */
+    synchronized String savedAuthorizationCode() throws IOException {
+        try { load(); return state.optString("authorizationCode"); }
+        catch (Exception e) { throw new IOException("无法读取夸克内测授权码"); }
+    }
+
+    static String availableAuthorizationCode() throws IOException {
+        QuarkAuthorization current = instance;
+        return current == null ? "" : current.savedAuthorizationCode();
+    }
+
+    /** 主动向后台重新领取当前网盘授权；个人扫码账号保持原样，领取失败不改旧状态。 */
+    public JSONObject refresh() throws IOException {
+        String code;
+        synchronized (this) {
+            if (metadata().optBoolean("local")) return metadata();
+            code = savedAuthorizationCode();
+        }
+        // 不同时持有两个提供商的锁，避免夸克和UC并发刷新时互相等待。
+        if (code.isEmpty()) code = UcAuthorization.availableAuthorizationCode();
+        synchronized (this) {
+            if (metadata().optBoolean("local")) return metadata();
+            String latest = savedAuthorizationCode();
+            if (!latest.isEmpty()) code = latest;
+            if (code.isEmpty()) throw new IOException("请先验证内测授权码，再刷新夸克后台授权");
+            claim(code, true);
+            return metadata();
+        }
+    }
+
+    /** 成功换号或重新领取后使本提供商的持久选集缓存和内存快照失效。 */
+    public synchronized String playbackCacheRevision() throws IOException {
+        try { load(); return state.optString("playbackRevision"); }
+        catch (Exception e) { throw new IOException("无法读取夸克选集缓存版本"); }
     }
 
     private SecretKey key() throws Exception {
@@ -262,7 +305,8 @@ public final class QuarkAuthorization implements QuarkAuthInterceptor.Provider {
                     throw new IOException("夸克授权响应无效");
                 if (Thread.currentThread().isInterrupted()) throw new IOException("授权已取消");
                 save(new JSONObject().put("cookie", cookie).put("accountId", account).put("name", result.optString("name"))
-                        .put("excluded", excluded).put("authorizationCode", code).put("source", "managed"));
+                        .put("excluded", excluded).put("authorizationCode", code).put("source", "managed")
+                        .put("playbackRevision", java.util.UUID.randomUUID().toString()));
                 return cookie;
             } finally { connection.disconnect(); }
         } catch (javax.net.ssl.SSLException e) { throw new IOException("授权服务 HTTPS 证书校验失败，请检查后台域名证书；当前授权保留"); }

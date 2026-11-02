@@ -19,7 +19,7 @@ for flavor, label in [('mobile', '手机版'), ('leanback', '电视版')]:
         certs = subprocess.check_output([str(sdk / 'apksigner'), 'verify', '--print-certs', str(path)], text=True)
         cert = re.search(r'certificate SHA-256 digest: ([0-9a-f]+)', certs).group(1)
         assert cert == expected, path
-        assert "versionCode='602'" in badging and "versionName='6.0.2'" in badging
+        assert "versionCode='603'" in badging and "versionName='6.0.3'" in badging
         assert "application-label:'晴雨影视'" in badging
         assert 'application-debuggable' not in badging
         assert 'com.fongmi.android.tv.webui.NativeAppActivity' in badging
@@ -36,5 +36,5 @@ for flavor, label in [('mobile', '手机版'), ('leanback', '电视版')]:
             for name in native:
                 header = archive.read(name)[:5]
                 assert header[:4] == b'\x7fELF' and header[4] == (1 if bits == '32位' else 2), (path, name)
-        results.append({'source': str(path), 'fileName': f'晴雨影视-6.0.2-{label}-{bits}.apk', 'applicationLabel': '晴雨影视', 'versionCode': 602, 'versionName': '6.0.2', 'flavor': flavor, 'nativeAbis': sorted(abis), 'nativeLibraryCount': len(native), 'elfClassVerified': True, 'debuggable': False, 'noProbeActivity': True, 'reactLauncherVerified': True, 'liveSelectionInternal': True, 'signatureVerified': True, 'certificateSHA256': cert, 'zipalignVerified': True, 'webAssetsMatched': len(assets), 'sizeMiB': round(path.stat().st_size / 1048576, 1), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+        results.append({'source': str(path), 'fileName': f'晴雨影视-6.0.3-{label}-{bits}.apk', 'applicationLabel': '晴雨影视', 'versionCode': 603, 'versionName': '6.0.3', 'flavor': flavor, 'nativeAbis': sorted(abis), 'nativeLibraryCount': len(native), 'elfClassVerified': True, 'debuggable': False, 'noProbeActivity': True, 'reactLauncherVerified': True, 'liveSelectionInternal': True, 'signatureVerified': True, 'certificateSHA256': cert, 'zipalignVerified': True, 'webAssetsMatched': len(assets), 'sizeMiB': round(path.stat().st_size / 1048576, 1), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
 print(json.dumps(results, ensure_ascii=False, indent=2))

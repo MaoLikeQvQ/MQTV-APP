@@ -1,4 +1,4 @@
-# 夸克渐进扫描与缓存离线回归
+# 夸克与 UC 渐进扫描、缓存和播放离线回归
 
 在项目根目录运行：
 
@@ -20,3 +20,12 @@ bash tools/test-quark-playback-cache.sh
 - WoGG 在第二页被阻塞时已经返回首批选集，保持 `isScanning=true`；后台完成通过 observer 发布完整结果和终态，随后注销扫描。
 
 证据边界：授权 fixture 使用人工账号和临时普通 JSON 文件，验证的是缓存调用边界及跨 JVM 恢复，不验证 Android Keystore 加密。媒体代理 fixture 不执行媒体下载或播放。这些用例不能代替真实账号请求、Android 持久化、WebView、转存或视频播放验收。
+
+UC 回归另外覆盖：
+
+- 使用 UC 的 `pc-api.uc.cn`、`pr=UCBrowser`、客户端 User-Agent 与 Referer。
+- UC 分享提取码、分页先发布、扫描失败保留完整快照。
+- 首次只转存选中视频、后续复用已转存 ID；下载通过 `/file/download`，刷新 `__puus` 后将同一会话用于播放。
+- 只授权 UC 时仍能打开 WoGG 详情；混合分享中夸克未授权不阻止 UC 选集发布。
+
+UC 协议核对来源（2026-11-02）：官方分享页 `https://drive.uc.cn/s/` 加载的 `@ali/uc-pegasus-source-project-uc-clouddrive-shareh5/1.15.7/pages/index/index.c0e207.js` 确认分享 token/detail/save/task 字段；[OpenList quark_uc 实现](https://github.com/OpenListTeam/OpenList/tree/main/drivers/quark_uc) 确认 API 主机、客户端 UA、下载请求与响应结构。离线回归使用人工响应，不证明真实账号权益、线上转存、下载 CDN 或 Android 播放成功。

@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.api.netdisk;
 
 import com.fongmi.android.tv.api.config.QuarkAuthorization;
+import com.fongmi.android.tv.api.config.UcAuthorization;
 import com.fongmi.android.tv.api.config.VodConfig;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -16,11 +17,15 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 public final class WoggSpiderRegressionTest {
-    private static final String SHARE = "https://pan.quark.cn/s/woggfixture";
+    private static String SHARE = "https://pan.quark.cn/s/woggfixture";
     private static final String DETAIL = "https://source.invalid/voddetail/fixture.html";
+    private static boolean mixed;
     private record Event(int count, boolean complete, String error) { }
     public static void main(String[] args) throws Exception {
-        QuarkAuthorization.use(Path.of(args[0]));
+        boolean uc = args.length > 1 && args[1].startsWith("uc");
+        mixed = args.length > 1 && args[1].endsWith("mixed");
+        if (uc) { UcAuthorization.use(Path.of(args[0])); SHARE = "https://drive.uc.cn/s/woggfixture"; }
+        else QuarkAuthorization.use(Path.of(args[0]));
         WoggSpider spider = WoggSpider.get("fixture-site", "{\"siteUrl\":\"https://source.invalid/\"}");
         VodConfig.get().register("fixture-site", spider);
         List<Event> events = java.util.Collections.synchronizedList(new ArrayList<>());
@@ -34,6 +39,7 @@ public final class WoggSpiderRegressionTest {
             CountDownLatch pageTwoRequested = new CountDownLatch(1), releasePageTwo = new CountDownLatch(1);
             OkHttpClient.route = request -> {
                 if (request.url().host().equals("source.invalid")) return html(request);
+                if (mixed && request.url().host().contains(uc ? "quark" : "uc")) throw new AssertionError("Unauthorized Quark must not be scanned");
                 if (request.url().encodedPath().endsWith("/token")) return QuarkDriveRegressionTest.response(request, token());
                 int page = Integer.parseInt(request.url().queryParameter("_page"));
                 if (page == 2) { pageTwoRequested.countDown(); await(releasePageTwo); }
@@ -54,7 +60,7 @@ public final class WoggSpiderRegressionTest {
     }
     private static Response html(okhttp3.Request request) {
         return new Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("offline fixture")
-                .body(ResponseBody.create(MediaType.parse("text/html"), "<html><h1>Fixture film</h1><div class='vod_content'>Fixture synopsis</div><a href='" + SHARE + "'>share</a></html>")).build();
+                .body(ResponseBody.create(MediaType.parse("text/html"), (mixed ? "<a href='" + (SHARE.contains("drive.uc.cn") ? "https://pan.quark.cn/s/unavailable" : "https://drive.uc.cn/s/unavailable") + "'>unauthorized provider</a>" : "") + "<html><h1>Fixture film</h1><div class='vod_content'>Fixture synopsis</div><a href='" + SHARE + "'>share</a></html>")).build();
     }
     private static JSONObject token() { return new JSONObject().put("data", new JSONObject().put("stoken", "fixture-token")); }
     private static JSONArray videos(int first, int count) { JSONArray result = new JSONArray(); for (int i = first; i < first + count; i++) result.put(new JSONObject().put("fid", "file-" + i).put("file_name", i + ".mp4").put("category", "video")); return result; }

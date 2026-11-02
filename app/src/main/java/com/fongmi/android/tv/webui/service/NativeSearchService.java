@@ -71,6 +71,16 @@ final class NativeSearchService implements AutoCloseable {
         throw new IllegalArgumentException("Search session is stale");
     }
     synchronized JSONObject snapshot(JSONObject params) throws Exception { require(params);return snapshotLocked(); }
+    /** 授权成功后重新发布已有结果，让隐藏的来源无需重复搜索即可出现。 */
+    void authorizationChanged() throws Exception {
+        JSONObject state;
+        synchronized(this) {
+            if(closed || sessionId.isEmpty()) return;
+            revision++;
+            state=snapshotLocked();
+        }
+        events.accept("search.changed",state);
+    }
     JSONObject cancel(JSONObject params) throws Exception {
         AllSourcesSearch current;
         JSONObject state;
@@ -95,7 +105,7 @@ final class NativeSearchService implements AutoCloseable {
         var groups = new com.fongmi.android.tv.search.TitleGroups<JSONObject>(
                 item -> com.github.catvod.utils.Trans.t2s(item.optString("title")),
                 item -> item.optString("id"));
-        groups.addAll(new java.util.ArrayList<>(items.values()));
+        groups.addAll(items.values().stream().filter(mapper::searchVisible).toList());
         JSONArray result = new JSONArray();
         for (var group : groups.snapshot()) {
             var choices = new java.util.ArrayList<>(group.sources());

@@ -157,7 +157,7 @@ export function NativePlayerApp() {
           <MenuItem onClick={() => send({ action: 'decode' })}>切换软硬解码</MenuItem>
           <MenuItem onClick={() => send({ action: 'replay' })}>重新播放</MenuItem>
           <MenuItem onClick={() => send({ action: 'refresh' })}>重新加载</MenuItem>
-          {(['chapters', 'editions', 'parses', 'qualities', 'danmakus'] as const).map(kind => state.options?.[kind]?.map(option => <MenuItem key={option.id} selected={option.selected} disabled={!option.enabled} onClick={() => send({ action: kind === 'chapters' ? 'chapter' : kind === 'editions' ? 'edition' : kind === 'parses' ? 'parse' : kind === 'danmakus' ? 'danmaku' : 'quality', id: option.id })}>
+          {(['chapters', 'editions', 'parses', 'qualities', 'danmakus'] as const).map(kind => (kind === 'parses' && state.fullscreen ? [] : state.options?.[kind])?.map(option => <MenuItem key={option.id} selected={option.selected} disabled={!option.enabled} onClick={() => send({ action: kind === 'chapters' ? 'chapter' : kind === 'editions' ? 'edition' : kind === 'parses' ? 'parse' : kind === 'danmakus' ? 'danmaku' : 'quality', id: option.id })}>
             {{chapters: '章节', editions: '版本', parses: '解析', qualities: '画质', danmakus: '弹幕'}[kind]}：{option.name}
           </MenuItem>))}
           {state.tracks?.map(track => <MenuItem key={track.id} disabled={!track.enabled} selected={track.selected} onClick={() => send({ action: 'track', id: track.id })}>

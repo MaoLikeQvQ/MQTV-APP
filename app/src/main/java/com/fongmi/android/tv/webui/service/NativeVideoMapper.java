@@ -56,6 +56,12 @@ final class NativeVideoMapper {
         var site = com.fongmi.android.tv.api.config.VodConfig.get().getSite(key);
         return com.fongmi.android.tv.api.policy.SourcePolicy.netdiskSource(site.getName(), site.getKey(), site.getApi());
     }
+    /** 每次生成搜索快照都读取当前授权，避免旧搜索结果在退出授权后仍暴露网盘来源。 */
+    boolean searchVisible(JSONObject video) {
+        if (!"mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) return true;
+        var site = com.fongmi.android.tv.api.config.VodConfig.get().getSite(video.optString("siteKey"));
+        return com.fongmi.android.tv.api.config.NetdiskAccess.sourceAllowed(site.getName(), site.getKey(), site.getApi());
+    }
     JSONObject video(History item) throws Exception {
         return video(item.getSiteKey(),item.getVodId(),item.getVodName(),item.getVodPic(),item.getVodRemarks(),item.getSiteName())
                 .put("key",item.getKey()).put("cid",item.getCid()).put("positionMs",Math.max(0,item.getPosition())).put("durationMs",Math.max(0,item.getDuration()));

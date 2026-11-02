@@ -14,8 +14,15 @@ for dependency in "$JSON_JAR" "$OKHTTP_JAR" "$OKIO_JAR" "$JSOUP_JAR"; do
 done
 CLASSPATH="$JSON_JAR:$OKHTTP_JAR:$OKIO_JAR:$JSOUP_JAR"
 find "$PROJECT_ROOT/tools/netdisk-regression/fixtures" -name '*.java' > "$TEST_OUTPUT/sources"
-printf '%s\n' "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/netdisk/QuarkDrive.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/netdisk/QuarkPlaybackCache.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/netdisk/WoggSpider.java" "$PROJECT_ROOT/tools/netdisk-regression/QuarkDriveRegressionTest.java" "$PROJECT_ROOT/tools/netdisk-regression/WoggSpiderRegressionTest.java" >> "$TEST_OUTPUT/sources"
+printf '%s\n' "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/config/NetdiskAccess.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/policy/SourcePolicy.java" "$PROJECT_ROOT/tools/netdisk-regression/NetdiskAccessTest.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/netdisk/QuarkDrive.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/netdisk/QuarkPlaybackCache.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/netdisk/WoggSpider.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/netdisk/UcDrive.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/netdisk/UcPlaybackCache.java" "$PROJECT_ROOT/tools/netdisk-regression/QuarkDriveRegressionTest.java" "$PROJECT_ROOT/tools/netdisk-regression/UcDriveRegressionTest.java" "$PROJECT_ROOT/tools/netdisk-regression/WoggSpiderRegressionTest.java" >> "$TEST_OUTPUT/sources"
 "$JAVAC" -encoding UTF-8 -cp "$CLASSPATH" -d "$TEST_OUTPUT" @"$TEST_OUTPUT/sources"
+"$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.netdisk.NetdiskAccessTest "$TEST_OUTPUT"
 "$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.netdisk.QuarkDriveRegressionTest scan "$TEST_OUTPUT/cache.json" "$TEST_OUTPUT/episode-id"
 "$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.netdisk.QuarkDriveRegressionTest resume "$TEST_OUTPUT/cache.json" "$TEST_OUTPUT/episode-id"
 "$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.netdisk.WoggSpiderRegressionTest "$TEST_OUTPUT/wogg-cache.json"
+
+"$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.netdisk.UcDriveRegressionTest "$TEST_OUTPUT/uc-cache.json"
+"$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.netdisk.WoggSpiderRegressionTest "$TEST_OUTPUT/uc-wogg-cache.json" uc
+"$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.netdisk.WoggSpiderRegressionTest "$TEST_OUTPUT/mixed-wogg-cache.json" uc-mixed
+
+"$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.netdisk.WoggSpiderRegressionTest "$TEST_OUTPUT/quark-mixed-wogg-cache.json" quark-mixed

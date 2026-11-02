@@ -10,12 +10,15 @@ import java.io.IOException;
 final class QuarkPlaybackCache {
     private static QuarkAuthorization owner;
     private static JSONObject values;
+    private static String revision;
 
     private static void load() throws IOException {
         QuarkAuthorization current = QuarkAuthorization.get();
-        if (current != owner || values == null) {
+        String currentRevision = current.playbackCacheRevision();
+        if (current != owner || values == null || !currentRevision.equals(revision)) {
             values = current.playbackCache();
             owner = current;
+            revision = currentRevision;
         }
     }
 
@@ -39,7 +42,7 @@ final class QuarkPlaybackCache {
             next.put(key, value);
             while (next.length() > 128 || next.length() > 1 && next.toString().length() > 12 * 1024 * 1024)
                 next.remove(next.keys().next());
-            owner.playbackCache(next);
+            owner.playbackCache(next, revision);
             values = next;
         } catch (IOException e) { throw e; }
         catch (Exception e) { throw new IOException("无法保存夸克选集缓存"); }

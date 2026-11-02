@@ -62,6 +62,7 @@ storePassword=your-keystore-password
 | 版本更新 | `${BACKEND_BASE_URL}/api/update` |
 | 聚合资源 | `${BACKEND_BASE_URL}/api/resources` |
 | 夸克授权 | 默认使用资源后台的 `/api/authorizations/quark` |
+| UC 授权 | 默认使用资源后台的 `/api/authorizations/uc` |
 
 macOS / Linux 示例（将示例地址替换为自己的后台）：
 
@@ -77,9 +78,11 @@ $env:BACKEND_BASE_URL = "https://backend.example.com"
 .\gradlew.bat :app:assembleMobileRelease
 ```
 
-基础地址末尾的 `/` 会自动移除。未设置基础地址时构建会报错；隔离测试仍可用原有 `-PappUpdateUrl` 和 `-PresourceFeedUrl` 同时提供测试接口，也可用 `-PquarkAuthUrl` 覆盖授权接口。显式 `-P` 参数优先于基础地址拼接结果。
+基础地址末尾的 `/` 会自动移除。未设置基础地址时构建会报错；隔离测试仍可用原有 `-PappUpdateUrl` 和 `-PresourceFeedUrl` 同时提供测试接口，也可用 `-PquarkAuthUrl` 或 `-PucAuthUrl` 分别覆盖夸克、UC 授权接口。显式 `-P` 参数优先于基础地址拼接结果。
 
-推荐使用 HTTPS；远程 HTTP 授权仅允许资源地址同主机、同端口的 `/api/authorizations/quark`，其传输不受 TLS 保护。环境变量仅在构建时读取，生成的地址仍会写入 APK；不要提交包含真实值的脚本或配置文件。
+推荐使用 HTTPS；远程 HTTP 授权仅允许资源地址同主机、同端口的 `/api/authorizations/quark` 或 `/api/authorizations/uc`，其传输不受 TLS 保护。环境变量仅在构建时读取，生成的地址仍会写入 APK；不要提交包含真实值的脚本或配置文件。
+
+手机版“我的 → 授权管理”分别显示夸克和 UC 状态，可选择网盘验证内测码，或扫描对应二维码登录个人账号。UC 使用 UC 浏览器扫码；两类凭据在原生层独立加密保存，失败或取消不会替换原授权。内置玩偶详情识别两类分享，UC 选集通过原生 UC 模块按需转存选中的视频，并获取原画下载地址供播放器使用。后台需同步更新 tvadmin，在授权管理中扫码添加并启用 UC 账号，才能通过内测码领取 UC 授权。 验证内测码后可点击“刷新授权”，主动使用原生层保存的授权码重新领取夸克和 UC 后台授权；例如最初只有夸克账号，后台后来新增 UC 账号后，无需再次输入内测码即可刷新获取。两类网盘分别显示结果，失败保留旧授权，个人扫码账号不被后台账号覆盖。
 
 ### 固定签名规则（602 起）
 
