@@ -13,7 +13,8 @@ assets = {str(path.relative_to(root / 'web-ui/dist')): path.read_bytes() for pat
 results = []
 for flavor, label in [('mobile', '手机版'), ('leanback', '电视版')]:
     for abi, bits in [('armeabi_v7a', '32位'), ('arm64_v8a', '64位')]:
-        path = root / f'app/build/outputs/apk/{flavor}/release/{flavor}-{abi}.apk'
+        export_abi = abi.replace('_', '-')
+        path = root / f'Release/apk/{flavor}/晴雨影视-6.0.3-{export_abi}.apk'
         badging = subprocess.check_output([str(sdk / 'aapt2'), 'dump', 'badging', str(path)], text=True)
         manifest = subprocess.check_output([str(sdk / 'aapt2'), 'dump', 'xmltree', str(path), '--file', 'AndroidManifest.xml'], text=True)
         certs = subprocess.check_output([str(sdk / 'apksigner'), 'verify', '--print-certs', str(path)], text=True)
