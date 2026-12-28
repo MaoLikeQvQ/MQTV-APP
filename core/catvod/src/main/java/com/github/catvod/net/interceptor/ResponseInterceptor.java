@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.github.catvod.bean.Header;
+import com.github.catvod.net.LiveNetwork;
 import com.github.catvod.net.RepositoryHeaders;
 import com.github.catvod.utils.Json;
 import com.github.catvod.utils.Util;
@@ -57,6 +58,8 @@ public class ResponseInterceptor implements Interceptor {
         Response response = chain.proceed(request);
         String encoding = response.header(HttpHeaders.CONTENT_ENCODING);
         if ("deflate".equalsIgnoreCase(encoding)) return deflate(response);
+        // The historic 406 retry map includes complete URLs and must never cross live subscriptions.
+        if (request.tag(LiveNetwork.class) != null) return response;
         if (response.code() == 406 && redirectMap.containsKey(request.url().toString())) return redirect(request, response);
         if (response.code() == 302 && response.header(HttpHeaders.LOCATION) != null) redirectMap.put(response.header(HttpHeaders.LOCATION), request.url().toString());
         return response;

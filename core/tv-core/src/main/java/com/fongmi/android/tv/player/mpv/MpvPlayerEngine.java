@@ -100,20 +100,21 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
 
     @Override
     public void start(PlaySpec spec, long startPositionMs) {
-        this.spec = spec;
-        startInternal(startPositionMs);
+        start(spec, startPositionMs, true);
     }
 
-    private void startInternal(long startPositionMs) {
+    @Override
+    public void start(PlaySpec spec, long startPositionMs, boolean playWhenReady) {
+        this.spec = spec;
+        startInternal(startPositionMs, playWhenReady);
+    }
+
+    private void startInternal(long startPositionMs, boolean playWhenReady) {
         effect.applyVideoEffect();
         effect.clearAudioEffect();
         player.setMediaItem(MediaItemFactory.from(spec), startPositionMs);
-        prepareAndPlay();
-    }
-
-    private void prepareAndPlay() {
+        player.setPlayWhenReady(playWhenReady);
         player.prepare();
-        player.play();
     }
 
     @Override
@@ -138,7 +139,7 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     private ErrorAction retryHls(long positionMs) {
         if (spec == null || MimeTypes.APPLICATION_M3U8.equals(spec.getFormat())) return ErrorAction.FATAL;
         spec.setFormat(MimeTypes.APPLICATION_M3U8);
-        startInternal(positionMs);
+        startInternal(positionMs, player.getPlayWhenReady());
         return ErrorAction.RECOVERED;
     }
 

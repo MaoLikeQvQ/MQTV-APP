@@ -9,17 +9,14 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentActivity;
 import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.lifecycle.ViewModelProvider;
@@ -96,7 +93,7 @@ import com.fongmi.android.tv.utils.Traffic;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.github.bassaer.library.MDColor;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.fongmi.android.tv.ui.custom.PlaybackChoices;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -127,12 +124,17 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     private Runnable mR3;
     private Runnable mR4;
     private History mHistory;
-    private AlertDialog mChoiceDialog;
+    private PlaybackChoices mChoiceDialog;
     private List<Episode> mEpisodeChoices;
     private Episode mPlayingEpisode;
     private long mPreviewPosition = C.TIME_UNSET;
     private boolean fullscreen;
     private boolean useParse;
+
+    @Override
+    protected boolean customWall() {
+        return false;
+    }
 
     public static void push(FragmentActivity activity, String text) {
         Uri uri = UrlUtil.uri(text);
@@ -455,6 +457,11 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     public boolean isPlayerEmpty() {
         return player().isEmpty();
+    }
+
+    @Override
+    public boolean isRepeatOne() {
+        return service() != null && player().isRepeatOne();
     }
 
     @Override
@@ -820,27 +827,17 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     private void showChoices(int title, String[] names, int checked, int focus, DialogInterface.OnClickListener onClick) {
         if (names.length == 0 || mChoiceDialog != null) return;
         App.removeCallbacks(mR1);
-        mChoiceDialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setSingleChoiceItems(names, checked, (dialog, index) -> {
-                    dismissChoices();
-                    hideControl();
-                    onClick.onClick(dialog, index);
-                })
-                .setOnDismissListener(dialog -> {
-                    mChoiceDialog = null;
-                    mEpisodeChoices = null;
-                    if (isVisible(mBinding.control.getRoot())) setR1Callback();
-                })
-                .show();
-        Window window = mChoiceDialog.getWindow();
-        if (window != null) {
-            window.setGravity(Gravity.END);
-            window.setDimAmount(0.15f);
-            window.setLayout(getResources().getDisplayMetrics().widthPixels * 2 / 5, ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-        mChoiceDialog.getListView().requestFocus();
-        mChoiceDialog.getListView().setSelection(focus);
+        mChoiceDialog = new PlaybackChoices(this, title, names, checked, focus, (dialog, index) -> {
+            dismissChoices();
+            hideControl();
+            onClick.onClick(dialog, index);
+        });
+        mChoiceDialog.setOnDismissListener(dialog -> {
+            mChoiceDialog = null;
+            mEpisodeChoices = null;
+            if (isVisible(mBinding.control.getRoot())) setR1Callback();
+        });
+        mChoiceDialog.show();
     }
 
     private void dismissChoices() {
@@ -1274,7 +1271,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
             mPlayingEpisode = getEpisode();
             if (mEpisodeChoices == null || mChoiceDialog == null) return;
             int index = mEpisodeChoices.indexOf(mPlayingEpisode);
-            if (index >= 0) mChoiceDialog.getListView().setItemChecked(index, true);
+            if (index >= 0) mChoiceDialog.setPlaying(index);
         }
     };
 
@@ -1427,6 +1424,12 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus && mKeyDown != null) mKeyDown.cancel();
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (isFullscreen() && KeyUtil.isMenuKey(event)) {
             onToggle();
@@ -1444,9 +1447,11 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
             mFocus2 = getCurrentFocus();
         } else if (isFullscreen() && mKeyDown.hasEvent(event)) {
             if (service() == null || mHistory == null) return true;
+            if (!acceptPlaybackKey(event)) return true;
             // VOD previews stay pending until confirmation. Other players retain their own seek timing.
             if (KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event)) {
                 if (KeyUtil.isActionDown(event)) previewSeek(KeyUtil.isRightKey(event) ? Constant.INTERVAL_SEEK : -Constant.INTERVAL_SEEK);
+                else if (event.isCanceled()) hideCenter();
                 return true;
             }
             return mKeyDown.onKeyDown(event);
@@ -1489,7 +1494,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     public void onSpeedEnd() {
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        player().setSpeed(SpeedSetting.getPlayback());
+        if (isBindingOwner()) player().setSpeed(SpeedSetting.getPlayback());
     }
 
     @Override

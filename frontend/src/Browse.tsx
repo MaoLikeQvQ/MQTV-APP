@@ -1,8 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, FlatList, ScrollView, Text, View, useWindowDimensions} from 'react-native';
+import {ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions} from 'react-native';
+import {Text} from './typography';
 import {identity, request} from './client';
 import type {Bootstrap, Item, Listing, Video} from './client';
-import {Action, Fade, Icon, Mark, Note, Poster, styles as s, Title, useDesign} from './ui';
+import {Action, Fade, FocusPage, Icon, Mark, Note, Poster, Shade, styles as s, Title, useDesign} from './ui';
+import {Hero, Progress, ResumeStrip, Section, usePageInset} from './BrowseCards';
 
 export type Page = 'home'|'recent'|'favorites'|'my'|'search'|'subscriptions'|'preferences'|'live';
 export type Navigate = (page:Page)=>void;
@@ -25,27 +27,27 @@ function useResume(onError:(error:string)=>void) {
   return {pending,start};
 }
 
-function Progress({video}:{video:Video}) {
-  const minutes=Math.floor((video.positionMs??0)/60000);
-  const {c}=useDesign();
-  return <Text numberOfLines={1} style={{color:c.faint,fontSize:13}}>
-    {[video.remark,minutes>0?'已看 '+minutes+' 分钟':video.subtitle].filter(Boolean).join(' · ')}
-  </Text>;
-}
-
-function Grid({videos,open,more,header,empty,onEnd,onRefresh,refreshing=false,scrollTop=0,channel='',offsets}:{
-  videos:Video[]; open:Open; more?:boolean; header?:React.ReactElement; empty?:string; onEnd?:()=>void;
+function Grid({videos,open,more,header,empty,onEnd,onRefresh,refreshing=false,scrollTop=0,channel='',offsets,pageError,
+  selection,onScrolled,topInset=0}:{
+  videos:Video[]; open:Open; more?:boolean; header?:(width:number,showGrid:()=>void)=>React.ReactElement;
+  empty?:string; onEnd?:()=>void; selection?:Set<string>; onScrolled?:(value:boolean)=>void; topInset?:number; pageError?:string;
   onRefresh?:()=>void; refreshing?:boolean; scrollTop?:number; channel?:string; offsets?:Map<string,number>;
 }) {
-  const {c,tv,width,reduce}=useDesign();
+  const {c,tv,rail,reduce}=useDesign();
   const [inner,setInner]=useState(0);
+  const inset=usePageInset();
+  const width=inner-inset*2;
   const {fontScale}=useWindowDimensions();
-  const gap=tv?14:6;
-  const limit=tv?6:width<600?3:width<840?4:width<1200?6:8;
-  const cols=Math.max(1,Math.min(limit,Math.floor((inner+gap)/((tv?126:92)*Math.max(1,fontScale)+gap))));
-  const card=Math.max(40,Math.floor((inner-gap*(cols-1))/cols));
+  const gap=tv?14:rail?10:5;
+  const limit=tv?5:!rail&&width<560?3:width<720?4:width<1080?5:6;
+  const cols=Math.max(1,Math.min(limit,Math.floor((width+gap)/((tv?126:92)*Math.max(1,fontScale)+gap))));
+  const card=Math.max(40,Math.floor((width-gap*(cols-1))/cols));
   const grid=useRef<FlatList<Video>>(null);
   const top=useRef(scrollTop);
+  const headerHeight=useRef(0);
+  const showGrid=()=>grid.current?.scrollToOffset({
+    offset:Math.max(0,headerHeight.current-topInset-48),animated:!reduce
+  });
   const restore=useRef(offsets?.get(channel)??0);
   useEffect(()=>{
     if(top.current===scrollTop)return;
@@ -54,43 +56,79 @@ function Grid({videos,open,more,header,empty,onEnd,onRefresh,refreshing=false,sc
   },[scrollTop,reduce]);
   return <View style={[s.grow,{width:'100%',maxWidth:1440,alignSelf:'center'}]}
     onLayout={e=>{if(e.nativeEvent.layout.width>0)setInner(e.nativeEvent.layout.width);}}>
-    {!!inner&&<FlatList key={cols} ref={grid} data={videos} numColumns={cols}
+    {width>0&&<FlatList key={cols} ref={grid} data={videos} numColumns={cols} extraData={selection}
       keyboardShouldPersistTaps="handled" keyExtractor={item=>item.id}
-      ListHeaderComponent={header} ListEmptyComponent={empty?<Note>{empty}</Note>:null}
-      onScroll={e=>{if(offsets)offsets.set(channel,Math.max(0,e.nativeEvent.contentOffset.y));}} scrollEventThrottle={80}
+      ListHeaderComponent={header?<View onLayout={e=>{headerHeight.current=e.nativeEvent.layout.height;}}>
+        {header(inner,showGrid)}</View>:null}
+      ListEmptyComponent={empty?<View style={{paddingHorizontal:inset}}><Note>{empty}</Note></View>:null}
+      onScroll={e=>{
+        const offset=Math.max(0,e.nativeEvent.contentOffset.y);
+        offsets?.set(channel,offset);
+        onScrolled?.(offset>20);
+      }} scrollEventThrottle={64}
       onContentSizeChange={(_,height)=>{
         if(restore.current>0 && videos.length && height>restore.current) {
           grid.current?.scrollToOffset({offset:restore.current,animated:false});restore.current=0;
         }
       }}
-      refreshing={refreshing} onRefresh={!tv?onRefresh:undefined}
+      refreshing={refreshing} onRefresh={!tv?onRefresh:undefined} progressViewOffset={topInset}
       onEndReached={!tv&&more?onEnd:undefined} onEndReachedThreshold={0.4}
-      ListFooterComponent={more&&onEnd?<Action plain label="加载更多" onPress={onEnd}/>:null}
+      ListFooterComponent={pageError&&onEnd?<View style={{marginHorizontal:inset}}>
+        <Note error>{pageError}</Note><Action plain label="重试" onPress={onEnd}/>
+      </View>:more&&onEnd?<Action plain label="加载更多" onPress={onEnd}/>:null}
       contentContainerStyle={{paddingBottom:30}} showsVerticalScrollIndicator={false}
-      renderItem={({item,index})=><Action label={item.title} onPress={()=>open(item)}
-        style={{width:card,marginRight:(index+1)%cols===0?0:gap,marginBottom:tv?14:11}}>
-        <View style={{width:card-4,gap:6,paddingBottom:4}}>
-          <Poster video={item} width={card-4} badge/>
-          <Text numberOfLines={1} style={{fontSize:tv?16:14,fontWeight:'500',color:c.ink}}>{item.title}</Text>
+      renderItem={({item,index})=><Action label={item.title} onPress={()=>open(item)} selected={selection?.has(item.id)}
+        style={{width:card,marginLeft:index%cols===0?inset:gap,marginBottom:tv?14:11}}>
+        <View style={{width:'100%',gap:6,paddingBottom:4}}>
+          <Poster video={item} width="100%" aspectRatio={tv?1.3:0.74} progress={false}/>
+          {selection&&<View style={{position:'absolute',right:7,top:7}}><Check active={selection.has(item.id)}/></View>}
+          <Text numberOfLines={2} style={{fontSize:tv?16:14,fontWeight:'500',color:c.ink}}>{item.title}</Text>
         </View>
       </Action>}/>}
   </View>;
 }
 
-function Tabs({items,selected,onSelect}:{items:Item[];selected:string;onSelect:(id:string)=>void}) {
-  const {c,tv}=useDesign();
-  return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}}
-    contentContainerStyle={{gap:tv?14:6,paddingBottom:2}}>
-    {items.map(item=>{
-      const active=item.id===selected;
-      return <Action key={item.id} plain label={item.name} onPress={()=>onSelect(item.id)}>
-        <View style={[s.center,{paddingHorizontal:8,height:43}]}>
-          <Text style={{color:active?c.accent:c.faint,fontSize:tv?18:16,fontWeight:active?'700':'400'}}>{item.name}</Text>
-          {active&&<View style={{position:'absolute',bottom:0,borderRadius:2,height:3,width:24,backgroundColor:c.accent}}/>}
-        </View>
-      </Action>;
-    })}
-  </ScrollView>;
+function Check({active}:{active:boolean}) {
+  const {c}=useDesign();
+  return <View style={[s.center,{width:23,height:23,borderColor:active?c.accent:c.onMedia,
+    borderWidth:1.5,backgroundColor:active?c.accent:c.overlay}]}>
+    {active&&<Icon name="check" size={17} color={c.onAccent}/>}
+  </View>;
+}
+
+function Tabs({items,selected,onSelect,search,filter}:{
+  items:Item[];selected:string;onSelect:(id:string)=>void;search:()=>void;filter:()=>void;
+}) {
+  const {c,rail,wide}=useDesign();
+  const inset=usePageInset();
+  const bar=useRef<ScrollView>(null);
+  const positions=useRef(new Map<string,number>());
+  useEffect(()=>{
+    bar.current?.scrollTo({x:Math.max(0,(positions.current.get(selected)??0)-40),animated:false});
+  },[selected]);
+  return <View style={[s.row,{paddingHorizontal:inset-6,gap:4,paddingVertical:wide?14:0}]}>
+    <ScrollView ref={bar} horizontal showsHorizontalScrollIndicator={false} style={s.grow}
+      contentContainerStyle={{gap:rail?22:6,flexGrow:1,justifyContent:'space-between'}}>
+      {items.map(item=>{
+        const active=item.id===selected;
+        return <View key={item.id} onLayout={e=>{positions.current.set(item.id,e.nativeEvent.layout.x);}}>
+          <Action plain selected={active} label={item.name} onPress={()=>onSelect(item.id)}>
+            <View style={[s.center,{paddingHorizontal:4,height:44}]}>
+              <Text style={{color:active&&rail?c.accent:c.ink,fontSize:rail||active?18:16,
+                opacity:active?1:0.84,fontWeight:active?'700':'400'}}>{item.name}</Text>
+              {active&&!rail&&<View style={{position:'absolute',bottom:3,height:2,width:20,backgroundColor:c.accent}}/>}
+            </View>
+          </Action>
+        </View>;
+      })}
+    </ScrollView>
+    <Action plain label="分类筛选" onPress={filter}><Icon name="tune" size={20}/></Action>
+    {rail&&<Action plain label="搜索" onPress={search} style={{width:wide?'26%':54}}>
+      <View style={[s.row,{width:'100%',borderBottomWidth:1,borderColor:c.line,paddingVertical:8,paddingLeft:8}]}>
+        <Icon name="search" size={19}/>{wide&&<Text style={{color:c.faint,fontSize:15}}>搜索影视</Text>}
+      </View>
+    </Action>}
+  </View>;
 }
 
 export function Welcome({go}:{go:Navigate}) {
@@ -102,7 +140,7 @@ export function Welcome({go}:{go:Navigate}) {
       <View style={{gap:10,maxWidth:422,alignItems:wide?'flex-start':'center'}}>
         <Title>添加你的第一份订阅</Title>
         <Text style={[s.caption,{color:c.faint,fontSize:tv?17:15,textAlign:wide?'left':'center'}]}>
-          粘贴 TVBox 或 tvadmin 订阅地址，开始浏览影片。
+          支持 TVBox 和 tvadmin 订阅地址
         </Text>
         <View style={[s.flow,{marginTop:14,justifyContent:wide?'flex-start':'center'}]}>
           <Action preferred={tv} primary label="添加订阅" onPress={()=>go('subscriptions')} style={{minWidth:125}}/>
@@ -114,38 +152,39 @@ export function Welcome({go}:{go:Navigate}) {
   </ScrollView>;
 }
 
-function ResumeStrip({videos,go,onError}:{videos:Video[];go:Navigate;onError:(value:string)=>void}) {
-  const {c,rail,tv}=useDesign();
-  const {start,pending}=useResume(onError);
-  const card=(v:Video)=><Action key={v.key??v.id} label={'继续观看 '+v.title} onPress={()=>start(v)}
-      style={rail?{width:tv?336:302}:undefined}>
-    <View style={[s.row,{width:'100%',backgroundColor:c.surface,borderRadius:10,padding:10,gap:12}]}>
-      <Poster video={v} landscape width={rail?100:92}/>
-      <View style={[s.grow,{gap:5}]}>
-        <Text style={{color:c.ink,fontSize:tv?17:15,fontWeight:'600'}} numberOfLines={1}>{v.title}</Text>
-        <Progress video={v}/>
+function Panel({close,children}:{close:()=>void;children:React.ReactNode}) {
+  const {tv,c,reduce}=useDesign();
+  return <Modal transparent animationType={reduce?'none':'fade'} onRequestClose={close}>
+    <FocusPage visible>
+      <View style={[s.grow,{justifyContent:tv?'center':'flex-end',backgroundColor:c.overlay}]}>
+        <Pressable accessible={false} focusable={false} onPress={close} style={StyleSheet.absoluteFill}/>
+        <View accessibilityViewIsModal style={{alignSelf:'center',maxWidth:660,width:'100%',maxHeight:'78%',
+          backgroundColor:c.paper,padding:22}}>
+          <ScrollView contentContainerStyle={s.stack}>{children}</ScrollView>
+        </View>
       </View>
-      {pending===v.id?<ActivityIndicator color={c.accent}/>:<Icon name="play" color={c.accent}/>}
-    </View>
-  </Action>;
-  return <View style={{marginBottom:14}}>
-    <View style={[s.row,{justifyContent:'space-between'}]}>
-      <Title small>继续观看</Title>
-      <Action label="更多记录" plain onPress={()=>go('recent')}>
-        <View style={[s.row,{gap:1}]}><Text style={{fontSize:14,color:c.faint}}>更多记录</Text><Icon name="chevron" color={c.faint} size={17}/></View>
-      </Action>
-    </View>
-    {rail?<ScrollView horizontal contentContainerStyle={{gap:10}} showsHorizontalScrollIndicator={false}>{videos.map(card)}</ScrollView>:card(videos[0])}
-  </View>;
+    </FocusPage>
+  </Modal>;
 }
 
-export function Home({app,open,reload,go,scrollTop,visible}:{app:Bootstrap;open:Open;reload:number;go:Navigate;scrollTop:number;visible:boolean}) {
-  const {c}=useDesign();
+export function Home({app,open,reload,go,scrollTop,visible,categoryRequest=0}:{
+  app:Bootstrap;open:Open;reload:number;go:Navigate;scrollTop:number;visible:boolean;categoryRequest?:number;
+}) {
+  const {c,tv,rail}=useDesign();
+  const inset=usePageInset();
+  const [scrolled,setScrolled]=useState(false);
+  const [choosing,setChoosing]=useState(false);
+  const lastRequest=useRef(categoryRequest);
+  useEffect(()=>{
+    if(categoryRequest>lastRequest.current)setChoosing(true);
+    lastRequest.current=categoryRequest;
+  },[categoryRequest]);
   const [channels,setChannels]=useState(app.channels);
   const [channel,setChannel]=useState('recommend');
   const [content,setContent]=useState<Listing>({items:[]});
   const [resume,setResume]=useState<Video[]>([]);
   const [error,setError]=useState('');
+  const [pageError,setPageError]=useState('');
   const [playError,setPlayError]=useState('');
   const [busy,setBusy]=useState(false);
   const loading=useRef(false);
@@ -159,7 +198,7 @@ export function Home({app,open,reload,go,scrollTop,visible}:{app:Bootstrap;open:
     if(loading.current)return;
     const id=++generation.current;
     loading.current=true;setRefreshing(refresh);
-    setError('');setBusy(true);
+    setError('');setPageError('');setBusy(true);
     request('home.load',{channel,page,refresh}).then(value=>{
       if(id!==generation.current)return;
       if(value.channels)setChannels(value.channels);
@@ -171,7 +210,11 @@ export function Home({app,open,reload,go,scrollTop,visible}:{app:Bootstrap;open:
         if(first){pages.current.delete(first);offsets.current.delete(first);}
       }
       pages.current.set(channel,merged);setContent(merged);
-    }).catch(e=>{if(id===generation.current)setError(errorText(e));})
+    }).catch(e=>{
+      if(id!==generation.current)return;
+      if(page>1)setPageError(errorText(e));
+      else setError(errorText(e));
+    })
       .finally(()=>{if(id===generation.current){loading.current=false;setBusy(false);setRefreshing(false);}});
   };
   useEffect(()=>{
@@ -185,88 +228,228 @@ export function Home({app,open,reload,go,scrollTop,visible}:{app:Bootstrap;open:
     }).catch(()=>{if(live)setResume([]);});
     return ()=>{live=false;};
   },[reload,configured,visible]);
-  if(!app.configured)return <Welcome go={go}/>;
-  if(!configured)return <View style={[s.grow,s.center,s.stack]}><Note>{app.error||'当前订阅暂无可用站点'}</Note>
-    <Action label="管理订阅" onPress={()=>go('subscriptions')}/></View>;
-  return <View style={[s.grow,{gap:8}]}>
-    <Tabs items={channels} selected={channel} onSelect={id=>{
-      if(id===channel)return;
-      setError('');setPlayError('');setBusy(false);setRefreshing(false);setChannel(id);
-      setContent(pages.current.get(id)??{items:[]});
-    }}/>
+  const {start,pending}=useResume(setPlayError);
+  const select=(id:string)=>{
+    setChoosing(false);
+    if(id===channel)return;
+    setError('');setPageError('');setPlayError('');setBusy(false);setRefreshing(false);setChannel(id);
+    setScrolled((offsets.current.get(id)??0)>20);
+    setContent(pages.current.get(id)??{items:[]});
+  };
+  const recommended=channel==='recommend';
+  const featured=recommended&&content.items.length>0;
+  const gridItems=featured?content.items.slice(1):content.items;
+  const tablet=rail&&!tv;
+  const topInset=tv?66:rail?0:100;
+  const tabs=<Tabs items={channels} selected={channel} onSelect={select}
+    search={()=>go('search')} filter={()=>setChoosing(true)}/>;
+  const panel=choosing&&visible?<Panel close={()=>setChoosing(false)}>
+    <View style={[s.row,{justifyContent:'space-between'}]}>
+      <Title>分类</Title>
+      <Action plain label="关闭" onPress={()=>setChoosing(false)}><Icon name="close"/></Action>
+    </View>
+    {!!channels.length&&<View style={s.flow}>
+      {channels.map(item=><Action key={item.id} label={item.name} selected={channel===item.id}
+        preferred={channel===item.id} onPress={()=>select(item.id)}/>)}
+    </View>}
+    <Action plain label="切换站点" onPress={()=>{setChoosing(false);go('subscriptions');}}>
+      <View style={[s.row,{width:'100%'}]}>
+        <Icon name="layers" color={c.accent}/>
+        <Text style={[s.label,{color:c.ink}]}>切换站点</Text>
+        <Text numberOfLines={1} style={[s.grow,{color:c.faint,textAlign:'right'}]}>
+          {app.config.sites.find(site=>site.key===app.config.currentHomeKey)?.name}
+        </Text>
+        <Icon name="chevron" size={17} color={c.faint}/>
+      </View>
+    </Action>
+  </Panel>:null;
+  if(!configured)return <View style={[s.grow,{paddingHorizontal:inset,paddingTop:tv?66:rail?0:52}]}>
+    {!app.configured?<Welcome go={go}/>:<View style={[s.grow,s.center,s.stack]}>
+      <Note>{app.error||'当前订阅暂无可用站点'}</Note>
+      <Action label="管理订阅" onPress={()=>go('subscriptions')}/>
+    </View>}
+    {panel}
+  </View>;
+  return <View style={s.grow}>
+    {tablet&&tabs}
     <Fade key={channel} style={s.grow}>
-      <Grid videos={content.items} open={open} more={!busy&&!error&&(content.page??1)<(content.pageCount??1)}
-        channel={channel} offsets={offsets.current} scrollTop={scrollTop}
-        onEnd={()=>{if(visible)load((content.page??1)+1);}} onRefresh={()=>load(1,true)}
-        refreshing={refreshing}
-        empty={!busy&&!error?'暂无影片，可以切换分类或站点。':''}
-        header={<View>
-          {channel==='recommend'&&resume.length>0&&<ResumeStrip videos={resume} go={go} onError={setPlayError}/>}
-          {busy&&!content.items.length&&<ActivityIndicator style={{margin:12}} color={c.accent}/>}
-          {!!playError&&<Note error>{playError}</Note>}
-          {!!error&&<View style={s.stack}><Note error>{error}</Note><View style={s.flow}>
-            <Action label="重试" onPress={()=>load(1,true)}/><Action label="切换站点" onPress={()=>go('subscriptions')}/></View></View>}
+      <Grid videos={gridItems} open={open} pageError={pageError}
+        more={!busy&&!error&&!pageError&&(content.page??1)<(content.pageCount??1)}
+        channel={channel} offsets={offsets.current} scrollTop={scrollTop} topInset={topInset}
+        onScrolled={setScrolled} onEnd={()=>{if(visible)load((content.page??1)+1);}} onRefresh={()=>load(1,true)}
+        refreshing={refreshing} empty={!featured&&!busy&&!error?'暂无影片，可以切换分类或站点。':''}
+        header={(width,showGrid)=><View style={{paddingTop:featured?0:topInset}}>
+          {featured&&<View style={{paddingHorizontal:tablet?inset:0}}>
+            <Hero videos={content.items} width={tablet?width-2*inset:width} open={open} start={start} pending={pending}/>
+          </View>}
+          <View style={{paddingHorizontal:inset}}>
+            {busy&&!content.items.length&&<ActivityIndicator style={{margin:12}} color={c.accent}/>}
+            {!!playError&&<Note error>{playError}</Note>}
+            {!!error&&<View style={s.stack}><Note error>{error}</Note><View style={s.flow}>
+              <Action label="重试" onPress={()=>load(1,true)}/><Action label="切换站点" onPress={()=>go('subscriptions')}/></View></View>}
+            {recommended&&resume.length>0&&<ResumeStrip videos={resume} width={width-2*inset}
+              all={()=>go('recent')} start={start} pending={pending}/>}
+            {featured&&gridItems.length>0?<Section title="精选推荐" label="全部推荐" onPress={tv?undefined:showGrid}/>:
+              !recommended&&tv?<Section title={channels.find(item=>item.id===channel)?.name??'分类'}/>:null}
+          </View>
         </View>}/>
     </Fade>
+    {!tablet&&<View pointerEvents="box-none" style={{position:'absolute',left:0,right:0,top:0,height:topInset,
+      paddingTop:tv?66:52,backgroundColor:scrolled||!featured?c.paper:c.transparent}}>
+      {!scrolled&&featured&&<View pointerEvents="none" style={{...StyleSheet.absoluteFill,bottom:tv?-8:-48}}>
+        <Shade direction="down" style={StyleSheet.absoluteFill}/>
+      </View>}
+      {!tv&&tabs}
+    </View>}
+    {panel}
   </View>;
 }
 
-export function Library({kind,open,reload,go}:{kind:'favorites'|'recent';open:Open;reload:number;go:Navigate}) {
-  const {c,tv,wide}=useDesign();
+function dayGroup(stamp?:number) {
+  if(!stamp)return '';
+  const date=new Date();
+  date.setHours(0,0,0,0);
+  if(stamp>=date.getTime())return '今天';
+  date.setDate(date.getDate()-1);
+  return stamp>=date.getTime()?'昨天':'更早';
+}
+
+export function Library({kind,open,reload,go,onBackRequest}:{
+  kind:'favorites'|'recent';open:Open;reload:number;go:Navigate;onBackRequest?:React.MutableRefObject<(()=>boolean)|null>;
+}) {
+  const {c,tv,wide,rail}=useDesign();
+  const inset=usePageInset();
   const [videos,setVideos]=useState<Video[]>([]);
-  const [remove,setRemove]=useState<string>();
+  const [selected,setSelected]=useState<Set<string>>();
+  const [confirm,setConfirm]=useState(false);
+  const [removing,setRemoving]=useState(false);
   const [preview,setPreview]=useState<Video>();
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(true);
   const {pending,start}=useResume(setError);
-  const split=wide&&!tv;
+  const recent=kind==='recent';
+  const split=recent&&wide&&!tv&&!selected;
+  useEffect(()=>{
+    if(!onBackRequest)return;
+    onBackRequest.current=()=>{
+      if(removing)return true;
+      if(confirm){setConfirm(false);return true;}
+      if(!selected)return false;
+      setSelected(undefined);
+      return true;
+    };
+    return ()=>{onBackRequest.current=null;};
+  },[onBackRequest,selected,confirm,removing]);
   useEffect(()=>{
     let live=true;
-    request(kind==='recent'?'history.list':'favorites.list').then(data=>{
+    request(recent?'history.list':'favorites.list').then(data=>{
       if(!live)return;
       setVideos(data.items);
       setPreview(old=>data.items.find(v=>v.id===old?.id)??data.items[0]);
     }).catch(e=>{if(live)setError(errorText(e));}).finally(()=>{if(live)setBusy(false);});
     return ()=>{live=false;};
-  },[kind,reload]);
+  },[recent,reload]);
+  const toggle=(v:Video)=>setSelected(old=>{
+    const next=new Set(old);
+    if(!next.delete(v.id))next.add(v.id);
+    return next;
+  });
+  const remove=async()=>{
+    if(removing||!selected?.size)return;
+    setRemoving(true);setError('');
+    let remaining=videos;
+    const unremoved=new Set(selected);
+    try {
+      // Both services accept a single item. Keep successful removals if a later request fails.
+      for(const item of videos.filter(v=>selected.has(v.id))){
+        if(recent){
+          remaining=(await request('history.delete',{key:item.key,cid:item.cid})).items;
+        }else{
+          await request('favorites.set',{...identity(item),selected:false});
+          remaining=remaining.filter(v=>v.id!==item.id);
+        }
+        unremoved.delete(item.id);
+      }
+    }catch(e){
+      setError(errorText(e));
+    }finally{
+      setVideos(remaining);
+      setSelected(unremoved.size?unremoved:undefined);
+      setPreview(old=>remaining.find(v=>v.id===old?.id)??remaining[0]);
+      setRemoving(false);setConfirm(false);
+    }
+  };
+  const title=<View style={[s.row,{marginHorizontal:inset,marginTop:rail||tv?16:8,marginBottom:12}]}>
+    <View style={s.grow}><Title>{recent?'最近':'收藏'}</Title></View>
+    {!!videos.length&&<Action plain label={selected?'取消':'管理'}
+      onPress={()=>setSelected(selected?undefined:new Set())}>
+      <Text style={{fontSize:tv?17:14,color:selected?c.accent:c.faint}}>{selected?'取消':'管理'}</Text>
+    </Action>}
+  </View>;
+  const thumbnail=rail||tv?154:122;
+  const itemRow=(item:Video)=>{
+    const active=selected?.has(item.id);
+    const play=recent&&tv;
+    return <View style={[s.row,{gap:4}]}>
+      <Action style={s.grow} selected={selected?active:split&&preview?.id===item.id}
+        label={play&&!selected?'续看 '+item.title:item.title}
+        onPress={()=>selected?toggle(item):play?start(item):split?setPreview(item):open(item)}>
+        <View style={[s.row,{width:'100%',padding:split?6:0}]}>
+          <Poster video={item} width={thumbnail} aspectRatio={1.62} progress={recent}/>
+          <View style={[s.grow,{gap:7}]}>
+            <Text style={[s.label,{color:c.ink,fontSize:tv?18:16}]} numberOfLines={2}>{item.title}</Text>
+            <Progress video={item}/>
+          </View>
+          {selected?<Check active={!!active}/>:!recent?<Icon name="favorite" color={c.accent}/>:null}
+          {play&&pending===item.id&&<ActivityIndicator color={c.accent}/>}
+        </View>
+      </Action>
+      {recent&&!tv&&!selected&&<Action label={'继续观看 '+item.title} plain onPress={()=>start(item)}>
+        {pending===item.id?<ActivityIndicator color={c.accent}/>:<Icon name="play" size={19} color={c.accent}/>}
+      </Action>}
+    </View>;
+  };
   if(busy)return <ActivityIndicator color={c.accent}/>;
-  if(!videos.length)return <View style={[s.grow,s.center,s.stack]}>
-    <Icon name={kind==='recent'?'history':'favorite'} size={54} color={c.faint}/>
-    <Note error={!!error}>{error||(kind==='recent'?'暂无观看记录':'还没有收藏影片')}</Note>
-    <Action primary label="去首页" onPress={()=>go('home')}/></View>;
-  return <View style={[s.grow,{gap:24,flexDirection:'row'}]}>
-    <View style={s.grow}>
-      {!!error&&<Note error>{error}</Note>}
-      {kind==='favorites'?<Grid videos={videos} open={split?setPreview:open}/>:
-        <FlatList data={videos} keyExtractor={v=>v.key??v.id} contentContainerStyle={[s.page,{gap:12}]}
-          renderItem={({item})=><View style={[s.row,{gap:4}]}>
-            <Action style={s.grow} selected={split&&preview?.id===item.id} label={tv?'续看 '+item.title:item.title}
-              onPress={()=>tv?start(item):split?setPreview(item):open(item)}>
-              <View style={[s.row,{width:'100%',padding:split?6:0}]}>
-                <Poster video={item} width={split||tv?128:88} landscape/>
-                <View style={[s.grow,{gap:5}]}><Text style={[s.label,{color:c.ink}]} numberOfLines={2}>{item.title}</Text>
-                  <Progress video={item}/></View>
-              </View>
-            </Action>
-            {!tv&&<Action label={'继续观看 '+item.title} plain onPress={()=>start(item)}>
-              {pending===item.id?<ActivityIndicator color={c.accent}/>:<Icon name="play" color={c.accent}/>}
-            </Action>}
-            <Action label={remove===item.key?'确认移除':'移除'} plain danger={remove===item.key} onPress={()=>{
-              if(remove!==item.key){setRemove(item.key);return;}
-              request('history.delete',{key:item.key,cid:item.cid}).then(data=>{
-                setVideos(data.items);setRemove(undefined);
-                if(preview?.key===item.key)setPreview(data.items[0]);
-              }).catch(e=>setError(errorText(e)));
-            }}/>
-          </View>}/>}
+  if(!videos.length)return <View style={s.grow}>
+    {title}
+    <View style={[s.grow,s.center,s.stack,{paddingHorizontal:inset}]}>
+      <Icon name={recent?'history':'favorite'} size={54} color={c.faint}/>
+      <Note error={!!error}>{error||(recent?'暂无观看记录':'还没有收藏影片')}</Note>
+      <Action primary preferred={tv} label="去首页" onPress={()=>go('home')}/>
     </View>
-    {split&&preview&&<ScrollView style={{flexGrow:0,width:248}} contentContainerStyle={s.stack}>
-      <Poster video={preview} width={240} landscape/>
-      <Title small>{preview.title}</Title>
-      <Progress video={preview}/>
-      {!!preview.content&&<Note>{preview.content}</Note>}
-      {kind==='recent'&&<Action primary label="继续观看" onPress={()=>start(preview)}/>}
-      <Action primary={kind==='favorites'} label="查看详情" onPress={()=>open(preview)}/>
-    </ScrollView>}
+  </View>;
+  return <View style={s.grow}>
+    {title}
+    {!!error&&<View style={{marginHorizontal:inset}}><Note error>{error}</Note></View>}
+    {recent?<View style={[s.grow,{gap:24,flexDirection:'row',paddingHorizontal:inset}]}>
+      <FlatList data={videos} keyExtractor={v=>v.key??v.id} contentContainerStyle={[s.page,{gap:14}]}
+        style={s.grow} showsVerticalScrollIndicator={false} renderItem={({item,index})=>{
+          const group=dayGroup(item.watchedAt);
+          return <View style={{gap:9}}>
+            {!!group&&group!==dayGroup(videos[index-1]?.watchedAt)&&<Title small>{group}</Title>}
+            {itemRow(item)}
+          </View>;
+        }}/>
+      {split&&preview&&<ScrollView style={{flexGrow:0,width:248}} contentContainerStyle={s.stack}>
+        <Poster video={preview} width={240} landscape progress/>
+        <Title small>{preview.title}</Title>
+        <Progress video={preview}/>
+        {!!preview.content&&<Note>{preview.content}</Note>}
+        <Action primary label="继续观看" onPress={()=>start(preview)}/>
+        <Action label="查看详情" onPress={()=>open(preview)}/>
+      </ScrollView>}
+    </View>:<Grid videos={videos.slice(1)} open={selected?toggle:open} selection={selected}
+      header={()=><View style={{marginHorizontal:inset,marginBottom:18}}>{itemRow(videos[0])}</View>}/>}
+    {selected&&<View style={[s.row,{paddingHorizontal:inset,paddingVertical:10,borderTopWidth:1,borderColor:c.line}]}>
+      <Text style={[s.grow,{color:c.ink,fontSize:15}]}>已选 {selected.size} 项</Text>
+      <Action danger label="移除" disabled={!selected.size} onPress={()=>setConfirm(true)}/>
+    </View>}
+    {confirm&&<Panel close={()=>{if(!removing)setConfirm(false);}}>
+      <Title small>移除选中的 {selected?.size} 项{recent?'观看记录':'收藏'}？</Title>
+      <View style={[s.flow,{justifyContent:'flex-end'}]}>
+        <Action preferred={tv} label="取消" disabled={removing} onPress={()=>setConfirm(false)}/>
+        <Action danger label={removing?'移除中':'确认移除'} disabled={removing} onPress={remove}/>
+      </View>
+    </Panel>}
   </View>;
 }

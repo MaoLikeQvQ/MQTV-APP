@@ -97,8 +97,13 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
 
     @Override
     public void start(PlaySpec spec, long startPositionMs) {
+        start(spec, startPositionMs, true);
+    }
+
+    @Override
+    public void start(PlaySpec spec, long startPositionMs, boolean playWhenReady) {
         this.spec = spec;
-        startInternal(startPositionMs);
+        startInternal(startPositionMs, playWhenReady);
     }
 
     @Override
@@ -158,19 +163,15 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
         };
     }
 
-    private void startInternal(long position) {
+    private void startInternal(long position, boolean playWhenReady) {
         MediaItem item = MediaItemFactory.from(spec);
         MediaSource source = session.usePreloadedMediaSource(item);
         effect.clearAudioEffect();
         if (source == null) player.setMediaItem(item, position);
         else player.setMediaSource(source, position);
         preload.stop();
-        prepareAndPlay();
-    }
-
-    private void prepareAndPlay() {
+        player.setPlayWhenReady(playWhenReady);
         player.prepare();
-        player.play();
     }
 
     private ErrorAction seekToDefaultPosition() {
@@ -181,7 +182,7 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
 
     private ErrorAction retryFormat(int errorCode, long positionMs) {
         spec.setFormat(ExoUtil.getMimeType(errorCode));
-        startInternal(positionMs);
+        startInternal(positionMs, player.getPlayWhenReady());
         return ErrorAction.RECOVERED;
     }
 }

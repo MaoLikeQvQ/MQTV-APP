@@ -12,11 +12,14 @@ JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
  "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/player/media/MediaCacheKey.java" \
  "$PROJECT_ROOT/tools/tests/MediaCacheKeyTest.java" \
  "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/api/policy/SourcePolicy.java" \
+ "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/utils/PlaybackKeyEvents.java" \
+ "$PROJECT_ROOT/tools/tests/PlaybackKeyEventsTest.java" \
  "$PROJECT_ROOT/tools/tests/PlaybackPresetTest.java" \
  "$PROJECT_ROOT/tools/tests/AutomaticPlaybackRecoveryTest.java"
 "$JAVA" -cp "$TEST_OUTPUT" AutomaticPlaybackRecoveryTest
 "$JAVA" -cp "$TEST_OUTPUT" PlaybackPresetTest
 "$JAVA" -cp "$TEST_OUTPUT" MediaCacheKeyTest
+"$JAVA" -cp "$TEST_OUTPUT" PlaybackKeyEventsTest
 
 # A source checkout without the local Media3 build can still test the pure playback policy.
 MEDIA3="$PROJECT_ROOT/vendor/player/lib-datasource-release.aar"

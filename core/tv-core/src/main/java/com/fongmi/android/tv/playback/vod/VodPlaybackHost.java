@@ -34,6 +34,10 @@ public interface VodPlaybackHost {
 
     boolean isPlayerEmpty();
 
+    default boolean isRepeatOne() {
+        return false;
+    }
+
     boolean hasPlaybackSession();
 
     boolean isFullscreenForPlayback();

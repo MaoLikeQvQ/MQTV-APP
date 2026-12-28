@@ -29,7 +29,7 @@ public class BaseLoader {
     private BaseLoader() {
         jarLoader = new JarLoader();
         pyLoader = new PyLoader();
-        jsLoader = new JsLoader();
+        jsLoader = new JsLoader(this::dex);
     }
 
     public static BaseLoader get() {
@@ -52,6 +52,9 @@ public class BaseLoader {
         // A delayed destroy must never remove a newly initialized source with the same site key.
         synchronized (Loader.class) {
             if (Loader.INSTANCE != this) return;
+            jarLoader.retire();
+            pyLoader.retire();
+            jsLoader.retire();
             Loader.INSTANCE = new BaseLoader();
         }
         Task.execute(() -> {
@@ -84,6 +87,7 @@ public class BaseLoader {
     }
 
     public Object[] proxy(Map<String, String> params) throws Exception {
+        if (this != Loader.INSTANCE) return null;
         if (params.containsKey("siteKey")) return getSpider(params.get("siteKey")).proxy(params);
         if ("js".equals(params.get("do"))) return jsLoader.proxy(params);
         if ("py".equals(params.get("do"))) return pyLoader.proxy(params);

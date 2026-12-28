@@ -2,8 +2,8 @@ package com.fongmi.android.tv.bean;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.player.track.TrackUtil;
 import com.fongmi.android.tv.utils.SubtitleArchive;
+import com.fongmi.android.tv.utils.SubtitleFile;
 import com.fongmi.android.tv.utils.UrlUtil;
 
 import java.io.File;
@@ -69,6 +69,6 @@ public final class SubtitleSearchItem {
     }
 
     public Sub toSub() {
-        return Sub.from(getName(), getUrl(), getLang(), TrackUtil.getSubtitleMimeType(getUrl()));
+        return Sub.from(getName(), getUrl(), getLang(), SubtitleFile.getMimeType(getName(), getUrl()));
     }
 }

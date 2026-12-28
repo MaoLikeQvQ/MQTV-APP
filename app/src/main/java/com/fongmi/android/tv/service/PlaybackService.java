@@ -47,6 +47,7 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class PlaybackService extends MediaLibraryService implements MediaLibrarySession.Callback, PlayerManager.Callback {
@@ -73,10 +74,16 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
         return running;
     }
 
-    public void claimBinding(NavigationCallback owner, Runnable onReplaced) {
+    public void claimBinding(NavigationCallback owner, Runnable onReplaced, BooleanSupplier isAudioOnly) {
         if (ownsBinding(owner)) return;
+        saveProgress();
+        boolean replaceAudio = binding != null && binding.isAudioOnly().getAsBoolean();
         if (binding != null) binding.onReplaced().run();
-        binding = new ActivityBinding(owner, onReplaced);
+        if (replaceAudio) {
+            stopAndClear();
+            player.clear();
+        }
+        binding = new ActivityBinding(owner, onReplaced, isAudioOnly);
     }
 
     public boolean ownsBinding(NavigationCallback owner) {
@@ -364,19 +371,27 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
     private void dispatch(Consumer<NavigationCallback> action) {
         NavigationCallback callback = navigationCallback;
-        if (callback != null) App.post(() -> action.accept(callback));
+        if (callback == null) return;
+        long id = player.getPlaybackId();
+        App.post(() -> {
+            if (callback == navigationCallback && ownsBinding(callback) && id == player.getPlaybackId()) action.accept(callback);
+        });
     }
 
     private void navigateItem(int delta) {
         MediaItem current = player.getCurrentMediaItem();
         if (current == null) return;
+        ActivityBinding owner = binding;
+        long id = player.getPlaybackId();
         Task.submit(() -> {
             try {
                 MediaItem next = BrowseTree.navigate(current.mediaId, delta);
                 if (next == null || next.localConfiguration == null) return;
                 Result result = BrowseTree.consumeBrowseResult(next.mediaId);
                 if (result == null || !isRunning()) return;
-                App.post(() -> startBrowse(next, result, 0));
+                App.post(() -> {
+                    if (isRunning() && binding == owner && player.getPlaybackId() == id) startBrowse(next, result, 0);
+                });
             } catch (Exception ignored) {
             }
         });
@@ -640,7 +655,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
         }
     }
 
-    private record ActivityBinding(NavigationCallback owner, Runnable onReplaced) {
+    private record ActivityBinding(NavigationCallback owner, Runnable onReplaced, BooleanSupplier isAudioOnly) {
     }
 
     public class LocalBinder extends Binder {

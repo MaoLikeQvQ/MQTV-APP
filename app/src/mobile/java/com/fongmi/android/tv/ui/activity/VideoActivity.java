@@ -126,9 +126,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     protected boolean customWall() { return false; }
 
-    @Override
-    protected boolean lightSystemBars() { return true; }
-
     private ActivityVideoBinding mBinding;
     private boolean mDescriptionExpanded;
     private VideoViewModel mViewModel;
@@ -344,6 +341,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         }
         mBinding.swipeLayout.setRefreshing(true);
         saveHistory(true);
+        if (isAudioOnly()) {
+            if (isBindingOwner()) stopPlaybackForRefresh();
+            setAudioOnly(false);
+        }
         mVod.reset();
         setIntent(intent);
         readSourceChoices();
@@ -588,6 +589,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     public boolean isPlayerEmpty() {
         return player().isEmpty();
+    }
+
+    @Override
+    public boolean isRepeatOne() {
+        return service() != null && player().isRepeatOne();
     }
 
     @Override
@@ -1173,7 +1179,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         view.setText(Sniffer.buildClickable(resId > 0 ? getString(resId, text) : text, this::clickableSpan), TextView.BufferType.SPANNABLE);
         view.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
         if (view == mBinding.content) setContentVisible();
-        view.setLinkTextColor(getColor(R.color.night_accent));
+        view.setLinkTextColor(com.fongmi.android.tv.ui.AppPalette.color(this, R.attr.mqAccent));
         CustomMovement.bind(view);
     }
 
@@ -1534,6 +1540,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private void hideProgress() {
         mBuffering = false;
         mBinding.progress.getRoot().setVisibility(View.GONE);
+        updateCenterControls();
         App.removeCallbacks(mR2);
         Traffic.reset();
     }
@@ -1548,6 +1555,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private void hideError() {
         mBinding.widget.error.setVisibility(View.GONE);
         mBinding.widget.error.setText("");
+        updateCenterControls();
+    }
+
+    private void updateCenterControls() {
+        boolean obscured = isLock() || mBuffering || isVisible(mBinding.widget.error);
+        mBinding.control.center.setVisibility(obscured ? View.GONE : View.VISIBLE);
     }
 
     private void syncDanmakuEnabled() {
@@ -1569,7 +1582,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.action.parse.setVisibility(isUseParse() && !isFullscreen() ? View.VISIBLE : View.GONE);
         mBinding.control.info.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.cast.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
-        mBinding.control.center.setVisibility(isLock() ? View.GONE : View.VISIBLE);
+        updateCenterControls();
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.back.setVisibility(isFullscreen() && !isLock() ? View.VISIBLE : View.GONE);
         mBinding.control.top.setVisibility(isLock() ? View.GONE : View.VISIBLE);
@@ -1707,8 +1720,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
         @Override
         public void onAudio() {
-            Util.moveToBackground(VideoActivity.this);
             setAudioOnly(true);
+            Util.moveToBackground(VideoActivity.this);
         }
     };
 
@@ -2019,6 +2032,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onEnterPictureInPicture() {
+        setAudioOnly(false);
         if (!isFullscreen()) setVideoView(true);
         dismissDialogs();
         hideControl();
@@ -2049,7 +2063,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     protected void onStart() {
         super.onStart();
         mClock.stop().start();
-        setAudioOnly(false);
         setStop(false);
     }
 

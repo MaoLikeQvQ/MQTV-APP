@@ -17,6 +17,7 @@ import com.fongmi.android.tv.gson.ExtAdapter;
 import com.fongmi.android.tv.gson.HeaderAdapter;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.crawler.Spider;
+import com.github.catvod.net.LiveNetwork;
 import com.github.catvod.utils.Trans;
 import com.google.common.net.HttpHeaders;
 import com.google.gson.JsonElement;
@@ -118,6 +119,17 @@ public class Live {
 
     @Ignore
     private int width;
+
+    @Ignore
+    private transient LiveNetwork network;
+
+    public LiveNetwork getNetwork() {
+        return network == null ? LiveNetwork.direct() : network;
+    }
+
+    public void setNetwork(LiveNetwork network) {
+        this.network = network;
+    }
 
     public Live() {
     }

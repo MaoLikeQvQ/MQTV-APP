@@ -1,7 +1,10 @@
 <resources>
 
-    <style name="Theme.Base" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/white</item>
+    <style name="Theme.Base" parent="Theme.MqBase">
+        <item name="colorPrimary">?attr/mqAccent</item>
+        <item name="colorOnPrimary">?attr/mqOnAccent</item>
+        <item name="colorSurface">?attr/mqSurface</item>
+        <item name="colorOnSurface">?attr/mqInk</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowTranslucentStatus">true</item>
         <item name="android:windowTranslucentNavigation">true</item>
@@ -10,7 +13,7 @@
 
     <style name="Theme.Splash" parent="Theme.SplashScreen">
         <item name="postSplashScreenTheme">@style/Theme.App</item>
-        <item name="windowSplashScreenBackground">#141218</item>
+        <item name="windowSplashScreenBackground">@color/mq_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
     </style>
 

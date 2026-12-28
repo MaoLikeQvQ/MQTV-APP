@@ -66,12 +66,14 @@ import com.fongmi.android.tv.ui.dialog.TrackDialog;
 import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.EpgLayout;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Traffic;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -333,17 +335,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         return group;
     }
 
-    private void setWidth(Epg epg) {
-        int padding = ResUtil.dp2px(52);
-        if (epg.getList().isEmpty()) return;
-        int minWidth = ResUtil.getTextWidth(epg.getList().get(0).getTime(), 14);
-        if (epg.getWidth() == 0) for (EpgData item : epg.getList()) epg.setWidth(Math.max(epg.getWidth(), ResUtil.getTextWidth(item.getTitle(), 16)));
-        int maxWidth = ResUtil.getScreenWidth() / 2;
-        int minContentWidth = Math.min(minWidth + padding, maxWidth);
-        int width = epg.getWidth() == 0 ? 0 : Math.clamp(epg.getWidth() + padding, minContentWidth, maxWidth);
-        setWidth(mBinding.epgData, width);
-    }
-
     private void setWidth(View view, int width) {
         view.post(() -> {
             ViewGroup.LayoutParams params = view.getLayoutParams();
@@ -389,7 +380,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     private void setSelected(EpgData item) {
         mEpgDataAdapter.setSelected(item);
-        notifyItemChanged(mBinding.epgData, mEpgDataAdapter);
     }
 
     private void checkPlay() {
@@ -551,8 +541,13 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public void showEpg(Channel item) {
-        if (mChannel == null || mChannel.getData(mViewModel.getZoneId()).getList().isEmpty() || mEpgDataAdapter.getItemCount() == 0 || !mChannel.equals(item) || !mChannel.getGroup().equals(mGroup)) return;
-        mBinding.epgData.setSelectedPosition(mChannel.getData(mViewModel.getZoneId()).getSelected());
+        if (mChannel == null || !mChannel.equals(item) || !mChannel.getGroup().equals(mGroup)) return;
+        Epg guide = mChannel.getGuide(getZoneId());
+        if (guide.getList().isEmpty()) return;
+        EpgData selected = mLive.getGuideSelection(guide.getCurrent());
+        setEpg(guide, selected);
+        int position = guide.getList().indexOf(selected);
+        if (position >= 0) mBinding.epgData.setSelectedPosition(position);
         mBinding.epgData.setVisibility(View.VISIBLE);
         mBinding.channel.setVisibility(View.GONE);
         mBinding.group.setVisibility(View.GONE);
@@ -672,7 +667,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public void onItemClick(Channel item) {
-        if (!item.getData(mViewModel.getZoneId()).getList().isEmpty() && item.isSelected() && mChannel != null && mChannel.equals(item) && mChannel.getGroup().equals(mGroup)) {
+        if (mEpgDataAdapter.getItemCount() > 0 && item.isSelected() && mChannel != null && mChannel.equals(item) && mChannel.getGroup().equals(mGroup)) {
             showEpg(item);
         } else if (mGroup != null) {
             mGroup.setPosition(mBinding.channel.getSelectedPosition());
@@ -712,7 +707,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void setInfo() {
-        mViewModel.getEpg(mChannel);
         mBinding.widget.play.setText("");
         mBinding.widget.name.setMaxEms(48);
         mChannel.loadLogo(mBinding.widget.logo);
@@ -722,17 +716,24 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         mBinding.control.action.line.setText(mChannel.getLine());
         mBinding.widget.line.setVisibility(mChannel.getLineVisible());
         mBinding.control.action.line.setVisibility(mChannel.getLineVisible());
+        mViewModel.getEpg(mChannel);
     }
 
     private void onEpgLoaded(Epg epg) {
         if (mChannel == null || !mChannel.getTvgId().equals(epg.getKey())) return;
-        EpgData data = epg.getEpgData();
-        boolean hasTitle = !data.getTitle().isEmpty();
-        mEpgDataAdapter.addAll(epg.getList());
+        EpgData current = epg.getCurrent();
+        setEpg(epg, mLive.getGuideSelection(current));
+        boolean hasTitle = current != null && !current.getTitle().isEmpty();
         mBinding.widget.name.setMaxEms(hasTitle ? 12 : 48);
-        mBinding.widget.play.setText(data.format());
-        mLive.onEpgChanged(data);
-        setWidth(epg);
+        mBinding.widget.play.setText(hasTitle ? current.format() : "");
+        mLive.onEpgChanged(current);
+    }
+
+    private void setEpg(Epg epg, EpgData selected) {
+        LocalDate today = LocalDate.now(getZoneId());
+        long start = mChannel.getCatchupStart(today, getZoneId());
+        mEpgDataAdapter.setEpg(epg, today, start, selected);
+        if (!epg.getList().isEmpty()) setWidth(mBinding.epgData, EpgLayout.getWidth(mBinding.epgData, epg, today, start));
     }
 
     private void onXmlParsed(boolean success) {
@@ -857,6 +858,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     private void resetAdapter() {
         mBinding.control.action.line.setVisibility(View.GONE);
         mBinding.widget.title.setText("");
+        mViewModel.cancelEpg();
         mEpgDataAdapter.clear();
         mChannelAdapter.clear();
         mGroupAdapter.clear();
@@ -974,7 +976,10 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (isVisible(mBinding.control.getRoot())) setR1Callback();
         if (isVisible(mBinding.control.getRoot())) mFocus2 = getCurrentFocus();
-        if (mKeyDown.hasEvent(event) && service() != null) mKeyDown.onKeyDown(event);
+        if (mKeyDown.hasEvent(event) && service() != null && dispatch(true)) {
+            if (acceptPlaybackKey(event)) mKeyDown.onKeyDown(event);
+            return true;
+        }
         return super.dispatchKeyEvent(event);
     }
 
@@ -1086,7 +1091,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     @Override
     protected void onDestroy() {
         mClock.release();
-        Source.get().exit();
+        if (isBindingOwner()) Source.get().exit();
         App.removeCallbacks(mR0, mR1, mR2, mR3, mR4);
         super.onDestroy();
     }

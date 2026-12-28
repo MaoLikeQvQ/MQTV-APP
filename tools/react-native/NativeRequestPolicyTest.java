@@ -3,6 +3,11 @@ public class NativeRequestPolicyTest {
   public static void main(String[] args) {
     check(NativeRequestPolicy.validRequest("request-1", "home.load", 1));
     check(NativeRequestPolicy.validRequest("detail", "detail.state", 1));
+    check(NativeRequestPolicy.validRequest("palette", "theme.set", 1));
+    check(!NativeRequestPolicy.validRequest("palette", "theme.import", 1));
+    check(NativeRequestPolicy.validRequest("file", "local.list", 1));
+    check(NativeRequestPolicy.validRequest("file", "local.play", 1));
+    check(!NativeRequestPolicy.validRequest("file", "local.openPath", 1));
     check(!NativeRequestPolicy.validRequest("update", "update.install", 1));
     check(!NativeRequestPolicy.validRequest("page", "navigation.save", 1));
     check(NativeRequestPolicy.validRequest("terms-1", "search.terms", 1));

@@ -409,10 +409,19 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus && mKeyDown != null) mKeyDown.cancel();
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (KeyUtil.isMenuKey(event)) onToggle();
         if (isVisible(mBinding.control.getRoot())) setR1Callback();
-        if (isGone(mBinding.control.getRoot()) && mKeyDown.hasEvent(event) && service() != null) return mKeyDown.onKeyDown(event);
+        if (isGone(mBinding.control.getRoot()) && mKeyDown.hasEvent(event) && service() != null) {
+            if (!acceptPlaybackKey(event)) return true;
+            return mKeyDown.onKeyDown(event);
+        }
         return super.dispatchKeyEvent(event);
     }
 
@@ -442,7 +451,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     @Override
     public void onSpeedEnd() {
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        player().setSpeed(1.0f);
+        if (isBindingOwner()) player().setSpeed(1.0f);
     }
 
     @Override

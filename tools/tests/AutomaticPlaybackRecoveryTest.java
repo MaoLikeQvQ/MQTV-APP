@@ -110,8 +110,12 @@ public class AutomaticPlaybackRecoveryTest {
         AutomaticPlaybackRecovery recovery = new AutomaticPlaybackRecovery();
         recovery.setPosition(120_000);
         require(recovery.resumePosition(0) == 120_000, "first frame error must not discard requested progress");
+        recovery.recordProgress(137);
+        require(recovery.resumePosition(250) == 120_000, "brief decoder progress must not erase the requested position");
         require(recovery.resumePosition(178_000) == 178_000, "current position wins");
         require(recovery.resumePosition(-1) == 178_000, "failed format correction must retain progress");
+        recovery.setPosition(15_000);
+        require(recovery.resumePosition(100) == 15_000, "a backwards seek must replace the old checkpoint");
         recovery.setPosition(0);
         require(recovery.resumePosition(0) == 0, "user seek to the beginning must win");
         recovery.setPosition(60_000);

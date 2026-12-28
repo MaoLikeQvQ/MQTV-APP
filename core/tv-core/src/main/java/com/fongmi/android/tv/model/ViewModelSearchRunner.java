@@ -1,11 +1,11 @@
 package com.fongmi.android.tv.model;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.utils.Task;
 import com.google.common.util.concurrent.FluentFuture;
-import com.google.common.util.concurrent.MoreExecutors;
 
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -53,6 +53,6 @@ final class ViewModelSearchRunner {
                 result -> {
                     if (epoch.get() == current) onResult.accept(result);
                 }
-        ), MoreExecutors.directExecutor());
+        ), App::post);
     }
 }

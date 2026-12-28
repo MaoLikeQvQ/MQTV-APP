@@ -1,14 +1,19 @@
 package com.fongmi.android.tv.bean;
 
-import android.text.TextUtils;
+import androidx.annotation.Nullable;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.parser.EpgParser;
 import com.fongmi.android.tv.utils.Formatters;
-import com.github.catvod.utils.Json;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.google.gson.annotations.SerializedName;
 
-import java.time.LocalDateTime;
+import java.time.DateTimeException;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,6 +22,8 @@ import java.util.List;
 
 public class Epg {
 
+    private static final Gson GSON = new Gson();
+
     @SerializedName("key")
     private String key;
     @SerializedName("date")
@@ -24,12 +31,37 @@ public class Epg {
     @SerializedName("epg_data")
     private List<EpgData> list;
 
-    private int width;
+    private transient boolean xml;
+    private transient int width;
 
     public static Epg objectFrom(String str, String key, ZoneId zoneId) {
-        if (!Json.isObj(str)) return EpgParser.getEpg(str, key, zoneId);
+        return objectFrom(str, key, null, zoneId);
+    }
+
+    public static Epg objectFrom(String str, String key, String date, ZoneId zoneId) {
+        JsonObject json = parseJson(str);
+        if (json == null) return EpgParser.getEpg(str, key, date, zoneId);
+        return objectFrom(json, key, date, zoneId);
+    }
+
+    public static List<Epg> parseDays(String str, String key, ZoneId zoneId) {
+        return parseDays(str, key, null, zoneId);
+    }
+
+    public static List<Epg> parseDays(String str, String key, String date, ZoneId zoneId) {
+        JsonObject json = parseJson(str);
+        if (json == null) return new ArrayList<>(EpgParser.getEpgDays(str, key, zoneId).values());
+        Epg epg = objectFrom(json, key, date, zoneId);
+        epg.setDisplayDates(zoneId);
+        return List.of(epg);
+    }
+
+    private static Epg objectFrom(JsonObject json, String key, String date, ZoneId zoneId) {
         try {
-            Epg item = App.gson().fromJson(str, Epg.class);
+            Epg item = GSON.fromJson(json, Epg.class);
+            if (item.list == null) return new Epg();
+            item.list.removeIf(entry -> entry == null);
+            if (item.getDate().isEmpty()) item.setDate(date == null ? LocalDate.now(zoneId).toString() : date);
             item.setTime(zoneId);
             item.setKey(key);
             return item;
@@ -46,8 +78,18 @@ public class Epg {
         return item;
     }
 
+    public static Epg createXml(String key, String date) {
+        Epg item = create(key, date);
+        item.xml = true;
+        return item;
+    }
+
+    public boolean isXml() {
+        return xml;
+    }
+
     public String getKey() {
-        return TextUtils.isEmpty(key) ? "" : key;
+        return key == null ? "" : key;
     }
 
     public void setKey(String key) {
@@ -55,7 +97,7 @@ public class Epg {
     }
 
     public String getDate() {
-        return TextUtils.isEmpty(date) ? "" : date;
+        return date == null ? "" : date;
     }
 
     public void setDate(String date) {
@@ -82,14 +124,31 @@ public class Epg {
         return getDate().equals(date);
     }
 
-    private void setTime(ZoneId zoneId) {
-        setList(new ArrayList<>(new LinkedHashSet<>(getList())));
+    private void setDisplayDates(ZoneId zoneId) {
         for (EpgData item : getList()) {
-            item.setStartTime(parseEpgTime(getDate().concat(item.getStart()), zoneId));
-            item.setEndTime(parseEpgTime(getDate().concat(item.getEnd()), zoneId));
-            if (item.getEndTime() < item.getStartTime()) item.checkDay(zoneId);
-            item.trans();
+            if (!item.isValidRange()) continue;
+            if (item.getStart().length() < 16) item.setStart(Instant.ofEpochMilli(item.getStartTime()).atZone(zoneId).format(Formatters.EPG_FULL_SHORT));
+            if (item.getEnd().length() < 16) item.setEnd(Instant.ofEpochMilli(item.getEndTime()).atZone(zoneId).format(Formatters.EPG_FULL_SHORT));
         }
+    }
+
+    private void setTime(ZoneId zoneId) {
+        for (EpgData item : getList()) setTime(item, zoneId);
+        setList(new ArrayList<>(new LinkedHashSet<>(getList())));
+    }
+
+    private void setTime(EpgData item, ZoneId zoneId) {
+        String end = item.getEnd();
+        item.setZoneId(zoneId);
+        String start = item.getStart();
+        long startTime = parseEpgTime(start, getDate(), zoneId);
+        // A full start may describe another day than the enclosing schedule.
+        String endDate = start.length() >= 16 && startTime > 0 ? start.substring(0, 10) : getDate();
+        long endTime = parseEpgTime(end, endDate, zoneId);
+        item.setStartTime(startTime);
+        item.setEndTime(endTime);
+        if (startTime > 0 && endTime > 0 && endTime < startTime && end.length() < 16) item.checkDay(zoneId);
+        item.trans();
     }
 
     public EpgData getEpgData() {
@@ -98,7 +157,11 @@ public class Epg {
     }
 
     public Epg selected() {
-        for (EpgData item : getList()) item.setSelected(item.isInRange());
+        return selected(System.currentTimeMillis());
+    }
+
+    Epg selected(long now) {
+        for (EpgData item : getList()) item.setSelected(item.isInRange(now));
         return this;
     }
 
@@ -108,15 +171,38 @@ public class Epg {
     }
 
     public int getInRange() {
-        for (int i = 0; i < getList().size(); i++) if (getList().get(i).isInRange()) return i;
+        return getInRange(System.currentTimeMillis());
+    }
+
+    @Nullable
+    public EpgData getCurrent() {
+        int position = getInRange();
+        return position < 0 ? null : getList().get(position);
+    }
+
+    int getInRange(long now) {
+        for (int i = 0; i < getList().size(); i++) if (getList().get(i).isInRange(now)) return i;
         return -1;
     }
 
-    private long parseEpgTime(String source, ZoneId zoneId) {
+    private static JsonObject parseJson(String str) {
+        if (str == null) return null;
         try {
-            var fmt = source.length() > 16 ? Formatters.EPG_DT_LONG : Formatters.EPG_DT_SHORT;
-            return LocalDateTime.parse(source, fmt).atZone(zoneId).toInstant().toEpochMilli();
-        } catch (Exception ignored) {
+            JsonElement element = JsonParser.parseString(str);
+            return element.isJsonObject() ? element.getAsJsonObject() : null;
+        } catch (JsonParseException e) {
+            return null;
+        }
+    }
+
+    private static long parseEpgTime(String time, String date, ZoneId zoneId) {
+        try {
+            if (time.equals("24:00") || time.equals("24:00:00")) {
+                return LocalDate.parse(date.replace('/', '-')).plusDays(1).atStartOfDay(zoneId).toInstant().toEpochMilli();
+            }
+            String value = time.length() < 16 ? date + " " + time : time;
+            return Formatters.parseEpgDateTime(value).atZone(zoneId).toInstant().toEpochMilli();
+        } catch (DateTimeException | ArithmeticException e) {
             return 0L;
         }
     }

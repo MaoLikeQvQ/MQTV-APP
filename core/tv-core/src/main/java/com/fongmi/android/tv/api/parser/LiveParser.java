@@ -9,6 +9,7 @@ import com.fongmi.android.tv.bean.Drm;
 import com.fongmi.android.tv.bean.Group;
 import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.github.catvod.net.LiveNetwork;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Json;
 
@@ -17,12 +18,16 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import okhttp3.Call;
+import okhttp3.Response;
+
 public class LiveParser {
 
     private static final Pattern M3U = Pattern.compile("^(?!.*#genre#).*#EXTM3U.*", Pattern.MULTILINE);
     private static final Pattern HTTP_USER_AGENT = Pattern.compile(".*http-user-agent=\"(.?|.+?)\".*");
     private static final Pattern CATCHUP_REPLACE = Pattern.compile(".*catchup-replace=\"(.?|.+?)\".*");
     private static final Pattern CATCHUP_SOURCE = Pattern.compile(".*catchup-source=\"(.?|.+?)\".*");
+    private static final Pattern CATCHUP_DAYS = Pattern.compile("\"[^\"]*\"|\\scatchup-days=(\"[^\"]*\"|[^\\s,\"]+)|,");
     private static final Pattern CATCHUP = Pattern.compile(".*catchup=\"(.?|.+?)\".*");
     private static final Pattern TVG_CHNO = Pattern.compile(".*tvg-chno=\"(.?|.+?)\".*");
     private static final Pattern TVG_LOGO = Pattern.compile(".*tvg-logo=\"(.?|.+?)\".*");
@@ -46,15 +51,31 @@ public class LiveParser {
     }
 
     public static void start(Live live) throws Exception {
-        if (!live.getGroups().isEmpty()) return;
+        if (!live.getGroups().isEmpty()) {
+            for (Group group : live.getGroups()) {
+                for (Channel channel : group.getChannel()) channel.setNetwork(live.getNetwork());
+            }
+            return;
+        }
         String text = getText(live);
         if (Json.isArray(text)) json(live, text);
         else text(live, text);
     }
 
     private static String getText(Live live) throws Exception {
-        if (!live.getApi().isEmpty()) return live.spider().liveContent(live.getUrl());
-        return OkHttp.string(UrlUtil.convert(live.getUrl()), live.getHeaders());
+        LiveNetwork network = live.getNetwork().withoutCredentials();
+        live.setNetwork(network);
+        try (OkHttp.Scope ignored = OkHttp.use(network.client())) {
+            if (!live.getApi().isEmpty()) return live.spider().liveContent(live.getUrl());
+            String url = UrlUtil.convert(live.getUrl());
+            if (!url.startsWith("http")) return "";
+            Call call = OkHttp.newCall(url, live.getHeaders());
+            try (Response response = call.execute()) {
+                if (!response.isSuccessful()) throw new IllegalArgumentException("直播频道列表请求失败");
+                if (live.getUrl().startsWith("http")) live.setNetwork(network.capture(call.request(), response));
+                return response.body().string();
+            }
+        }
     }
 
     public static void text(Live live, String text) {
@@ -89,25 +110,20 @@ public class LiveParser {
             if (setting.find(line)) {
                 setting.check(line);
             } else if (line.startsWith("#EXTM3U")) {
-                catchup.setType(extract(line, CATCHUP));
-                catchup.setSource(extract(line, CATCHUP_SOURCE));
-                catchup.setReplace(extract(line, CATCHUP_REPLACE));
+                catchup = getCatchup(line);
                 if (live.getEpg().isEmpty()) live.setEpg(extract(line, TVG_URL).replace("\"", ""));
                 if (live.getEpg().isEmpty()) live.setEpg(extract(line, URL_TVG).replace("\"", ""));
                 if (live.getEpg().isEmpty()) live.setEpg(extract(line, "tvg-url=", "url-tvg="));
             } else if (line.startsWith("#EXTINF:")) {
                 Group group = live.find(Group.create(extract(line, GROUP), live.isPass()));
                 channel = group.find(Channel.create(extract(line, NAME)));
-                channel.setUa(extract(line, HTTP_USER_AGENT));
+                String userAgent = extract(line, HTTP_USER_AGENT);
+                if (!userAgent.isEmpty()) setting.ua = userAgent;
                 channel.setTvgName(extract(line, TVG_NAME));
                 channel.setNumber(extract(line, TVG_CHNO));
                 channel.setLogo(extract(line, TVG_LOGO));
                 channel.setTvgId(extract(line, TVG_ID));
-                Catchup unknown = Catchup.create();
-                unknown.setType(extract(line, CATCHUP));
-                unknown.setSource(extract(line, CATCHUP_SOURCE));
-                unknown.setReplace(extract(line, CATCHUP_REPLACE));
-                channel.setCatchup(Catchup.decide(unknown, catchup));
+                channel.setCatchup(Catchup.decide(getCatchup(line), catchup));
             } else if (!line.startsWith("#") && line.contains("://")) {
                 String[] parts = line.split("\\|", 2);
                 if (parts.length > 1) setting.headers(parts[1]);
@@ -115,6 +131,26 @@ public class LiveParser {
                 setting.copy(channel).clear();
             }
         }
+    }
+
+    private static Catchup getCatchup(String line) {
+        Catchup item = Catchup.create();
+        item.setType(extract(line, CATCHUP));
+        item.setDays(getCatchupDays(line));
+        item.setSource(extract(line, CATCHUP_SOURCE));
+        item.setReplace(extract(line, CATCHUP_REPLACE));
+        return item;
+    }
+
+    private static String getCatchupDays(String line) {
+        boolean channel = line.startsWith("#EXTINF:");
+        Matcher matcher = CATCHUP_DAYS.matcher(line);
+        while (matcher.find()) {
+            String days = matcher.group(1);
+            if (days != null) return days.replace("\"", "").trim();
+            if (channel && matcher.group().equals(",")) break;
+        }
+        return "";
     }
 
     private static void txt(Live live, String text) {
@@ -132,9 +168,12 @@ public class LiveParser {
                 Channel channel = group.find(Channel.create(split[0]));
                 for (String url : split[1].split("#")) {
                     String[] parts = url.split("\\|", 2);
+                    Map<String, String> defaults = setting.header;
+                    setting.header = new HashMap<>(defaults);
                     if (parts.length > 1) setting.headers(parts[1]);
                     channel.getUrls().add(parts[0]);
                     setting.copy(channel);
+                    setting.header = defaults;
                 }
             }
         }
@@ -190,13 +229,14 @@ public class LiveParser {
         }
 
         private Setting copy(Channel channel) {
-            if (ua != null) channel.setUa(ua);
             if (parse != null) channel.setParse(parse);
             if (click != null) channel.setClick(click);
             if (format != null) channel.setFormat(format);
-            if (origin != null) channel.setOrigin(origin);
-            if (referer != null) channel.setReferer(referer);
-            if (!header.isEmpty()) channel.setHeader(header);
+            Map<String, String> line = new HashMap<>(header);
+            if (ua != null) line.put("User-Agent", ua);
+            if (origin != null) line.put("Origin", origin);
+            if (referer != null) line.put("Referer", referer);
+            if (!line.isEmpty()) channel.setLineHeaders(channel.getUrls().size() - 1, line);
             if (key != null && type != null) channel.setDrm(Drm.create(key, type, drmHeader, forceKey));
             return this;
         }

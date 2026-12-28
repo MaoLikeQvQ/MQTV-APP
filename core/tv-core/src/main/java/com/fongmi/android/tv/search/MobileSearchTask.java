@@ -60,7 +60,7 @@ public final class MobileSearchTask implements Callable<Result>, SearchCoordinat
                     throw new IOException("Not a CMS result list");
                 }
             }
-            Result result = SiteApi.filterSearchResult(Result.fromType(site.getType(), body));
+            Result result = SiteApi.filterSearchResult(SiteApi.parseResult(site.getType(), response.request().url(), body));
             for (Vod vod : result.getList()) vod.setSite(site);
             return result;
         }

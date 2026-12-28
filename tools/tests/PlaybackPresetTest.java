@@ -19,6 +19,7 @@ public final class PlaybackPresetTest {
         check(!PlaybackPreset.canWriteAhead(mib * 32), "skip writes");
         readOnlyMedia();
         deadline();
+        lateFrame();
         progress();
         rebuffer();
         System.out.println("PASS: storage limits, direct prefetch, recovery deadlines, pause, rebuffer, progress and cancellation");
@@ -50,6 +51,23 @@ public final class PlaybackPresetTest {
         check(window.observe(20_000, 0, true, false, false) == State.EXPIRED, "no timeout extension");
         window.stop();
         check(!window.active() && !window.expired(120_000), "stop cancels old deadlines");
+    }
+
+    private static void lateFrame() {
+        PlaybackWindow window = new PlaybackWindow();
+        window.beginAttempt(0);
+        window.firstFrame();
+        check(window.observe(4_800, 0, true, true, false) == State.WAITING, "first frame");
+        check(window.observe(5_050, 250, true, true, false) == State.WAITING, "confirm a late frame");
+        check(window.observe(5_300, 500, true, true, false) == State.STABLE, "keep advancing decoder");
+        window.beginAttempt(6_000);
+        window.firstFrame();
+        window.observe(10_800, 5, true, true, false);
+        check(window.observe(11_050, 5, true, true, false) == State.RETRY, "no extension for frozen frame");
+        window.beginAttempt(25_900);
+        window.firstFrame();
+        window.observe(25_950, 0, true, true, false);
+        check(window.observe(26_000, 50, true, true, false) == State.EXPIRED, "round remains bounded");
     }
 
     private static void rebuffer() {

@@ -15,6 +15,7 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.player.extractor.Source;
+import com.fongmi.android.tv.player.media.LocalSubtitleScanner;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Sniffer;
 import com.github.catvod.crawler.Spider;
@@ -30,20 +31,56 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import okhttp3.Call;
+import okhttp3.HttpUrl;
 import okhttp3.Response;
 
 public class SiteApi {
 
     public static final String PUSH = "push_agent";
 
-    public static String call(@NonNull Site site, @NonNull ArrayMap<String, String> params) throws IOException {
+    private static final Pattern URI_SCHEME = Pattern.compile("[a-zA-Z][a-zA-Z0-9+.-]*:");
+    private static final Pattern PIC_HEADERS = Pattern.compile("@(?:Headers|Cookie|Referer|User-Agent)=");
+
+    private static Response request(Site site, ArrayMap<String, String> params) throws IOException {
         if (!site.getExt().isEmpty()) params.put("extend", site.getExt());
         Call call = site.getExt().length() <= 1000 ? OkHttp.newCall(site.getApi(), site.getHeader(), params) : OkHttp.newCall(site.getApi(), site.getHeader(), OkHttp.toBody(params));
-        try (Response response = call.execute()) {
+        return call.execute();
+    }
+
+    public static String call(@NonNull Site site, @NonNull ArrayMap<String, String> params) throws IOException {
+        try (Response response = request(site, params)) {
             return response.body().string();
         }
+    }
+
+    private static Result callResult(Site site, ArrayMap<String, String> params, String action) throws IOException {
+        try (Response response = request(site, params)) {
+            String body = response.body().string();
+            SpiderDebug.log(action, body);
+            return parseResult(site.getType(), response.request().url(), body);
+        }
+    }
+
+    public static Result parseResult(int type, HttpUrl base, String body) {
+        Result result = Result.fromType(type, body);
+        if (type == 0 || type == 1) {
+            for (Vod item : result.getList()) item.setPic(resolveCover(base, item.getPic()));
+        }
+        return result;
+    }
+
+    // Resolve against the final URL after redirects, excluding the optional image headers.
+    static String resolveCover(HttpUrl base, String pic) {
+        if (pic.isEmpty() || URI_SCHEME.matcher(pic).lookingAt()) return pic;
+        Matcher headers = PIC_HEADERS.matcher(pic);
+        int end = headers.find() ? headers.start() : pic.length();
+        if (end == 0) return pic;
+        HttpUrl url = base.resolve(pic.substring(0, end));
+        return url == null ? pic : url + pic.substring(end);
     }
 
     private static boolean isSpider(@NonNull Site site) {
@@ -87,7 +124,7 @@ public class SiteApi {
             try (Response response = OkHttp.newCall(site.getApi(), site.getHeader()).execute()) {
                 String homeContent = response.body().string();
                 SpiderDebug.log("home", homeContent);
-                Result result = Result.fromType(site.getType(), homeContent);
+                Result result = parseResult(site.getType(), response.request().url(), homeContent);
                 fetchPic(site, result);
                 setTypes(site, result);
                 return result;
@@ -117,9 +154,7 @@ public class SiteApi {
             params.put("ac", ac(site.getType()));
             params.put("t", tid);
             params.put("pg", page);
-            String categoryContent = call(site, params);
-            SpiderDebug.log("category", categoryContent);
-            return Result.fromType(site.getType(), categoryContent);
+            return callResult(site, params, "category");
         }
     }
 
@@ -153,9 +188,7 @@ public class SiteApi {
             ArrayMap<String, String> params = new ArrayMap<>();
             params.put("ac", ac(site.getType()));
             params.put("ids", id);
-            String detailContent = call(site, params);
-            SpiderDebug.log("detail", detailContent);
-            Result result = Result.fromType(site.getType(), detailContent);
+            Result result = callResult(site, params, "detail");
             Source.get().parse(result.getVod().setFlags());
             return result;
         }
@@ -205,6 +238,7 @@ public class SiteApi {
             result.setParse(0);
             result.setFlag(flag);
             result.setUrl(Source.get().fetch(result));
+            result.setSubs(LocalSubtitleScanner.scan(id));
             SpiderDebug.log("player", result.toString());
             return result;
         } else {
@@ -244,9 +278,7 @@ public class SiteApi {
             params.put("quick", String.valueOf(quick));
             params.put("extend", "");
             if (hasPage) params.put("pg", page);
-            String searchContent = call(site, params);
-            SpiderDebug.log("search", searchContent);
-            Result result = fetchPic(site, Result.fromType(site.getType(), searchContent));
+            Result result = fetchPic(site, callResult(site, params, "search"));
             filterSearchResult(result);
             for (Vod vod : result.getList()) vod.setSite(site);
             return result;
@@ -290,7 +322,7 @@ public class SiteApi {
         params.put("ac", ac(site.getType()));
         params.put("ids", TextUtils.join(",", ids));
         try (Response response = OkHttp.newCall(site.getApi(), site.getHeader(), params).execute()) {
-            result.setList(Result.fromType(site.getType(), response.body().string()).getList());
+            result.setList(parseResult(site.getType(), response.request().url(), response.body().string()).getList());
             return result;
         }
     }

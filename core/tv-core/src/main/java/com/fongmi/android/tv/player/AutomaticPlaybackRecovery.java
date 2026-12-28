@@ -15,9 +15,14 @@ public final class AutomaticPlaybackRecovery {
         lastPositionMs = Math.max(0, positionMs);
     }
 
-    // A failed decoder may report zero before or even after a transient READY notification.
+    // A replacement decoder may briefly report a position near zero before applying its seek.
+    // Only a seek or a change of media item (setPosition) may move this checkpoint backwards.
+    public void recordProgress(long positionMs) {
+        lastPositionMs = Math.max(lastPositionMs, positionMs);
+    }
+
     public long resumePosition(long reportedMs) {
-        if (reportedMs > 0) lastPositionMs = reportedMs;
+        recordProgress(reportedMs);
         return lastPositionMs;
     }
 

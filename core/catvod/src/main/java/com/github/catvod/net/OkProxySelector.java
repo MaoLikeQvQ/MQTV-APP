@@ -9,9 +9,10 @@ import java.net.ProxySelector;
 import java.net.SocketAddress;
 import java.net.URI;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+
+import okhttp3.HttpUrl;
 
 public class OkProxySelector extends ProxySelector {
 
@@ -64,11 +65,12 @@ public class OkProxySelector extends ProxySelector {
         return fallback(uri);
     }
 
-    Policy policy(URI uri, Policy previous) {
+    Policy policy(HttpUrl url, Policy previous) {
+        URI uri = url.uri();
         Proxy item = find(uri);
         if (item == null && previous != null && previous.rule != null && previous.generation == generation && proxy.contains(previous.rule) && !previous.rule.getProxies().isEmpty() && uri.getHost() != null && !"127.0.0.1".equals(uri.getHost())) item = previous.rule;
         List<java.net.Proxy> proxies = item != null && !item.getProxies().isEmpty() ? item.getProxies() : fallback(uri);
-        return new Policy(uri, item, proxies, system, generation);
+        return new Policy(url, item, proxies, system, generation);
     }
 
     Proxy find(URI uri) {
@@ -92,10 +94,11 @@ public class OkProxySelector extends ProxySelector {
         private final String host;
         private final int port;
 
-        private Policy(URI uri, Proxy rule, List<java.net.Proxy> proxies, ProxySelector system, int generation) {
-            this.scheme = uri.getScheme().toLowerCase(Locale.ROOT);
-            this.host = uri.getHost().toLowerCase(Locale.ROOT);
-            this.port = getPort(uri);
+        private Policy(HttpUrl url, Proxy rule, List<java.net.Proxy> proxies, ProxySelector system, int generation) {
+            // URI.getHost() can be null for a host accepted by OkHttp, e.g. a CDN with an underscore.
+            this.scheme = url.scheme();
+            this.host = url.host();
+            this.port = url.port();
             this.rule = rule;
             this.proxies = List.copyOf(proxies);
             this.system = system;
@@ -129,13 +132,6 @@ public class OkProxySelector extends ProxySelector {
         @Override
         public int hashCode() {
             return Objects.hash(System.identityHashCode(rule), System.identityHashCode(system), generation, scheme, host, port, proxies);
-        }
-
-        private static int getPort(URI uri) {
-            if (uri.getPort() != -1) return uri.getPort();
-            if ("http".equalsIgnoreCase(uri.getScheme())) return 80;
-            if ("https".equalsIgnoreCase(uri.getScheme())) return 443;
-            return -1;
         }
     }
 }

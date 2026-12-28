@@ -38,7 +38,7 @@ final class ProxyRedirectInterceptor implements Interceptor {
             OkProxySelector.Policy policy = null;
             Chain routed = chain;
             if (chain.getProxy() == null && chain.getProxySelector() == selector) {
-                policy = selector.policy(request.url().uri(), previousPolicy);
+                policy = selector.policy(request.url(), previousPolicy);
                 // Java SOCKS password negotiation uses a process-wide Authenticator. Never
                 // install credentials globally or silently retry an authenticated rule directly.
                 if (repository && policy.rule() != null && policy.rule().getUrls().stream()
@@ -92,8 +92,10 @@ final class ProxyRedirectInterceptor implements Interceptor {
                 builder.method(method, response.request().body());
             }
         }
-        if (crossOrigin) builder.removeHeader("Authorization");
-        return builder.url(target).build();
+        LiveNetwork live = response.request().tag(LiveNetwork.class);
+        if (crossOrigin || live != null && LiveNetwork.hasCredentials(target)) builder.removeHeader("Authorization");
+        Request redirected = builder.url(target).build();
+        return live == null ? redirected : live.prepare(redirected);
     }
 
     private boolean redirectsToGet(String method, int code) {

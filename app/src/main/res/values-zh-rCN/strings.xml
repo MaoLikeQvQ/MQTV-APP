@@ -4,6 +4,11 @@
     <string name="app_name">晴雨影视</string>
 
     <!-- Live -->
+    <string name="epg_today">今天</string>
+    <string name="epg_tomorrow">明天</string>
+    <string name="epg_yesterday">昨天</string>
+    <string name="epg_day_before_yesterday">前天</string>
+    <string name="epg_expired">%1$s · 已超出回看范围</string>
     <string name="live_pass">密码</string>
     <string name="live_refresh">刷新</string>
     <string name="live_line">线路 <xliff:g name="name">%s</xliff:g></string>
@@ -39,6 +44,7 @@
     <string name="play_forward">→</string>
     <string name="play_backward">←</string>
     <string name="play_speed">倍速</string>
+    <string name="playback_loading">正在加载视频</string>
     <string name="play_speed_hint">倍速 <xliff:g name="speed">%1$s</xliff:g></string>
     <string name="play_reset">刷新</string>
     <string name="play_replay">重播</string>

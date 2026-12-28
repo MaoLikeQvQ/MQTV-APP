@@ -16,10 +16,10 @@ import com.fongmi.tv.core.R;
 import com.fongmi.android.tv.bean.Drm;
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.player.track.LangUtil;
-import com.fongmi.android.tv.player.track.TrackUtil;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.SubtitleFile;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -96,10 +96,10 @@ public final class MediaItemFactory {
     }
 
     private static MediaItem.SubtitleConfiguration buildSubConfig(Sub sub, int flag) {
-        String mimeType = sub.getFormat();
+        Uri uri = sub.getUri();
+        String mimeType = SubtitleFile.getMimeType(sub.getFormat(), sub.getName(), uri.getPath());
         String id = "external:" + UUID.nameUUIDFromBytes(sub.getUrl().getBytes(StandardCharsets.UTF_8));
-        if (TextUtils.isEmpty(mimeType)) mimeType = TrackUtil.getSubtitleMimeType(sub.getUri().getPath());
-        return new MediaItem.SubtitleConfiguration.Builder(sub.getUri()).setId(id).setLabel(sub.getName()).setMimeType(mimeType).setSelectionFlags(flag).setLanguage(sub.getLang()).build();
+        return new MediaItem.SubtitleConfiguration.Builder(uri).setId(id).setLabel(sub.getName()).setMimeType(mimeType).setSelectionFlags(flag).setLanguage(sub.getLang()).build();
     }
 
     private static int findPreferredSubtitleIndex(List<Sub> subs) {

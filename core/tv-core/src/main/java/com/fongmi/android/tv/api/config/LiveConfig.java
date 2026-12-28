@@ -22,6 +22,8 @@ import com.fongmi.android.tv.setting.LiveSetting;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.bean.Header;
 import com.github.catvod.bean.Proxy;
+import com.github.catvod.net.LiveNetwork;
+import com.github.catvod.net.OkHttp;
 import com.fongmi.tv.core.SubscriptionAddress;
 import com.github.catvod.utils.Json;
 import com.github.catvod.utils.Prefers;
@@ -169,9 +171,10 @@ public class LiveConfig extends BaseConfig {
         String address = UrlUtil.convert(config.getUrl());
         Set<String> seen = new HashSet<>();
         while (seen.size() < MAX_DEPOT_DEPTH && seen.add(address)) {
-            String text = Decoder.getJson(address, TAG);
+            Decoder.Content content = Decoder.getLive(address, TAG);
+            String text = content.text();
             if (!Json.isObj(text)) {
-                parseText(config, text, address);
+                parseText(config, content, address);
                 return;
             }
             JsonObject object = Json.parse(text).getAsJsonObject();
@@ -211,10 +214,11 @@ public class LiveConfig extends BaseConfig {
         load(new Callback());
     }
 
-    private void parseText(Config config, String text, String address) {
+    private void parseText(Config config, Decoder.Content content, String address) {
         Live live = new Live(UrlUtil.getName(address), address).sync();
+        live.setNetwork(content.network());
         lives = new ArrayList<>(List.of(live));
-        LiveParser.text(live, text);
+        LiveParser.text(live, content.text());
         setHome(config, live, false);
     }
 
@@ -228,19 +232,21 @@ public class LiveConfig extends BaseConfig {
     }
 
     private void initList(JsonObject object) {
-        setHeaders(Header.arrayFrom(fetchArray(object, "headers")));
-        setProxy(Proxy.arrayFrom(fetchArray(object, "proxy")));
         setRules(Rule.arrayFrom(fetchArray(object, "rules")));
-        setHosts(Json.safeListString(object, "hosts"));
         setAds(Json.safeListString(object, "ads"));
     }
 
     private void initLive(Config config, JsonObject object) {
+        // A failed edit or a switch must never install a previous live source's rules globally.
+        LiveNetwork network = LiveNetwork.create(Header.arrayFrom(fetchArray(object, "headers")),
+                Proxy.arrayFrom(fetchArray(object, "proxy")), Json.safeListString(object, "hosts"));
         String spider = Json.safeString(object, "spider");
-        BaseLoader.get().parseJar(spider, false);
+        try (OkHttp.Scope ignored = OkHttp.use(network.client())) {
+            BaseLoader.get().parseJar(spider, false);
+        }
         setLives(Json.safeListElement(object, "lives").stream().map(e -> Live.objectFrom(e, spider)).distinct().collect(Collectors.toCollection(ArrayList::new)));
         Map<String, Live> items = Live.findAll().stream().collect(Collectors.toMap(Live::getName, Function.identity()));
-        getLives().forEach(live -> live.sync(items.get(live.getName())));
+        getLives().forEach(live -> live.sync(items.get(live.getName())).setNetwork(network));
         setHome(config, getLives().isEmpty() ? new Live() : getLives().stream().filter(item -> item.getName().equals(config.getHome())).findFirst().orElse(getLives().get(0)), false);
     }
 

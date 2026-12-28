@@ -10,6 +10,7 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.playback.PlaybackResult;
+import com.fongmi.android.tv.player.PlaybackPreset;
 
 final class VodPreloader {
 
@@ -17,6 +18,7 @@ final class VodPreloader {
     private final VodDataSource dataSource;
     private final VodPlaybackState state;
     private Site preloadSite;
+    private long preloadPosition = C.TIME_UNSET;
 
     VodPreloader(VodPlaybackHost host, VodDataSource dataSource, VodPlaybackState state) {
         this.host = host;
@@ -29,19 +31,30 @@ final class VodPreloader {
     }
 
     void update(Result result) {
-        if (result.needParse() || state.isUseParse()) clear();
-        else preloadNext();
+        // The host has already handed any matching MediaSource to the player.
+        clear();
+        if (!result.needParse() && !state.isUseParse()) preloadNext();
     }
 
     void preloadNext() {
-        if (state.getPreloadRequest() != null) {
-            if (!host.canPreloadNext() || !currentSite()) clear();
-            else return;
+        VodPlayRequest pending = state.getPreloadRequest();
+        if (!host.canPreloadNext()) {
+            if (pending != null) clear();
+            return;
+        }
+        if (pending != null) {
+            Result result = state.getPreloadResult();
+            if (!currentSite()) clear();
+            // An opening adjustment changes the range needed for the next episode.
+            else if (result != null && preloadPosition != getStartPositionMs(result)) apply(pending, result);
+            return;
         }
         if (state.getPlayingRequest() == null || state.isUseParse() || state.getQuality().needParse()) return;
+        History history = state.getHistory();
+        if (history == null || !PlaybackPreset.nearEpisodeEnd(host.getPlayerPosition(), host.getPlayerDuration(),
+                history.getOpening(), history.getEnding())) return;
         Episode episode = findNextEpisode();
-        if (episode == null) clear();
-        else request(episode);
+        if (episode != null) request(episode);
     }
 
     @Nullable
@@ -64,6 +77,7 @@ final class VodPreloader {
 
     void clear() {
         preloadSite = null;
+        preloadPosition = C.TIME_UNSET;
         state.clearPreload();
         host.clearPreload();
     }
@@ -81,7 +95,7 @@ final class VodPreloader {
 
     @Nullable
     private Episode findNextEpisode() {
-        if (!state.hasEpisode() || !host.canPreloadNext()) return null;
+        if (!state.hasEpisode()) return null;
         History history = state.getHistory();
         int offset = history != null && history.isRevPlay() ? -1 : 1;
         Episode episode = state.getRelativeEpisode(offset);
@@ -107,7 +121,8 @@ final class VodPreloader {
     private void start(Result result, Episode episode) {
         result.getUrl().set(state.getQualityPosition());
         MediaMetadata metadata = VodPlaybackMedia.metadata(state.getHistory(), episode);
-        if (host.preloadPlayback(result, getStartPositionMs(result), metadata)) state.completePreload(result);
+        preloadPosition = getStartPositionMs(result);
+        if (host.preloadPlayback(result, preloadPosition, metadata)) state.completePreload(result);
         else clear();
     }
 

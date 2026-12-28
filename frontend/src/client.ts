@@ -3,6 +3,7 @@ import {DeviceEventEmitter, NativeModules} from 'react-native';
 export type Video = {
   id: string; siteKey: string; vodId: string; cid: number; title: string; pic?: string;
   remark?: string; subtitle?: string; content?: string; key?: string;
+  typeName?: string; year?: string; area?: string; director?: string; actor?: string; watchedAt?: number;
   positionMs?: number; durationMs?: number; searchSources?: Video[];
 };
 export type Item = {id: string; name: string};
@@ -15,7 +16,7 @@ export type DetailState = {
   favorite: boolean;
   progress?: {episodeId:string; sourceId?:string; episodeName?:string; positionMs:number; durationMs:number};
 };
-export type Detail = DetailState & {video: Video; sources: (Item & {episodes: Item[]})[]};
+export type Detail = DetailState & {video: Video; sources: (Item & {episodes: Item[];netdisk?:boolean})[]};
 export type Subscription = {
   id: number; name: string; active: boolean; siteCount: number; lastUpdated: number; lastResult: number;
 };
@@ -25,6 +26,7 @@ export type Config = {
   pluginTrust?: {digest:string; state:'pending'|'denied'|'allowed'; sources:string[]; count:number; kinds:string[]};
 };
 export type Settings = Record<string, boolean | string | number>;
+export type Backup = {id:string; name:string; size:number; modifiedAt:number};
 export type Bootstrap = {
   ready: boolean; configured: boolean; config: Config; channels: Item[]; version: string;
   updateEnabled: boolean; authorizationEnabled: boolean; settings: Settings; error?: string;
@@ -39,6 +41,12 @@ export type OfflineTask = {
   canRetry: boolean; canCancel: boolean; canDelete: boolean;
 };
 type Results = {
+  'theme.set': {id:string};
+  'local.list': {items:Item[]};
+  'local.play': {handled:boolean};
+  'backup.list': {items:Backup[]};
+  'backup.create': {items:Backup[]};
+  'backup.restore': {restored:boolean};
   'offline.list': {supported: boolean; canPause: false; canResume: false; items: OfflineTask[]};
   'offline.enqueue': OfflineTask;
   'offline.status': OfflineTask;
@@ -70,6 +78,7 @@ type Results = {
   'history.list': Listing;
   'history.delete': Listing;
   'settings.set': Settings;
+  'settings.get': Settings;
   'live.groups': {items: (Item & {locked: boolean})[]};
   'live.configure': {items: (Item & {locked: boolean})[]};
   'live.channels': {items: Item[]};
@@ -127,7 +136,7 @@ export function request<K extends keyof Results>(action: K, params: object = {})
     const timer = setTimeout(() => {
       pending.delete(requestId);
       reject(new Error('操作超时，请检查网络后重试'));
-    }, action.startsWith('subscription.') || action === 'bootstrap' ? 180000 : 60000);
+    }, action.startsWith('subscription.') || action.startsWith('backup.') || action === 'bootstrap' ? 180000 : 60000);
     pending.set(requestId, {resolve: value => resolve(value as Results[K]), reject, timer});
     try {
       NativeModules.QingyuApp.postMessage(JSON.stringify({protocolVersion: 1, requestId, action, params}));

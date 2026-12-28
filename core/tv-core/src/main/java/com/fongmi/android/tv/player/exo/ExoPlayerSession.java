@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.player.exo;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.util.Log;
 
@@ -22,6 +23,7 @@ import androidx.media3.exoplayer.trackselection.SecondaryTextTrackSelector;
 import androidx.media3.exoplayer.trackselection.TrackSelector;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.player.PlaybackPreset;
 import com.fongmi.android.tv.player.subtitle.AndroidFontConfig;
 import com.fongmi.android.tv.player.subtitle.ExternalFont;
 import com.fongmi.android.tv.setting.PlayerSetting;
@@ -31,14 +33,13 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-final class ExoPlayerSession {
+final class ExoPlayerSession implements Player.Listener {
 
     private static final String TAG = ExoPlayerSession.class.getSimpleName();
-    private static final int MAX_PRELOAD_BUFFER_BYTES = 64 * 1024 * 1024;
-    private static final int LIBASS_MAX_RENDER_PIXELS = 1920 * 1080;
+    private static final int LIBASS_MAX_RENDER_PIXELS = 3840 * 2160;
+    private static final int LIBASS_LOW_RAM_MAX_RENDER_PIXELS = 1920 * 1080;
     private static final int LIBASS_MAX_BITMAP_CACHE_SIZE_MB = 48;
     private static final int LIBASS_MAX_GLYPH_COUNT = 4096;
-    private static final long PRELOAD_DURATION_MS = 10_000;
 
     private final DecodeTrackSelectorFactory decodeTrackSelectorFactory;
     private final LibassSubtitleController libassSubtitleController;
@@ -49,6 +50,8 @@ final class ExoPlayerSession {
 
     @Nullable
     private PreloadRequest preloadRequest;
+    @Nullable
+    private MediaSource handoff;
 
     ExoPlayerSession(int decode, Player.Listener listener, AudioProcessor audioProcessor) {
         this.decodeTrackSelectorFactory = new DecodeTrackSelectorFactory(decode);
@@ -60,6 +63,7 @@ final class ExoPlayerSession {
         this.preloadManager = builder.build();
         this.preloadManager.addListener(new PreloadListener());
         this.player = ExoUtil.buildPlayer(listener, builder);
+        this.player.addListener(this);
         this.libassSubtitleController = new LibassSubtitleController(player, libassPlaybackSession, secondaryTextTrackSelectorFactory, secondaryTextOutput);
     }
 
@@ -95,10 +99,30 @@ final class ExoPlayerSession {
 
     @Nullable
     MediaSource usePreloadedMediaSource(MediaItem mediaItem) {
+        finishHandoff();
         PreloadRequest request = preloadRequest;
-        if (request != null && mediaItem.equals(request.mediaItem())) return preloadManager.getMediaSource(request.mediaItem());
+        if (request != null && mediaItem.equals(request.mediaItem())) {
+            handoff = preloadManager.getMediaSource(request.mediaItem());
+            // Preparing a player is asynchronous. Removing this source in clearPreload()
+            // can release its buffered period before the playback thread claims it.
+            if (handoff != null) {
+                preloadRequest = null;
+                return handoff;
+            }
+        }
         clearPreload();
         return null;
+    }
+
+    @Override
+    public void onPlaybackStateChanged(int state) {
+        if (state != Player.STATE_BUFFERING) finishHandoff();
+    }
+
+    private void finishHandoff() {
+        if (handoff == null) return;
+        preloadManager.remove(handoff);
+        handoff = null;
     }
 
     void clearPreload() {
@@ -111,6 +135,8 @@ final class ExoPlayerSession {
 
     void release() {
         preloadRequest = null;
+        handoff = null;
+        player.removeListener(this);
         libassSubtitleController.close();
         preloadManager.release();
         player.release();
@@ -126,7 +152,23 @@ final class ExoPlayerSession {
     }
 
     private DefaultPreloadManager.Builder createPreloadManagerBuilder(AudioProcessor audioProcessor, SecondaryTextTrackSelector.Factory secondaryTextTrackSelectorFactory, SecondaryTextOutput secondaryTextOutput) {
-        return new DefaultPreloadManager.Builder(App.get(), ignored -> DefaultPreloadManager.PreloadStatus.specifiedRangeLoaded(getPreloadStartPositionMs(), PRELOAD_DURATION_MS)).setMediaSourceFactorySupplier(ExoMediaSourceFactory.supplier(libassPlaybackSession)).setRenderersFactory(ExoUtil.buildRenderersFactory(audioProcessor, secondaryTextOutput, libassPlaybackSession)).setTrackSelectorFactory(secondaryTextTrackSelectorFactory).setLoadControl(ExoUtil.buildLoadControl(MAX_PRELOAD_BUFFER_BYTES));
+        PlaybackPreset.Budget budget = preloadBudget();
+        return new DefaultPreloadManager.Builder(App.get(), ignored ->
+                DefaultPreloadManager.PreloadStatus.specifiedRangeLoaded(getPreloadStartPositionMs(), budget.nextDurationMs()))
+                .setMediaSourceFactorySupplier(ExoMediaSourceFactory.supplier(libassPlaybackSession))
+                .setRenderersFactory(ExoUtil.buildRenderersFactory(audioProcessor, secondaryTextOutput, libassPlaybackSession))
+                .setTrackSelectorFactory(secondaryTextTrackSelectorFactory)
+                .setLoadControl(ExoUtil.buildLoadControl(budget.nextBufferBytes()));
+    }
+
+    static PlaybackPreset.Budget preloadBudget() {
+        ActivityManager manager = App.get().getSystemService(ActivityManager.class);
+        return PlaybackPreset.budget(manager == null || manager.isLowRamDevice(), manager == null ? 0 : manager.getMemoryClass());
+    }
+
+    private static int maximumLibassRenderPixels() {
+        ActivityManager manager = App.get().getSystemService(ActivityManager.class);
+        return manager == null || manager.isLowRamDevice() ? LIBASS_LOW_RAM_MAX_RENDER_PIXELS : LIBASS_MAX_RENDER_PIXELS;
     }
 
     private static LibassPlaybackSession createLibassPlaybackSession(boolean libassEnabled) {
@@ -134,7 +176,7 @@ final class ExoPlayerSession {
         String fontConfigPath = fontConfig != null && fontConfig.length() > 0 ? fontConfig.getAbsolutePath() : null;
         String fontFamily = libassEnabled ? SubtitleSetting.getFontFamily() : null;
         String fontsDirectory = libassEnabled ? ExternalFont.getDirectory().getAbsolutePath() : null;
-        LibassConfiguration configuration = new LibassConfiguration.Builder().setFontConfig(fontConfigPath).setFontsDirectory(fontsDirectory).setDefaultFontFamily(fontFamily).setMaximumRenderPixels(LIBASS_MAX_RENDER_PIXELS).setMaximumGlyphCount(LIBASS_MAX_GLYPH_COUNT).setMaximumBitmapCacheSizeMb(LIBASS_MAX_BITMAP_CACHE_SIZE_MB).build();
+        LibassConfiguration configuration = new LibassConfiguration.Builder().setFontConfig(fontConfigPath).setFontsDirectory(fontsDirectory).setDefaultFontFamily(fontFamily).setMaximumRenderPixels(maximumLibassRenderPixels()).setMaximumGlyphCount(LIBASS_MAX_GLYPH_COUNT).setMaximumBitmapCacheSizeMb(LIBASS_MAX_BITMAP_CACHE_SIZE_MB).build();
         return new LibassPlaybackSession(configuration, libassEnabled);
     }
 

@@ -6,7 +6,6 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.utils.Download;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.crawler.Spider;
-import com.github.catvod.crawler.SpiderNull;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Crypto;
 import com.github.catvod.utils.Path;
@@ -33,22 +32,27 @@ public class JarLoader {
 
     private final ConcurrentHashMap<String, DexClassLoader> loaders;
     private final ConcurrentHashMap<String, Method> methods;
-    private final ConcurrentHashMap<String, Spider> spiders;
+    private final SpiderCache spiders;
     private final ConcurrentHashMap<String, Object> locks;
     private volatile String recent;
 
     public JarLoader() {
         loaders = new ConcurrentHashMap<>();
         methods = new ConcurrentHashMap<>();
-        spiders = new ConcurrentHashMap<>();
+        spiders = new SpiderCache();
         locks = new ConcurrentHashMap<>();
     }
 
+    void retire() {
+        spiders.retire();
+    }
+
     public void clear() {
-        spiders.values().forEach(Spider::destroy);
-        loaders.clear();
-        methods.clear();
         spiders.clear();
+        synchronized (this) {
+            loaders.clear();
+            methods.clear();
+        }
         locks.clear();
         recent = null;
     }
@@ -58,7 +62,7 @@ public class JarLoader {
     }
 
     private void load(String key, File file) {
-        if (Thread.interrupted()) return;
+        if (spiders.retired() || Thread.currentThread().isInterrupted()) return;
         // This plugin build starts Init$3, which calls Process.killProcess on the
         // host (confirmed by a debugger). Reject it before invoking any plugin code.
         // Match content, not URL/site name, so other versions remain usable.
@@ -68,8 +72,12 @@ public class JarLoader {
         String cachePath = Path.jar().getAbsolutePath();
         DexClassLoader loader = new DexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.get().getClassLoader());
         invokeInit(loader);
-        invokeProxy(key, loader);
-        loaders.put(key, loader);
+        Method proxy = findProxy(loader);
+        synchronized (this) {
+            if (spiders.retired()) return;
+            if (proxy != null) methods.put(key, proxy);
+            loaders.put(key, loader);
+        }
     }
 
     private void invokeInit(DexClassLoader loader) {
@@ -82,22 +90,22 @@ public class JarLoader {
         }
     }
 
-    private void invokeProxy(String key, DexClassLoader loader) {
+    private Method findProxy(DexClassLoader loader) {
         try {
             Class<?> clz = loader.loadClass("com.github.catvod.spider.Proxy");
-            Method method = clz.getMethod("proxy", Map.class);
-            methods.put(key, method);
+            return clz.getMethod("proxy", Map.class);
         } catch (Throwable e) {
             e.printStackTrace();
+            return null;
         }
     }
 
     public void parseJar(String key, String jar) {
-        if (loaders.containsKey(key)) return;
+        if (spiders.retired() || loaders.containsKey(key)) return;
         if (jar.startsWith("assets")) jar = UrlUtil.convert(jar);
         Object lock = locks.computeIfAbsent(key, k -> new Object());
         synchronized (lock) {
-            if (loaders.containsKey(key)) return;
+            if (spiders.retired() || loaders.containsKey(key)) return;
             String[] texts = jar.split(";md5;", 2);
             String md5 = texts.length > 1 ? texts[1].trim() : "";
             if (md5.startsWith("http")) md5 = OkHttp.string(md5).trim();
@@ -122,7 +130,9 @@ public class JarLoader {
         try {
             String jaKey = Crypto.md5(jar);
             parseJar(jaKey, jar);
-            return loaders.get(jaKey);
+            return spiders.retired() ? null : loaders.get(jaKey);
+        } catch (IncompatiblePluginException error) {
+            throw error;
         } catch (Throwable e) {
             e.printStackTrace();
             return null;
@@ -131,22 +141,11 @@ public class JarLoader {
 
     public Spider getSpider(String key, String api, String ext, String jar) {
         String jaKey = Crypto.md5(jar);
-        String spKey = jaKey + key;
-        return spiders.computeIfAbsent(spKey, k -> {
-            try {
-                parseJar(jaKey, jar);
-                DexClassLoader loader = loaders.get(jaKey);
-                if (loader == null) return new SpiderNull();
-                Spider spider = (Spider) loader.loadClass("com.github.catvod.spider." + api.split("csp_")[1]).newInstance();
-                spider.siteKey = key;
-                spider.init(App.get(), ext);
-                return spider;
-            } catch (IncompatiblePluginException error) {
-                throw error;
-            } catch (Throwable e) {
-                e.printStackTrace();
-                return new SpiderNull();
-            }
+        return spiders.load(jaKey + key, key, ext, () -> {
+            parseJar(jaKey, jar);
+            DexClassLoader loader = loaders.get(jaKey);
+            if (loader == null) return null;
+            return (Spider) loader.loadClass("com.github.catvod.spider." + api.split("csp_")[1]).newInstance();
         });
     }
 
@@ -170,19 +169,20 @@ public class JarLoader {
     }
 
     public Object[] proxy(Map<String, String> params) throws Exception {
-        Method method = recent != null ? methods.get(recent) : null;
+        String key = recent;
+        Method method = key != null ? methods.get(key) : null;
         Object[] result = proxyInvoke(method, params);
         if (result != null) return result;
-        return tryOthers(params);
+        return tryOthers(key, params);
     }
 
-    private Object[] tryOthers(Map<String, String> p) {
-        return methods.entrySet().stream().filter(e -> !e.getKey().equals(recent)).map(e -> proxyInvoke(e.getValue(), p)).filter(Objects::nonNull).findFirst().orElse(null);
+    private Object[] tryOthers(String key, Map<String, String> p) {
+        return methods.entrySet().stream().filter(e -> !e.getKey().equals(key)).map(e -> proxyInvoke(e.getValue(), p)).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     private Object[] proxyInvoke(Method method, Map<String, String> params) {
         try {
-            return method == null ? null : (Object[]) method.invoke(null, params);
+            return method == null || spiders.retired() ? null : (Object[]) method.invoke(null, params);
         } catch (Throwable e) {
             e.printStackTrace();
             return null;

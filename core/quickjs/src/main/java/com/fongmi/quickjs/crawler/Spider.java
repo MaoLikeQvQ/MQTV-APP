@@ -37,6 +37,7 @@ public class Spider extends com.github.catvod.crawler.Spider {
 
     private final ExecutorService executor;
     private final DexClassLoader dex;
+    private final Module modules;
     private final String api;
 
     private QuickJSContext ctx;
@@ -45,9 +46,14 @@ public class Spider extends com.github.catvod.crawler.Spider {
     private boolean cat;
 
     public Spider(String api, DexClassLoader dex) {
+        this(api, dex, new Module());
+    }
+
+    Spider(String api, DexClassLoader dex, Module modules) {
         this.executor = Executors.newSingleThreadExecutor();
         this.api = api;
         this.dex = dex;
+        this.modules = modules;
     }
 
     private <T> Future<T> submit(Callable<T> callable) {
@@ -60,8 +66,14 @@ public class Spider extends com.github.catvod.crawler.Spider {
 
     @Override
     public void init(Context context, String extend) throws Exception {
-        initializeJS();
-        call("init", submit(() -> getExt(extend)).get());
+        try {
+            initializeJS();
+            call("init", submit(() -> getExt(extend)).get());
+        } catch (Exception e) {
+            // A non-empty network error response may have been cached as script text.
+            modules.remove(api);
+            throw e;
+        }
     }
 
     @Override
@@ -173,7 +185,12 @@ public class Spider extends com.github.catvod.crawler.Spider {
 
             @Override
             public byte[] getModuleBytecode(String moduleName) {
-                return ctx.compileModule(Module.get().fetch(moduleName), moduleName);
+                try {
+                    return ctx.compileModule(modules.fetch(moduleName), moduleName);
+                } catch (RuntimeException e) {
+                    modules.remove(moduleName);
+                    throw e;
+                }
             }
         });
     }
@@ -194,7 +211,7 @@ public class Spider extends com.github.catvod.crawler.Spider {
     private void createObj() {
         String spider = "__JS_SPIDER__";
         String global = "globalThis." + spider;
-        String content = Module.get().fetch(api);
+        String content = modules.fetch(api);
         DrpyHost.install(ctx);
         if (content.contains("CryptoJS") && "undefined".equals(ctx.evaluate("typeof CryptoJS"))) {
             ctx.evaluate(Asset.read("js/lib/crypto-js.js"));

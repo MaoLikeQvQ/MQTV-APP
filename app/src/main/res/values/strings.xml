@@ -4,6 +4,11 @@
     <string name="app_name">晴雨影视</string>
 
     <!-- Live -->
+    <string name="epg_today">Today</string>
+    <string name="epg_tomorrow">Tomorrow</string>
+    <string name="epg_yesterday">Yesterday</string>
+    <string name="epg_day_before_yesterday">Two days ago</string>
+    <string name="epg_expired">%1$s · Replay expired</string>
     <string name="live_pass">Pass</string>
     <string name="live_refresh">Refresh</string>
     <string name="live_line">Line <xliff:g name="name">%s</xliff:g></string>

@@ -50,6 +50,8 @@ final class NativeVideoMapper {
     JSONObject video(Vod item,String fallback) throws Exception {
         String key=item.getSiteKey().isEmpty()?fallback:item.getSiteKey();
         return video(key,item.getId(),item.getName(),item.getPic(),item.getRemarks(),item.getSiteName())
+                .put("typeName", item.getTypeName()).put("year", item.getYear()).put("area", item.getArea())
+                .put("director", item.getDirector()).put("actor", item.getActor())
                 .put("content",android.text.Html.fromHtml(item.getContent(),android.text.Html.FROM_HTML_MODE_LEGACY).toString())
                 .put("cid",com.fongmi.android.tv.api.config.VodConfig.getCid())
                 .put("netdisk", netdisk(key));
@@ -67,6 +69,7 @@ final class NativeVideoMapper {
     }
     JSONObject video(History item) throws Exception {
         return video(item.getSiteKey(),item.getVodId(),item.getVodName(),item.getVodPic(),item.getVodRemarks(),item.getSiteName())
+                .put("watchedAt",item.getCreateTime())
                 .put("key",item.getKey()).put("cid",item.getCid()).put("positionMs",Math.max(0,item.getPosition())).put("durationMs",Math.max(0,item.getDuration()));
     }
     JSONObject video(Keep item) throws Exception {

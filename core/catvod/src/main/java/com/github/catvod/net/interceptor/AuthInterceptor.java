@@ -2,6 +2,7 @@ package com.github.catvod.net.interceptor;
 
 import androidx.annotation.NonNull;
 
+import com.github.catvod.net.LiveNetwork;
 import com.github.catvod.utils.Auth;
 import com.google.common.net.HttpHeaders;
 
@@ -28,6 +29,8 @@ public class AuthInterceptor implements Interceptor {
     @NonNull
     @Override
     public Response intercept(Chain chain) throws IOException {
+        LiveNetwork live = chain.request().tag(LiveNetwork.class);
+        if (live != null) return live(chain, live);
         Request request = check(chain.request());
         Response response = chain.proceed(request);
         if (response.code() != 401) return response;
@@ -39,6 +42,23 @@ public class AuthInterceptor implements Interceptor {
         String header = response.header(HttpHeaders.WWW_AUTHENTICATE);
         String auth = digest(header) ? Auth.digest(user, header, request) : Auth.basic(user);
         return chain.proceed(request.newBuilder().header(HttpHeaders.AUTHORIZATION, auth).build());
+    }
+
+    private Response live(Chain chain, LiveNetwork live) throws IOException {
+        Request request = chain.request();
+        if (request.header(HttpHeaders.AUTHORIZATION) != null) return chain.proceed(request);
+        String user = request.url().uri().getUserInfo();
+        if (user == null) user = live.credentials(request);
+        if (user == null) return chain.proceed(request);
+        Response response = chain.proceed(request.newBuilder().header(HttpHeaders.AUTHORIZATION, Auth.basic(user)).build());
+        Request challenged = response.request();
+        String header = response.header(HttpHeaders.WWW_AUTHENTICATE);
+        if (response.code() != 401 || !digest(header) || !request.url().scheme().equals(challenged.url().scheme())
+                || !request.url().host().equals(challenged.url().host()) || request.url().port() != challenged.url().port()
+                || !Auth.basic(user).equals(challenged.header(HttpHeaders.AUTHORIZATION))) return response;
+        response.close();
+        return chain.proceed(challenged.newBuilder()
+                .header(HttpHeaders.AUTHORIZATION, Auth.digest(user, header, challenged)).build());
     }
 
     private boolean digest(String header) {

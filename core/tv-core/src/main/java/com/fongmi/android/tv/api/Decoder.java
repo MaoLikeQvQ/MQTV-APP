@@ -3,6 +3,7 @@ package com.fongmi.android.tv.api;
 import android.util.Base64;
 
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.github.catvod.net.LiveNetwork;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Crypto;
 import com.github.catvod.utils.Json;
@@ -12,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import okhttp3.Call;
 import okhttp3.HttpUrl;
 import okhttp3.Response;
 
@@ -20,11 +22,23 @@ public class Decoder {
     private static final Pattern JS_URI = Pattern.compile("\"(\\.|\\.\\.)/(.?|.+?)\\.js\\?(.?|.+?)\"");
 
     public static String getJson(String url, String tag) throws Exception {
-        try (Response res = OkHttp.newCall(url, tag).execute()) {
+        return decodeResponse(url, OkHttp.newCall(url, tag), null).text();
+    }
+
+    public record Content(String text, LiveNetwork network) {}
+
+    public static Content getLive(String url, String tag) throws Exception {
+        LiveNetwork network = LiveNetwork.direct();
+        return decodeResponse(url, OkHttp.newCall(network.client(), url, tag), network);
+    }
+
+    private static Content decodeResponse(String url, Call call, LiveNetwork network) throws Exception {
+        try (Response res = call.execute()) {
+            if (network != null && !res.isSuccessful()) throw new IllegalArgumentException("直播订阅请求失败");
             HttpUrl httpUrl = res.request().url();
             int size = HttpUrl.parse(url).querySize();
             if (httpUrl.querySize() == size) url = httpUrl.toString();
-            return verify(url, res.body().string());
+            return new Content(verify(url, res.body().string()), network == null ? null : network.capture(call.request(), res));
         }
     }
 

@@ -6,10 +6,11 @@ import java.util.Set;
 public final class NativeRequestPolicy {
     private static final Set<String> ACTIONS = Set.of("bootstrap", "home.load", "search.terms", "search.history", "search.history.clear", "search.start", "search.snapshot", "search.cancel",
             "offline.list", "offline.enqueue", "offline.status", "offline.cancel", "offline.delete", "offline.retry", "offline.play",
+            "local.list", "local.play",
             "detail.load", "detail.state", "history.list", "history.delete", "favorites.list", "favorites.set", "settings.get", "settings.set",
             "subscription.list", "subscription.add", "subscription.edit", "subscription.activate", "subscription.refresh", "subscription.remove", "subscription.trust",
             "authorization.get", "authorization.refresh", "authorization.code", "authorization.qr.create", "authorization.qr.poll", "authorization.qr.cancel",
-            "resources.status", "resources.update", "playback.open", "update.check",
+            "resources.status", "resources.update", "playback.open", "update.check", "theme.set",
             "library.status", "platform.open", "app.exit", "environment.get", "config.set", "sites.select",
             "live.groups", "live.channels", "live.unlock", "live.configure", "playback.live.open", "backup.list", "backup.create", "backup.restore");
     private NativeRequestPolicy() {}

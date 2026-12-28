@@ -6,6 +6,7 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.ui.AppPalette;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.facebook.react.ReactHost;
@@ -14,6 +15,7 @@ import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.common.assets.ReactFontManager;
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactHost;
 import com.facebook.react.interfaces.fabric.ReactSurface;
@@ -36,6 +38,7 @@ final class NextRenderer {
 
     static NextRenderer create(NativeAppActivity activity) {
         if (host == null) {
+            ReactFontManager.getInstance().addCustomFont(activity, "QYWenKai", R.font.lxgw_wenkai);
             try {
                 SoLoader.init(activity.getApplicationContext(), OpenSourceMergedSoMapping.INSTANCE);
             } catch (IOException failure) {
@@ -51,7 +54,7 @@ final class NextRenderer {
 
     private NextRenderer(NativeAppActivity activity) {
         this.activity = activity;
-        surface = host.createSurface(activity, "QingyuNext", null);
+        surface = host.createSurface(activity, "QingyuNext", AppPalette.props(activity));
     }
 
     View view() { return surface.getView(); }
@@ -117,6 +120,19 @@ final class NextRenderer {
                 case "live" -> R.drawable.qy_live;
                 case "folder" -> R.drawable.qy_folder;
                 case "download" -> R.drawable.qy_download;
+                case "close" -> R.drawable.qy_close;
+                case "trash" -> R.drawable.qy_trash;
+                case "layers" -> R.drawable.qy_layers;
+                case "tune" -> R.drawable.qy_tune;
+                case "check" -> R.drawable.qy_check;
+                case "cast" -> R.drawable.qy_cast;
+                case "captions" -> R.drawable.qy_captions;
+                case "fullscreen" -> R.drawable.qy_fullscreen;
+                case "sort" -> R.drawable.qy_sort;
+                case "info" -> R.drawable.qy_info;
+                case "cloud" -> R.drawable.qy_cloud;
+                case "refresh" -> R.drawable.qy_refresh;
+                case "plus" -> R.drawable.qy_plus;
                 default -> 0;
             });
         }

@@ -87,7 +87,7 @@ public class VodHistoryPolicy {
     private void applyProgress(History history, long time, long position, long duration) {
         if (history == null || position < 0 || duration <= 0) return;
         history.setCreateTime(time);
-        history.setPosition(position);
+        history.setPosition(Math.min(position, duration));
         history.setDuration(duration);
     }
 
@@ -98,5 +98,24 @@ public class VodHistoryPolicy {
 
     public long startPositionMs(History history) {
         return history == null ? C.TIME_UNSET : Math.max(history.getOpening(), history.getPosition());
+    }
+
+    void applyPlaybackPosition(History history, Long sourcePosition, boolean replay) {
+        if (history == null) return;
+        // A source can return its own resume point even after the user explicitly chose replay.
+        if (replay) history.setPosition(Math.max(0, history.getOpening()));
+        else if (sourcePosition != null) history.setPosition(sourcePosition);
+        else if (history.getDuration() > 0 && history.getPosition() >= history.getDuration()) {
+            // Some renderers report a final timestamp a few frames past the duration.
+            history.setPosition(Math.max(0, history.getOpening()));
+        }
+    }
+
+    boolean shouldAdvanceAtEnding(History history, long position, long duration, boolean repeatOne) {
+        if (history == null || repeatOne) return false;
+        long ending = history.getEnding();
+        if (ending <= 0 || ending >= duration) return false;
+        long skipAt = duration - ending;
+        return history.getOpening() < skipAt && position >= skipAt;
     }
 }

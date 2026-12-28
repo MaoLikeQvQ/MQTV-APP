@@ -27,7 +27,7 @@
 ```sh
 npm --prefix frontend ci
 npm --prefix frontend run typecheck
-bash ./gradlew --max-workers=1 :tv-core:testDebugUnitTest :catvod:testDebugUnitTest :tv-core:assembleRelease :app:assembleMobileDebug :app:assembleLeanbackDebug
+bash ./gradlew --max-workers=1 :tv-core:testDebugUnitTest :catvod:testDebugUnitTest :quickjs:testDebugUnitTest :tv-core:assembleRelease :app:assembleMobileDebug :app:assembleLeanbackDebug
 python3 -B tools/tv-next/verify-apks.py
 python3 -B tools/check-android-native.py app/build/outputs/apk/mobile/debug/app-mobile-arm64-v8a-debug.apk
 python3 -B tools/check-android-native.py app/build/outputs/apk/leanback/debug/app-leanback-arm64-v8a-debug.apk
@@ -50,6 +50,10 @@ adb shell am instrument -w -e isolated true com.fongmi.android.tv.test/com.fongm
 
 检查结果中的 `status=PASS` 和 `INSTRUMENTATION_CODE: -1`。仅凭 adb 命令的退出码无法判断断言是否成功。默认用例在模拟器回环地址生成订阅，验证重复参数、子仓同名站点、旧记录兼容、错误回退、跨订阅访问、无痕、备份、定时任务与移除重加。
 
+同一用例还会检查相对海报地址、固定地址节目单去重和无文件名响应头的 STRM。测试服务器先返回一份无效脚本，再在同一地址提供有效脚本。看到 `verifiedPluginLifecycle=true` 表示 QuickJS 已成功重试、复用实例并在切换加载器后重新获取脚本，Python 也已加载本地测试插件。测试直接调用加载器，不涉及第三方订阅的插件授权流程。
+
+`verifiedLiveTransport=true` 检查列表切换、同名频道合并及分段凭据隔离，使用本机回环地址。`verifiedLocalSubtitles=true` 检查本地视频入口挂载简体 ASS、VTT，并排除其他影片及弹幕 XML。此项只验证字幕发现和格式标记。
+
 可选的媒体测试使用自己有权使用的 60 秒以上 MP4，准备好后在单独终端保持下列服务运行。
 
 ```sh
@@ -62,12 +66,20 @@ python3 -B tools/tv-next/fixture_server.py --video /path/to/local-test.mp4 --por
 adb reverse tcp:18763 tcp:18763
 adb shell am instrument -w -e isolated true -e offlineFixture true -e seedLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe
 adb shell am instrument -w -e isolated true -e recoverLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe
+adb shell am instrument -w -e isolated true -e autoNextLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe
+adb shell am instrument -w -e isolated true -e guideLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe
 adb reverse --remove tcp:18763
 ```
 
-复测电视时用 `:app:assembleLeanbackDebugAndroidTest` 和 `:app:assembleLeanbackDebug` 构建，改装 `leanback/debug/app-leanback-arm64-v8a-debug.apk` 及 `androidTest/leanback/debug/app-leanback-debug-androidTest.apk`，保留同一测试订阅和端口转发，然后执行 `recoverLocal`。两端的测试包使用同一个测试应用 ID。
+复测电视时用 `:app:assembleLeanbackDebugAndroidTest` 和 `:app:assembleLeanbackDebug` 构建，改装 `leanback/debug/app-leanback-arm64-v8a-debug.apk` 及 `androidTest/leanback/debug/app-leanback-debug-androidTest.apk`，保留同一测试订阅和端口转发，然后依次执行 `recoverLocal`、`autoNextLocal` 和 `guideLocal`。两端的测试包使用同一个测试应用 ID。
+
+连播用例需要至少 10 秒的视频并保持默认的自动连播设置。探针跳到第 7 集最后 8 秒，等待 Exo 自然发出 `STATE_ENDED`，并确认第 8 集开始输出视频且进度到达 500 毫秒。成功时返回 `naturalAutoNext=true`。这个用例覆盖字幕时钟阻塞片尾的问题。
+
+默认订阅用例会检查节目单日期优先级、缓存命中、取消和合并收藏的认证隔离，成功时返回 `verifiedProgressiveGuide=true`。单独的 `guideLocal` 会在隔离模拟器中配置临时直播订阅，使用同一个本地 MP4 和原生直播入口。手机和电视都应返回 `verifiedVisibleGuide=true` 和 `verifiedLiveReplay=true`，分别确认四天的节目单中当前节目已显示并选中、回看与返回直播的地址和画面进度正确。电视还应返回 `verifiedRemotePairing=true`。本地回环用例不验证外部直播商的认证服务，也不加载真实的 TVBus 引擎。
 
 [播放探针](instrumentation/PlaybackRecoveryChecks.java) 要求每个支持的组合有有效视频宽度、播放状态和至少 1.1 秒进度增量，切换时最多允许 1 秒的进度回差。结果还应有 `networkClassified=true` 与 `terminalErrors=1`。虚拟设备 `ranchu` 和 `goldfish` 的 MPV 硬解跳过，输出 `mode_2=skipped`。模拟器的硬解模式只说明请求了平台解码路径。
+
+探针在暂停时注入解码资源回收和解码故障。确认 `preservedPausedState=true`、`ignoredStaleError=true`、`scopedControls=true`，分别验证暂停、1.25 倍速和单集循环保持，重复的旧回调被丢弃，排队的控制命令在原请求停止后失效。
 
 Android 系统下载器可能会等待网络通过联网验证。离线任务只支持无鉴权、无查询参数、无仓级代理的公开直连 MP4，预检拒绝重定向，下载完成后再次验证任务归属、文件头和大小。暂停与续传能力返回 false。应用内下载页面待重新设计。
 

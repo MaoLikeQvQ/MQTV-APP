@@ -38,6 +38,12 @@ public interface PlayerEngine {
 
     void start(PlaySpec spec, long startPositionMs);
 
+    /** Older SDK engines implement only the two-argument start method. */
+    default void start(PlaySpec spec, long startPositionMs, boolean playWhenReady) {
+        start(spec, startPositionMs);
+        if (!playWhenReady) getPlayer().pause();
+    }
+
     default void preload(PlaySpec spec, long startPositionMs) {
     }
 

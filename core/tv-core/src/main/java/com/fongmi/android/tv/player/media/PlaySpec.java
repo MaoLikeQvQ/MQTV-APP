@@ -12,6 +12,7 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.github.catvod.net.LiveNetwork;
 import com.github.catvod.net.RepositoryHeaders;
 import com.google.common.net.HttpHeaders;
 
@@ -34,6 +35,7 @@ public class PlaySpec {
     private String url;
     private Drm drm;
     private OkHttpClient playbackClient;
+    private LiveNetwork liveNetwork;
     private boolean repositoryNetwork;
     private String cacheScope;
 
@@ -65,18 +67,20 @@ public class PlaySpec {
 
     public static PlaySpec from(Result result, String key, MediaMetadata metadata) {
         PlaySpec spec = new PlaySpec(key, result.getRealUrl(), result.getHeader(), result.getFormat(), result.getDrm(), result.getSubs(), result.getDanmaku(), metadata);
-        spec.playbackClient = result.getPlaybackClient();
-        spec.repositoryNetwork = result.requiresRepositoryNetwork();
-        spec.cacheScope = result.getCacheScope();
-        return spec;
+        return spec.bindNetwork(result);
     }
 
     public static PlaySpec fromParse(Result result, String key, MediaMetadata metadata) {
         PlaySpec spec = new PlaySpec(key, null, null, result.getFormat(), result.getDrm(), result.getSubs(), result.getDanmaku(), metadata);
-        spec.playbackClient = result.getPlaybackClient();
-        spec.repositoryNetwork = result.requiresRepositoryNetwork();
-        spec.cacheScope = result.getCacheScope();
-        return spec;
+        return spec.bindNetwork(result);
+    }
+
+    private PlaySpec bindNetwork(Result result) {
+        liveNetwork = result.getLiveNetwork();
+        playbackClient = liveNetwork == null ? result.getPlaybackClient() : liveNetwork.client();
+        repositoryNetwork = result.requiresRepositoryNetwork();
+        cacheScope = result.getCacheScope();
+        return this;
     }
 
     @Nullable
@@ -102,6 +106,11 @@ public class PlaySpec {
 
     public void setUrl(String url) {
         this.url = url;
+        if (liveNetwork != null && url != null) {
+            LiveNetwork resolved = liveNetwork.forChannel(url);
+            playbackClient = resolved.client();
+            repositoryNetwork = resolved.requiresScopedTransport();
+        }
     }
 
     public Uri getUri() {

@@ -1,31 +1,40 @@
 package com.fongmi.android.tv.api.loader;
 
-import android.util.Log;
-
-import com.fongmi.android.tv.App;
 import com.fongmi.quickjs.crawler.Loader;
-import com.fongmi.quickjs.utils.Module;
 import com.github.catvod.crawler.Spider;
-import com.github.catvod.crawler.SpiderNull;
 
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+
+import dalvik.system.DexClassLoader;
 
 public class JsLoader {
-
-    private final ConcurrentHashMap<String, Spider> spiders;
-    private final Loader loader;
+    private final SpiderCache spiders = new SpiderCache();
+    private final Function<String, DexClassLoader> dex;
+    private volatile Loader loader;
     private volatile String recent;
 
     public JsLoader() {
-        spiders = new ConcurrentHashMap<>();
-        loader = new Loader();
+        this(BaseLoader.get()::dex);
+    }
+
+    JsLoader(Function<String, DexClassLoader> dex) {
+        this.dex = dex;
+    }
+
+    private synchronized Loader runtime() {
+        if (loader == null) loader = new Loader();
+        return loader;
+    }
+
+    void retire() {
+        spiders.retire();
     }
 
     public void clear() {
-        spiders.values().forEach(Spider::destroy);
-        Module.get().clear();
         spiders.clear();
+        Loader current = loader;
+        if (current != null) current.clear();
         recent = null;
     }
 
@@ -34,24 +43,11 @@ public class JsLoader {
     }
 
     public Spider getSpider(String key, String api, String ext, String jar) {
-        return spiders.computeIfAbsent(key, k -> {
-            Spider spider = null;
-            try {
-                spider = loader.spider(api, BaseLoader.get().dex(jar));
-                spider.siteKey = key;
-                spider.init(App.get(), ext);
-                return spider;
-            } catch (Throwable e) {
-                Log.e("JsLoader", "Failed to initialize site " + key + " (" + api + ")", e);
-                if (spider != null) spider.destroy();
-                return new SpiderNull();
-            }
-        });
+        return spiders.load(key, key, ext, () -> runtime().spider(api, dex.apply(jar)));
     }
 
     public Object[] proxy(Map<String, String> params) throws Exception {
-        if (recent == null) return null;
-        Spider spider = spiders.get(recent);
+        Spider spider = spiders.find(recent);
         return spider != null ? spider.proxy(params) : null;
     }
 }

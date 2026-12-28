@@ -12,6 +12,8 @@ import com.fongmi.android.tv.gson.HeaderAdapter;
 import com.fongmi.android.tv.utils.Formatters;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.github.catvod.net.LiveNetwork;
+import com.github.catvod.net.RepositoryHeaders;
 import com.github.catvod.utils.Trans;
 import com.google.common.net.HttpHeaders;
 import com.google.gson.JsonElement;
@@ -21,7 +23,12 @@ import com.google.gson.annotations.SerializedName;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +36,8 @@ import java.util.Map;
 import java.util.Objects;
 
 public class Channel {
+
+    public static final String EPG_DATE = "{date}";
 
     @SerializedName("urls")
     private List<String> urls;
@@ -68,7 +77,32 @@ public class Channel {
     private Group group;
     private String show;
     private int index;
-    private List<Epg> dataList;
+    private volatile List<Epg> dataList;
+    private transient boolean epgFromLive;
+    private transient LiveNetwork network;
+    private transient Map<Integer, Map<String, String>> lineHeaders;
+    // A favorite may combine same-name channels from different groups. Their defaults are independent.
+    private transient Map<Integer, MergedLine> mergedLines;
+
+    private record MergedLine(Map<String, String> headers, LiveNetwork network) {}
+
+    public LiveNetwork getNetwork() {
+        return networkAt(getIndex());
+    }
+
+    // A merged favourite keeps its original guide even when another playlist supplies the stream.
+    public LiveNetwork getEpgNetwork() {
+        return network == null ? LiveNetwork.direct() : network;
+    }
+
+    private LiveNetwork networkAt(int line) {
+        if (mergedLines != null && mergedLines.containsKey(line)) return mergedLines.get(line).network();
+        return getEpgNetwork();
+    }
+
+    public void setNetwork(LiveNetwork network) {
+        this.network = network;
+    }
 
     public Channel() {
     }
@@ -128,6 +162,22 @@ public class Channel {
 
     public void setEpg(String epg) {
         this.epg = epg;
+        this.epgFromLive = false;
+    }
+
+    public boolean hasEpgOverride() {
+        return !epgFromLive && getEpg().startsWith("http");
+    }
+
+    public int getEpgHistoryDays() {
+        if (!getEpg().contains(EPG_DATE)) return 0;
+        int days = getCatchup().getDayCount();
+        return days > 0 && hasCatchup() && !getCatchup().isEmpty() ? days : 0;
+    }
+
+    public long getCatchupStart(LocalDate today, ZoneId zoneId) {
+        int days = getCatchup().getDayCount();
+        return days == 0 ? 0 : today.minusDays(days).atStartOfDay(zoneId).toInstant().toEpochMilli();
     }
 
     public String getName() {
@@ -246,23 +296,74 @@ public class Channel {
         return getData(ZoneId.systemDefault());
     }
 
-    public void setData(Epg data) {
-        if (dataList == null) dataList = new ArrayList<>();
-        dataList.removeIf(e -> e.equal(data.getDate()));
-        dataList.add(data);
+    public synchronized void setData(Epg data) {
+        List<Epg> updated = new ArrayList<>(getDataList());
+        updated.removeIf(e -> e.equal(data.getDate()));
+        updated.add(data);
+        dataList = updated;
+    }
+
+    public synchronized void setXmlData(Collection<Epg> days, boolean replace) {
+        Map<String, Epg> merged = new LinkedHashMap<>();
+        for (Epg epg : getDataList()) merged.put(epg.getDate(), epg);
+        for (Epg epg : days) {
+            if (replace) merged.put(epg.getDate(), epg);
+            else merged.putIfAbsent(epg.getDate(), epg);
+        }
+        List<Epg> result = new ArrayList<>(merged.values());
+        if (replace) result.sort(Comparator.comparing(Epg::getDate));
+        dataList = result;
     }
 
     public Epg getData(ZoneId zoneId) {
-        String today = LocalDate.now(zoneId).format(Formatters.DATE);
-        if (dataList == null) return new Epg();
-        return dataList.stream().filter(e -> e.equal(today)).findFirst().orElse(new Epg());
+        return getData(zoneId, LocalDate.now(zoneId));
+    }
+
+    Epg getData(ZoneId zoneId, LocalDate day) {
+        return getData(zoneId, day, false);
+    }
+
+    public Epg getGuide(ZoneId zoneId) {
+        return getData(zoneId, LocalDate.now(zoneId), true);
+    }
+
+    private Epg getData(ZoneId zoneId, LocalDate day, boolean guide) {
+        String date = day.format(Formatters.DATE);
+        long midnight = day.atStartOfDay(zoneId).toInstant().toEpochMilli();
+        long nextMidnight = day.plusDays(1).atStartOfDay(zoneId).toInstant().toEpochMilli();
+        long guideEnd = guide && getEpg().contains(EPG_DATE) ? day.plusDays(2).atStartOfDay(zoneId).toInstant().toEpochMilli() : nextMidnight;
+        boolean showHistory = guide && getEpgHistoryDays() > 0;
+        Set<EpgData> programs = new LinkedHashSet<>();
+        for (Epg epg : getDataList()) {
+            if (guide && epg.isXml()) programs.addAll(epg.getList());
+            else addPrograms(programs, epg, date, midnight, nextMidnight, guideEnd, showHistory);
+        }
+        Epg result = Epg.create(getTvgId(), date);
+        result.getList().addAll(programs);
+        result.getList().sort(Comparator.comparingLong(EpgData::getStartTime));
+        return result;
+    }
+
+    private static void addPrograms(Set<EpgData> programs, Epg epg, String date, long midnight, long nextMidnight, long guideEnd, boolean showHistory) {
+        List<EpgData> entries = epg.getList();
+        boolean headerToday = epg.equal(date);
+        boolean includeHistory = showHistory || headerToday || entries.stream().anyMatch(item -> startsWithin(item, midnight, nextMidnight));
+        for (EpgData item : entries) {
+            boolean include = item.isValidRange() ? item.getStartTime() < guideEnd && (includeHistory || item.getEndTime() > midnight) : headerToday;
+            if (include) programs.add(item);
+        }
+    }
+
+    private static boolean startsWithin(EpgData item, long start, long end) {
+        return item.isValidRange() && item.getStartTime() >= start && item.getStartTime() < end;
     }
 
     public List<Epg> getDataList() {
-        return dataList == null ? Collections.emptyList() : dataList;
+        List<Epg> days = dataList;
+        return days == null ? Collections.emptyList() : Collections.unmodifiableList(days);
     }
 
-    public void setDataList(List<Epg> list) {
+    public synchronized void setDataList(List<Epg> list) {
         this.dataList = new ArrayList<>(list);
     }
 
@@ -331,9 +432,14 @@ public class Channel {
     }
 
     public boolean hasCatchup() {
-        if (getCatchup().isEmpty() && getCurrent().contains("/PLTV/")) setCatchup(Catchup.PLTV());
-        if (!getCatchup().getRegex().isEmpty()) return getCatchup().match(getCurrent());
-        return !getCatchup().isEmpty();
+        Catchup catchup = getCatchup();
+        if (!catchup.isEmpty() && catchup.getRegex().isEmpty()) return true;
+        String url = getCurrent();
+        if (catchup.isEmpty() && url.contains("/PLTV/")) {
+            catchup = Catchup.PLTV(catchup.getDayCount());
+            setCatchup(catchup);
+        }
+        return catchup.getRegex().isEmpty() ? !catchup.isEmpty() : catchup.match(url);
     }
 
     public String getLine() {
@@ -349,25 +455,60 @@ public class Channel {
     }
 
     public void live(Live live) {
+        network = live.getNetwork();
         if (!live.getUa().isEmpty() && getUa().isEmpty()) setUa(live.getUa());
         if (!live.getClick().isEmpty() && getClick().isEmpty()) setClick(live.getClick());
-        if (!live.getHeader().isEmpty() && getHeader().isEmpty()) setHeader(live.getHeader());
-        if (!live.getOrigin().isEmpty() && getOrigin().isEmpty()) setOrigin(live.getOrigin());
+        // The playlist may name a third-party channel. Inherited private headers stay in the HTTP client.
+        boolean remote = live.getApi().isEmpty() && live.getUrl().startsWith("http");
+        if (!live.getHeader().isEmpty() && getHeader().isEmpty()) {
+            Map<String, String> inherited = new HashMap<>(live.getHeader());
+            if (remote) inherited.entrySet().removeIf(e -> !RepositoryHeaders.portable(e.getKey(), e.getValue()));
+            setHeader(inherited);
+        }
+        if (!live.getOrigin().isEmpty() && getOrigin().isEmpty()
+                && (!remote || RepositoryHeaders.portable("Origin", live.getOrigin()))) setOrigin(live.getOrigin());
         if (!live.getCatchup().isEmpty() && getCatchup().isEmpty()) setCatchup(live.getCatchup());
-        if (!live.getReferer().isEmpty() && getReferer().isEmpty()) setReferer(live.getReferer());
-        if (live.getEpg().contains("{") && !getEpg().startsWith("http")) setEpg(live.getEpgApi().replace("{id}", getTvgId()).replace("{name}", getTvgName()).replace("{epg}", getEpg()));
+        if (!live.getReferer().isEmpty() && getReferer().isEmpty()
+                && (!remote || RepositoryHeaders.portable("Referer", live.getReferer()))) setReferer(live.getReferer());
+        if (live.getEpg().contains("{") && !getEpg().startsWith("http")) {
+            setEpg(live.getEpgApi().replace("{id}", getTvgId()).replace("{name}", getTvgName()).replace("{epg}", getEpg()));
+            epgFromLive = true;
+        }
         if (live.getLogo().contains("{") && !getLogo().startsWith("http")) setLogo(live.getLogo().replace("{id}", getTvgId()).replace("{name}", getTvgName()).replace("{logo}", getLogo()));
     }
 
     public Map<String, String> getHeaders() {
+        return headersAt(getIndex());
+    }
+
+    public void setLineHeaders(int line, Map<String, String> headers) {
+        if (lineHeaders == null) lineHeaders = new HashMap<>();
+        lineHeaders.put(line, new HashMap<>(headers));
+    }
+
+    private Map<String, String> headersAt(int line) {
+        if (mergedLines != null && mergedLines.containsKey(line)) return new HashMap<>(mergedLines.get(line).headers());
         Map<String, String> headers = new HashMap<>(getHeader());
         if (!getUa().isEmpty()) headers.put(HttpHeaders.USER_AGENT, getUa());
         if (!getOrigin().isEmpty()) headers.put(HttpHeaders.ORIGIN, getOrigin());
         if (!getReferer().isEmpty()) headers.put(HttpHeaders.REFERER, getReferer());
+        if (lineHeaders != null && lineHeaders.containsKey(line)) headers.putAll(lineHeaders.get(line));
         return headers;
     }
 
+    void appendLines(Channel other) {
+        int offset = getUrls().size();
+        if (mergedLines == null) mergedLines = new HashMap<>();
+        for (int i = 0; i < other.getUrls().size(); i++) {
+            mergedLines.put(offset + i, new MergedLine(other.headersAt(i), other.networkAt(i)));
+        }
+        getUrls().addAll(other.getUrls());
+    }
+
     public Channel copy(Channel item) {
+        network = item.network;
+        lineHeaders = item.lineHeaders == null ? null : new HashMap<>(item.lineHeaders);
+        mergedLines = item.mergedLines == null ? null : new HashMap<>(item.mergedLines);
         setCatchup(item.getCatchup());
         setReferer(item.getReferer());
         setTvgName(item.getTvgName());
@@ -381,10 +522,11 @@ public class Channel {
         setLogo(item.getLogo());
         setName(item.getName());
         setShow(item.getShow());
-        setUrls(item.getUrls());
+        setUrls(new ArrayList<>(item.getUrls()));
         setDataList(item.getDataList());
         setDrm(item.getDrm());
         setEpg(item.getEpg());
+        epgFromLive = item.epgFromLive;
         setUa(item.getUa());
         return this;
     }
@@ -397,6 +539,7 @@ public class Channel {
         result.setParse(getParse());
         result.setFormat(getFormat());
         result.setHeader(getHeaders());
+        result.setLiveNetwork(getNetwork().forChannel(result.getRealUrl()));
         return result;
     }
 

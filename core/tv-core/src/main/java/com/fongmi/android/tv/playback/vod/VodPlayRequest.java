@@ -18,15 +18,25 @@ public final class VodPlayRequest {
     private final String flag;
     private final String key;
     private final String id;
+    private final boolean replay;
 
-    private VodPlayRequest(String key, String flag, String id) {
+    private VodPlayRequest(String key, String flag, String id, boolean replay) {
+        this.replay = replay;
         this.flag = flag == null ? "" : flag;
         this.key = key == null ? "" : key;
         this.id = id == null ? "" : id;
     }
 
     public static VodPlayRequest create(String key, Flag flag, Episode episode) {
-        return new VodPlayRequest(key, flag.getFlag(), episode.getUrl());
+        return create(key, flag, episode, false);
+    }
+
+    static VodPlayRequest create(String key, Flag flag, Episode episode, boolean replay) {
+        return new VodPlayRequest(key, flag.getFlag(), episode.getUrl(), replay);
+    }
+
+    boolean isReplay() {
+        return replay;
     }
 
     public boolean allowsReadAhead(Site site) {

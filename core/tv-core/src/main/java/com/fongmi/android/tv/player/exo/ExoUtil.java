@@ -10,6 +10,7 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.media3.common.AudioAttributes;
+import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
@@ -18,6 +19,7 @@ import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.ForwardingRenderer;
 import androidx.media3.exoplayer.LoadControl;
 import androidx.media3.exoplayer.Renderer;
 import androidx.media3.exoplayer.RenderersFactory;
@@ -132,7 +134,25 @@ public final class ExoUtil {
         @Override
         protected void buildMiscellaneousRenderers(@NonNull Context context, @NonNull Handler eventHandler, int extensionRendererMode, @NonNull ArrayList<Renderer> out) {
             super.buildMiscellaneousRenderers(context, eventHandler, extensionRendererMode, out);
-            if (libassPlaybackSession != null && libassPlaybackSession.isAvailable()) out.add(libassPlaybackSession.createClockRenderer());
+            if (libassPlaybackSession == null || !libassPlaybackSession.isAvailable()) return;
+            // The bundled libass clock receives render ticks but consumes no samples.
+            // Match NoSampleRenderer so it cannot block the end of a period or episode.
+            out.add(new ForwardingRenderer(libassPlaybackSession.createClockRenderer()) {
+                @Override
+                public boolean hasReadStreamToEnd() {
+                    return true;
+                }
+
+                @Override
+                public long getReadingPositionUs() {
+                    return C.TIME_END_OF_SOURCE;
+                }
+
+                @Override
+                public boolean isEnded() {
+                    return true;
+                }
+            });
         }
 
         @Override

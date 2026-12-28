@@ -140,7 +140,7 @@ public class Group {
 
     public void add(Channel channel) {
         Channel exist = getChannel().stream().filter(item -> item.equals(channel)).findFirst().orElse(null);
-        if (exist != null) exist.getUrls().addAll(channel.getUrls());
+        if (exist != null) exist.appendLines(channel);
         else getChannel().add(Channel.create(channel));
     }
 

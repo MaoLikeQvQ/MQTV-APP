@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.player;
 
 import android.app.ActivityManager;
+import android.net.ConnectivityManager;
 import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
@@ -9,6 +10,7 @@ import androidx.media3.common.Player;
 import androidx.media3.common.Tracks;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.player.PlaybackPreset.ReadAhead;
 import com.fongmi.android.tv.player.engine.PlayerEngine;
 import com.fongmi.android.tv.setting.PlayerSetting;
 
@@ -19,7 +21,7 @@ final class PlaybackMonitor implements Player.Listener {
     private final Runnable checkReadAhead = this::checkReadAhead;
     private final Runnable onTimeout;
     private PlayerEngine engine;
-    private boolean readAhead;
+    private ReadAhead readAhead = ReadAhead.NONE;
     private boolean allowDisk;
 
     PlaybackMonitor(Runnable onTimeout) {
@@ -44,9 +46,10 @@ final class PlaybackMonitor implements Player.Listener {
         App.removeCallbacks(checkStartup, checkReadAhead);
         if (engine != null) {
             engine.getPlayer().removeListener(this);
-            if (readAhead) engine.setReadAhead(false);
+            // A normal episode handoff detaches this listener before the new source is consumed.
+            if (readAhead.disk) engine.setReadAhead(false);
         }
-        readAhead = false;
+        readAhead = ReadAhead.NONE;
         engine = null;
     }
 
@@ -60,7 +63,7 @@ final class PlaybackMonitor implements Player.Listener {
     }
 
     boolean canPreloadNext() {
-        if (!readAhead || !PlayerSetting.isAutoNext()) return false;
+        if (!readAhead.next || !PlayerSetting.isAutoNext()) return false;
         Player player = engine.getPlayer();
         return player.isPlaying() && player.getRepeatMode() != Player.REPEAT_MODE_ONE && !player.isCurrentMediaItemLive();
     }
@@ -81,27 +84,44 @@ final class PlaybackMonitor implements Player.Listener {
 
     private void pauseReadAhead() {
         App.removeCallbacks(checkReadAhead);
-        if (readAhead) {
-            engine.setReadAhead(false);
-            engine.clearPreload();
-        }
-        readAhead = false;
+        updateReadAhead(ReadAhead.NONE);
+    }
+
+    private void updateReadAhead(ReadAhead next) {
+        ReadAhead previous = readAhead;
+        readAhead = next;
+        if (previous.disk != next.disk) engine.setReadAhead(next.disk);
+        if (previous.next && !canPreloadNext()) engine.clearPreload();
     }
 
     private void checkReadAhead() {
         if (!window.stable() || !allowDisk || engine == null || engine.getType() != PlayerEngine.Type.EXO) return;
         Player player = engine.getPlayer();
-        if (!player.isPlaying() || player.isCurrentMediaItemLive()) return;
-        ActivityManager manager = App.get().getSystemService(ActivityManager.class);
-        ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
-        manager.getMemoryInfo(info);
-        if (info.lowMemory) pauseReadAhead();
-        else if (!readAhead) {
-            readAhead = true;
-            engine.setReadAhead(true);
+        if (!player.isPlaying() || player.isCurrentMediaItemLive()) {
+            pauseReadAhead();
+            return;
         }
-        if (!canPreloadNext()) engine.clearPreload();
+        updateReadAhead(readAheadFor(player));
         App.post(checkReadAhead, 5_000);
+    }
+
+    private ReadAhead readAheadFor(Player player) {
+        ActivityManager manager = App.get().getSystemService(ActivityManager.class);
+        ConnectivityManager network = App.get().getSystemService(ConnectivityManager.class);
+        if (manager == null || network == null) return ReadAhead.NONE;
+        ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+        boolean unmetered;
+        try {
+            manager.getMemoryInfo(info);
+            unmetered = network.getActiveNetwork() != null && !network.isActiveNetworkMetered();
+        } catch (SecurityException denied) {
+            // An embedded SDK host may not grant network-state access.
+            return ReadAhead.NONE;
+        }
+        long duration = player.getDuration();
+        long remaining = duration > 0 ? Math.max(0, duration - player.getCurrentPosition()) : C.TIME_UNSET;
+        return PlaybackPreset.readAhead(readAhead, unmetered, info.lowMemory,
+                player.getTotalBufferedDuration(), remaining, player.getPlaybackParameters().speed);
     }
 
     @Override
@@ -127,6 +147,7 @@ final class PlaybackMonitor implements Player.Listener {
 
     @Override
     public void onIsPlayingChanged(boolean playing) {
+        if (engine == null || engine.getPlayer().getPlaybackState() == Player.STATE_ENDED) return;
         if (!playing) pauseReadAhead();
         else if (window.stable()) App.post(checkReadAhead, 2_000);
     }

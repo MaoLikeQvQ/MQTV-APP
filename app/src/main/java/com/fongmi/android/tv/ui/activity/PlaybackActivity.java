@@ -4,12 +4,16 @@ import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -39,6 +43,8 @@ import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.SubtitleSetting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.utils.KeyUtil;
+import com.fongmi.android.tv.utils.PlaybackKeyEvents;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.net.OkHttp;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -52,6 +58,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     private final List<ServiceReadyObserver<?>> serviceReadyObservers = new ArrayList<>();
     private final List<Runnable> foreverObserverRemovers = new ArrayList<>();
+    private final PlaybackKeyEvents playbackKeys = new PlaybackKeyEvents();
     private ListenableFuture<MediaController> mControllerFuture;
     private MediaController mController;
     private PlaybackService mService;
@@ -131,6 +138,21 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     protected boolean isBindingOwner() {
         return mService != null && mService.ownsBinding(getNavigationCallback());
+    }
+
+    protected boolean acceptPlaybackKey(KeyEvent event) {
+        if (!KeyUtil.isEnterKey(event) && !KeyUtil.isLeftKey(event) && !KeyUtil.isRightKey(event)
+                && !KeyUtil.isUpKey(event) && !KeyUtil.isDownKey(event)) return true;
+        if (KeyUtil.isActionDown(event)) {
+            return playbackKeys.down(event.getKeyCode(), event.getDeviceId(), event.getDownTime(), event.getRepeatCount());
+        }
+        return KeyUtil.isActionUp(event) && playbackKeys.up(event.getKeyCode(), event.getDeviceId(), event.getDownTime());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) playbackKeys.reset();
     }
 
     protected boolean hasPlaybackSource() {
@@ -372,7 +394,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     private void claimBinding() {
         if (mService == null) return;
-        mService.claimBinding(getNavigationCallback(), this::closePiP);
+        mService.claimBinding(getNavigationCallback(), this::onPlaybackReplaced, this::isAudioOnly);
         mService.setSessionActivity(buildSessionIntent());
     }
 
@@ -398,10 +420,11 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         onServiceConnected();
     }
 
-    private void closePiP() {
-        if (!isInPictureInPictureMode()) return;
+    private void onPlaybackReplaced() {
+        if (!isAudioOnly() && !isInPictureInPictureMode()) return;
+        detachPlayerView();
         detach();
-        finish();
+        if (!isFinishing()) finish();
     }
 
     private void attachPlayerView() {
@@ -425,6 +448,15 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     private void configurePlayerView() {
         PlayerView playerView = getPlayerView();
+        ImageView artwork = playerView.findViewById(androidx.media3.ui.R.id.exo_artwork);
+        if (artwork != null) {
+            ColorMatrix posterTone = new ColorMatrix();
+            posterTone.setSaturation(0.25f);
+            ColorMatrix dim = new ColorMatrix();
+            dim.setScale(0.50f, 0.50f, 0.50f, 1f);
+            posterTone.postConcat(dim);
+            artwork.setColorFilter(new ColorMatrixColorFilter(posterTone));
+        }
         playerView.setRender(PlayerSetting.getRender());
         playerView.setDanmakuOkHttpClient(OkHttp.player());
         playerView.setDanmakuEnabled(DanmakuSetting.isShow());
@@ -602,7 +634,9 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     @Override
     protected void onResume() {
         super.onResume();
+        if (isFinishing()) return;
         claimBinding();
+        setAudioOnly(false);
         setRedirect(false);
         dispatchPendingObservers();
         resumePlayback();
@@ -617,7 +651,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     @Override
     protected void onStop() {
         super.onStop();
-        if (isOwner() && (isFinishing() || PlayerSetting.isBackgroundOff())) pausePlayback();
+        if (isBindingOwner() && isOwner() && (isFinishing() || PlayerSetting.isBackgroundOff())) pausePlayback();
         if (!isInPictureInPictureMode()) detachPlayerView();
     }
 

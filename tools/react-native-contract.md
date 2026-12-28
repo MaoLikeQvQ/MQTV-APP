@@ -12,7 +12,7 @@
 - `history.list {}` / `favorites.list {}` → `{items}`；`history.delete {key,cid}` / `favorites.set {siteKey,vodId,cid?,selected}` → 列表或 `{selected}`。删除使用显式实体身份和配置ID，不清空全部数据库。
 - `settings.get {}` 和 `settings.set {key,value}` 返回 settings。可修改 `incognito/adblock/autoUpdate/autoNext:boolean`、`displayMode:auto|phone|tablet|tv`、`scale:0..4`、`speed:0.1..5`、`background:0..2` 以及下文的弹幕选项。
 - `resources.status {}` / `resources.update {}` → `{running,lastUpdated,lastResult,intervalDays,autoEnabled}`；更新失败返回错误，现有资源快照仍保留。
-- Video：`{id,siteKey,vodId,title,pic,remark,subtitle,content?,positionMs?,durationMs?,key?,cid?}`；ID由来源+影片ID组合，原始SiteApi结果、请求头、API URL不直接序列化给前端。
+- Video 对象为 `{id,siteKey,vodId,title,pic,remark,subtitle,typeName?,year?,area?,director?,actor?,content?,positionMs?,durationMs?,watchedAt?,key?,cid?}`。ID 由来源和影片 ID 组合，原始 SiteApi 结果、请求头和 API 地址留在宿主。
 - pic 为 `https://appassets.androidplatform.net/native-image/<token>`。`QingyuPoster` 原生组件通过 `service.image(token)` 得到 `ImageRequest(url,headers)`，仅请求已登记图片，不接受 JS 指定任意URL。支持原有 ImgUtil 的带头图片格式。
 
 `playback.open`、更新下载安装和系统动作由宿主在UI线程适配，不能返回假成功。未知 action / 参数错误显式失败。
@@ -34,6 +34,12 @@
 
 - 所有影片DTO携带当前cid；打开详情/播放/收藏时传回cid，若配置已变化显式拒绝，避免同站点/影片ID误落到另一配置。历史/收藏列表沿用当前配置范围，不自动切换全局配置。
 - native-only `service.originalPicture(proxyUrl)` 可还原登记的原始pic供原生播放器使用；`service.importLive(Uri)` 仅接收系统文件选择器已物化的file URI，不作为JS可调用action。
+
+## 界面主题与本地文件
+
+- [mqtv_themes.xml](../app/src/main/res/values/mqtv_themes.xml) 定义可用配色。新增主题时继承 `MqMint`，设置唯一的 `mqId` 和显示名称 `mqLabel`，按需覆盖颜色，再将样式加入 `mq_themes`。第一项为初始和失效时的默认主题。颜色使用不透明的 RGB，遮罩透明度由界面统一处理。
+- 宿主创建 React 界面时传入 `{themeId,palettes}`。前端用 `useDesign().c`，原生控件用 `?attr/mqAccent` 等属性。切换时调用 `theme.set {id}`，宿主只保存已注册的主题，返回 `{id}` 后界面更新。选择按设备保留，独立于影片订阅。
+- `platform.open {target:"files"}` 打开系统文件选择器。`local.list {}` 返回本次活动中最近选择的最多 20 个文件的 `{items:[{id,name}]}`。`local.play {id}` 只接受这些临时 ID。无痕模式隐藏列表并停止记录。
 
 ## 原生播放与更新
 

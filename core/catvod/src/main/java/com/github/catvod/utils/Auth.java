@@ -1,7 +1,5 @@
 package com.github.catvod.utils;
 
-import android.util.Base64;
-
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,6 +9,7 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import okhttp3.Credentials;
 import okhttp3.Request;
 
 public class Auth {
@@ -18,8 +17,8 @@ public class Auth {
     private static final Pattern DIGEST = Pattern.compile("(\\w+)=(?:\"([^\"]*)\"|([^,\\s\"]+))");
 
     public static String basic(String userInfo) {
-        if (!userInfo.contains(":")) userInfo += ":";
-        return "Basic " + Base64.encodeToString(userInfo.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+        String[] parts = userInfo.split(":", 2);
+        return Credentials.basic(parts[0], parts.length == 2 ? parts[1] : "", StandardCharsets.UTF_8);
     }
 
     public static String digest(String userInfo, String header, Request request) {

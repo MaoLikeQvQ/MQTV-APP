@@ -58,9 +58,10 @@ public class ExoDiskPreload {
     }
 
     private DiskPreloadManager.Options createOptions() {
+        PlaybackPreset.Budget budget = ExoPlayerSession.preloadBudget();
         return DiskPreloadManager.Options.builder()
-                .setDurationMs(PlaybackPreset.DISK_DURATION_MS)
-                .setMaxThreads(PlaybackPreset.DISK_THREADS)
+                .setDurationMs(budget.diskDurationMs())
+                .setMaxThreads(budget.diskThreads())
                 .build();
     }
 }

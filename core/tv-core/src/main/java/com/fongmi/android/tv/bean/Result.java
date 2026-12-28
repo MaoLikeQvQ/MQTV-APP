@@ -16,6 +16,7 @@ import com.fongmi.android.tv.gson.MsgAdapter;
 import com.fongmi.android.tv.gson.UrlAdapter;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.utils.Util;
+import com.github.catvod.net.LiveNetwork;
 import com.github.catvod.utils.Trans;
 import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
@@ -104,6 +105,15 @@ public class Result implements Parcelable {
     private transient OkHttpClient playbackClient;
     private transient boolean repositoryNetwork;
     private transient String cacheScope;
+    private transient LiveNetwork liveNetwork;
+
+    public LiveNetwork getLiveNetwork() {
+        return liveNetwork;
+    }
+
+    public void setLiveNetwork(LiveNetwork liveNetwork) {
+        this.liveNetwork = liveNetwork;
+    }
 
     public String getCacheScope() {
         return cacheScope;
@@ -114,7 +124,7 @@ public class Result implements Parcelable {
     }
 
     public boolean requiresRepositoryNetwork() {
-        return repositoryNetwork;
+        return repositoryNetwork || liveNetwork != null && liveNetwork.requiresScopedTransport();
     }
 
     public void setRepositoryNetwork(boolean repositoryNetwork) {

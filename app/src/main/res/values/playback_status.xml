@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="playback_status_text">#F2F5F7</color>
+    <color name="playback_status_secondary">#BAC4CE</color>
+    <color name="playback_control_active">#CFDCE8</color>
+    <string name="playback_loading">Loading video</string>
+</resources>

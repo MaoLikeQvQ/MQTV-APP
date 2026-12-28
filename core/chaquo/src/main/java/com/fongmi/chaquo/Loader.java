@@ -9,7 +9,10 @@ public class Loader {
     private final PyObject app;
 
     public Loader() {
-        if (!Python.isStarted()) Python.start(Platform.create());
+        // Two subscriptions can briefly overlap while the old one is being released.
+        synchronized (Python.class) {
+            if (!Python.isStarted()) Python.start(Platform.create());
+        }
         app = Python.getInstance().getModule("app");
     }
 

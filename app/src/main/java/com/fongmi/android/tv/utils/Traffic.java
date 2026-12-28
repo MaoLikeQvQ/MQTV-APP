@@ -25,7 +25,7 @@ public class Traffic {
         view.setText(speed);
     }
 
-    /** App UID receive rate; an empty sample means unsupported or still establishing a baseline. */
+    /** App UID receive rate; omit unavailable samples and rates below one kilobyte per second. */
     public static String getSpeed() {
         long nowTimeStamp = SystemClock.elapsedRealtime();
         long nowTotalRxBytes = TrafficStats.getUidRxBytes(UID);
@@ -35,7 +35,8 @@ public class Traffic {
         double speed = measured ? (nowTotalRxBytes - lastTotalRxBytes) * 1000.0 / elapsed / 1024 : 0;
         lastTimeStamp = nowTimeStamp;
         lastTotalRxBytes = nowTotalRxBytes;
-        return !measured ? "" : speed < 1024 ? (long) speed + UNIT_KB : format.format(speed / 1024) + UNIT_MB;
+        if (!measured || speed < 1) return "";
+        return speed < 1024 ? (long) speed + UNIT_KB : format.format(speed / 1024) + UNIT_MB;
     }
 
     public static void reset() {

@@ -3,7 +3,6 @@ package com.fongmi.android.tv.webui;
 import android.app.SearchManager;
 import android.content.Intent;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -23,6 +22,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.fongmi.android.tv.event.RefreshEvent;
+import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.ui.AppPalette;
+import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.webui.environment.DeviceEnvironment;
 import com.fongmi.android.tv.webui.service.NativeAppService;
@@ -33,6 +36,8 @@ import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONObject;
 
 import java.util.Set;
+import java.util.LinkedHashMap;
+import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -46,12 +51,16 @@ public final class NativeAppActivity extends AppCompatActivity {
     private NativeAppService service;
     private DeviceEnvironment environment;
     private NextRenderer renderer;
+    private FrameLayout content;
+    // Only remember files explicitly picked in this Activity. Never send a URI to JS.
+    private final LinkedHashMap<String, Uri> pickedFiles = new LinkedHashMap<>();
     private boolean ready;
     private volatile boolean closed;
     private volatile long generation;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
+        AppPalette.apply(this);
         super.onCreate(savedInstanceState);
         environment = new DeviceEnvironment(this);
         service = new NativeAppService(this, this::event);
@@ -78,8 +87,8 @@ public final class NativeAppActivity extends AppCompatActivity {
     }
 
     private void mount(View view) {
-        FrameLayout content = new FrameLayout(this);
-        content.setBackgroundColor(environment.isTelevision() ? Color.rgb(18, 17, 20) : Color.rgb(252, 252, 251));
+        content = new FrameLayout(this);
+        content.setBackgroundColor(AppPalette.color(this, R.attr.mqPaper));
         content.addView(view, new FrameLayout.LayoutParams(-1, -1));
         ViewCompat.setOnApplyWindowInsetsListener(content, (parent, insets) -> {
             var bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
@@ -88,8 +97,10 @@ public final class NativeAppActivity extends AppCompatActivity {
             return insets;
         });
         setContentView(content);
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), content);
+        bars.setAppearanceLightStatusBars(false);
+        bars.setAppearanceLightNavigationBars(false);
         if (environment.isTelevision()) {
-            WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), content);
             bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             bars.hide(WindowInsetsCompat.Type.systemBars());
         }
@@ -141,12 +152,39 @@ public final class NativeAppActivity extends AppCompatActivity {
     private JSONObject execute(String action, JSONObject params, long current) throws Exception {
         switch (action) {
             case "environment.get": return snapshot(params);
+            case "theme.set": {
+                String id = params.getString("id");
+                AppPalette.save(this, id);
+                runOnUiThread(() -> {
+                    if (!active(current)) return;
+                    AppPalette.apply(this);
+                    content.setBackgroundColor(AppPalette.color(this, R.attr.mqPaper));
+                });
+                return new JSONObject().put("id", id);
+            }
             case "bootstrap": {
                 JSONObject result = service.execute(action, params);
                 result.put("environment", snapshot(params));
                 return result;
             }
             case "app.exit": runOnUiThread(() -> { if (active(current)) finish(); }); return new JSONObject().put("handled", true);
+            case "local.list": {
+                var items = new org.json.JSONArray();
+                LinkedHashMap<String, Uri> snapshot;
+                synchronized (pickedFiles) { snapshot = new LinkedHashMap<>(pickedFiles); }
+                if (!Setting.isIncognito()) for (var entry : snapshot.entrySet()) {
+                    items.put(new JSONObject().put("id", entry.getKey())
+                            .put("name", FileUtil.getDisplayName(entry.getValue(), "本地视频")));
+                }
+                return new JSONObject().put("items", items);
+            }
+            case "local.play": {
+                Uri uri;
+                synchronized (pickedFiles) { uri = pickedFiles.get(params.getString("id")); }
+                if (uri == null || Setting.isIncognito()) throw new IllegalArgumentException("请重新选择文件");
+                runOnUiThread(() -> { if (active(current)) openFile(uri); });
+                return new JSONObject().put("handled", true);
+            }
             case "offline.play": {
                 Uri file = service.offlineFile(params);
                 runOnUiThread(() -> { if (active(current)) openFile(file); });
@@ -354,6 +392,11 @@ public final class NativeAppActivity extends AppCompatActivity {
         if (requestCode == 614 && resultCode == RESULT_OK) {
             com.fongmi.android.tv.utils.FileChooser.getUri(data, uri -> {
                 if (closed || isFinishing()) return;
+                if (!Setting.isIncognito()) synchronized (pickedFiles) {
+                    pickedFiles.values().remove(uri);
+                    if (pickedFiles.size() >= 20) pickedFiles.remove(pickedFiles.keySet().iterator().next());
+                    pickedFiles.put(UUID.randomUUID().toString(), uri);
+                }
                 openFile(uri);
             });
         }

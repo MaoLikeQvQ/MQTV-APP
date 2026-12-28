@@ -41,14 +41,14 @@ public class CustomKeyDownLive extends GestureDetector.SimpleOnGestureListener {
     }
 
     public boolean hasEvent(KeyEvent event) {
-        return KeyUtil.isEnterKey(event) || KeyUtil.isUpKey(event) || KeyUtil.isDownKey(event) || KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event) || KeyUtil.isDigitKey(event) || KeyUtil.isMenuKey(event) || event.isLongPress();
+        return KeyUtil.isEnterKey(event) || KeyUtil.isUpKey(event) || KeyUtil.isDownKey(event) || KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event) || KeyUtil.isDigitKey(event) || KeyUtil.isMenuKey(event);
     }
 
     public void onKeyDown(KeyEvent event) {
-        if (listener.dispatch(true)) check(event);
-    }
-
-    private void check(KeyEvent event) {
+        if (KeyUtil.isActionUp(event) && event.isCanceled()) {
+            if (KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event)) reset();
+            return;
+        }
         if (KeyUtil.isActionDown(event) && KeyUtil.isLeftKey(event)) {
             listener.onSeeking(subTime());
         } else if (KeyUtil.isActionDown(event) && KeyUtil.isRightKey(event)) {

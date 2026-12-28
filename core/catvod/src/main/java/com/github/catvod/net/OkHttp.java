@@ -128,7 +128,7 @@ public class OkHttp {
         return builder.build();
     }
 
-    static boolean sameOrigin(HttpUrl source, HttpUrl target) {
+    public static boolean sameOrigin(HttpUrl source, HttpUrl target) {
         return source.scheme().equals(target.scheme()) && source.host().equals(target.host())
                 && source.port() == target.port();
     }

@@ -4,12 +4,14 @@
 
 文中的命令和产物路径均相对于仓库根目录。核心与运行环境位于 `core/`，Gradle 任务仍使用 `:tv-core`、`:catvod`、`:quickjs` 和 `:chaquo`。
 
+JS 和 Python 运行时首次使用对应插件时才启动。同一加载器内，同一站点的并发请求共享一次初始化。初始化失败时，下次请求会重新尝试。切换订阅时，旧加载器立即停用并异步释放，新的加载器独立缓存 QuickJS 模块。插件授权仍由订阅配置和站点入口检查。
+
 ## 只构建 SDK
 
 在仓库根目录使用 Android SDK 37、JDK 21、现有 Python 构建环境和已准备的本地播放器 AAR。默认从 `vendor/player/` 读取播放器及协议适配库的 AAR，传 `-PtvPlayerLibs=/path/to/aar-directory` 可使用独立目录。`tvCoreOnly` 让 Gradle 跳过整个 `:app` 项目，无需应用签名、页面代码或 Node 构建。
 
 ```sh
-bash ./gradlew -PtvCoreOnly=true :tv-core:testDebugUnitTest :catvod:testDebugUnitTest :tv-core:bundleSdk
+bash ./gradlew -PtvCoreOnly=true :tv-core:testDebugUnitTest :catvod:testDebugUnitTest :quickjs:testDebugUnitTest :tv-core:bundleSdk
 python3 -B tools/tv-next/verify-core.py
 ```
 

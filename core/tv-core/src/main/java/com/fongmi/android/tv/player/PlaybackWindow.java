@@ -74,6 +74,9 @@ public final class PlaybackWindow {
         resume(now);
         if (expired(now)) return State.EXPIRED;
         if (playing && (rendered || audioOnly) && position >= 0) {
+            // A late first frame may still need one progress window. Never extend a
+            // stalled attempt or the overall deadline.
+            boolean advancing = previousPosition < 0 || position > previousPosition;
             if (previousPosition < 0 || position <= previousPosition) advancingSince = now;
             previousPosition = position;
             if (now - advancingSince >= PROGRESS_MS) {
@@ -82,6 +85,7 @@ public final class PlaybackWindow {
                 resetProgress();
                 return State.STABLE;
             }
+            if (advancing && now < attemptDeadline + PROGRESS_MS) return State.WAITING;
         } else resetProgress();
         return now >= attemptDeadline ? State.RETRY : State.WAITING;
     }
