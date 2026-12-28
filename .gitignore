@@ -7,7 +7,9 @@
 *.properties
 lib-*.aar
 /Release
-/docs
+/docs/*
+!/docs/branding/
+!/docs/release-notes/
 /.player-build/
 
 .DS_Store

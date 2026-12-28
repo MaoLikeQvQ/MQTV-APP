@@ -61,7 +61,7 @@ abstract class FinalizeApkWorkAction implements WorkAction<FinalizeApkParameters
         try {
             outputApk.parentFile.mkdirs()
             Files.deleteIfExists(outputApk.toPath())
-            filterChaquopyAssets(inputApk, filtered, abi, removeAbi)
+            filterAbiAssets(inputApk, filtered, abi, removeAbi)
             align(filtered, aligned)
             sign(aligned, signed)
             Files.move(signed.toPath(), outputApk.toPath(), StandardCopyOption.REPLACE_EXISTING)
@@ -72,7 +72,7 @@ abstract class FinalizeApkWorkAction implements WorkAction<FinalizeApkParameters
         }
     }
 
-    private static void filterChaquopyAssets(File inputApk, File filtered, String abi, String removeAbi) {
+    private static void filterAbiAssets(File inputApk, File filtered, String abi, String removeAbi) {
         def removedRequirements = false
         def removedStdlib = false
         def removedNative = 0
@@ -86,6 +86,8 @@ abstract class FinalizeApkWorkAction implements WorkAction<FinalizeApkParameters
                 def entries = inputZip.entries
                 while (entries.hasMoreElements()) {
                     def entry = entries.nextElement()
+                    // Forcetech bundles a duplicate ELF32 library outside Android's ABI directories.
+                    if (abi == 'arm64-v8a' && entry.name == 'assets/libmitv.so') continue
                     if (entry.name == "assets/chaquopy/requirements-${removeAbi}.imy") {
                         removedRequirements = true
                         continue

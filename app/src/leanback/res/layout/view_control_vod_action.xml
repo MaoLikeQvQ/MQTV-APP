@@ -13,10 +13,30 @@
         android:orientation="horizontal">
 
         <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/next"
+            android:id="@+id/play"
             style="@style/Control"
             android:layout_marginEnd="8dp"
             android:nextFocusLeft="@id/ending"
+            android:text="@string/play" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/episodes"
+            style="@style/Control"
+            android:layout_marginEnd="8dp"
+            android:text="@string/detail_episode"
+            android:visibility="gone" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/lines"
+            style="@style/Control"
+            android:layout_marginEnd="8dp"
+            android:text="@string/detail_flag"
+            android:visibility="gone" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/next"
+            style="@style/Control"
+            android:layout_marginEnd="8dp"
             android:text="@string/play_next" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -34,16 +54,10 @@
             tools:visibility="visible" />
 
         <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/player"
+            android:id="@+id/autoNext"
             style="@style/Control"
             android:layout_marginEnd="8dp"
-            android:text="@string/play_exo" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/decode"
-            style="@style/Control"
-            android:layout_marginEnd="8dp"
-            android:text="@string/play_decode" />
+            tools:text="自动连播（开）" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/reset"
@@ -130,7 +144,7 @@
         <com.fongmi.android.tv.ui.custom.CustomUpDownView
             android:id="@+id/ending"
             style="@style/Control"
-            android:nextFocusRight="@id/next"
+            android:nextFocusRight="@id/play"
             android:text="@string/play_ed" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>

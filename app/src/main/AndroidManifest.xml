@@ -38,7 +38,7 @@
     </queries>
 
     <application
-        android:name=".App"
+        android:name=".TvApplication"
         android:allowBackup="false"
         android:appCategory="video"
         android:enableOnBackInvokedCallback="true"

@@ -44,16 +44,9 @@
                 tools:visibility="visible" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/player"
+                android:id="@+id/autoNext"
                 style="@style/Control"
-                android:text="@string/play_exo"
-                android:visibility="gone" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/decode"
-                style="@style/Control"
-                android:text="@string/play_decode"
-                android:visibility="gone" />
+                tools:text="自动连播（开）" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/replay"

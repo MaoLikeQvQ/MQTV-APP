@@ -262,11 +262,8 @@
     <string name="setting_live">Live</string>
     <string name="setting_wall">Wallpaper</string>
     <string name="setting_player">Player setting</string>
-    <string name="setting_danmaku">Danmaku setting</string>
     <string name="setting_incognito">Incognito mode</string>
     <string name="setting_theme_color">Theme color</string>
-    <string name="setting_auto">Auto</string>
-    <string name="setting_custom">Custom</string>
     <string name="setting_size">Image size</string>
     <string name="setting_doh">DoH</string>
     <string name="setting_proxy">Proxy</string>
@@ -274,56 +271,22 @@
     <string name="setting_backup">Backup</string>
     <string name="setting_restore">Restore</string>
     <string name="setting_version">Version</string>
-    <string name="setting_choose">Choose</string>
     <string name="setting_off">Off</string>
     <string name="setting_on">On</string>
 
     <!-- Backup & Restore -->
-    <string name="restore_select">Select backup</string>
-    <string name="restore_success">Restore successful</string>
-    <string name="restore_fail">Restore failed</string>
-    <string name="backup_success">Backup successful</string>
-    <string name="backup_fail">Backup failed</string>
 
     <!-- Player -->
     <string name="player">Player</string>
     <string name="player_engine">Engine</string>
     <string name="player_debug">Debug</string>
-    <string name="player_render">Video output</string>
-    <string name="player_scale">Scale</string>
     <string name="player_libass">libass</string>
     <string name="player_background">Background play</string>
-    <string name="player_audio_pass_through">Audio passthrough</string>
-    <string name="player_audio_decode">Audio software decode</string>
-    <string name="player_video_decode">Video software decode</string>
-    <string name="player_dolby_vision_output">Dolby Vision</string>
-    <string name="player_aac_track">Prefer aac track</string>
-    <string name="player_adblock">Remove ads</string>
-    <string name="player_tunnel">Tunnel mode</string>
-    <string name="player_buffer">Buffer time</string>
-    <string name="player_decode_setting">Decode setting</string>
-    <string name="player_preload_setting">Preload setting</string>
-    <string name="player_preload">Preload</string>
-    <string name="player_preload_next">Preload next episode</string>
-    <string name="player_preload_threads">Preload threads</string>
-    <string name="player_preload_threads_value">%1$d threads</string>
-    <string name="player_preload_size">Preload size</string>
-    <string name="player_preload_time">Preload time</string>
-    <string name="player_preload_time_value">%1$d seconds</string>
-    <string name="player_mpv_conf">mpv.conf</string>
-    <string name="player_mpv_gpu_next">gpu-next</string>
-    <string name="player_mpv_vulkan">vulkan</string>
-    <string name="player_mpv_conf_priority_hint">Player settings take priority; reopen playback to apply.</string>
-    <string name="player_mpv_conf_conflict_hint">Player settings will override: %1$s</string>
-    <string name="player_mpv_conf_import_success">Imported mpv.conf</string>
-    <string name="player_mpv_conf_import_failed">Unable to import mpv.conf</string>
-    <string name="player_mpv_conf_save_failed">Unable to save mpv.conf</string>
     <string name="player_ua">User-Agent</string>
 
     <!-- Danmaku -->
     <string name="danmaku_load">Danmaku load</string>
     <string name="danmaku_api">Search API</string>
-    <string name="danmaku_auto_load">Auto search</string>
     <string name="danmaku_spider_first">Spider first</string>
 
     <!-- Search -->
@@ -333,22 +296,17 @@
     <string name="search_hot">Hot</string>
 
     <!-- Dialog -->
-    <string name="dialog_edit">Edit</string>
-    <string name="dialog_import">Import</string>
     <string name="dialog_positive">OK</string>
     <string name="dialog_negative">Cancel</string>
     <string name="dialog_select_edition">Select title</string>
     <string name="dialog_select_chapter">Select chapter</string>
-    <string name="dialog_config_hint">Please enter the config…</string>
-    <string name="dialog_config_name">Please enter the name…</string>
-    <string name="dialog_config_url">Please enter the url…</string>
 
     <!-- Error -->
     <string name="error_config_get">Configuration get failed</string>
     <string name="error_file_open">Unable to open file</string>
     <string name="error_play_next">It\'s the last episode!</string>
     <string name="error_play_prev">It\'s the first episode!</string>
-    <string name="error_play_parse">Unable to parse url</string>
+    <string name="error_play_parse">Could not resolve the video URL. Try another source.</string>
     <string name="error_play_drm">This device does not support the required DRM scheme</string>
     <string name="error_play_url">Unable to load url</string>
     <string name="error_play_flag">No flag data</string>
@@ -392,28 +350,13 @@
         <item>Hard</item>
     </string-array>
 
-    <string-array name="select_dolby_vision_output">
-        <item>Auto</item>
-        <item>On</item>
-        <item>Off</item>
-    </string-array>
 
     <string-array name="select_engine">
         <item>EXO</item>
         <item>MPV</item>
     </string-array>
 
-    <string-array name="select_render">
-        <item>Surface</item>
-        <item>Texture</item>
-    </string-array>
 
-    <string-array name="select_size">
-        <item>Small</item>
-        <item>Medium</item>
-        <item>Large</item>
-        <item>Extra</item>
-    </string-array>
 
     <string-array name="select_scale">
         <item>Default</item>
@@ -438,6 +381,7 @@
         <item>Select subtitle track</item>
     </string-array>
 
+    <string name="error_force_unsupported">This playback protocol requires a 32-bit player. Please choose another source.</string>
     <string name="error_thunder_unsupported">Thunder, magnet, eDonkey and torrent playback are no longer supported</string>
     <string name="phone_page_cache_fallback">刷新失败，正在显示本地缓存</string>
     <string name="phone_search_partial_sources">部分资源暂时无法连接，已继续搜索其他来源</string>

@@ -1,0 +1,20 @@
+import com.fongmi.android.tv.webui.NativeRequestPolicy;
+public class NativeRequestPolicyTest {
+  public static void main(String[] args) {
+    check(NativeRequestPolicy.validRequest("request-1", "home.load", 1));
+    check(NativeRequestPolicy.validRequest("detail", "detail.state", 1));
+    check(!NativeRequestPolicy.validRequest("update", "update.install", 1));
+    check(!NativeRequestPolicy.validRequest("page", "navigation.save", 1));
+    check(NativeRequestPolicy.validRequest("terms-1", "search.terms", 1));
+    check(NativeRequestPolicy.validRequest("access", "authorization.refresh", 1));
+    check(NativeRequestPolicy.validRequest("download", "offline.enqueue", 1));
+    check(!NativeRequestPolicy.validRequest("download", "offline.openFile", 1));
+    check(!NativeRequestPolicy.validRequest("access", "settings.mpv.set", 1));
+    check(!NativeRequestPolicy.validRequest("terms-1", "search.terms", 2));
+    check(!NativeRequestPolicy.validRequest("", "home.load", 1));
+    check(!NativeRequestPolicy.validRequest("r", "java.exec", 1));
+    check(!NativeRequestPolicy.validRequest("r", "bootstrap", 2));
+    System.out.println("NativeRequestPolicyTest passed");
+  }
+  static void check(boolean value) { if (!value) throw new AssertionError(); }
+}

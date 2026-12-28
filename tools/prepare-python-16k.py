@@ -173,7 +173,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ndk', type=Path, help=f'Android NDK {NDK_VERSION} directory')
     parser.add_argument('--cache', type=Path, default=ROOT / 'build/python-16k-lzma')
-    parser.add_argument('--output', type=Path, default=ROOT / 'chaquo/wheels')
+    parser.add_argument('--output', type=Path, default=ROOT / 'core/chaquo/wheels')
     parser.add_argument('--jobs', type=int, default=min(os.cpu_count() or 1, 8))
     parser.add_argument('--prefix-built', type=Path, help='Package existing prefix/lib outputs without compiling')
     args = parser.parse_args()

@@ -14,6 +14,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.ActivitySearchBinding;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.fragment.SearchFragment;
+import com.fongmi.android.tv.webui.NativeAppActivity;
 
 public class SearchActivity extends BaseActivity {
 
@@ -55,7 +56,7 @@ public class SearchActivity extends BaseActivity {
     }
 
     private void openHomeTab(int itemId) {
-        startActivity(new Intent(this, HomeActivity.class)
+        startActivity(new Intent(this, NativeAppActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra("home_tab", itemId));
         finish();

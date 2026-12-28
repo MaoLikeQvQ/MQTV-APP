@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(appmodules)
+get_filename_component(REACT_ANDROID_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../../frontend/node_modules/react-native/ReactAndroid" ABSOLUTE)
+set(PROJECT_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+include("${REACT_ANDROID_DIR}/cmake-utils/ReactNative-application.cmake")

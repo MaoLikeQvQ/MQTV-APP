@@ -1,10 +1,13 @@
 package com.fongmi.android.tv.probe;
 
 import android.app.Instrumentation;
+import android.content.Intent;
 import android.os.Bundle;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.QuarkAuthorization;
+import com.fongmi.android.tv.webui.NativeAppActivity;
+import com.fongmi.android.tv.webui.service.NativeAppService;
 import com.github.catvod.net.OkHttp;
 
 import org.json.JSONObject;
@@ -12,20 +15,15 @@ import org.json.JSONObject;
 /** Read-only account check. Never outputs account fields, signed URLs or credentials. */
 public final class NetdiskAuthProbe extends Instrumentation {
     private String authorizationCode;
+    private String fixtureConfig;
     private boolean plugin;
     private boolean settings;
     private final java.util.concurrent.atomic.AtomicInteger authCalls = new java.util.concurrent.atomic.AtomicInteger();
-    private android.view.View find(android.view.View root, String text) {
-        if (root instanceof android.widget.TextView && (!text.isEmpty() || root instanceof android.widget.EditText) && text.equals(((android.widget.TextView) root).getText().toString())) return root;
-        if (root instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) root).getChildCount(); i++) {
-            var found = find(((android.view.ViewGroup) root).getChildAt(i), text); if (found != null) return found;
-        }
-        return null;
-    }
-    @Override public void onCreate(Bundle args) { super.onCreate(args); authorizationCode = args == null ? "" : args.getString("authorizationCode", ""); plugin = args != null && "true".equals(args.getString("plugin")); settings = args != null && "true".equals(args.getString("settings")); start(); }
+    @Override public void onCreate(Bundle args) { super.onCreate(args); fixtureConfig = args == null ? "" : args.getString("fixtureConfig", ""); authorizationCode = args == null ? "" : args.getString("authorizationCode", ""); plugin = args != null && "true".equals(args.getString("plugin")); settings = args != null && "true".equals(args.getString("settings")); start(); }
     private void checkPlugin(Bundle result) {
         try {
-            JSONObject feed = new JSONObject(OkHttp.string(com.fongmi.android.tv.BuildConfig.RESOURCE_FEED_URL));
+            if (fixtureConfig.isBlank()) throw new IllegalArgumentException("MissingFixtureConfig");
+            JSONObject feed = new JSONObject(OkHttp.string(fixtureConfig));
             var sites = feed.getJSONArray("sites");
             JSONObject target = null;
             for (int i = 0; i < sites.length(); i++) if ("csp_WoGGGuard".equals(sites.getJSONObject(i).optString("api"))) target = sites.getJSONObject(i);
@@ -178,38 +176,42 @@ public final class NetdiskAuthProbe extends Instrumentation {
         }
         if (settings) {
             Bundle check = new Bundle();
+            NativeAppActivity activity = null;
             try {
-                var activity = (androidx.fragment.app.FragmentActivity) startActivitySync(new android.content.Intent(getTargetContext(), com.fongmi.android.tv.ui.activity.HomeActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
-                var dialog = new com.fongmi.android.tv.ui.dialog.AuthorizationDialog();
-                runOnMainSync(() -> dialog.showNow(activity.getSupportFragmentManager(), "authorizations"));
-                runOnMainSync(() -> {
-                    var root = dialog.requireDialog().getWindow().getDecorView();
-                    ((android.widget.EditText) find(root, "")).setText("wrong-code");
-                    find(root, "验证").performClick();
-                });
-                Thread.sleep(3000);
-                runOnMainSync(() -> {
-                    var root = dialog.requireDialog().getWindow().getDecorView();
-                    check.putBoolean("wrongCodeRejected", find(root, "内测授权码无效") != null);
-                    ((android.widget.EditText) find(root, "wrong-code")).setText(authorizationCode);
-                    find(root, "验证").performClick();
-                });
-                Thread.sleep(4000);
-                runOnMainSync(() -> {
-                    var root = dialog.requireDialog().getWindow().getDecorView();
-                    check.putBoolean("codeVerified", find(root, "内测码验证成功 · 已授权") != null);
-                    find(root, "更新授权").performClick();
-                });
-                Thread.sleep(6000);
-                runOnMainSync(() -> {
-                    var root = dialog.requireDialog().getWindow().getDecorView();
-                    check.putBoolean("qrGenerated", find(root, "重新生成二维码") != null);
-                    check.putBoolean("appFallbackShown", find(root, "当前设备无法直接打开夸克授权页，请使用夸克 App 扫描二维码授权。") != null);
-                    dialog.dismissNow();
-                });
-                check.putString("settings", "closed");
-                finish(0, check);
-            } catch (Throwable e) { check.putString("error", e.getClass().getSimpleName()); finish(1, check); }
+                activity = (NativeAppActivity) startActivitySync(new Intent(getTargetContext(), NativeAppActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                var field = NativeAppActivity.class.getDeclaredField("service");
+                field.setAccessible(true);
+                NativeAppService service = (NativeAppService) field.get(activity);
+                JSONObject params = new JSONObject().put("provider", "quark");
+                try {
+                    service.execute("authorization.code", params.put("code", "wrong-code"));
+                    throw new AssertionError("Invalid fixture code accepted");
+                } catch (IllegalArgumentException expected) {
+                    if (!"内测授权码无效".equals(expected.getMessage())) throw expected;
+                    check.putBoolean("wrongCodeRejected", true);
+                }
+                JSONObject metadata = service.execute("authorization.code", params.put("code", authorizationCode));
+                if (!metadata.getBoolean("cached") || metadata.getBoolean("local"))
+                    throw new AssertionError("Managed authorization not active");
+                check.putBoolean("codeVerified", true);
+                params.remove("code");
+                JSONObject qr = service.execute("authorization.qr.create", params);
+                try {
+                    if (!qr.getString("qr").startsWith("data:image/png;base64,"))
+                        throw new AssertionError("Missing QR image");
+                    check.putBoolean("qrGenerated", true);
+                } finally {
+                    JSONObject cancelled = service.execute("authorization.qr.cancel", params.put("id", qr.getString("id")));
+                    if (!cancelled.getBoolean("cancelled")) throw new AssertionError("QR session not closed");
+                }
+                check.putString("settings", "PASS: native authorization service");
+            } catch (Throwable e) {
+                check.putString("error", e.getClass().getSimpleName());
+            } finally {
+                if (activity != null) runOnMainSync(activity::finish);
+            }
+            finish(check.containsKey("error") ? 1 : 0, check);
             return;
         }
         Bundle result = new Bundle();

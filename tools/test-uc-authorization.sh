@@ -14,7 +14,7 @@ done
 JUNIT_JAR=${JUNIT_JAR:-$(find "$HOME/.gradle/caches/modules-2/files-2.1/junit/junit" -name 'junit-4.13.2.jar' -print -quit)}
 HAMCREST_JAR=${HAMCREST_JAR:-$(find "$HOME/.gradle/caches/modules-2/files-2.1/org.hamcrest/hamcrest-core" -name 'hamcrest-core-1.3.jar' -print -quit)}
 CLASSPATH="$JSON_JAR:$OKHTTP_JAR:$OKIO_JAR:$JUNIT_JAR:$HAMCREST_JAR"
-"$JAVAC" -encoding UTF-8 -cp "$CLASSPATH" -d "$TEST_OUTPUT" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/api/UcLogin.java" "$PROJECT_ROOT/tools/uc-auth-regression/com/fongmi/android/tv/api/config/UcAuthorization.java" "$PROJECT_ROOT/tools/uc-auth-regression/UcLoginRegressionTest.java"
+"$JAVAC" -encoding UTF-8 -cp "$CLASSPATH" -d "$TEST_OUTPUT" "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/api/UcLogin.java" "$PROJECT_ROOT/tools/uc-auth-regression/com/fongmi/android/tv/api/config/UcAuthorization.java" "$PROJECT_ROOT/tools/uc-auth-regression/UcLoginRegressionTest.java"
 "$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" com.fongmi.android.tv.api.UcLoginRegressionTest
-"$JAVAC" -encoding UTF-8 -cp "$CLASSPATH" -d "$TEST_OUTPUT" "$PROJECT_ROOT/catvod/src/main/java/com/github/catvod/net/interceptor/UcAuthInterceptor.java" "$PROJECT_ROOT/catvod/src/test/java/com/github/catvod/net/interceptor/UcAuthInterceptorTest.java"
+"$JAVAC" -encoding UTF-8 -cp "$CLASSPATH" -d "$TEST_OUTPUT" "$PROJECT_ROOT/core/catvod/src/main/java/com/github/catvod/net/interceptor/UcAuthInterceptor.java" "$PROJECT_ROOT/core/catvod/src/test/java/com/github/catvod/net/interceptor/UcAuthInterceptorTest.java"
 "$JAVA" -cp "$TEST_OUTPUT:$CLASSPATH" org.junit.runner.JUnitCore com.github.catvod.net.interceptor.UcAuthInterceptorTest

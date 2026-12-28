@@ -9,6 +9,7 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.search.TitleGroups;
 import com.fongmi.android.tv.ui.activity.*;
+import com.fongmi.android.tv.webui.NativeAppActivity;
 import java.lang.reflect.*;
 import java.util.List;
 import java.util.concurrent.*;
@@ -32,7 +33,7 @@ public class SearchLifecycleProbe extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
-            startActivitySync(new Intent(getTargetContext(), HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            startActivitySync(new Intent(getTargetContext(), NativeAppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             SearchActivity search = (SearchActivity) startActivitySync(new Intent(getTargetContext(), SearchActivity.class)
                     .putExtra("keyword", "龙餐馆").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             Fragment collect = null;

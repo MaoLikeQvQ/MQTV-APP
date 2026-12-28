@@ -14,6 +14,9 @@ class AbiApkPackaging {
         def cleanExport = project.tasks.register('cleanReleaseApkExport', Delete) {
             delete project.fileTree(project.rootProject.file('Release/apk')) { include '**/*.apk' }
         }
+        components.onVariants(components.selector().withBuildType('debug')) { variant ->
+            configureFinalizer(project, android, components, variant, apkArtifact)
+        }
         components.onVariants(components.selector().withBuildType('release')) { variant ->
             def device = configureOutputFileNames(variant)
             configureFinalizer(project, android, components, variant, apkArtifact)

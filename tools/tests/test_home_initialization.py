@@ -86,10 +86,18 @@ public class Result {
  public void setMsg(String s){msg=s;}
  public static Result fromType(int type,String json){return com.fongmi.android.tv.App.gson().fromJson(json,Result.class);}
 }""",
+    "com/fongmi/android/tv/api/config/VodConfig.java": """package com.fongmi.android.tv.api.config;
+public class VodConfig {
+ public static int id=42;
+ public static int getCid(){return id;}
+ public com.github.catvod.net.OkHttp httpClient(){return com.github.catvod.net.OkHttp.client();}
+}""",
+    "com/fongmi/android/tv/api/config/VodSubscriptions.java": """package com.fongmi.android.tv.api.config;
+public class VodSubscriptions {public static long revision(){return VodConfig.getCid();}}""",
     "com/fongmi/android/tv/api/config/SearchSources.java": """package com.fongmi.android.tv.api.config;
 public class SearchSources {
  public static String revision="v1";
- public static void ensureLoaded(){}
+ public static VodConfig context(String key){return new VodConfig();}
  public static java.util.List<com.fongmi.android.tv.bean.Site> initialSites(){return java.util.List.of(new com.fongmi.android.tv.bean.Site());}
  public static String identity(com.fongmi.android.tv.bean.Site site){return revision;}
 }""",
@@ -186,7 +194,7 @@ public class HomeInitializationTest {
    check(MobileHomeFeed.initialized(),"all four channels and durable snapshots must mark ready");
    check(OkHttp.calls.stream().anyMatch(s->s.contains("media.test")),"initialization must actually verify media sample");
    for(var tab:MobileHomeFeed.tabs()) {
-    String key="mobile_home_selection_v1:"+tab.getTypeId();
+    String key="mobile_home_selection_v2:42:"+tab.getTypeId();
     var json=com.google.gson.JsonParser.parseString(Prefers.getString(key)).getAsJsonObject();
     json.addProperty("checkedAt",0L);Prefers.put(key,json.toString());
    }
@@ -195,9 +203,17 @@ public class HomeInitializationTest {
    check(MobileHomeFeed.initialized(),"persisted initialization must survive process restart and old checkedAt");
    for(var tab:MobileHomeFeed.tabs())check(!MobileHomeFeed.page(tab.getTypeId(),"1",false).getList().isEmpty(),"restore all first pages");
    check(OkHttp.calls.isEmpty(),"restored launch must not test or fetch any source after ordinary cache was removed");
+  } else if(mode.equals("switch")) {
+   check(MobileHomeFeed.initialized(),"subscription A must restore");
+   com.fongmi.android.tv.api.config.VodConfig.id=43;
+   MobileHomeFeed.invalidateRuntime();
+   check(!MobileHomeFeed.initialized(),"A's completed marker cannot initialize subscription B");
+   com.fongmi.android.tv.api.config.VodConfig.id=42;
+   check(MobileHomeFeed.initialized(),"switch back to A restores its snapshots");
+   check(OkHttp.calls.isEmpty(),"a switch check must not fetch listings");
   } else if(mode.equals("categories")) {
    String channel=MobileHomeFeed.PREFIX+"anime";
-   String pref="mobile_home_selection_v1:"+channel;
+   String pref="mobile_home_selection_v2:42:"+channel;
    var saved=com.google.gson.JsonParser.parseString(Prefers.getString(pref)).getAsJsonObject();
    saved.add("categories",com.google.gson.JsonParser.parseString("[{\"type_id\":\"cn\",\"type_name\":\"中国动漫\"},{\"type_id\":\"jp\",\"type_name\":\"日本动漫\"},{\"type_id\":\"krjp\",\"type_name\":\"日韩动漫\"}]"));
    Prefers.put(pref,saved.toString());clearMemory();OkHttp.calls.clear();
@@ -225,7 +241,7 @@ public class HomeInitializationTest {
    OkHttp.failCategory="anime";
    try{MobileHomeFeed.initialize((done,total,name)->{});throw new AssertionError("partial initialization must fail");}
    catch(java.io.IOException expected){}
-   check(!Prefers.getBoolean("mobile_home_initialized_v1") && !MobileHomeFeed.initialized(),"partial state must not be complete");
+   check(!Prefers.getBoolean("mobile_home_initialized_v2:42") && !MobileHomeFeed.initialized(),"partial state must not be complete");
    int before=OkHttp.calls.size();OkHttp.failCategory=null;clearMemory();
    MobileHomeFeed.initialize((done,total,name)->{
     if(done==1)check(OkHttp.calls.size()==before,"retry must reuse completed recommendation snapshot");
@@ -235,23 +251,23 @@ public class HomeInitializationTest {
    java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("test.data"),"mobile-home"),"blocks directory");
    try{MobileHomeFeed.initialize((done,total,name)->{});throw new AssertionError("snapshot write failure must fail setup");}
    catch(java.io.IOException expected){}
-   check(!Prefers.getBoolean("mobile_home_initialized_v1"),"snapshot failure must not mark setup complete");
+   check(!Prefers.getBoolean("mobile_home_initialized_v2:42"),"snapshot failure must not mark setup complete");
   } else if(mode.equals("final_interrupted")) {
    try{
     MobileHomeFeed.initialize((done,total,name)->{if(done==total)Thread.currentThread().interrupt();});
     throw new AssertionError("cancellation before completion commit must fail setup");
    } catch(InterruptedException expected){}
    finally{Thread.interrupted();}
-   check(!Prefers.getBoolean("mobile_home_initialized_v1"),"cancellation before commit must not mark setup complete");
+   check(!Prefers.getBoolean("mobile_home_initialized_v2:42"),"cancellation before commit must not mark setup complete");
   } else if(mode.equals("interrupted")) {
    Thread.currentThread().interrupt();
    try{MobileHomeFeed.initialize((done,total,name)->{});throw new AssertionError("interrupted setup must fail");}
    catch(InterruptedException expected){}
    finally{Thread.interrupted();}
-   check(!Prefers.getBoolean("mobile_home_initialized_v1") && OkHttp.calls.isEmpty(),"interrupted setup must not fetch or mark ready");
+   check(!Prefers.getBoolean("mobile_home_initialized_v2:42") && OkHttp.calls.isEmpty(),"interrupted setup must not fetch or mark ready");
   } else if(mode.equals("corrupt")) {
    var channel=MobileHomeFeed.tabs().get(0).getTypeId();
-   var path=new java.io.File(new java.io.File(System.getProperty("test.data"),"mobile-home"),com.github.catvod.utils.Crypto.md5(channel)+".json");
+   var path=new java.io.File(new java.io.File(System.getProperty("test.data"),"mobile-home"),com.github.catvod.utils.Crypto.md5("42:"+channel)+".json");
    java.nio.file.Files.writeString(path.toPath(),"corrupt");
    check(!MobileHomeFeed.initialized(),"complete marker alone must not hide corrupted snapshot");
   } else throw new AssertionError("Unknown mode "+mode);
@@ -281,7 +297,7 @@ class HomeInitializationTest(unittest.TestCase):
         cls.java = str(Path(java_home) / "bin/java") if java_home else "java"
         javac = str(Path(java_home) / "bin/javac") if java_home else "javac"
         subprocess.run([javac, "-encoding", "UTF-8", "-cp", str(cls.gson), "-d", str(cls.folder), *paths,
-                        str(ROOT / "app/src/main/java/com/fongmi/android/tv/api/config/MobileHomeFeed.java")],
+                        str(ROOT / "core/tv-core/src/main/java/com/fongmi/android/tv/api/config/MobileHomeFeed.java")],
                        check=True, text=True)
 
     @classmethod
@@ -299,6 +315,7 @@ class HomeInitializationTest(unittest.TestCase):
         data = self.folder / "restart-data"
         self.run_mode(data, "initial")
         self.run_mode(data, "restored")
+        self.run_mode(data, "switch")
         self.run_mode(data, "refresh")
         self.run_mode(data, "identity")
         self.run_mode(data, "corrupt")

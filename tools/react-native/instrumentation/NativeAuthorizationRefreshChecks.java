@@ -36,6 +36,17 @@ final class NativeAuthorizationRefreshChecks {
         new AtomicFile(new File(file.getBaseFile().getParentFile(), file.getBaseFile().getName() + ".playback")).delete(); file.delete();
     }
     static void run() throws Exception {
+        for (Class<?> type : new Class<?>[]{QuarkAuthorization.class, UcAuthorization.class}) {
+            Object local = create(type, "");
+            try {
+                call(local, "personal", new Class<?>[]{String.class}, "fixture-personal-cookie");
+                JSONObject metadata = refresh(local);
+                check(metadata.getBoolean("local") && !metadata.getBoolean("codeEnabled"), "local-only capabilities");
+                try { redeem(local, "fixture-beta-code"); throw new AssertionError("unconfigured redemption accepted"); }
+                catch (IOException expected) { check(expected.getMessage().contains("扫码"), "missing QR guidance"); }
+                check("fixture-personal-cookie".equals(cookie(local)), "disabled service lost personal authorization");
+            } finally { clean(local); }
+        }
         AtomicInteger requests = new AtomicInteger();
         AtomicInteger responseStatus = new AtomicInteger(200);
         var server = new fi.iki.elonen.NanoHTTPD("127.0.0.1", 0) {

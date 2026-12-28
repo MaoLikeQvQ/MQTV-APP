@@ -20,7 +20,7 @@ import org.json.JSONObject;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Native facts only. CSS sizes/insets are supplied by the measured Web UI, not guessed from dp. */
+/** Device capabilities and logical window dimensions for the React Native host. */
 public final class DeviceEnvironment {
     private final String deviceProfile;
     private long revision;
@@ -29,7 +29,8 @@ public final class DeviceEnvironment {
     public DeviceEnvironment(Activity activity) {
         PackageManager packages = activity.getPackageManager();
         UiModeManager modes = (UiModeManager) activity.getSystemService(Context.UI_MODE_SERVICE);
-        boolean tv = modes != null && modes.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
+        boolean tv = "leanback".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)
+                || modes != null && modes.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
         tv |= packages.hasSystemFeature(PackageManager.FEATURE_TELEVISION)
                 || packages.hasSystemFeature(PackageManager.FEATURE_LEANBACK);
         // Maximum bounds retain the device class when a tablet enters a narrow split window.
@@ -44,6 +45,10 @@ public final class DeviceEnvironment {
             smallestDp = Math.round(Math.min(metrics.widthPixels, metrics.heightPixels) / density);
         }
         deviceProfile = tv ? "tv" : smallestDp >= 600 ? "tablet" : "phone";
+    }
+
+    public boolean isTelevision() {
+        return "tv".equals(deviceProfile);
     }
 
     public void recordInput(InputEvent event) {
@@ -87,7 +92,7 @@ public final class DeviceEnvironment {
         result.put("contentWidthCssPx", contentWidthCssPx);
         result.put("contentHeightCssPx", contentHeightCssPx);
         result.put("orientation", contentWidthCssPx > contentHeightCssPx ? "landscape" : "portrait");
-        // Host owns system insets. Do not apply them a second time in the Web UI.
+        // The host already applies system insets to the root content.
         result.put("insetsCssPx", new JSONObject().put("top", 0).put("right", 0).put("bottom", 0).put("left", 0));
         result.put("inputs", new JSONArray(inputs));
         result.put("activeInput", activeInput == null ? JSONObject.NULL : activeInput);

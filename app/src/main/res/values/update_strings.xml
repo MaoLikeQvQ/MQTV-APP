@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_current_version">Current version %1$s</string>
+    <string name="update_notes">Release notes</string>
+    <string name="update_no_notes">No release notes available.</string>
+    <string name="update_later">Later</string>
+    <string name="update_close">Close</string>
+    <string name="update_in_background">Download continues if you close this dialog.</string>
+    <string name="update_recheck">Please check for updates again.</string>
+    <string name="update_percent" translatable="false">%1$d%%</string>
+</resources>

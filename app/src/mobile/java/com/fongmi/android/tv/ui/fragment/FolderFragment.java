@@ -12,8 +12,6 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Filter;
-import com.fongmi.android.tv.bean.Result;
-import com.fongmi.android.tv.bean.Value;
 import com.fongmi.android.tv.databinding.FragmentFolderBinding;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 
@@ -46,10 +44,6 @@ public class FolderFragment extends BaseFragment {
         return getArguments().getInt("y");
     }
 
-    private VodFragment getParent() {
-        return (VodFragment) getParentFragment();
-    }
-
     private TypeFragment getChild() {
         return (TypeFragment) getChildFragmentManager().findFragmentById(R.id.container);
     }
@@ -57,11 +51,6 @@ public class FolderFragment extends BaseFragment {
     @Override
     protected ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
         return FragmentFolderBinding.inflate(inflater, container, false);
-    }
-
-    @Override
-    protected boolean loadWhenHidden() {
-        return com.fongmi.android.tv.api.config.MobileHomeFeed.isChannel(getType().getTypeId());
     }
 
     @Override
@@ -86,26 +75,6 @@ public class FolderFragment extends BaseFragment {
         ft.add(R.id.container, next);
         ft.addToBackStack(null);
         ft.commit();
-    }
-
-    public void updateHomeResult(Result result) {
-        getParent().updateHomeResult(result);
-    }
-
-    public Result getResult() {
-        return getParent().getResult();
-    }
-
-    public void onRefresh() {
-        Optional.ofNullable(getChild()).ifPresent(TypeFragment::onRefresh);
-    }
-
-    public void scrollToTop() {
-        Optional.ofNullable(getChild()).ifPresent(TypeFragment::scrollToTop);
-    }
-
-    public void setFilter(String key, Value value) {
-        Optional.ofNullable(getChild()).ifPresent(f -> f.setFilter(key, value));
     }
 
     public boolean canBack() {

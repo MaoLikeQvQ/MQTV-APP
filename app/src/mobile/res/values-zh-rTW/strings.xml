@@ -1,23 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
-    <!-- App -->
-    <string name="app_keep">我的收藏</string>
-    <string name="app_history">最近觀看</string>
-
-    <!-- Nav -->
-    <string name="nav_vod">點播</string>
-    <string name="nav_live">直播</string>
-    <string name="nav_setting">設定</string>
-
     <!-- Menu -->
-    <string name="menu_sync">同步</string>
-    <string name="menu_delete">刪除</string>
     <string name="menu_search">搜尋</string>
-    <string name="menu_site">站點</string>
-    <string name="menu_reset">重設</string>
-
-    <!-- Vod -->
-    <string name="vod_home">推薦</string>
 
     <!-- Detail -->
     <string name="detail_flag">線路</string>
@@ -37,11 +21,6 @@
     <string name="control_track">軌道</string>
     <string name="control_other">其它</string>
 
-    <!-- Dialog -->
-    <string name="dialog_delete_record">刪除全部紀錄？</string>
-    <string name="dialog_delete_keep">收藏紀錄將會全部刪除。</string>
-    <string name="dialog_delete_history">觀看紀錄將會全部刪除。</string>
-
     <!-- Timer -->
     <string name="timer_5">5 分鐘</string>
     <string name="timer_15">15 分鐘</string>
@@ -52,11 +31,5 @@
 
     <!-- Hint -->
     <string name="shortcut"> 已於主螢幕新增捷徑。</string>
-
-    <string-array name="select_background">
-        <item>關</item>
-        <item>開</item>
-        <item>子母畫面</item>
-    </string-array>
 
 </resources>

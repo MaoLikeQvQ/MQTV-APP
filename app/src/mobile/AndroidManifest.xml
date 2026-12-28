@@ -25,10 +25,6 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-        <service android:name=".api.ResourceUpdateJob"
-            android:permission="android.permission.BIND_JOB_SERVICE"
-            android:exported="false" />
-
         <activity
             android:name=".webui.NativeAppActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
@@ -109,19 +105,11 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout" />
 
         <activity
-            android:name=".ui.activity.HistoryActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout" />
-
-        <activity
-            android:name=".ui.activity.KeepActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout" />
-
-        <activity
             android:name=".ui.activity.LiveActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|uiMode|orientation"
             android:exported="false"
             android:launchMode="singleTop"
-            android:parentActivityName=".ui.activity.HomeActivity"
+            android:parentActivityName=".webui.NativeAppActivity"
             android:screenOrientation="sensorLandscape"
             android:supportsPictureInPicture="true" />
 
@@ -134,7 +122,7 @@
             android:theme="@style/Theme.PlaybackPage"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|uiMode|orientation"
             android:launchMode="singleTop"
-            android:parentActivityName=".ui.activity.HomeActivity"
+            android:parentActivityName=".webui.NativeAppActivity"
             android:supportsPictureInPicture="true" />
 
         <receiver

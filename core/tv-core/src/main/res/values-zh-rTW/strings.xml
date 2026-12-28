@@ -1,0 +1,40 @@
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="live_line">來源 <xliff:g id="name">%s</xliff:g></string>
+    <string name="detail_title"><xliff:g id="title">%1$s</xliff:g>：<xliff:g id="episode">%2$s</xliff:g></string>
+    <string name="keep">收藏</string>
+    <string name="play_forward">→</string>
+    <string name="play_backward">←</string>
+    <string name="play_speed_hint">倍速 <xliff:g id="speed">%1$s</xliff:g></string>
+    <string name="play_forward_hint">已切換正序播放</string>
+    <string name="play_backward_hint">已切換倒序播放</string>
+    <string name="parse_god">超級解析</string>
+    <string name="parse_from">解析來自：<xliff:g id="name">%s</xliff:g></string>
+    <string name="push">推送</string>
+    <string name="setting_live">直播</string>
+    <string name="setting_off">關</string>
+    <string name="setting_on">開</string>
+    <string name="error_config_get">配置取得失敗</string>
+    <string name="error_play_parse">播放網址解析失敗，請切換線路重試</string>
+    <string name="error_play_url">播放網址載入失敗</string>
+    <string name="error_play_timeout">連線逾時</string>
+    <string name="error_audio_effect_unsupported">目前播放方式不支援音質設定</string>
+    <string name="error_audio_effect_passthrough">音訊直通音軌不支援音質設定</string>
+    <string name="error_audio_effect_apply">音質設定套用失敗</string>
+    <string name="error_video_effect_unsupported">目前播放方式不支援畫質設定</string>
+    <string name="error_video_effect_decode">畫質設定需要視訊硬解</string>
+    <string name="error_video_effect_drm">DRM 影片不支援畫質設定</string>
+    <string name="error_video_effect_tunnel">Tunnel 模式下不支援畫質設定</string>
+    <string name="error_video_effect_dolby_vision_passthrough">杜比視界直通不支援畫質設定</string>
+    <string name="error_play_tvbus">錯誤代碼：<xliff:g id="name">%s</xliff:g></string>
+    <string name="error_empty">這裡什麼都沒有 👀</string>
+    <string name="copied">已複製</string>
+    <string name="all">全部</string>
+    <string name="none">無</string>
+    <string-array name="select_decode">
+        <item>軟解</item>
+        <item>硬解</item>
+    </string-array>
+    <string name="error_force_unsupported">此播放協議僅支援 32 位播放器，請更換線路</string>
+    <string name="error_thunder_unsupported">已停止支援迅雷、磁力、電驢和種子播放</string>
+    <string name="phone_page_cache_fallback">重新整理失敗，正在顯示本機快取</string>
+</resources>

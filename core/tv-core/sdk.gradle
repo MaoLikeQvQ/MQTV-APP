@@ -1,0 +1,50 @@
+// Export the four release libraries, player binaries and their direct Maven requirements.
+// Only follow project edges. Maven supplies the transitive dependencies of external modules.
+def runtimeModules = providers.provider { configurations.getByName('releaseRuntimeClasspath') }.flatMap {
+    it.incoming.resolutionResult.rootComponent
+}.map { root ->
+    def pending = [root]
+    def seen = [] as Set
+    def coordinates = new TreeSet<String>()
+    while (!pending.isEmpty()) {
+        def component = pending.pop()
+        if (!seen.add(component.id)) continue
+        component.dependencies.each { dependency ->
+            if (dependency.constraint) return
+            def id = dependency.selected.id
+            if (id instanceof ProjectComponentIdentifier) pending.add(dependency.selected)
+            else if (id instanceof ModuleComponentIdentifier) coordinates.add("${id.group}:${id.module}:${id.version}".toString())
+        }
+    }
+    coordinates.toList()
+}
+
+def manifestFile = layout.buildDirectory.file('generated/sdk/dependencies.txt')
+def coordinatesTask = tasks.register('writeSdkDependencies') {
+    inputs.property('modules', runtimeModules)
+    outputs.file(manifestFile)
+    doLast {
+        def manifest = manifestFile.get().asFile
+        manifest.parentFile.mkdirs()
+        manifest.setText(runtimeModules.get().join('\n') + '\n', 'UTF-8')
+    }
+}
+
+def stageSdk = tasks.register('stageSdk', Sync) {
+    from coordinatesTask
+    ['tv-core', 'catvod', 'quickjs', 'chaquo'].each { name ->
+        dependsOn ":${name}:assembleRelease"
+        from rootProject.project(":${name}").layout.buildDirectory.file("outputs/aar/${name}-release.aar")
+    }
+    from playerLibraries
+    from('README.md')
+    into layout.buildDirectory.dir('outputs/sdk')
+}
+
+tasks.register('bundleSdk', Zip) {
+    group = 'build'
+    description = 'Package the core, local playback engines and plugin runtimes for an Android host.'
+    from stageSdk
+    archiveFileName = 'tv-core-sdk.zip'
+    destinationDirectory = layout.buildDirectory.dir('outputs/distribution')
+}

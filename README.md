@@ -1,124 +1,122 @@
-# 影視TV
+# 晴雨影视（MQTV-APP）
 
-適用於 Android TV 與手機的影音應用程式，整合媒體瀏覽與播放體驗，並支援外部配置與 [CatVod](https://github.com/CatVodTVOfficial/CatVodTVJarLoader) Spider 介面擴充。
+晴雨影视是一款面向 Android 手机、平板、电视和盒子的开源播放器，基于 [FongMi/TV（影視TV）](https://github.com/FongMi/TV) 二次开发。你可以直接打开本地影音文件，也可以使用自己的订阅浏览、搜索和播放影片。
 
-**App 本身不內建或提供任何內容來源。** 外部內容需自行配置，也可開啟本地媒體檔案或推送媒體網址。
+> **使用声明**　应用不预置影视订阅，不提供或托管影视资源。请只使用可信且有权访问的内容、订阅和插件。分享配置或反馈问题时，请隐藏订阅参数、授权码和账号凭据。
 
-[使用與開發指南](https://fongmi.github.io/TV/) · [討論群組](https://t.me/fongmi_official)
+## 安装与使用
 
-## 開始使用
+| 设备 | 安装包版本 | 操作方式 |
+| --- | --- | --- |
+| Android 手机、平板 | `mobile` | 触控选片，在详情页选择线路和剧集后进入原生播放器 |
+| Android TV、电视盒子、投影仪 | `leanback` | 遥控器方向键、确认键和返回键 |
 
-1. 安裝適合裝置的 APK：`leanback` 為電視版，`mobile` 為手機版；依 Android 系統支援的 ABI 選擇 `arm64-v8a` 或 `armeabi-v7a`。最低需求為 Android 7.0（API 24）。
-2. 在設定中加入自己的配置，格式與欄位見[配置範例](https://fongmi.github.io/TV/config/#examples)。
-3. 也可從系統檔案管理員開啟媒體檔案，或透過推送入口播放媒體網址。
+- **选择架构**　按设备的 Android 系统支持的 ABI 选择安装包。支持 64 位 ARM 应用时选 `arm64-v8a`，仅支持 32 位 ARM 应用时选 `armeabi-v7a`。
+- **运行要求**　需要 Android 7.0（API 24）及以上。主界面使用 React Native，播放控件和更新提示由 Android 提供。部分需要网页解析的线路仍会使用系统 WebView。
+- **播放本地文件**　在系统文件管理器中选择音视频文件，用晴雨影视打开。此操作无需订阅。
 
-## 主要功能
+### 配置订阅
 
-- **播放**：Media3／ExoPlayer、mpv、硬解與 FFmpeg 軟解；字幕、彈幕、音軌、倍速與片頭／片尾跳過。
-- **瀏覽與管理**：分類篩選、搜尋、播放記錄、收藏與無痕模式。
-- **播放清單**：M3U／TXT／JSON 格式、清單分組與 XMLTV 節目資訊。
-- **操作**：電視遙控器、手機手勢、畫中畫與背景音訊。
-- **互通**：DLNA 投放／接收、Android Auto、本地 HTTP 控制與裝置同步。
+当前开发分支从用户填写的地址读取资源。支持 TVBox 单仓（`sites`）、多仓（`urls`）及兼容的 tvadmin 资源响应。请填写完整的 HTTP 或 HTTPS 地址，保留原有查询参数。刷新失败时保留上次成功加载的配置。
 
-實際能力依配置、媒體、播放引擎與裝置而異；本地 HTTP API 僅供可信任區域網路使用，不要直接轉發到公網。
+- 首次启动时选择「添加订阅」，输入完整地址后选择「保存并使用」。订阅管理支持切换、修改、刷新和移除。重新添加同一完整地址可恢复关联的收藏与历史。
+- 启用含外置代码的站点前，请核对来源和插件。导出备份会包含订阅地址，可能带有访问凭据，请妥善保管。
 
-## 開發文件
+### 主要功能
 
-| 文件 | 內容 |
+- **浏览与搜索**　按分类浏览，跨站点搜索，查看最近搜索、播放记录和收藏。
+- **点播**　切换来源和选集，续播、调节倍速、选择字幕和音轨、显示弹幕。播放器支持 Media3 / ExoPlayer 和 mpv，遇到部分解码错误时可自动尝试其他解码方式。
+- **直播与投屏**　支持 M3U、TXT、JSON 直播配置和 XMLTV 节目单。电视端可接收 DLNA 投屏。请仅在可信局域网内使用本地控制接口。
+- **网盘授权**　手机版和平板版可在「我的 → 设置 → 网盘授权」分别扫码登录夸克和 UC，UC 使用 UC 浏览器扫码。启用授权码服务后也可用内测码领取或刷新授权。刷新失败会保留已有授权，刷新后台账号不会覆盖个人扫码账号。
+
+## 项目结构
+
+| 目录 | 用途 |
 | --- | --- |
-| [App 功能](https://fongmi.github.io/TV/features/) | 操作與功能介紹 |
-| [配置字典](https://fongmi.github.io/TV/config/) | 配置欄位、網路設定與 JSON 範例 |
-| [擴充介接](https://fongmi.github.io/TV/spider/) | Java／Python／JavaScript 範例、方法與回傳格式 |
-| [本地 API](https://fongmi.github.io/TV/local/) | 播放控制、推送、檔案與同步端點 |
-| [網站維護](website/README.md) | 靜態網站建置與 GitHub Pages 發布 |
+| [app](app/) | Android 宿主。负责入口、渲染、系统服务、权限和签名。手机与平板使用 `src/mobile`，电视使用 `src/leanback`。 |
+| [frontend](frontend/) | 手机、平板与电视共用的 React Native TV 前端。见[构建与验证](tools/tv-next/README.md)和[原生接口](tools/react-native-contract.md)。 |
+| [core/tv-core](core/tv-core/README.md) | 可独立构建的 Android 核心 SDK，负责订阅、插件加载、搜索、直播点播、播放器、缓存、Room、网盘及前端业务接口。 |
+| [core/catvod](core/catvod/)、[core/chaquo](core/chaquo/)、[core/quickjs](core/quickjs/) | CatVod Spider 兼容接口及 Python、JavaScript 运行环境。 |
+| [vendor/player](vendor/player/) | 默认读取本地 AAR 的目录，含 Media3、MPV 和协议适配库等依赖。 |
+| [vendor/forcetech](vendor/forcetech/)、[vendor/hook](vendor/hook/)、[vendor/jianpian](vendor/jianpian/)、[vendor/tvbus](vendor/tvbus/) | 第三方库源码。应用和 SDK 默认使用 `vendor/player/` 中对应的预编译 AAR。 |
+| [tools](tools/) | 开发、构建、验证和发布维护工具。 |
+| [docs](docs/) | [版本说明](docs/release-notes/)和[标志素材](docs/branding/)。 |
+| [website](website/) | 独立的项目网站。 |
 
-`app/src/main/` 為共用邏輯，`app/src/leanback/`、`app/src/mobile/` 為各自的 UI。模組清單見 [settings.gradle](settings.gradle)，SDK 與依賴版本見 [libs.versions.toml](gradle/libs.versions.toml)。
+所有构建命令均在仓库根目录执行。Gradle 模块名保持不变，例如 `core/tv-core/` 对应 `:tv-core`。
 
-## Windows 建置
+## 构建 APK
 
-先準備以下環境與檔案：
+### 准备环境
 
-- **JDK 21、Android SDK、Python 3.10**。SDK 平台版本依 `compileSdk` 設定；Python 可用 `py -3.10 --version` 確認，找不到時在 [chaquo/build.gradle](chaquo/build.gradle) 的 Python 區塊設定 `buildPython`。
-- **配套 AAR**：放入 `app/libs/`。`lib-*.aar` 未納入 Git，單純 clone 不包含完整播放器依賴。
-- **固定簽章檔與 `local.properties`**：晴雨影视的正式包和测试包均须使用 6.0.2（602）的原始签名密钥。在儲存庫根目錄建立下列設定，填写该密钥对应的本地路径和凭据，不得重新生成或替换密钥。
+1. 安装 JDK 21、Android SDK（当前 `compileSdk` 为 37）、NDK `29.0.14206865`、CMake `3.22.1`、Python 3.10、Node.js 22.12+ 和 npm。版本配置见 [Gradle 版本目录](gradle/libs.versions.toml) 和 [Chaquopy 配置](core/chaquo/build.gradle)。
+2. 将配套播放器 `lib-*.aar` 放入 `vendor/player/`。这些文件未纳入 Git，克隆仓库后需要单独准备。参考[播放器依赖构建步骤](tools/player-development.md#构建实验依赖)和[构建清单](vendor/player/player-build-manifest.json)，其中记录了第三方播放器的来源和已知字幕限制。
+3. 在仓库根目录创建 `local.properties`，将以下占位值替换为本机路径和原始签名凭据。
 
 ```properties
-sdk.dir=C:/Android/Sdk
-storeFile=C:/keys/yingshi-tv.jks
+sdk.dir=/path/to/Android/sdk
+storeFile=/path/to/original-keystore.jks
 keyAlias=your-key-alias
 storePassword=your-keystore-password
 ```
 
-金鑰密碼與 keystore 密碼共用 `storePassword`；不要提交簽章檔或真實密碼。
+**签名要求**　[应用构建脚本](app/build.gradle)要求所有 Debug 和 Release 包共用 6.0.2（602）的原始签名，密钥和密钥库共用 `storePassword`。`:app:verifyAppSigningCertificate` 会在构建前校验证书。没有原始密钥时，新建同名密钥也无法通过校验。请勿提交或分享密钥、密码和 `local.properties`。
 
-### 后台地址环境变量
+### 可选服务
 
-构建前只需设置 `BACKEND_BASE_URL`，值为后台的协议、域名和可选端口，不包含接口路径。真实值只在本机构建环境中设置，不写入源码。
+点播订阅在应用内配置，无需在构建时指定资源服务器。在线更新和网盘授权码服务默认关闭，个人扫码登录不依赖授权码服务。需要启用时，可在 Gradle 命令后追加以下参数。
 
-代码保留接口路径，并自动拼接：
-
-| 用途 | 构建时生成的地址 |
+| Gradle 参数示例 | 作用 |
 | --- | --- |
-| 版本更新 | `${BACKEND_BASE_URL}/api/update` |
-| 聚合资源 | `${BACKEND_BASE_URL}/api/resources` |
-| 夸克授权 | 默认使用资源后台的 `/api/authorizations/quark` |
-| UC 授权 | 默认使用资源后台的 `/api/authorizations/uc` |
+| `-PappUpdateUrl=https://updates.example/api/update` | 指定完整的版本检查接口。 |
+| `-PauthBaseUrl=https://auth.example` | 在基础地址后分别追加 `/api/authorizations/quark` 和 `/api/authorizations/uc`。 |
+| `-PquarkAuthUrl=https://auth.example/api/authorizations/quark` | 单独指定夸克授权接口，优先于基础地址。 |
+| `-PucAuthUrl=https://auth.example/api/authorizations/uc` | 单独指定 UC 授权接口，优先于基础地址。 |
 
-macOS / Linux 示例（将示例地址替换为自己的后台）：
+以上地址仅为示例。正式包的更新与授权码服务只接受 HTTPS，Debug 包额外允许对 `localhost`、`127.0.0.1` 和 `10.0.2.2` 使用 HTTP。服务地址会写入 APK，请勿在地址中放入密钥。
+
+### 打包与校验
+
+**打包前请备份需要保留的 APK。** 每次执行正式版打包任务都会清理 `Release/apk/` 及其子目录中的旧 APK。如需同时保留两端产物，请在同一条 Gradle 命令中构建两端。
+
+安装 `frontend/` 依赖后，Gradle 会自动将 React Native 代码和资源打入 APK。运行时无需连接 Metro。只构建一端时，保留对应的 `assemble` 任务即可。
+
+**macOS / Linux**
 
 ```sh
-export BACKEND_BASE_URL="https://backend.example.com"
-bash ./gradlew :app:assembleMobileRelease
+npm --prefix frontend ci
+bash ./gradlew --max-workers=1 :app:assembleMobileRelease :app:assembleLeanbackRelease --console=plain
 ```
 
-PowerShell 示例：
+**Windows PowerShell**
 
 ```powershell
-$env:BACKEND_BASE_URL = "https://backend.example.com"
-.\gradlew.bat :app:assembleMobileRelease
+npm --prefix frontend ci
+.\gradlew.bat --max-workers=1 :app:assembleMobileRelease :app:assembleLeanbackRelease --console=plain
 ```
 
-基础地址末尾的 `/` 会自动移除。未设置基础地址时构建会报错；隔离测试仍可用原有 `-PappUpdateUrl` 和 `-PresourceFeedUrl` 同时提供测试接口，也可用 `-PquarkAuthUrl` 或 `-PucAuthUrl` 分别覆盖夸克、UC 授权接口。显式 `-P` 参数优先于基础地址拼接结果。
+手机和平板包输出到 `Release/apk/mobile/`，电视包输出到 `Release/apk/leanback/`。每端按架构分别生成 `晴雨影视-<版本号>-<ABI>.apk`。
 
-推荐使用 HTTPS；远程 HTTP 授权仅允许资源地址同主机、同端口的 `/api/authorizations/quark` 或 `/api/authorizations/uc`，其传输不受 TLS 保护。环境变量仅在构建时读取，生成的地址仍会写入 APK；不要提交包含真实值的脚本或配置文件。
+用 Android SDK 的 `apksigner verify --print-certs <APK路径>` 核对签名证书的 SHA-256 指纹。使用旧 Android Debug 证书的 601 测试包无法直接覆盖升级到当前签名版本。
 
-手机版“我的 → 授权管理”分别显示夸克和 UC 状态，可选择网盘验证内测码，或扫描对应二维码登录个人账号。UC 使用 UC 浏览器扫码；两类凭据在原生层独立加密保存，失败或取消不会替换原授权。内置玩偶详情识别两类分享，UC 选集通过原生 UC 模块按需转存选中的视频，并获取原画下载地址供播放器使用。后台需同步更新 tvadmin，在授权管理中扫码添加并启用 UC 账号，才能通过内测码领取 UC 授权。 验证内测码后可点击“刷新授权”，主动使用原生层保存的授权码重新领取夸克和 UC 后台授权；例如最初只有夸克账号，后台后来新增 UC 账号后，无需再次输入内测码即可刷新获取。两类网盘分别显示结果，失败保留旧授权，个人扫码账号不被后台账号覆盖。
-
-### 固定签名规则（602 起）
-
-- 手机、平板、TV 盒子的所有 ABI、`release` 正式包和 `debug` 测试包，统一使用同一个 `signingConfigs.release`，不得使用默认 Android Debug 证书。
-- 固定证书：`CN=Qingyu Video, OU=Android Release, O=Qingyu`。
-- 固定证书 SHA-256：`1b195a17fa1167e906e023b1ec1a27cad0677284c502f0b7f52aa49ca14322a6`。
-- `:app:verifyAppSigningCertificate` 在 `preBuild` 前置流程中校验密钥证书。指纹不符会终止构建，不允许通过换签名解决构建问题。
-- 原始 keystore 和凭据应安全备份，不得提交仓库或分享。新机器必须恢复同一份密钥，不能只创建相同名称或 alias 的新密钥。
-- 历史 Android Debug 签名的 601 测试包仍无法直接升级到统一签名包；这项配置不会改变已安装旧包的证书。覆盖安装还需满足 Android 的版本号规则。
-- 测试包同样拥有正式签名，必须仅分发给测试人员，不能作为正式版本发布。
-
-构建完成后可用 Android SDK 的 `apksigner verify --print-certs <APK路径>` 检查实际 APK，确认 SHA-256 与上述值完全一致。检查证书指纹，不要使用 APK 文件的 SHA-256 代替证书指纹。
-
-在儲存庫根目錄以 PowerShell 執行：
-
-```powershell
-# 電視版
-.\gradlew.bat :app:assembleLeanbackRelease
-
-# 手機版
-.\gradlew.bat :app:assembleMobileRelease
+```text
+1b195a17fa1167e906e023b1ec1a27cad0677284c502f0b7f52aa49ca14322a6
 ```
 
-APK 按 ABI 分包，命名为 `晴雨影视-版本号-架构.apk`（例如 `晴雨影视-6.0.2-arm64-v8a.apk`）。手机/平板输出至 `Release/apk/mobile/`，电视输出至 `Release/apk/leanback/`，避免同名覆盖。每次正式版 assemble 会统一清理 `Release/apk/`（含子目录）内的旧 APK，保留其他文件；同一次命令同时打包手机和电视时只清理一次，保留本次两端的安装包。簽章不同的 APK 不能直接覆蓋既有安裝。網站位於 `website/`，可獨立建置，不需編譯 Android App。
+前端类型检查、模拟器验证和 APK 检查见[构建与验证](tools/tv-next/README.md)，业务回归见[应用接入验证](tools/react-native/README.md)。设备安装、遥控器操作和实际解码效果仍需在目标设备上验证。
 
-手機、平板與電視的正式入口現在共用打包在 APK 內的 React 應用，透過受來源限制的 Android 原生橋接讀取資源、搜尋、歷史、收藏和設定。手機/平板詳情在 React 測量的區域內嵌原生影片，電視沿用 React TV 詳情與全螢幕控件。解析、解碼、播放服務、資料庫、背景下載和系統權限/安裝仍由 Android 處理。
+## 上游致谢
 
-一般 Debug/Release 構建均自動建置並注入 `web-ui`，需 Node.js 22.12+、已安裝前端依賴，以及系統 WebView 109+。舊的 `tools/web-ui-release.init.gradle` 保留相容入口，無需另外啟用。
+特别感谢 **[FongMi](https://github.com/FongMi)** 和 **[影視TV（FongMi/TV）](https://github.com/FongMi/TV)** 的所有贡献者。晴雨影视从上游 `fongmi` 分支的 [`0af3b31a1`](https://github.com/FongMi/TV/commit/0af3b31a1783b8fa4f0ce12e52ac9fad78ddfb1e) 继续开发，沿用了 Android 客户端、播放框架、直播和站点扩展等实现。
 
-```bash
-npm --prefix web-ui ci
-bash ./gradlew :app:assembleMobileRelease :app:assembleLeanbackRelease --console=plain
-```
+同时感谢以下项目的作者和贡献者。
 
-兩種 flavor 暫時保留各自的 Android 播放/電視系統整合，但不再用舊原生首頁作正式入口。兩者均帶有 React 更新提示；下載、校驗與安裝仍走原生更新器。WebView 不符合要求時顯示明確恢復提示，不靜默切回舊首頁。測試入口、證據邊界與橋接協定見 `tools/react-native/README.md` 和 `tools/react-native-contract.md`。
+- [CatVodTVOfficial/CatVodTVJarLoader](https://github.com/CatVodTVOfficial/CatVodTVJarLoader) 提供了 CatVod Spider 扩展接口。
+- [FongMi/CatVodSpider](https://github.com/FongMi/CatVodSpider) 为 drpy 脚本的解析函数兼容提供了参考。
+- [chengshengru/media](https://github.com/chengshengru/media) 提供了本仓库[播放器构建脚本](tools/prepare-player.py)使用的第三方源码。
 
-## Star History
+配置字段和扩展接口可参考[影視TV 上游指南](https://fongmi.github.io/TV/)。晴雨影视独立维护，本分支的界面、服务配置和构建方式可能与上游不同。
 
-[![Star History Chart](https://api.star-history.com/svg?repos=FongMi/TV&type=Date)](https://www.star-history.com/#FongMi/TV&Date)
+## 许可证
+
+本项目沿用上游的 [GNU 通用公共许可证第 3 版（GPLv3）](LICENSE.md)。第三方组件遵循各自的许可证。

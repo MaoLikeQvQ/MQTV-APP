@@ -21,9 +21,11 @@ public class AutomaticPlaybackRecoveryTest {
         formatErrorsPreferAnotherEngine();
         attemptsAreFiniteAndUnique();
         unavailableMpvIsNeverSelected();
+        softwareOnlyMpvIsTriedOnce();
         formatRetryIsBoundedPerMode();
+        resumeAtRequestedPosition();
         newRequestResetsAllBudgets();
-        System.out.println("PASS: decoder priority, engine priority, finite unique attempts, MPV restrictions, per-mode format retry, request reset");
+        System.out.println("PASS: decoder priority, engine priority, finite unique attempts, MPV restrictions, per-mode format retry, resume position, request reset");
     }
 
     private static void decodeErrorsPreferAnotherDecoder() {
@@ -85,6 +87,15 @@ public class AutomaticPlaybackRecoveryTest {
         }
     }
 
+    private static void softwareOnlyMpvIsTriedOnce() {
+        AutomaticPlaybackRecovery recovery = new AutomaticPlaybackRecovery();
+        require(EXO_SOFT.equals(recovery.next(EXO_HARD, true, false, true)), "keep Exo soft fallback");
+        require(MPV_SOFT.equals(recovery.next(EXO_SOFT, true, false, true)), "skip incompatible MPV hardware");
+        require(recovery.next(MPV_SOFT, true, false, true) == null, "never re-enter blocked hardware");
+        recovery.reset();
+        require(MPV_SOFT.equals(recovery.next(EXO_HARD, true, false, false)), "format fallback must also skip incompatible hardware");
+    }
+
     private static void formatRetryIsBoundedPerMode() {
         AutomaticPlaybackRecovery recovery = new AutomaticPlaybackRecovery();
         for (Mode mode : MODES) {
@@ -93,6 +104,19 @@ public class AutomaticPlaybackRecoveryTest {
         }
         recovery.next(EXO_HARD, true, false);
         require(!recovery.retryFormat(EXO_HARD), "switching engines must not restore an old combination's format budget");
+    }
+
+    private static void resumeAtRequestedPosition() {
+        AutomaticPlaybackRecovery recovery = new AutomaticPlaybackRecovery();
+        recovery.setPosition(120_000);
+        require(recovery.resumePosition(0) == 120_000, "first frame error must not discard requested progress");
+        require(recovery.resumePosition(178_000) == 178_000, "current position wins");
+        require(recovery.resumePosition(-1) == 178_000, "failed format correction must retain progress");
+        recovery.setPosition(0);
+        require(recovery.resumePosition(0) == 0, "user seek to the beginning must win");
+        recovery.setPosition(60_000);
+        recovery.reset();
+        require(recovery.resumePosition(0) == 0, "do not leak position across episodes");
     }
 
     private static void newRequestResetsAllBudgets() {

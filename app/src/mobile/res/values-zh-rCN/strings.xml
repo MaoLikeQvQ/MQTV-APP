@@ -1,23 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
-    <!-- App -->
-    <string name="app_keep">我的收藏</string>
-    <string name="app_history">最近观看</string>
-
-    <!-- Nav -->
-    <string name="nav_vod">影视</string>
-    <string name="nav_live">直播</string>
-    <string name="nav_setting">设置</string>
-
     <!-- Menu -->
-    <string name="menu_sync">同步</string>
-    <string name="menu_delete">删除</string>
     <string name="menu_search">搜索</string>
-    <string name="menu_site">选择资源</string>
-    <string name="menu_reset">重置</string>
-
-    <!-- Vod -->
-    <string name="vod_home">推荐</string>
 
     <!-- Detail -->
     <string name="detail_flag">线路</string>
@@ -37,11 +21,6 @@
     <string name="control_track">轨道</string>
     <string name="control_other">其它</string>
 
-    <!-- Dialog -->
-    <string name="dialog_delete_record">删除全部记录？</string>
-    <string name="dialog_delete_keep">收藏记录将会全部删除。</string>
-    <string name="dialog_delete_history">观看记录将会全部删除。</string>
-
     <!-- Timer -->
     <string name="timer_5">5 分钟</string>
     <string name="timer_15">15 分钟</string>
@@ -52,13 +31,6 @@
 
     <!-- Hint -->
     <string name="shortcut">已在主屏幕添加快捷方式。</string>
-
-    <string-array name="select_background">
-        <item>关</item>
-        <item>开</item>
-        <item>画中画</item>
-    </string-array>
-
 
     <string name="setting_vod">影视资源</string>
     <string name="setting_live">电视直播源</string>
@@ -77,22 +49,13 @@
     <string name="search_keyword">搜索片名、演员…</string>
     <string name="subtitle_search_token_hint">访问密钥</string>
     <string name="player_ua">请求标识</string>
-    <string name="phone_theme_default">默认配色</string>
-    <string name="phone_search_hint">搜索电影、剧集、动漫…</string>
     <string name="phone_settings_help">先添加影视资源，就可以搜索和观看。播放和网络选项保持默认即可。</string>
     <string name="phone_network_help">网络解析仅在资源无法访问时尝试调整，通常无需修改。</string>
-    <string name="phone_vod_home">选择默认影视资源</string>
-    <string name="phone_vod_history">使用过的影视资源</string>
-    <string name="phone_live_home">选择默认直播源</string>
-    <string name="phone_live_history">使用过的直播源</string>
-    <string name="phone_wall_default">切换内置壁纸</string>
-    <string name="phone_wall_refresh">刷新壁纸</string>
 
     <string name="phone_nav_home">首页</string>
     <string name="phone_nav_my">我的</string>
     <string name="phone_nav_recent">最近</string>
     <string name="phone_nav_keep">收藏</string>
-    <string name="phone_recent_title">最近播放</string>
     <string name="phone_history">历史记录</string>
     <string name="phone_keep">收藏记录</string>
     <string name="phone_search_sources">%1$d 个来源</string>

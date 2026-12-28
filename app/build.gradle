@@ -1,6 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
 import com.fongmi.gradle.AbiApkPackaging
-import com.fongmi.gradle.ReactUiAssets
 
 plugins {
     alias libs.plugins.android.application
@@ -11,14 +10,27 @@ rootProject.file('local.properties').withInputStream {
     localProps.load(it)
 }
 
-// Keep API paths in source; inject only the private backend origin at build time.
-def backendBaseUrl = providers.environmentVariable("BACKEND_BASE_URL").getOrElse("").trim().replaceAll('/+$', '')
-def appUpdateUrl = providers.gradleProperty("appUpdateUrl").getOrElse(backendBaseUrl.isEmpty() ? "" : backendBaseUrl + "/api/update")
-def resourceFeedUrl = providers.gradleProperty("resourceFeedUrl").getOrElse(backendBaseUrl.isEmpty() ? "" : backendBaseUrl + "/api/resources")
+// Resource subscriptions are supplied at runtime. Update and authorization are independent opt-ins.
+def appUpdateUrl = providers.gradleProperty("appUpdateUrl").getOrElse("")
+def authBaseUrl = providers.gradleProperty("authBaseUrl").getOrElse("").trim().replaceAll('/+$', '')
 def ucAuthUrl = providers.gradleProperty("ucAuthUrl").getOrElse("")
 def quarkAuthUrl = providers.gradleProperty("quarkAuthUrl").getOrElse("")
 
 android {
+    ndkVersion "29.0.14206865"
+    buildFeatures.prefab = true
+    externalNativeBuild.cmake {
+        path file("src/main/jni/CMakeLists.txt")
+        version "3.22.1"
+    }
+    defaultConfig.externalNativeBuild.cmake {
+        arguments "-DANDROID_STL=c++_shared"
+        abiFilters "arm64-v8a", "armeabi-v7a"
+    }
+    // MPV needs additional libc++ exports on both ABIs. Verify the packaged runtime after linking.
+    packaging.jniLibs.pickFirsts.add("**/libc++_shared.so")
+    // CMake's Prefab inputs and the RN AAR ship the same builds with and without debug symbols.
+    packaging.jniLibs.pickFirsts.addAll(["**/libfbjni.so", "**/libjsi.so", "**/libreactnative.so"])
     namespace = 'com.fongmi.android.tv'
 
     compileSdk libs.versions.compileSdk.get().toInteger()
@@ -32,14 +44,14 @@ android {
         buildConfigField "String", "APP_UPDATE_URL", groovy.json.JsonOutput.toJson(appUpdateUrl)
         javaCompileOptions {
             annotationProcessorOptions {
-                arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
+                arguments = ["eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
             }
         }
     }
 
     // Backend endpoints are supplied at build time, without private defaults in source control.
     buildTypes.configureEach {
-        buildConfigField "String", "RESOURCE_FEED_URL", groovy.json.JsonOutput.toJson(resourceFeedUrl)
+        buildConfigField "String", "AUTH_BASE_URL", groovy.json.JsonOutput.toJson(authBaseUrl)
         buildConfigField "String", "QUARK_AUTH_URL", groovy.json.JsonOutput.toJson(quarkAuthUrl)
         buildConfigField "String", "UC_AUTH_URL", groovy.json.JsonOutput.toJson(ucAuthUrl)
     }
@@ -78,7 +90,7 @@ android {
             minifyEnabled = true
             shrinkResources = true
             signingConfig = signingConfigs.release
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules-media.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
@@ -103,10 +115,6 @@ android {
     }
 }
 
-if (appUpdateUrl.isEmpty() || resourceFeedUrl.isEmpty()) {
-    throw new GradleException("Set BACKEND_BASE_URL before building (or use both -PappUpdateUrl and -PresourceFeedUrl for isolated probes).")
-}
-
 // All installable variants must retain the certificate shipped with 6.0.2.
 def verifyAppSigningCertificate = tasks.register('verifyAppSigningCertificate') {
     doLast {
@@ -127,22 +135,30 @@ def verifyAppSigningCertificate = tasks.register('verifyAppSigningCertificate') 
 tasks.named('preBuild').configure { dependsOn verifyAppSigningCertificate }
 
 AbiApkPackaging.configure(project, SingleArtifact.APK.INSTANCE)
-ReactUiAssets.configure(project)
+
+def binarySdk = providers.gradleProperty('tvCoreSdk').map { rootProject.file(it) }
 
 dependencies {
-    implementation fileTree(dir: "libs", include: ["*.aar"], exclude: ["thunder-release.aar"])
-    // Local Media3 AARs do not include Maven's transitive dependency metadata.
-    implementation libs.concurrent.futures
-    implementation libs.coroutines.guava
-    implementation project(':catvod')
-    implementation project(':chaquo')
-    implementation project(':quickjs')
+    if (binarySdk.present) {
+        def dir = binarySdk.get()
+        def modules = new File(dir, 'dependencies.txt')
+        if (!modules.isFile() || !new File(dir, 'tv-core-release.aar').isFile()) {
+            throw new GradleException("Incomplete TV core SDK at $dir. Run :tv-core:bundleSdk first.")
+        }
+        implementation fileTree(dir: dir, include: ['*.aar'])
+        modules.readLines('UTF-8').each { coordinate -> implementation coordinate }
+    } else {
+        implementation fileTree(dir: rootProject.file(providers.gradleProperty('tvPlayerLibs').getOrElse('vendor/player')),
+                include: ['*.aar'], exclude: ['thunder-release.aar'])
+        implementation project(':tv-core')
+    }
+    implementation 'io.github.react-native-tvos:react-android:0.83.10-1'
+    implementation 'com.facebook.hermes:hermes-android:0.14.1'
     implementation libs.appcompat
     implementation libs.lifecycle.service
     implementation libs.media
     implementation libs.palette
     implementation libs.recyclerview
-    implementation libs.room.runtime
     implementation libs.splashscreen
     implementation libs.swiperefreshlayout
     implementation libs.viewpager2
@@ -152,23 +168,44 @@ dependencies {
     implementation libs.customactivityoncrash
     implementation libs.eventbus
     implementation libs.flexbox
-    implementation libs.rtmp.client
     implementation libs.lottie
     implementation libs.material
-    implementation libs.materialdesigncolors
     implementation libs.nanohttpd
     implementation libs.jsoup
-    implementation libs.newpipeextractor
     implementation libs.permissionx
-    implementation libs.simple.xml
     implementation libs.textdrawable
     leanbackImplementation libs.leanback
     leanbackImplementation libs.androidautosize
-    implementation libs.webkit
     mobileImplementation libs.biometric
     mobileImplementation libs.zxing.android.embedded
-    annotationProcessor libs.room.compiler
     annotationProcessor libs.eventbus.annotation.processor
     annotationProcessor libs.glide.compiler
     coreLibraryDesugaring libs.desugar
+}
+
+abstract class BundleTvNext extends Exec {
+    @OutputDirectory abstract DirectoryProperty getAssetsOutput()
+    @OutputDirectory abstract DirectoryProperty getResOutput()
+}
+
+def frontendDir = rootProject.file("frontend")
+def bundle = tasks.register("bundleTvNext", BundleTvNext) {
+    workingDir frontendDir
+    inputs.files(fileTree(frontendDir) {
+        exclude "node_modules/**", ".metro-cache/**"
+    })
+    assetsOutput.set(layout.buildDirectory.dir("generated/tvNextAssets"))
+    resOutput.set(layout.buildDirectory.dir("generated/tvNextRes"))
+    doFirst {
+        def assets = assetsOutput.get().asFile
+        def res = resOutput.get().asFile
+        assets.mkdirs()
+        res.mkdirs()
+        def npm = System.getProperty("os.name").startsWith("Windows") ? "npm.cmd" : "npm"
+        commandLine npm, "run", "bundle", "--", "--bundle-output", new File(assets, "index.android.bundle").absolutePath, "--assets-dest", res.absolutePath
+    }
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.sources.assets.addGeneratedSourceDirectory(bundle) { it.assetsOutput }
+    variant.sources.res.addGeneratedSourceDirectory(bundle) { it.resOutput }
 }

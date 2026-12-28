@@ -9,6 +9,12 @@ JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 JSON_JAR=${JSON_JAR:-$(find "$HOME/.gradle/caches/modules-2/files-2.1/org.json/json" -name 'json-20180813.jar' -print -quit)}
 [ -n "$JSON_JAR" ] || { echo 'Set JSON_JAR to the resolved org.json JAR' >&2; exit 1; }
 find "$PROJECT_ROOT/tools/react-native/search-fixtures" -name '*.java' > "$TEST_OUTPUT/sources"
-printf '%s\n' "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/search/TitleGroups.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/search/SearchSession.java" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/search/SearchCoordinator.java" "${NATIVE_SEARCH_SOURCE:-$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/webui/service/NativeSearchService.java}" "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/webui/service/NativeAppInput.java" "$PROJECT_ROOT/tools/tests/NativeSearchServiceTest.java" >> "$TEST_OUTPUT/sources"
+printf '%s\n' \
+    "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/search/TitleGroups.java" \
+    "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/search/SearchSession.java" \
+    "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/search/SearchCoordinator.java" \
+    "${NATIVE_SEARCH_SOURCE:-$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/webui/service/NativeSearchService.java}" \
+    "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/webui/service/NativeAppInput.java" \
+    "$PROJECT_ROOT/tools/tests/NativeSearchServiceTest.java" >> "$TEST_OUTPUT/sources"
 "$JAVAC" -encoding UTF-8 -cp "$JSON_JAR" -d "$TEST_OUTPUT" @"$TEST_OUTPUT/sources"
 "$JAVA" -cp "$TEST_OUTPUT:$JSON_JAR" com.fongmi.android.tv.webui.service.NativeSearchServiceTest
