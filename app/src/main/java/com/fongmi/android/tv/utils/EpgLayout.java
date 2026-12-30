@@ -1,14 +1,9 @@
 package com.fongmi.android.tv.utils;
 
 import android.content.Context;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.bean.Epg;
 import com.fongmi.android.tv.bean.EpgData;
-import com.fongmi.android.tv.databinding.AdapterEpgDataBinding;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -17,19 +12,6 @@ import java.time.format.TextStyle;
 import java.util.Locale;
 
 public final class EpgLayout {
-
-    public static int getWidth(ViewGroup parent, Epg epg, LocalDate today, long catchupStart) {
-        Context context = parent.getContext();
-        AdapterEpgDataBinding row = AdapterEpgDataBinding.inflate(LayoutInflater.from(context), parent, false);
-        float width = 0;
-        for (EpgData item : epg.getList()) {
-            width = Math.max(width, row.title.getPaint().measureText(item.getTitle()));
-            width = Math.max(width, row.time.getPaint().measureText(getTime(context, item, today, catchupStart)));
-        }
-        View root = row.getRoot();
-        int padding = parent.getPaddingLeft() + parent.getPaddingRight() + root.getPaddingLeft() + root.getPaddingRight();
-        return Math.min((int) Math.ceil(width) + padding, ResUtil.getScreenWidth(context) / 2);
-    }
 
     public static String getTime(Context context, EpgData item, LocalDate today, long catchupStart) {
         String time = item.getTime(date -> formatDate(context, today, date));

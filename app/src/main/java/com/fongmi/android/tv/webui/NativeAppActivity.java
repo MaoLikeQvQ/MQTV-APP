@@ -14,7 +14,6 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -40,11 +39,12 @@ import java.util.LinkedHashMap;
 import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Future;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /** Local React application host, shared by phone, tablet and television builds. */
-public final class NativeAppActivity extends AppCompatActivity {
+public final class NativeAppActivity extends NativePlaybackHost {
     private final ThreadPoolExecutor worker = new ThreadPoolExecutor(4, 4, 30, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(32));
     private final Set<String> pending = ConcurrentHashMap.newKeySet();
@@ -57,6 +57,9 @@ public final class NativeAppActivity extends AppCompatActivity {
     private boolean ready;
     private volatile boolean closed;
     private volatile long generation;
+    // Only the main thread owns the current launch. A slow source may ignore interrupts.
+    private String openingId;
+    private Future<?> openingTask;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
@@ -66,6 +69,8 @@ public final class NativeAppActivity extends AppCompatActivity {
         service = new NativeAppService(this, this::event);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
+                if (handleInlineBack()) return;
+                cancelPlayback();
                 if (ready) dispatch("native-app-back", new JSONObject());
                 else finish();
             }
@@ -122,12 +127,40 @@ public final class NativeAppActivity extends AppCompatActivity {
             if (!pending.add(requestId)) return;
             String id = requestId;
             long current = generation;
+            if ("playback.close".equals(action) || "playback.select".equals(action)) {
+                boolean handled = inlineAction(action, args);
+                pending.remove(id);
+                respond(id, new JSONObject().put("handled", handled), null);
+                return;
+            }
+            if ("playback.cancel".equals(action)) {
+                boolean matched = args.optString("openingId").equals(openingId);
+                if (matched) cancelPlayback();
+                pending.remove(id);
+                respond(id, new JSONObject().put("cancelled", matched), null);
+                return;
+            }
+            if ("playback.open".equals(action) || "playback.live.open".equals(action)) {
+                cancelPlayback();
+                openingTask = worker.submit(() -> {
+                    try {
+                        Intent intent = playbackIntent(action, args);
+                        runOnUiThread(() -> finishOpening(id, current, intent, null));
+                    } catch (Exception failure) {
+                        runOnUiThread(() -> finishOpening(id, current, null, failure));
+                    }
+                });
+                openingId = id;
+                return;
+            }
             worker.execute(() -> {
                 try {
                     if (closed || current != generation) return;
                     JSONObject result = execute(action, args, current);
                     runOnUiThread(() -> {
                         if (closed || current != generation) return;
+                        if ("settings.set".equals(action)) refreshInlinePreference(args.optString("key"));
+                        if ("favorites.set".equals(action)) refreshInlinePreference("favorite");
                         respond(id, result, null);
                         if ("bootstrap".equals(action)) {
                             boolean firstReady = !ready;
@@ -190,6 +223,47 @@ public final class NativeAppActivity extends AppCompatActivity {
                 runOnUiThread(() -> { if (active(current)) openFile(file); });
                 return new JSONObject().put("handled", true);
             }
+            default:
+                if ("update.check".equals(action) || "platform.open".equals(action) || "authorization.qr.open".equals(action)) {
+                    var result = new java.util.concurrent.CompletableFuture<JSONObject>();
+                    runOnUiThread(() -> {
+                        try {
+                            if (!active(current)) throw new IllegalStateException("Application page closed");
+                            result.complete("authorization.qr.open".equals(action)
+                                    ? service.openAuthorization(this, params)
+                                    : NativePlatformActions.execute(this, action, params));
+                        }
+                        catch (Exception error) { result.completeExceptionally(error); }
+                    });
+                    return result.get(30, TimeUnit.SECONDS);
+                }
+                return service.execute(action, params);
+        }
+    }
+
+    private void cancelPlayback() {
+        if (openingTask == null) return;
+        openingTask.cancel(true);
+        finishOpening(openingId, generation, null, null);
+    }
+
+    private void finishOpening(String id, long current, Intent intent, Exception failure) {
+        if (!id.equals(openingId)) return;
+        openingTask = null;
+        openingId = null;
+        pending.remove(id);
+        if (!active(current)) return;
+        try {
+            boolean inline = intent != null && openInline(content, intent);
+            if (intent != null && !inline) startActivity(intent);
+            respond(id, new JSONObject().put("handled", intent != null).put("inline", inline), failure);
+        } catch (Exception error) {
+            respond(id, null, error);
+        }
+    }
+
+    private Intent playbackIntent(String action, JSONObject params) throws Exception {
+        switch (action) {
             case "playback.live.open": {
                 var channel = service.liveChannel(params.optString("channelId"));
                 if (channel == null) throw new IllegalArgumentException("频道已变化，请刷新直播列表。");
@@ -201,17 +275,18 @@ public final class NativeAppActivity extends AppCompatActivity {
                         .putExtra("reactPlayback", true).putExtra("empty", false)
                         .putExtra("reactLiveGroupIndex", groupIndex).putExtra("reactLiveChannelIndex", channelIndex)
                         .putExtra("reactLiveConfigId", config.getConfig().getId());
-                runOnUiThread(() -> { if (active(current)) startActivity(intent); });
-                return new JSONObject().put("handled", true);
+                return intent;
             }
             case "playback.open": {
-                // detail.load validates the entity and ensures stale/deleted identities cannot be played.
-                JSONObject detail = playbackDetail(params);
-                JSONObject video = detail.getJSONObject("video");
+                boolean resume = params.optBoolean("resume") && params.optString("sourceId").isEmpty()
+                        && params.optString("episodeId").isEmpty();
+                JSONObject video = resume ? service.resumeVideo(params) : null;
+                if (video == null) video = playbackDetail(params).getJSONObject("video");
                 Intent intent = new Intent(this, VideoActivity.class)
                         .putExtra("key", video.getString("siteKey")).putExtra("id", video.getString("vodId"))
                         .putExtra("name", video.getString("title")).putExtra("pic", service.originalPicture(video.optString("pic")))
                         .putExtra("reactPlayback", true)
+                        .putExtra("inlineSlot", params.optString("inlineSlot"))
                         .putExtra("reactSourceId", params.optString("sourceId"))
                         .putExtra("reactEpisodeId", params.optString("episodeId"));
                 org.json.JSONArray candidates = params.optJSONArray("searchSources");
@@ -230,22 +305,9 @@ public final class NativeAppActivity extends AppCompatActivity {
                     }
                     intent.putParcelableArrayListExtra("playbackChoices", choices);
                 }
-                runOnUiThread(() -> { if (active(current)) startActivity(intent); });
-                return new JSONObject().put("handled", true);
+                return intent;
             }
-            default:
-                if ("update.check".equals(action) || "platform.open".equals(action)) {
-                    var result = new java.util.concurrent.CompletableFuture<JSONObject>();
-                    runOnUiThread(() -> {
-                        try {
-                            if (!active(current)) throw new IllegalStateException("Application page closed");
-                            result.complete(NativePlatformActions.execute(this, action, params));
-                        }
-                        catch (Exception error) { result.completeExceptionally(error); }
-                    });
-                    return result.get(30, TimeUnit.SECONDS);
-                }
-                return service.execute(action, params);
+            default: throw new IllegalArgumentException("不支持的播放请求");
         }
     }
 
@@ -309,7 +371,7 @@ public final class NativeAppActivity extends AppCompatActivity {
             dispatch("native-app-response", payload);
         } catch (Exception invalid) { showFailure("应用通信失败，请重试。"); }
     }
-    private void event(String type, JSONObject value) {
+    @Override void event(String type, JSONObject value) {
         runOnUiThread(() -> {
             try { dispatch("native-app-event", new JSONObject().put("type", type).put("payload", value)); }
             catch (Exception ignored) { android.util.Log.w("NativeApp", "Cannot publish event " + type); }
@@ -422,23 +484,25 @@ public final class NativeAppActivity extends AppCompatActivity {
     }
     @Override protected void onResume() {
         super.onResume();
-        if ("mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) NativePlatformLifecycle.start(this);
+        if (!inlineFullscreen() && "mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) NativePlatformLifecycle.start(this);
         if (renderer != null) renderer.resume();
         EventBus.getDefault().register(this);
         if (ready) event("app.resume", new JSONObject());
     }
     // The player's final history write may finish after the activity has resumed.
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onRefreshEvent(RefreshEvent refresh) {
+    public void onLibraryRefresh(RefreshEvent refresh) {
         if (ready && refresh.getType() == RefreshEvent.Type.HISTORY) event("history.changed", new JSONObject());
     }
     @Override protected void onPause() {
+        cancelPlayback();
         EventBus.getDefault().unregister(this);
         if (renderer != null) renderer.pause();
         super.onPause();
     }
     @Override protected void onDestroy() {
         closed = true;
+        closeInline();
         worker.shutdownNow();
         if (renderer != null) renderer.close();
         if (service != null) service.close();

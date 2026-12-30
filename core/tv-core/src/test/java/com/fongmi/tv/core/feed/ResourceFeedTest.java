@@ -174,6 +174,59 @@ public class ResourceFeedTest {
         assertEquals(snapshot, refresh(snapshot));
     }
 
+    @Test public void tvadminProxyDomainsDoNotCreateRequestsOrHideInlineRules() throws Exception {
+        sources.put(ROOT, """
+                {"version":"v1","count":1,"sites":[{"key":"a","api":"csp_Main"}],
+                 "proxy":["cdn.example.org","*.example.com",{"name":"local","hosts":["media.example"]},"other.example"]}
+                """);
+        JsonObject snapshot = refresh(null);
+        assertEquals(List.of(ROOT), requests);
+        assertEquals("v1", snapshot.get("version").getAsString());
+        assertEquals("a", site(snapshot, 0).get("key").getAsString());
+        assertEquals(1, snapshot.getAsJsonArray("proxy").size());
+        assertEquals("local", snapshot.getAsJsonArray("proxy").get(0).getAsJsonObject().get("name").getAsString());
+    }
+
+    @Test public void tvboxChildKeepsWorkingRulesAndRetriesFailedFilesOn304() throws Exception {
+        String file = "https://media.example/tv/first/proxy.json?v=2";
+        String remote = "https://rules.example/list";
+        sources.put(ROOT, "{\"urls\":[\"first/a.json\"]}");
+        sources.put(A, """
+                {"sites":[{"key":"child","api":"csp_Child"}],
+                 "proxy":["cdn.example","proxy.json?v=2",{"name":"inline"},"https://rules.example/list"],
+                 "rules":["./missing.json","./invalid.json",{"name":"ok"}]}
+                """);
+        sources.put(remote, "[{\"name\":\"remote\"}]");
+        sources.put("https://media.example/tv/first/invalid.json", "<html>error</html>");
+        ResourceFeed.Fetcher fetcher = (url, etag, remaining) -> {
+            if (url.endsWith("/missing.json")) throw new IllegalArgumentException("订阅请求失败 HTTP 404");
+            if (url.equals(file) && !sources.containsKey(file)) throw new java.net.SocketTimeoutException();
+            return fetch(url, etag, remaining);
+        };
+        JsonObject snapshot = ResourceFeed.refresh(ROOT, ROOT, null, fetcher);
+        String owner = ResourceFeed.owner(site(snapshot, 0));
+        JsonObject globals = ResourceFeed.globals(snapshot, owner);
+        assertEquals(1, globals.getAsJsonArray("rules").size());
+        assertEquals(JsonParser.parseString("[{\"name\":\"inline\"},{\"name\":\"remote\"}]"), globals.get("proxy"));
+        sources.put(ROOT, null);
+        sources.put(A, null);
+        sources.put(file, "[{\"name\":\"recovered\"}]");
+        JsonObject refreshed = ResourceFeed.refresh(ROOT, ROOT, snapshot, fetcher);
+        assertEquals("recovered", ResourceFeed.globals(refreshed, owner).getAsJsonArray("proxy")
+                .get(0).getAsJsonObject().get("name").getAsString());
+    }
+
+    @Test public void optionalFilesCannotBypassCancellationOrLimits() {
+        sources.put(ROOT, "{\"sites\":[{\"key\":\"a\",\"api\":\"csp_Foo\"}],\"rules\":\"rules.json\"}");
+        assertThrows(InterruptedException.class, () -> ResourceFeed.refresh(ROOT, ROOT, null, (url, etag, remaining) -> {
+            if (url.equals(ROOT)) return fetch(url, etag, remaining);
+            throw new InterruptedException();
+        }));
+        assertThrows(IllegalArgumentException.class, () -> ResourceFeed.refresh(ROOT, ROOT, null,
+                (url, etag, remaining) -> url.equals(ROOT) ? fetch(url, etag, remaining)
+                        : new ResourceFeed.Response(url, "", "[]", remaining + 1)));
+    }
+
     @Test public void mixedDirectoryKeepsParentAndDoesNotTrustWireOwnership() throws Exception {
         sources.put(ROOT, """
                 {"sites":[{"key":"demo","api":"csp_Top","_repository":"forged"}],"spider":"./parent.jar",

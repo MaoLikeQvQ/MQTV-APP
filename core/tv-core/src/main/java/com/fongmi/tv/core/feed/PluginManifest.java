@@ -64,7 +64,7 @@ public record PluginManifest(String digest, List<String> sources, List<String> k
         return type(parser) == 2 || type(parser) == 3 || javascript(string(parser, "url"));
     }
 
-    /** Preserve ordinary CMS and non-executable rules in a denied or pending subscription. */
+    /** Preserve ordinary CMS and non-executable rules when plugins are disabled. */
     public static JsonObject passive(JsonObject value) {
         if (!value.has("jar") && !value.has("script") && !value.has("click") && !javascript(string(value, "playUrl")))
             return value;

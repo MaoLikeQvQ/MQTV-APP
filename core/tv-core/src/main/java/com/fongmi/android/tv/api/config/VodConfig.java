@@ -174,8 +174,12 @@ public class VodConfig extends BaseConfig {
 
     /** No database writes, plugin execution, live imports or changes to the running subscription. */
     public static JsonObject refreshSnapshot(Config config, String tag) throws Exception {
+        return refreshSnapshot(config, new FeedHttp(tag));
+    }
+
+    static JsonObject refreshSnapshot(Config config, FeedHttp feed) throws Exception {
         if (config.isEmpty()) throw new IllegalArgumentException("请先添加订阅");
-        JsonObject snapshot = ResourceFeed.refresh(config.getUrl(), UrlUtil.convert(config.getUrl()), cached(config), new FeedHttp(tag));
+        JsonObject snapshot = ResourceFeed.refresh(config.getUrl(), UrlUtil.convert(config.getUrl()), cached(config), feed);
         searchContext(config, snapshot, null);
         return snapshot;
     }

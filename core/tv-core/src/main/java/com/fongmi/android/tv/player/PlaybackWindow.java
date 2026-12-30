@@ -52,6 +52,13 @@ public final class PlaybackWindow {
         if (active()) rendered = true;
     }
 
+    /** A seek may need a new segment. Leave one decoder retry within the existing round. */
+    public void seek(long now) {
+        resetProgress();
+        if (!active() || !rendered || pausedAt >= 0) return;
+        attemptDeadline = Math.max(attemptDeadline, Math.min(deadline, now + ROUND_MS - ATTEMPT_MS));
+    }
+
     public void resetProgress() {
         advancingSince = -1;
         previousPosition = -1;

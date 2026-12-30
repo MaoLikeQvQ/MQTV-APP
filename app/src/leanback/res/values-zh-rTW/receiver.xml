@@ -1,0 +1,8 @@
+<resources>
+    <string name="receiver_title">等待投放</string>
+    <string name="receiver_hint">將手機和電視連到同一個 Wi-Fi。\n在手機播放器中點選投放，選擇上方裝置。</string>
+    <string name="receiver_starting">正在啟動接收服務…</string>
+    <string name="receiver_ready">接收服務已開啟</string>
+    <string name="receiver_error">接收服務無法使用，請檢查網路後重新進入</string>
+    <string name="receiver_back">返回</string>
+</resources>

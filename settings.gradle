@@ -32,4 +32,4 @@ if (!providers.gradleProperty('tvCoreSdk').isPresent()) {
         project(":${name}").projectDir = file("core/${name}")
     }
 }
-rootProject.name = "晴雨影视"
+rootProject.name = "MQTV"

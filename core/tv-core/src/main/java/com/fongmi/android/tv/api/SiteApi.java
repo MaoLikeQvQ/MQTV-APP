@@ -9,7 +9,6 @@ import com.fongmi.android.tv.App;
 import com.fongmi.tv.core.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.SearchSources;
-import com.fongmi.android.tv.api.policy.SourcePolicy;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
@@ -137,7 +136,7 @@ public class SiteApi {
         Site site = VodConfig.get().getSite(key);
         VodConfig source = VodConfig.ownerOf(site);
         try (OkHttp.Scope ignored = OkHttp.use(source.httpClient())) {
-            return categoryContentScoped(site, key, tid, page, filter, extend);
+            return site.filterListing(categoryContentScoped(site, key, tid, page, filter, extend));
         }
     }
 
@@ -269,7 +268,7 @@ public class SiteApi {
             String searchContent = hasPage ? site.spider().searchContent(keyword, quick, page) : site.spider().searchContent(keyword, quick);
             SpiderDebug.log("search", searchContent);
             Result result = Result.fromJson(searchContent);
-            filterSearchResult(result);
+            filterSearchResult(site, result);
             for (Vod vod : result.getList()) vod.setSite(site);
             return result;
         } else {
@@ -279,7 +278,7 @@ public class SiteApi {
             params.put("extend", "");
             if (hasPage) params.put("pg", page);
             Result result = fetchPic(site, callResult(site, params, "search"));
-            filterSearchResult(result);
+            filterSearchResult(site, result);
             for (Vod vod : result.getList()) vod.setSite(site);
             return result;
         }
@@ -287,12 +286,13 @@ public class SiteApi {
 
     @NonNull
     public static Result filterSearchResult(@NonNull Result result) {
-        result.setList(result.getList().stream()
-                .filter(vod -> !SourcePolicy.blockedSearchCategory(vod.getTypeName())
-                        && !SourcePolicy.blockedSearchCategory(vod.getRemarks())
-                        && !SourcePolicy.blockedSearchCategory(vod.getVodClass()))
-                .collect(java.util.stream.Collectors.toList()));
-        return result;
+        Site site = result.getVod().getSite();
+        return filterSearchResult(site == null ? new Site() : site, result);
+    }
+
+    @NonNull
+    public static Result filterSearchResult(@NonNull Site site, @NonNull Result result) {
+        return site.filterListing(result);
     }
 
     @NonNull
@@ -328,6 +328,7 @@ public class SiteApi {
     }
 
     private static void setTypes(@NonNull Site site, @NonNull Result result) {
+        site.filterHome(result);
         result.getTypes().stream().filter(type -> result.getFilters().containsKey(type.getTypeId())).forEach(type -> type.setFilters(result.getFilters().get(type.getTypeId())));
         if (site.getCategories().isEmpty()) return;
         Map<String, Class> typeByName = new HashMap<>();

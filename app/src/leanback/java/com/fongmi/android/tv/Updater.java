@@ -24,7 +24,7 @@ public class Updater implements Download.Callback, UpdateListener {
     private long expectedSize;
     private static final java.util.concurrent.atomic.AtomicBoolean active = new java.util.concurrent.atomic.AtomicBoolean();
     private final java.util.concurrent.atomic.AtomicBoolean checking = new java.util.concurrent.atomic.AtomicBoolean();
-    private volatile boolean manual;
+    private boolean manual;
     private boolean ownsDownload;
     private java.lang.ref.WeakReference<androidx.fragment.app.DialogFragment> dialog = new java.lang.ref.WeakReference<>(null);
     public record State(boolean downloading, int progress, boolean ready) {}
@@ -49,28 +49,37 @@ public class Updater implements Download.Callback, UpdateListener {
             return this;
         }
         manual = true;
-        Notify.show(R.string.update_check);
-        Setting.putUpdate(true);
         return this;
     }
 
     public void start(FragmentActivity activity) {
-        if (!UpdateService.enabled() || !Setting.getUpdate() || active.get() || !canShow(activity) || !checking.compareAndSet(false, true)) return;
-        try { Task.execute(() -> doInBackground(new java.lang.ref.WeakReference<>(activity))); }
+        boolean requested = manual;
+        manual = false;
+        if (!UpdateService.enabled() || (!requested && !Setting.getUpdate()) || !canShow(activity)) return;
+        if (active.get()) {
+            if (requested) Notify.show("更新正在处理中，请稍候");
+            return;
+        }
+        if (!checking.compareAndSet(false, true)) {
+            if (requested) Notify.show("正在检查更新，请稍后再试");
+            return;
+        }
+        if (requested) Notify.show(R.string.update_check);
+        try { Task.execute(() -> doInBackground(new java.lang.ref.WeakReference<>(activity), requested)); }
         catch (RuntimeException error) { checking.set(false); throw error; }
     }
 
-    private void doInBackground(java.lang.ref.WeakReference<FragmentActivity> host) {
+    private void doInBackground(java.lang.ref.WeakReference<FragmentActivity> host, boolean requested) {
         try {
             var update = UpdateService.check();
             if (update == null) {
-                if (manual) App.post(() -> Notify.show("当前已是兼容的最新版本"));
+                if (requested) App.post(() -> Notify.show("当前已是兼容的最新版本"));
                 return;
             }
             App.post(() -> offer(host.get(), update));
         } catch (Exception e) {
-            if (manual) App.post(() -> Notify.show("检查更新失败，请稍后重试"));
-        } finally { manual = false; checking.set(false); }
+            if (requested) App.post(() -> Notify.show("检查更新失败，请稍后重试"));
+        } finally { checking.set(false); }
     }
 
     private static boolean canShow(FragmentActivity activity) {
@@ -120,7 +129,6 @@ public class Updater implements Download.Callback, UpdateListener {
 
     @Override
     public void onCancel(View view) {
-        Setting.putUpdate(false);
         dismiss();
     }
 

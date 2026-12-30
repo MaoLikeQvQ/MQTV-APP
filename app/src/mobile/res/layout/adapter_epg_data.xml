@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="4dp"
-    android:layout_marginBottom="4dp"
-    android:background="@drawable/shape_live"
+    style="@style/MqLiveRow"
     android:orientation="vertical">
 
     <com.google.android.material.textview.MaterialTextView
@@ -13,9 +9,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:duplicateParentState="true"
-        android:ellipsize="marquee"
+        android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@color/selector_text"
+        android:textColor="@color/mq_live_text"
         android:textSize="14sp"
         tools:text="七龍珠" />
 
@@ -24,9 +20,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:duplicateParentState="true"
-        android:ellipsize="marquee"
+        android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@color/selector_text"
+        android:textColor="@color/mq_live_text"
         android:textSize="12sp"
         tools:text="18:00 ~ 19:00" />
 

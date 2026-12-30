@@ -1,6 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, FlatList, Keyboard, ScrollView, View} from 'react-native';
-import {Text} from './typography';
+import {ActivityIndicator, FlatList, Keyboard, ScrollView, View, Text} from 'react-native';
 import {request, type Item} from './client';
 import {Action, Field, Icon, Note, styles as s, Title, useDesign} from './ui';
 
@@ -117,7 +116,7 @@ export function Live({onBackRequest}: {onBackRequest?: React.MutableRefObject<((
     setCandidate(item.id);
     void run('play', async current => {
       const result = await request('playback.live.open', {channelId: item.id});
-      if (!result.handled) throw new Error('频道无法打开，请重试');
+      if (!result.handled) return;
       if (current()) setLastOpened(item.id);
     });
   }

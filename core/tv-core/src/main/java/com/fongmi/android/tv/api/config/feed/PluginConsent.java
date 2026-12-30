@@ -26,15 +26,10 @@ public record PluginConsent(PluginManifest manifest, String state) {
 
     public static PluginConsent read(Config config, JsonObject snapshot) {
         PluginManifest manifest = PluginManifest.inspect(config.getUrl(), snapshot, WoggSpider::supports);
-        String key = Integer.toString(config.getId());
-        String saved = store().getString(key, "");
-        if (manifest != null) {
-            if (saved.equals("allow:" + manifest.digest())) return new PluginConsent(manifest, "allowed");
-            if (saved.equals("deny:" + manifest.digest())) return new PluginConsent(manifest, "denied");
-        }
-        // A -> B -> A must not resurrect the original consent.
-        if (!saved.isEmpty()) forget(config.getId());
-        return manifest == null ? null : new PluginConsent(manifest, "pending");
+        if (manifest == null) return null;
+        // Opt-outs apply to the subscription, including later changes to its plugin list.
+        String saved = store().getString(Integer.toString(config.getId()), "");
+        return new PluginConsent(manifest, saved.startsWith("deny:") ? "denied" : "allowed");
     }
 
     public static void forget(int id) {

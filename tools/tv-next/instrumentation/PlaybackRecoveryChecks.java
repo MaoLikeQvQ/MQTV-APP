@@ -2,18 +2,24 @@ package com.fongmi.android.tv.probe;
 
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.view.View;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 
 import com.fongmi.android.tv.BuildConfig;
+import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodSubscriptions;
@@ -132,6 +138,7 @@ final class PlaybackRecoveryChecks {
             if (!now.isInRange()) throw new AssertionError("wrong live program");
             showGuide(activity, channel);
             checkGuideSwitch(activity, current, shows.get(1), true);
+            if ("leanback".equals(BuildConfig.FLAVOR)) checkReplaySeek(activity, main(current));
             checkGuideSwitch(activity, current, now, false);
             report.putBoolean("verifiedLiveReplay", true);
         } finally {
@@ -189,6 +196,25 @@ final class PlaybackRecoveryChecks {
                 0, 0, device, 0, flags);
     }
 
+    private void checkReplaySeek(LiveActivity activity, PlayerManager player) throws Exception {
+        long start = main(() -> {
+            player.pause();
+            long position = player.getPosition();
+            for (int press = 0; press < 3; press++) {
+                long down = SystemClock.uptimeMillis();
+                activity.dispatchKeyEvent(new KeyEvent(down, down, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT, 0));
+                activity.dispatchKeyEvent(new KeyEvent(down, down, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT, 0));
+            }
+            return position;
+        });
+        SystemClock.sleep(900);
+        long delta = main(player::getPosition) - start;
+        if (Math.abs(delta - 3 * Constant.INTERVAL_SEEK) > 1000
+                || main(() -> player.getPlayer().getPlayWhenReady()))
+            throw new AssertionError("three replay presses while paused moved " + delta + "ms");
+        report.putBoolean("replaySeekCoalesced", true);
+    }
+
     private void checkGuideSwitch(LiveActivity activity, Callable<PlayerManager> current, EpgData program,
                                   boolean replay) throws Exception {
         long before = main(() -> {
@@ -230,7 +256,208 @@ final class PlaybackRecoveryChecks {
         }
     }
 
-    void run(boolean autoNext) throws Exception {
+    private void touch(VideoActivity activity, long down, int action, float x, float y) throws Exception {
+        main(() -> {
+            View video = activity.findViewById(R.id.video);
+            int[] location = new int[2];
+            video.getLocationInWindow(location);
+            MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action,
+                    location[0] + video.getWidth() * x, location[1] + video.getHeight() * y, 0);
+            try {
+                activity.dispatchTouchEvent(event);
+            } finally {
+                event.recycle();
+            }
+            return null;
+        });
+    }
+
+    private void pinch(VideoActivity activity, long down, int action, float spread) throws Exception {
+        main(() -> {
+            View video = activity.findViewById(R.id.video);
+            int[] location = new int[2];
+            video.getLocationInWindow(location);
+            var points = new MotionEvent.PointerCoords[]{new MotionEvent.PointerCoords(), new MotionEvent.PointerCoords()};
+            var properties = new MotionEvent.PointerProperties[]{new MotionEvent.PointerProperties(), new MotionEvent.PointerProperties()};
+            for (int i = 0; i < 2; i++) {
+                properties[i].id = i;
+                properties[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
+                points[i].x = location[0] + video.getWidth() * (.5f + (i == 0 ? -spread : spread));
+                points[i].y = location[1] + video.getHeight() * .4f;
+            }
+            MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 2,
+                    properties, points, 0, 0, 1, 1, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0);
+            try {
+                activity.dispatchTouchEvent(event);
+            } finally {
+                event.recycle();
+            }
+            return null;
+        });
+    }
+
+    private void tapSidebar(VideoActivity activity, View video, View toggle) throws Exception {
+        float[] center = main(() -> {
+            if (!toggle.isShown()) throw new AssertionError("missing sidebar arrow");
+            android.graphics.Rect bounds = new android.graphics.Rect();
+            if (!toggle.getGlobalVisibleRect(bounds)) throw new AssertionError("sidebar arrow off screen");
+            int[] origin = new int[2];
+            video.getLocationInWindow(origin);
+            return new float[]{(bounds.exactCenterX() - origin[0]) / video.getWidth(),
+                    (bounds.exactCenterY() - origin[1]) / video.getHeight()};
+        });
+        long down = SystemClock.uptimeMillis();
+        touch(activity, down, MotionEvent.ACTION_DOWN, center[0], center[1]);
+        touch(activity, down, MotionEvent.ACTION_UP, center[0], center[1]);
+    }
+
+    private void checkControls(VideoActivity activity) throws Exception {
+        if (main(activity::isFullscreenForPlayback)) throw new AssertionError("unexpected fullscreen on entry");
+        View video = main(() -> activity.findViewById(R.id.video));
+        View controls = main(() -> activity.findViewById(R.id.control));
+        DrawerLayout frame = main(() -> (DrawerLayout) video.getParent());
+        // This probe also compiles for leanback, which has no touch toggle.
+        View toggle = main(() -> activity.findViewById(activity.getResources()
+                .getIdentifier("sidebarToggle", "id", activity.getPackageName())));
+        if (toggle == null) throw new AssertionError("missing sidebar arrow view");
+        if (main(() -> frame.getDrawerLockMode(Gravity.END)) == DrawerLayout.LOCK_MODE_UNLOCKED) {
+            int width = main(video::getWidth);
+            int height = main(video::getHeight);
+            if (main(() -> frame.isDrawerVisible(Gravity.END))) throw new AssertionError("drawer open on entry");
+            var arrow = (android.widget.ImageView) toggle;
+            if (main(() -> arrow.getDrawable().getLevel()) != 0) throw new AssertionError("wrong initial arrow");
+            tapSidebar(activity, video, toggle);
+            SystemClock.sleep(1800);
+            if (!main(() -> frame.isDrawerOpen(Gravity.END)) || main(video::getWidth) != width || main(video::getHeight) != height)
+                throw new AssertionError("drawer closed on idle or changed video bounds");
+            if (main(() -> arrow.getDrawable().getLevel()) != 10000 || Math.abs(main(toggle::getTranslationX)) < width / 6f)
+                throw new AssertionError("sidebar arrow did not follow the panel");
+            tapSidebar(activity, video, toggle);
+            SystemClock.sleep(650);
+            if (main(() -> frame.isDrawerVisible(Gravity.END))) throw new AssertionError("drawer did not close");
+            if (main(() -> arrow.getDrawable().getLevel()) != 0 || main(toggle::getTranslationX) != 0f)
+                throw new AssertionError("sidebar arrow did not return");
+            report.putBoolean("floatingDrawer", true);
+        } else if (main(toggle::isShown)) {
+            throw new AssertionError("sidebar arrow shown over inline details");
+        }
+        if (!main(controls::isShown)) {
+            long tap = SystemClock.uptimeMillis();
+            touch(activity, tap, MotionEvent.ACTION_DOWN, .5f, .4f);
+            touch(activity, tap, MotionEvent.ACTION_UP, .5f, .4f);
+            SystemClock.sleep(ViewConfiguration.getDoubleTapTimeout() + 150);
+        }
+        long down = SystemClock.uptimeMillis();
+        touch(activity, down, MotionEvent.ACTION_DOWN, .5f, .4f);
+        SystemClock.sleep(1700);
+        if (!main(controls::isShown)) throw new AssertionError("bar hidden during hold");
+        touch(activity, down, MotionEvent.ACTION_UP, .5f, .4f);
+        SystemClock.sleep(1250);
+        if (!main(controls::isShown)) throw new AssertionError("bar hidden early");
+        SystemClock.sleep(550);
+        if (main(controls::isShown)) throw new AssertionError("bar still visible after idle timeout");
+        report.putBoolean("idleControls", true);
+    }
+
+    private void checkSeekState(VideoActivity activity, PlayerManager player) throws Exception {
+        long middle = main(() -> {
+            player.pause();
+            long target = player.getDuration() / 2;
+            player.seekTo(target);
+            return target;
+        });
+        SystemClock.sleep(500);
+        for (boolean playing : new boolean[]{false, true}) {
+            if (playing) main(() -> { player.play(); return null; });
+            long down = SystemClock.uptimeMillis();
+            touch(activity, down, MotionEvent.ACTION_DOWN, .6f, .4f);
+            touch(activity, down, MotionEvent.ACTION_MOVE, .4f, .4f);
+            touch(activity, down, MotionEvent.ACTION_UP, .4f, .4f);
+            SystemClock.sleep(500);
+            long after = main(player::getPosition);
+            if (after >= middle - 1000 || main(() -> player.getPlayer().getPlayWhenReady()) != playing)
+                throw new AssertionError("swipe from " + middle + " to " + after + ", expected playing=" + playing);
+
+            float[] center = main(() -> {
+                View video = activity.findViewById(R.id.video);
+                View bar = video.findViewById(R.id.control).findViewById(androidx.media3.ui.R.id.exo_progress);
+                android.graphics.Rect bounds = new android.graphics.Rect();
+                if (bar == null || !bar.getGlobalVisibleRect(bounds)) throw new AssertionError("time bar not visible");
+                int[] origin = new int[2];
+                video.getLocationInWindow(origin);
+                return new float[]{(bounds.exactCenterX() - origin[0]) / video.getWidth(),
+                        (bounds.exactCenterY() - origin[1]) / video.getHeight()};
+            });
+            down = SystemClock.uptimeMillis();
+            touch(activity, down, MotionEvent.ACTION_DOWN, center[0] - .1f, center[1]);
+            touch(activity, down, MotionEvent.ACTION_MOVE, center[0], center[1]);
+            touch(activity, down, MotionEvent.ACTION_UP, center[0], center[1]);
+            SystemClock.sleep(500);
+            if (Math.abs(main(player::getPosition) - middle) > 1500
+                    || main(() -> player.getPlayer().getPlayWhenReady()) != playing)
+                throw new AssertionError("time bar seek to midpoint, expected playing=" + playing);
+        }
+        report.putBoolean("seekStatePreserved", true);
+    }
+
+    private void checkGestures(VideoActivity activity, PlayerManager player) throws Exception {
+        if (!"mobile".equals(BuildConfig.FLAVOR)) throw new AssertionError("mobile build required");
+        AudioManager audio = activity.getSystemService(AudioManager.class);
+        int initialVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        float speed = main(player::getSpeed);
+        try {
+            checkControls(activity);
+            checkSeekState(activity, player);
+            main(() -> player.setSpeed(1.25f));
+            for (int end : new int[]{MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL}) {
+                long down = SystemClock.uptimeMillis();
+                touch(activity, down, MotionEvent.ACTION_DOWN, .5f, .4f);
+                SystemClock.sleep(ViewConfiguration.getLongPressTimeout() + 200);
+                float held = main(player::getSpeed);
+                touch(activity, down, end, .5f, .4f);
+                float restored = main(player::getSpeed);
+                if (held != 2f || restored != 1.25f)
+                    throw new AssertionError("press: " + held + ", restored: " + restored);
+            }
+            report.putBoolean("temporarySpeed", true);
+            float before = main(() -> activity.getWindow().getAttributes().screenBrightness);
+            for (float side : new float[]{.25f, .75f}) {
+                long down = SystemClock.uptimeMillis();
+                float target = side < .5f ? (before > .5f ? .68f : .25f) : (initialVolume > 0 ? .68f : .25f);
+                touch(activity, down, MotionEvent.ACTION_DOWN, side, .46f);
+                touch(activity, down, MotionEvent.ACTION_MOVE, side, target);
+                touch(activity, down, MotionEvent.ACTION_UP, side, target);
+                if (side < .5f && (main(() -> activity.getWindow().getAttributes().screenBrightness) == before
+                        || audio.getStreamVolume(AudioManager.STREAM_MUSIC) != initialVolume))
+                    throw new AssertionError("left swipe did not isolate brightness");
+            }
+            if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == initialVolume)
+                throw new AssertionError("right swipe did not change volume");
+            report.putBoolean("brightnessAndVolume", true);
+            long down = SystemClock.uptimeMillis();
+            touch(activity, down, MotionEvent.ACTION_DOWN, .4f, .4f);
+            int second = 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT;
+            pinch(activity, down, MotionEvent.ACTION_POINTER_DOWN | second, .1f);
+            // Allow the platform detector to cross its span threshold before zooming.
+            for (int frame = 1; frame <= 16; frame++) {
+                SystemClock.sleep(16);
+                pinch(activity, down, MotionEvent.ACTION_MOVE, .1f + .02f * frame);
+            }
+            SystemClock.sleep(ViewConfiguration.getLongPressTimeout() + 150);
+            float zoom = main(() -> activity.findViewById(R.id.player).getScaleX());
+            float pinchSpeed = main(player::getSpeed);
+            if (pinchSpeed != 1.25f || zoom <= 1f)
+                throw new AssertionError("pinch zoom: " + zoom + ", speed: " + pinchSpeed);
+            pinch(activity, down, MotionEvent.ACTION_POINTER_UP | second, .42f);
+            touch(activity, down, MotionEvent.ACTION_UP, .08f, .4f);
+            report.putBoolean("pinchWithoutSpeed", true);
+        } finally {
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, initialVolume, 0);
+            main(() -> player.setSpeed(speed));
+        }
+    }
+
+    void run(boolean autoNext, boolean gestures) throws Exception {
         if (!"http://127.0.0.1:18763/config".equals(Config.vod().getUrl()))
             throw new AssertionError("Start with the isolated local fixture");
         VodSubscriptions.prepare();
@@ -244,6 +471,11 @@ final class PlaybackRecoveryChecks {
             service.setAccessible(true);
             var method = PlaybackActivity.class.getDeclaredMethod("player");
             method.setAccessible(true);
+            if (gestures) {
+                var active = waitForEpisode(() -> service.invoke(activity) == null ? null : (PlayerManager) method.invoke(activity), "3");
+                checkGestures(activity, active);
+                return;
+            }
             if (autoNext) {
                 checkAutoNext(() -> service.invoke(activity) == null ? null : (PlayerManager) method.invoke(activity));
                 return;

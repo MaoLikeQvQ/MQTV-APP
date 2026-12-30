@@ -18,10 +18,14 @@ public final class PageCache {
     private static final int MAX_ENTRIES = 240;
 
     private PageCache() {}
-    public record Entry(Result result, long savedAt, long requestMs) {
+    public record Entry(Result result, long savedAt, long requestMs, String origin) {
         public boolean fresh() {
+            return fresh(MAX_AGE);
+        }
+
+        public boolean fresh(long ttl) {
             long age = System.currentTimeMillis() - savedAt;
-            return age >= 0 && age < MAX_AGE;
+            return age >= 0 && age < ttl;
         }
     }
 
@@ -41,7 +45,8 @@ public final class PageCache {
         try {
             var json = JsonParser.parseString(new String(file(key).readFully(), StandardCharsets.UTF_8)).getAsJsonObject();
             Result result = App.gson().fromJson(json.get("result"), Result.class);
-            return result == null ? null : new Entry(result, json.get("savedAt").getAsLong(), json.has("requestMs") ? json.get("requestMs").getAsLong() : -1);
+            return result == null ? null : new Entry(result, json.get("savedAt").getAsLong(), json.has("requestMs") ? json.get("requestMs").getAsLong() : -1,
+                    json.has("origin") ? json.get("origin").getAsString() : "");
         } catch (Exception e) {
             return null;
         }
@@ -51,7 +56,11 @@ public final class PageCache {
         write(key, result, -1);
     }
 
-    public static synchronized void write(String key, Result result, long requestMs) {
+    public static void write(String key, Result result, long requestMs) {
+        write(key, result, requestMs, "");
+    }
+
+    public static synchronized void write(String key, Result result, long requestMs, String origin) {
         // Empty responses can be plugin failures disguised as success; preserve the last useful page.
         if (result == null || (result.getList().isEmpty() && result.getTypes().isEmpty())) return;
         File folder = directory();
@@ -62,7 +71,24 @@ public final class PageCache {
             JsonObject json = new JsonObject();
             json.addProperty("savedAt", System.currentTimeMillis());
             json.addProperty("requestMs", requestMs);
-            json.add("result", App.gson().toJsonTree(result));
+            if (!origin.isEmpty()) json.addProperty("origin", origin);
+            JsonObject payload = App.gson().toJsonTree(result).getAsJsonObject();
+            // Native listings need only card data. Some CMS feeds also return full playback links.
+            if (!origin.isEmpty() || requestMs >= 0) {
+                payload.remove("header");
+                payload.remove("url");
+                payload.remove("playUrl");
+                if (payload.has("list")) for (var element : payload.getAsJsonArray("list")) {
+                    JsonObject video = element.getAsJsonObject();
+                    video.remove("site");
+                    if (!origin.isEmpty()) {
+                        video.remove("vod_play_url");
+                        video.remove("vod_play_from");
+                        video.remove("vodFlags");
+                    }
+                }
+            }
+            json.add("result", payload);
             stream = target.startWrite();
             stream.write(json.toString().getBytes(StandardCharsets.UTF_8));
             target.finishWrite(stream);

@@ -95,6 +95,11 @@
         </activity>
 
         <activity
+            android:name=".ui.activity.ReceiverActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
             android:name=".ui.activity.CastActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|uiMode|orientation"
             android:exported="true"
@@ -150,10 +155,5 @@
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
-
-        <activity-alias
-            android:name=".ui.activity.HomeActivity"
-            android:targetActivity=".webui.NativeAppActivity"
-            android:exported="false" />
     </application>
 </manifest>

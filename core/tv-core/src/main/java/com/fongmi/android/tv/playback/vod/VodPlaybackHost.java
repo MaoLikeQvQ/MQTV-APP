@@ -94,6 +94,8 @@ public interface VodPlaybackHost {
 
     void renderQualityVisible(boolean visible);
 
+    default List<Vod> cachedSources() { return List.of(); }
+
     void renderSources(List<Vod> items);
 
     void renderHistory(History history);

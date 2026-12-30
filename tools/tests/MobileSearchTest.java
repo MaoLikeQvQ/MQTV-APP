@@ -47,6 +47,12 @@ public class MobileSearchTest {
         require(TitleGroups.matchesKeyword("ＡＢＣ：第一季", "abc 第一季"), "ignore width, case, separators");
         require(TitleGroups.matchesKeyword("Re：从零开始的异世界生活", "Re:从零开始"), "punctuation variants match");
         require(!TitleGroups.matchesKeyword("任何片名", "  "), "empty query does not match every title");
+        require(TitleGroups.suggestionPrefix("背着善哉跑").equals("背着善"), "prefix for a translated title");
+        require(TitleGroups.nearTitle("背着善宰跑普通话版", "背着善哉跑"), "one different character with suffix");
+        require(TitleGroups.nearTitle("背着善在跑吧", "背着善哉跑"), "alternate translation");
+        require(!TitleGroups.nearTitle("背着善哉跑", "背着善哉跑"), "exact title must not be labeled similar");
+        require(!TitleGroups.nearTitle("背着善良的人", "背着善哉跑"), "unrelated prefix result");
+        require(TitleGroups.suggestionPrefix("庆余年").isEmpty() && TitleGroups.suggestionPrefix("庆余年2024").isEmpty(), "short and numbered queries unchanged");
     }
 
     static void punctuationGrouping() {

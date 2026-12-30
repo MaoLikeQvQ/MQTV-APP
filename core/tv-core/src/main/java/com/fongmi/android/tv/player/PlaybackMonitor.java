@@ -161,7 +161,8 @@ final class PlaybackMonitor implements Player.Listener {
     @Override
     public void onPositionDiscontinuity(@NonNull Player.PositionInfo previous, @NonNull Player.PositionInfo current, int reason) {
         if (reason != Player.DISCONTINUITY_REASON_SEEK) return;
-        window.resetProgress();
+        watchRebuffer();
+        window.seek(SystemClock.elapsedRealtime());
         pauseReadAhead();
         if (window.stable() && engine != null && engine.getPlayer().isPlaying()) App.post(checkReadAhead, 2_000);
     }

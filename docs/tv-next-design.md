@@ -1,4 +1,4 @@
-# 晴雨影视 TV Next 产品与技术方案
+# MQTV TV Next 产品与技术方案
 
 适用分支 `codex/tv-next` · 现有代码基线 `6.0.3 (603)` / `75349694d` · React Native 主界面与原生播放正在联调
 

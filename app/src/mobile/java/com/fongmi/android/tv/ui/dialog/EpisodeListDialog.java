@@ -7,12 +7,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.viewbinding.ViewBinding;
 
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.databinding.DialogEpisodeListBinding;
 import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
 import com.fongmi.android.tv.ui.base.ViewType;
+import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.List;
@@ -44,14 +47,19 @@ public class EpisodeListDialog extends BaseSideSheetDialog implements EpisodeAda
 
     @Override
     protected int getWidth() {
-        int minWidth = ResUtil.dp2px(200);
-        int maxWidth = ResUtil.getScreenWidth() / 3;
-        for (Episode item : episodes) minWidth = Math.max(minWidth, ResUtil.getTextWidth(item.getName(), 14));
-        return Math.min(minWidth, maxWidth);
+        int width = getResources().getDisplayMetrics().widthPixels;
+        int preferred = Math.max(ResUtil.dp2px(280), width / 3);
+        return Math.min(width, Math.min(ResUtil.dp2px(400), preferred));
     }
 
     @Override
     protected void initView() {
+        if (episodes == null) {
+            dismiss();
+            return;
+        }
+        binding.heading.setText(getString(R.string.phone_playback_episode_count, episodes.size()));
+        binding.close.setOnClickListener(view -> dismiss());
         setRecyclerView();
         adapter.addAll(episodes);
         binding.recycler.scrollToPosition(adapter.getPosition());
@@ -60,7 +68,9 @@ public class EpisodeListDialog extends BaseSideSheetDialog implements EpisodeAda
     private void setRecyclerView() {
         binding.recycler.setHasFixedSize(true);
         binding.recycler.setItemAnimator(null);
-        binding.recycler.addItemDecoration(new com.fongmi.android.tv.ui.custom.SpaceItemDecoration(1, 8));
+        int columns = EpisodeAdapter.columns(episodes, getWidth() - ResUtil.dp2px(32));
+        binding.recycler.setLayoutManager(new GridLayoutManager(requireContext(), columns));
+        binding.recycler.addItemDecoration(new SpaceItemDecoration(columns, 8));
         binding.recycler.setAdapter(adapter = new EpisodeAdapter(this, ViewType.GRID));
     }
 

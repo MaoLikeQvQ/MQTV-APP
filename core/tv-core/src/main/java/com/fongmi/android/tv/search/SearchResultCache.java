@@ -3,7 +3,10 @@ package com.fongmi.android.tv.search;
 import android.util.AtomicFile;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.SearchSources;
+import com.fongmi.android.tv.api.netdisk.WoggSpider;
+import com.fongmi.android.tv.api.policy.SourcePolicy;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
@@ -18,6 +21,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 
@@ -34,15 +38,45 @@ public final class SearchResultCache {
         return new File(App.get().getCacheDir(), "mobile-search");
     }
 
+    // Wogg search returns only the public catalogue. Other drive plugins may list private files.
+    private static boolean cacheable(Site site) {
+        return !Setting.isIncognito() && (WoggSpider.supports(site.getApi())
+                || !SourcePolicy.netdiskSource(site.getName(), site.getKey(), site.getApi()));
+    }
+
+    private static final Set<String> CARD_FIELDS = Set.of("vod_id", "vod_name", "vod_pic", "vod_remarks",
+            "type_id", "type_id_1", "type_name", "vod_class", "vod_year", "vod_area", "vod_director", "vod_actor",
+            "vod_content", "vod_tag", "style", "land", "circle", "ratio");
+
+    // Persist display metadata only. Site objects, headers, credentials and playback URLs stay out.
+    private static JsonObject cards(Result result) {
+        JsonObject page = new JsonObject();
+        var list = new com.google.gson.JsonArray();
+        for (Vod vod : result.getList()) {
+            JsonObject item = App.gson().toJsonTree(vod).getAsJsonObject();
+            item.keySet().retainAll(CARD_FIELDS);
+            list.add(item);
+        }
+        page.add("list", list);
+        page.addProperty("pagecount", result.getPageCount());
+        return page;
+    }
+
     private static AtomicFile file(Site site, String keyword, String page) {
         String key = "v1:" + site.getKey() + ":" + SearchSources.identity(site) + ":" + Trans.t2s(keyword).trim() + ":" + page;
         return new AtomicFile(new File(directory(), Crypto.md5(key) + ".json"));
     }
 
-    private static synchronized Result read(Site site, String keyword, String page) {
-        if (Setting.isIncognito()) return null;
+    static Result cachedFirstPage(Site site, String keyword) {
+        return read(site, keyword, "1", true);
+    }
+
+    private static synchronized Result read(Site site, String keyword, String page, boolean allowSuggestions) {
+        if (!cacheable(site)) return null;
         try {
             JsonObject json = JsonParser.parseString(new String(file(site, keyword, page).readFully(), StandardCharsets.UTF_8)).getAsJsonObject();
+            boolean suggestions = json.has("suggestions") && json.get("suggestions").getAsBoolean();
+            if (suggestions && !allowSuggestions) return null;
             Result result = App.gson().fromJson(json.get("result"), Result.class);
             if (result == null) return null;
             long age = System.currentTimeMillis() - json.get("savedAt").getAsLong();
@@ -50,6 +84,12 @@ public final class SearchResultCache {
             // Site configuration is live; do not revive serialized runtime objects or renamed sites.
             for (Vod vod : result.getList()) vod.setSite(site);
             android.util.Log.d("SearchResultCache", "Disk cache hit " + site.getKey());
+            SiteApi.filterSearchResult(site, result);
+            if (suggestions) {
+                result.setList(result.getList().stream().filter(vod -> !vod.getId().isBlank() &&
+                        TitleGroups.nearTitle(Trans.t2s(vod.getName()), Trans.t2s(keyword))).toList());
+                return result;
+            }
             return relevant(result, keyword);
         } catch (Exception e) {
             return null;
@@ -58,21 +98,21 @@ public final class SearchResultCache {
 
     private static Result relevant(Result result, String keyword) {
         // Apply on disk hits as well: older snapshots may contain a source's unrelated recommendations.
-        result.setList(result.getList().stream().filter(vod ->
+        result.setList(result.getList().stream().filter(vod -> !vod.getId().isBlank() &&
                 TitleGroups.matchesKeyword(Trans.t2s(vod.getName()), Trans.t2s(keyword))).toList());
         return result;
     }
 
-    private static synchronized void write(Site site, String keyword, String page, Result result) {
+    private static synchronized void write(AtomicFile target, Result result, boolean suggestions) {
         if (Setting.isIncognito() || result == null || (result.getList().isEmpty() && !result.getMsg().isEmpty())) return;
         File folder = directory();
         if (!folder.exists() && !folder.mkdirs()) return;
-        AtomicFile target = file(site, keyword, page);
         FileOutputStream stream = null;
         try {
             JsonObject json = new JsonObject();
             json.addProperty("savedAt", System.currentTimeMillis());
-            json.add("result", App.gson().toJsonTree(result));
+            if (suggestions) json.addProperty("suggestions", true);
+            json.add("result", cards(result));
             stream = target.startWrite();
             stream.write(json.toString().getBytes(StandardCharsets.UTF_8));
             target.finishWrite(stream);
@@ -101,6 +141,7 @@ public final class SearchResultCache {
         private final MobileSearchTask request;
         private volatile boolean canceled;
         private volatile long networkStarted;
+        private AtomicFile target;
         private final java.util.concurrent.atomic.AtomicBoolean reported = new java.util.concurrent.atomic.AtomicBoolean();
 
         public Request(Site site, String keyword, boolean refresh) {
@@ -119,7 +160,8 @@ public final class SearchResultCache {
         @Override
         public Result call() throws Exception {
             if (canceled || generation != com.fongmi.android.tv.api.config.VodSubscriptions.revision() || Thread.currentThread().isInterrupted()) throw new InterruptedException("Search canceled");
-            Result cached = refresh || privateSession ? null : read(site, keyword, page);
+            if (!privateSession && cacheable(site)) target = file(site, keyword, page);
+            Result cached = refresh || target == null ? null : read(site, keyword, page, false);
             if (cached != null) return cached;
             networkStarted = android.os.SystemClock.elapsedRealtime();
             try {
@@ -134,13 +176,24 @@ public final class SearchResultCache {
                     report(success, returned, matched);
                 }
                 result = relevant(result, keyword);
-                if (!privateSession && !canceled && !Thread.currentThread().isInterrupted()) write(site, keyword, page, result);
+                remember(result, false);
                 return result;
             } catch (Exception e) {
                 if (!privateSession && !canceled && !Thread.currentThread().isInterrupted() && !(e instanceof InterruptedException))
                     report(false, 0, 0);
                 throw e;
             }
+        }
+
+        // A prefix match belongs to the original query only, never to exact playback lookups.
+        void rememberSuggestions(Result result) {
+            remember(result, true);
+        }
+
+        private void remember(Result result, boolean suggestions) {
+            if (target == null || canceled || Thread.currentThread().isInterrupted()
+                    || generation != com.fongmi.android.tv.api.config.VodSubscriptions.revision()) return;
+            write(target, result, suggestions);
         }
 
         private void report(boolean success, int returned, int matched) {

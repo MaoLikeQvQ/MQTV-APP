@@ -11,8 +11,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CancellationException;
 
 /** One refresh builds a detached candidate. Sites are stored once, even for conditional requests. */
 public final class ResourceFeed {
@@ -25,6 +27,13 @@ public final class ResourceFeed {
 
     public interface Fetcher {
         Response get(String url, String etag, int remaining) throws Exception;
+    }
+
+    /** The request and byte budgets apply to the entire refresh, including optional files. */
+    public static final class LimitExceededException extends IllegalArgumentException {
+        public LimitExceededException(String message) {
+            super(message);
+        }
     }
 
     public record Response(String url, String etag, String body, int bytes) {
@@ -227,21 +236,42 @@ public final class ResourceFeed {
             else source.add(data.get(field));
             JsonArray inline = new JsonArray();
             for (JsonElement item : source) {
-                if (item.isJsonObject()) inline.add(item);
-                else {
-                    String link = text(item);
-                    if (link.isEmpty()) throw new IllegalArgumentException("外部规则地址无效");
-                    references.add(field, source);
-                    Response response = get(remote(base, link), "");
-                    if (response.unchanged()) throw new IllegalArgumentException("外部规则缺少内容");
-                    JsonElement list = parse(response.body());
-                    if (!list.isJsonArray()) throw new IllegalArgumentException("外部规则应为数组");
-                    inline.addAll(list.getAsJsonArray());
+                if (item.isJsonObject()) {
+                    inline.add(item);
+                    continue;
                 }
+                String link = text(item);
+                if (!isRuleReference(link)) continue;
+                // Keep the original order and retry unavailable rule files even after a 304.
+                references.add(field, source);
+                appendOptionalRules(inline, base, link);
             }
             data.add(field, inline);
         }
         if (!references.isEmpty()) entry.add("references", references);
+    }
+
+    private static boolean isRuleReference(String value) {
+        // TVBox and tvadmin can include bare host patterns in proxy arrays.
+        String path = value.split("[?#]", 2)[0];
+        return value.startsWith("?") || path.contains("/") || path.toLowerCase(Locale.ROOT).endsWith(".json");
+    }
+
+    private void appendOptionalRules(JsonArray rules, String base, String link) throws Exception {
+        try {
+            Response response = get(remote(base, link), "");
+            if (response.unchanged()) return;
+            JsonElement list = parse(response.body());
+            if (!list.isJsonArray()) return;
+            for (JsonElement rule : list.getAsJsonArray()) {
+                if (rule.isJsonObject()) rules.add(rule);
+            }
+        } catch (InterruptedException | CancellationException | LimitExceededException fatal) {
+            throw fatal;
+        } catch (Exception unavailable) {
+            // A failed optional file must not discard sibling rules or valid sites.
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+        }
     }
 
     private static void normalizeSite(JsonObject site, String base, String spider) {
@@ -283,10 +313,10 @@ public final class ResourceFeed {
 
     private Response get(String url, String etag) throws Exception {
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
-        if (++requests > MAX_REQUESTS || remaining <= 0) throw new IllegalArgumentException("订阅请求或数据量过多");
+        if (++requests > MAX_REQUESTS || remaining <= 0) throw new LimitExceededException("订阅请求或数据量过多");
         Response response = fetcher.get(url, etag, remaining);
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
-        if (response.bytes() < 0 || response.bytes() > remaining) throw new IllegalArgumentException("订阅内容过大");
+        if (response.bytes() < 0 || response.bytes() > remaining) throw new LimitExceededException("订阅内容过大");
         remaining -= response.bytes();
         return response;
     }

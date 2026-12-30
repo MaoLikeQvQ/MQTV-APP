@@ -1,49 +1,67 @@
-# 晴雨影视（MQTV-APP）
+<p align="center"><img src="docs/branding/logo-1.png" alt="MQTV" width="96" /></p>
+<h1 align="center">MQTV</h1>
 
-晴雨影视是一款面向 Android 手机、平板、电视和盒子的开源播放器，基于 [FongMi/TV（影視TV）](https://github.com/FongMi/TV) 二次开发。你可以直接打开本地影音文件，也可以使用自己的订阅浏览、搜索和播放影片。
+<p align="center">
+  <strong>面向 Android 手机、平板和电视的开源播放器</strong><br />
+  自定义订阅 · 点播与直播 · 本地播放
+</p>
 
-> **使用声明**　应用不预置影视订阅，不提供或托管影视资源。请只使用可信且有权访问的内容、订阅和插件。分享配置或反馈问题时，请隐藏订阅参数、授权码和账号凭据。
+<p align="center">
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#二开亮点">二开亮点</a> ·
+  <a href="#开发文档">开发文档</a>
+</p>
 
-## 安装与使用
+MQTV 基于 [FongMi/TV（影視TV）](https://github.com/FongMi/TV) 二次开发。手机和平板用触控浏览和选集，电视和盒子可用遥控器完成操作。你可以在应用内添加自己的订阅，也可以直接打开本地音视频文件。
 
-| 设备 | 安装包版本 | 操作方式 |
+## 快速开始
+
+### 选择安装包
+
+需要 Android 7.0（API 24）及以上。可查看 [GitHub Releases](https://github.com/MaoLikeQvQ/MQTV-APP/releases)，也可以[本地构建 APK](#构建-apk)。
+
+| 设备 | 安装包 | 操作方式 |
 | --- | --- | --- |
-| Android 手机、平板 | `mobile` | 触控选片，在详情页选择线路和剧集后进入原生播放器 |
-| Android TV、电视盒子、投影仪 | `leanback` | 遥控器方向键、确认键和返回键 |
+| Android 手机 | `MQTV-Phone` | 触控浏览，进入详情页选线路和剧集 |
+| Android 平板 | `MQTV-Tablet` | 根据窗口大小自动调整布局 |
+| Android TV、电视盒子、投影仪 | `MQTV-TV` | 用方向键移动焦点，按确认键打开 |
 
-- **选择架构**　按设备的 Android 系统支持的 ABI 选择安装包。支持 64 位 ARM 应用时选 `arm64-v8a`，仅支持 32 位 ARM 应用时选 `armeabi-v7a`。
-- **运行要求**　需要 Android 7.0（API 24）及以上。主界面使用 React Native，播放控件和更新提示由 Android 提供。部分需要网页解析的线路仍会使用系统 WebView。
-- **播放本地文件**　在系统文件管理器中选择音视频文件，用晴雨影视打开。此操作无需订阅。
+每个正式安装包都包含 ARM 32 位和 64 位组件，安装时由系统选择。Phone 和 Tablet 共用同一个自适应触控版，任选其一即可。电视请选 TV 版。
 
-### 配置订阅
+### 添加第一个订阅
 
-当前开发分支从用户填写的地址读取资源。支持 TVBox 单仓（`sites`）、多仓（`urls`）及兼容的 tvadmin 资源响应。请填写完整的 HTTP 或 HTTPS 地址，保留原有查询参数。刷新失败时保留上次成功加载的配置。
+1. 在首页选择 **添加订阅**。
+2. 粘贴完整的 HTTP 或 HTTPS 地址，保留链接里的查询参数。支持 TVBox 单仓、多仓和兼容的 tvadmin 资源响应。
+3. 选择 **保存并使用**，返回首页搜索片名，打开详情选一集试播。
 
-- 首次启动时选择「添加订阅」，输入完整地址后选择「保存并使用」。订阅管理支持切换、修改、刷新和移除。重新添加同一完整地址可恢复关联的收藏与历史。
-- 启用含外置代码的站点前，请核对来源和插件。导出备份会包含订阅地址，可能带有访问凭据，请妥善保管。
+首页没有内容时，先检查订阅是否已保存并启用。刷新失败时，MQTV 会保留上次成功加载的配置。想看本地文件，直接在系统文件管理器里用 MQTV 打开即可。
 
-### 主要功能
+> MQTV 不预置订阅，也不提供或托管影视资源。请只接入可信且有权访问的内容。分享截图、日志或反馈时，请隐藏订阅参数、授权码和账号凭据。
 
-- **浏览与搜索**　按分类浏览，跨站点搜索，查看最近搜索、播放记录和收藏。
-- **点播**　切换来源和选集，续播、调节倍速、选择字幕和音轨、显示弹幕。播放器支持 Media3 / ExoPlayer 和 mpv，遇到部分解码错误时可自动尝试其他解码方式。
-- **直播与投屏**　支持 M3U、TXT、JSON 直播配置和 XMLTV 节目单。电视端可接收 DLNA 投屏。请仅在可信局域网内使用本地控制接口。
-- **网盘授权**　手机版和平板版可在「我的 → 设置 → 网盘授权」分别扫码登录夸克和 UC，UC 使用 UC 浏览器扫码。启用授权码服务后也可用内测码领取或刷新授权。刷新失败会保留已有授权，刷新后台账号不会覆盖个人扫码账号。
+## 二开亮点
 
-## 项目结构
+### 界面与使用体验
 
-| 目录 | 用途 |
+- **重新设计主要页面**。首页重排分类导航和影片卡片。搜索页集中展示搜索历史与结果。影片详情页集中呈现播放入口、线路和剧集，方便选集与换源。收藏、观看记录、订阅和设置也重新整理了入口和布局。
+- **按设备设计导航与布局**。手机用底部导航和触控布局，宽屏平板使用侧栏和分栏。电视大屏使用顶部导航，并为遥控器方向键、焦点高亮和返回操作单独适配。三端界面由 React Native 实现。
+- **统一应用主题**。薄荷夜色与深海蓝可在应用内切换并记住选择。React Native 页面与 Android 原生控件统一主要配色和图标，文字跟随系统字体。
+- **重做订阅管理**。在应用内新增、编辑和切换自己的订阅。将 TVBox 和 tvadmin 的资源格式转换成统一的数据结构，供三端使用。刷新失败时保留上次成功加载的配置。
+- **内置自动播放策略**。由应用决定缓冲、预加载和可恢复播放故障的处理方式，减少用户需要手动配置的底层选项。
+
+### 底座重构
+
+- **Java 核心可独立构建和接入**。订阅转换、搜索、插件接入、播放控制和数据存储集中到 `core/tv-core`。核心可单独测试并导出 Android SDK，宿主既可以联调源码，也可以直接接入 SDK 产物。[核心 SDK 文档](core/tv-core/README.md)
+- **三端共用业务逻辑**。前端负责界面和交互，Android 宿主负责原生控件、系统权限与媒体服务。页面可以单独迭代，业务改动也可以在核心层统一验证。
+- **补齐核心和宿主的验证入口**。仓库提供独立 SDK 检查、前端接口检查、APK 校验和 Android 集成用例，覆盖订阅切换、播放恢复等关键路径。[构建与验证](tools/tv-next/README.md)
+
+## 开发文档
+
+| 你想了解 | 入口 |
 | --- | --- |
-| [app](app/) | Android 宿主。负责入口、渲染、系统服务、权限和签名。手机与平板使用 `src/mobile`，电视使用 `src/leanback`。 |
-| [frontend](frontend/) | 手机、平板与电视共用的 React Native TV 前端。见[构建与验证](tools/tv-next/README.md)和[原生接口](tools/react-native-contract.md)。 |
-| [core/tv-core](core/tv-core/README.md) | 可独立构建的 Android 核心 SDK，负责订阅、插件加载、搜索、直播点播、播放器、缓存、Room、网盘及前端业务接口。 |
-| [core/catvod](core/catvod/)、[core/chaquo](core/chaquo/)、[core/quickjs](core/quickjs/) | CatVod Spider 兼容接口及 Python、JavaScript 运行环境。 |
-| [vendor/player](vendor/player/) | 默认读取本地 AAR 的目录，含 Media3、MPV 和协议适配库等依赖。 |
-| [vendor/forcetech](vendor/forcetech/)、[vendor/hook](vendor/hook/)、[vendor/jianpian](vendor/jianpian/)、[vendor/tvbus](vendor/tvbus/) | 第三方库源码。应用和 SDK 默认使用 `vendor/player/` 中对应的预编译 AAR。 |
-| [tools](tools/) | 开发、构建、验证和发布维护工具。 |
-| [docs](docs/) | [版本说明](docs/release-notes/)和[标志素材](docs/branding/)。 |
-| [website](website/) | 独立的项目网站。 |
-
-所有构建命令均在仓库根目录执行。Gradle 模块名保持不变，例如 `core/tv-core/` 对应 `:tv-core`。
+| 安装包构建与校验 | [构建 APK](#构建-apk) · [TV Next 构建与验证](tools/tv-next/README.md) |
+| 前端与 Android 接入 | [原生接口](tools/react-native-contract.md) · [应用接入验证](tools/react-native/README.md) |
+| Java 核心 | [核心 SDK](core/tv-core/README.md) |
+| 设计和版本记录 | [产品与技术方案](docs/tv-next-design.md) · [版本说明](docs/release-notes/) |
 
 ## 构建 APK
 
@@ -95,7 +113,7 @@ npm --prefix frontend ci
 .\gradlew.bat --max-workers=1 :app:assembleMobileRelease :app:assembleLeanbackRelease --console=plain
 ```
 
-手机和平板包输出到 `Release/apk/mobile/`，电视包输出到 `Release/apk/leanback/`。每端按架构分别生成 `晴雨影视-<版本号>-<ABI>.apk`。
+两项任务一起运行时，`Release/apk/` 下会生成 `MQTV-Phone-<版本号>.apk`、`MQTV-Tablet-<版本号>.apk` 和 `MQTV-TV-<版本号>.apk`。`mobile` 任务导出前两个文件，`leanback` 任务导出电视版。单架构包仍可在 `app/build/outputs/apk/<mobile 或 leanback>/release/` 中找到。
 
 用 Android SDK 的 `apksigner verify --print-certs <APK路径>` 核对签名证书的 SHA-256 指纹。使用旧 Android Debug 证书的 601 测试包无法直接覆盖升级到当前签名版本。
 
@@ -105,9 +123,30 @@ npm --prefix frontend ci
 
 前端类型检查、模拟器验证和 APK 检查见[构建与验证](tools/tv-next/README.md)，业务回归见[应用接入验证](tools/react-native/README.md)。设备安装、遥控器操作和实际解码效果仍需在目标设备上验证。
 
-## 上游致谢
+<details>
+<summary>查看仓库目录和模块职责</summary>
 
-特别感谢 **[FongMi](https://github.com/FongMi)** 和 **[影視TV（FongMi/TV）](https://github.com/FongMi/TV)** 的所有贡献者。晴雨影视从上游 `fongmi` 分支的 [`0af3b31a1`](https://github.com/FongMi/TV/commit/0af3b31a1783b8fa4f0ce12e52ac9fad78ddfb1e) 继续开发，沿用了 Android 客户端、播放框架、直播和站点扩展等实现。
+## 项目结构
+
+| 目录 | 用途 |
+| --- | --- |
+| [app](app/) | Android 宿主。负责入口、渲染、系统服务、权限和签名。手机与平板使用 `src/mobile`，电视使用 `src/leanback`。 |
+| [frontend](frontend/) | 手机、平板与电视共用的 React Native TV 前端。见[构建与验证](tools/tv-next/README.md)和[原生接口](tools/react-native-contract.md)。 |
+| [core/tv-core](core/tv-core/README.md) | 可独立构建的 Android 核心 SDK，负责订阅、插件加载、搜索、直播点播、播放器、缓存、Room、网盘及前端业务接口。 |
+| [core/catvod](core/catvod/)、[core/chaquo](core/chaquo/)、[core/quickjs](core/quickjs/) | CatVod Spider 兼容接口及 Python、JavaScript 运行环境。 |
+| [vendor/player](vendor/player/) | 默认读取本地 AAR 的目录，含 Media3、MPV 和协议适配库等依赖。 |
+| [vendor/forcetech](vendor/forcetech/)、[vendor/hook](vendor/hook/)、[vendor/jianpian](vendor/jianpian/)、[vendor/tvbus](vendor/tvbus/) | 第三方库源码。应用和 SDK 默认使用 `vendor/player/` 中对应的预编译 AAR。 |
+| [tools](tools/) | 开发、构建、验证和发布维护工具。 |
+| [docs](docs/) | [版本说明](docs/release-notes/)和[标志素材](docs/branding/)。 |
+| [website](website/) | 独立的项目网站。 |
+
+所有构建命令均在仓库根目录执行。Gradle 模块名保持不变，例如 `core/tv-core/` 对应 `:tv-core`。
+
+</details>
+
+## 原项目与致谢
+
+感谢原作者 **[FongMi](https://github.com/FongMi)** 和 **[影視TV（FongMi/TV）](https://github.com/FongMi/TV)** 的所有贡献者。MQTV 基于原项目的 `fongmi` 分支二次开发，起点为提交 [`0af3b31a1`](https://github.com/FongMi/TV/commit/0af3b31a1783b8fa4f0ce12e52ac9fad78ddfb1e)，沿用了 Android 客户端、播放框架、直播和站点扩展等实现。
 
 同时感谢以下项目的作者和贡献者。
 
@@ -115,7 +154,7 @@ npm --prefix frontend ci
 - [FongMi/CatVodSpider](https://github.com/FongMi/CatVodSpider) 为 drpy 脚本的解析函数兼容提供了参考。
 - [chengshengru/media](https://github.com/chengshengru/media) 提供了本仓库[播放器构建脚本](tools/prepare-player.py)使用的第三方源码。
 
-配置字段和扩展接口可参考[影視TV 上游指南](https://fongmi.github.io/TV/)。晴雨影视独立维护，本分支的界面、服务配置和构建方式可能与上游不同。
+配置字段和扩展接口可参考[影視TV 上游指南](https://fongmi.github.io/TV/)。本分支的界面、服务配置和构建方式可能与上游不同。
 
 ## 许可证
 

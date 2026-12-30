@@ -1,0 +1,8 @@
+<resources>
+    <string name="receiver_title">Waiting for cast</string>
+    <string name="receiver_hint">Connect your phone and TV to the same Wi-Fi network.\nTap Cast in the player and select the device above.</string>
+    <string name="receiver_starting">Starting receiver…</string>
+    <string name="receiver_ready">Receiver active</string>
+    <string name="receiver_error">Receiver unavailable. Check your network and reopen this page.</string>
+    <string name="receiver_back">Back</string>
+</resources>

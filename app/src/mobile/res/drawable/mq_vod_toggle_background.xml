@@ -1,0 +1,25 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="26dp"
+    android:insetTop="0dp" android:insetBottom="0dp">
+    <selector>
+        <item android:state_pressed="true">
+            <shape>
+                <corners android:topLeftRadius="8dp" android:bottomLeftRadius="8dp" />
+                <solid android:color="#E027544D" />
+            </shape>
+        </item>
+        <item android:state_focused="true">
+            <shape>
+                <corners android:topLeftRadius="8dp" android:bottomLeftRadius="8dp" />
+                <solid android:color="#CC10191D" />
+                <stroke android:width="2dp" android:color="@color/mq_playback_accent" />
+            </shape>
+        </item>
+        <item>
+            <shape>
+                <corners android:topLeftRadius="8dp" android:bottomLeftRadius="8dp" />
+                <solid android:color="#A625282B" />
+            </shape>
+        </item>
+    </selector>
+</inset>

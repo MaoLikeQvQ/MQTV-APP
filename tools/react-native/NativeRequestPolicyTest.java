@@ -2,6 +2,7 @@ import com.fongmi.android.tv.webui.NativeRequestPolicy;
 public class NativeRequestPolicyTest {
   public static void main(String[] args) {
     check(NativeRequestPolicy.validRequest("request-1", "home.load", 1));
+    check(NativeRequestPolicy.validRequest("opening", "playback.cancel", 1));
     check(NativeRequestPolicy.validRequest("detail", "detail.state", 1));
     check(NativeRequestPolicy.validRequest("palette", "theme.set", 1));
     check(!NativeRequestPolicy.validRequest("palette", "theme.import", 1));
@@ -11,7 +12,12 @@ public class NativeRequestPolicyTest {
     check(!NativeRequestPolicy.validRequest("update", "update.install", 1));
     check(!NativeRequestPolicy.validRequest("page", "navigation.save", 1));
     check(NativeRequestPolicy.validRequest("terms-1", "search.terms", 1));
+    check(NativeRequestPolicy.validRequest("feed", "subscription.verify", 1));
+    check(NativeRequestPolicy.validRequest("feed", "subscription.commit", 1));
+    check(NativeRequestPolicy.validRequest("feed", "subscription.cancel", 1));
     check(NativeRequestPolicy.validRequest("access", "authorization.refresh", 1));
+    check(NativeRequestPolicy.validRequest("access", "authorization.qr.open", 1));
+    check(!NativeRequestPolicy.validRequest("access", "authorization.openUrl", 1));
     check(NativeRequestPolicy.validRequest("download", "offline.enqueue", 1));
     check(!NativeRequestPolicy.validRequest("download", "offline.openFile", 1));
     check(!NativeRequestPolicy.validRequest("access", "settings.mpv.set", 1));

@@ -62,7 +62,11 @@ public class SiteViewModel extends ViewModel {
     public void mobileHomeContent(String channel, String page, boolean refresh, String animeCategory) {
         long request = ++mobileHomeRequest;
         tasks.execute(TaskType.RESULT, java.util.concurrent.TimeUnit.SECONDS.toMillis(120),
-                () -> com.fongmi.android.tv.api.config.MobileHomeFeed.page(channel, page, refresh, animeCategory),
+                () -> {
+                    Result listing = com.fongmi.android.tv.api.config.MobileHomeFeed.page(channel, page, refresh, animeCategory);
+                    Site site = listing.getVod().getSite();
+                    return site == null ? listing : site.filterListing(listing);
+                },
                 value -> com.fongmi.android.tv.App.post(() -> {
                     if (request == mobileHomeRequest) result.setValue(value);
                 }), error -> {
@@ -98,13 +102,14 @@ public class SiteViewModel extends ViewModel {
             return;
         }
         var context = com.fongmi.android.tv.api.config.SearchSources.context(siteKey);
+        Site site = VodConfig.get().getSite(siteKey);
         String key = com.fongmi.android.tv.App.gson().toJson(List.of(
                 VodConfig.getUrl(), siteKey, page,
-                com.fongmi.android.tv.api.config.SearchSources.identity(VodConfig.get().getSite(siteKey)),
+                com.fongmi.android.tv.api.config.SearchSources.identity(site),
                 com.github.catvod.utils.Crypto.md5(java.util.Objects.toString(context.getConfig().getJson(), ""))));
         tasks.execute(TaskType.RESULT, Constant.TIMEOUT_VOD, () -> {
             PageCache.Entry cached = PageCache.read(key);
-            if (!forceRefresh && cached != null && cached.fresh()) return cached.result();
+            if (!forceRefresh && cached != null && cached.fresh()) return site.filterListing(cached.result());
             Result fetched = request.call();
             if (cached != null && fetched.getList().isEmpty() && fetched.getTypes().isEmpty()) {
                 throw new java.io.IOException("Source returned an empty page");
@@ -114,7 +119,7 @@ public class SiteViewModel extends ViewModel {
         }, result::postValue, error -> {
             PageCache.Entry cached = PageCache.read(key);
             if (cached != null) {
-                result.postValue(cached.result());
+                result.postValue(site.filterListing(cached.result()));
                 com.fongmi.android.tv.App.post(() -> TvCore.host().show(com.fongmi.android.tv.App.get().getString(com.fongmi.tv.core.R.string.phone_page_cache_fallback)));
             } else if (error instanceof ExtractException) result.postValue(Result.error(error.getMessage()));
             else result.postValue(Result.empty());

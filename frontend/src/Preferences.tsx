@@ -1,6 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Alert, AppState, Image, Modal, ScrollView, StyleSheet, View} from 'react-native';
-import {Text} from './typography';
+import {ActivityIndicator, Alert, AppState, Image, Modal, ScrollView, StyleSheet, View, Text} from 'react-native';
 import {request} from './client';
 import type {Account, Backup, Bootstrap, Settings} from './client';
 import {Action, Fade, Field, Icon, Mark, Note, styles as s, ThemePicker, Title, useDesign} from './ui';
@@ -20,7 +19,7 @@ const drives: Record<Provider,string> = {quark:'夸克网盘',uc:'UC 网盘'};
 const providers: Provider[] = ['quark','uc'];
 const sections = {
   playback:'播放设置', danmaku:'弹幕设置', general:'通用设置', drive:'网盘授权',
-  storage:'存储空间', backup:'备份与恢复', about:'关于应用',
+  storage:'存储空间', backup:'备份与恢复', update:'版本更新', about:'关于应用',
 };
 type Section = keyof typeof sections;
 const speeds = [0.5,0.75,0.8,1,1.2,1.25,1.5,2,3,5];
@@ -114,7 +113,7 @@ export function Preferences({bootstrap,onSettings,initial,onSubscriptions,onLibr
     {entry('storage','folder')}
     {entry('backup','layers')}
     {!tv && <View style={local.group}><Note>其他</Note></View>}
-    {!tv && bootstrap.updateEnabled && <UpdateCheck/>}
+    {bootstrap.updateEnabled && entry('update','refresh',bootstrap.version)}
     {entry('about','info')}
   </ScrollView>;
 
@@ -143,14 +142,17 @@ export function Preferences({bootstrap,onSettings,initial,onSubscriptions,onLibr
       {selected==='drive' && bootstrap.authorizationEnabled && <View style={s.stack}><Authorization/></View>}
       {selected==='storage' && <View style={s.stack}><Storage/></View>}
       {selected==='backup' && <Backups onRestored={onRestored} restoring={restoring}/>}
+      {selected==='update' && bootstrap.updateEnabled && <View style={s.stack}>
+        <Note>当前版本 {bootstrap.version}</Note>
+        <UpdateCheck/>
+        {toggle('autoUpdate','自动检查更新','启动应用时检查新版本')}
+      </View>}
       {selected==='about' && <View style={s.stack}>
         <View style={s.row}>
           <Mark size={48}/>
-          <View style={s.grow}><Title small>晴雨影视</Title><Note>版本 {bootstrap.version}</Note></View>
+          <View style={s.grow}><Title small>MQTV</Title><Note>版本 {bootstrap.version}</Note></View>
         </View>
-        {bootstrap.updateEnabled
-          ? <>{toggle('autoUpdate','自动检查更新')}<UpdateCheck/></>
-          : <Note>此版本未配置在线更新服务。</Note>}
+        {bootstrap.updateEnabled && <UpdateCheck/>}
         <Title small>开源许可</Title>
         <Note>GNU General Public License v3.0</Note>
       </View>}
@@ -234,7 +236,7 @@ function Backups({onRestored,restoring}:{onRestored:()=>void;restoring:React.Mut
   }
   function confirm(file?:Backup) {
     Alert.alert(file?'恢复“'+file.name+'”？':'创建本地备份？',
-      file?'将替换现有订阅、直播、收藏和观看记录。外部插件需要重新授权。':
+      file?'将替换现有订阅、直播、收藏和观看记录。恢复的订阅默认启用外部插件。':
         '备份含完整订阅地址，可能包含访问凭据，请妥善保管。同日备份将被覆盖，最多保留 7 份。',[
       {text:'取消',style:'cancel'},
       {text:file?'确认恢复':'确认备份',style:file?'destructive':'default',onPress:()=>void run(file?'restore':'create',file)},
@@ -289,7 +291,7 @@ function Storage() {
 }
 
 function Authorization() {
-  const {c} = useDesign();
+  const {c,tv} = useDesign();
   const [provider,setProvider] = useState<Provider>('quark');
   const [accounts,setAccounts] = useState<Partial<Record<Provider,Account>>>({});
   const [qr,setQr] = useState(false);
@@ -330,7 +332,7 @@ function Authorization() {
       <Title small>{drives[provider]}</Title>
       {account ? <Note>{account.cached ? [account.name,account.local?'个人账号已登录':'已授权'].filter(Boolean).join(' · ') : '未授权'}</Note>
         : !error && <ActivityIndicator color={c.accent}/>}
-      {account && <Action label={account.cached?'扫码更换账号':'扫码登录'} primary disabled={busy}
+      {account && <Action label={(tv?'扫码':'')+(account.cached?'更换账号':'登录')} primary disabled={busy}
         onPress={()=>{setError(''); setNotice(''); setCode(''); setQr(true);}}/>}
       {account?.cached && <Note>登录成功后才会替换当前授权。</Note>}
       {!account && !!error && <Action label="重新读取" onPress={()=>setRevision(value=>value+1)}/>}
@@ -347,23 +349,40 @@ function Authorization() {
     {!!error && <Note error>{error}</Note>}
     {qr && <Login provider={provider} close={verified=>{
       setQr(false);
-      if (verified) {setRevision(value=>value+1); setNotice('扫码登录成功');}
+      if (verified) {setRevision(value=>value+1); setNotice('登录成功');}
     }}/>}
   </>;
 }
 
 function Login({provider,close}:{provider:Provider;close:(verified:boolean)=>void}) {
   const {c,tv,width,height} = useDesign();
+  const app = provider==='uc'?'UC 浏览器':'夸克';
   const [attempt,setAttempt] = useState(0);
-  const [uri,setUri] = useState('');
+  const [session,setSession] = useState<{id:string;qr:string;openAvailable:boolean}>();
+  const [opening,setOpening] = useState(false);
+  const [openFailed,setOpenFailed] = useState(false);
   const [error,setError] = useState('');
   const size = Math.min(280,width-88,Math.max(128,height-250));
+  async function openApp() {
+    if (!session?.openAvailable || opening) return;
+    setOpening(true);
+    try {
+      const {handled} = await request('authorization.qr.open',{provider,id:session.id});
+      setOpenFailed(!handled);
+    } catch {
+      setOpenFailed(true);
+    } finally {
+      setOpening(false);
+    }
+  }
   useEffect(()=>{
     let current = true;
     let timer:ReturnType<typeof setTimeout>|undefined;
     let id = '';
     const cancel = ()=>void request('authorization.qr.cancel',{provider,id}).catch(()=>{});
     async function poll() {
+      timer=undefined;
+      if (!current || !id) return;
       try {
         const result = await request('authorization.qr.poll',{provider,id});
         if (!current) return;
@@ -372,15 +391,22 @@ function Login({provider,close}:{provider:Provider;close:(verified:boolean)=>voi
         else timer = setTimeout(poll,3000);
       } catch (e) { if (current) setError(message(e)); }
     }
-    setUri(''); setError('');
+    // Coming back from the provider should verify the existing session, never create a second one.
+    const resume = AppState.addEventListener('change',state=>{
+      if (state!=='active' || timer===undefined) return;
+      clearTimeout(timer);
+      void poll();
+    });
+    setSession(undefined); setError(''); setOpenFailed(false);
     request('authorization.qr.create',{provider}).then(session=>{
       id=session.id;
       if (!current) {cancel(); return;}
-      setUri(session.qr);
+      setSession(session);
       timer = setTimeout(poll,3000);
     }).catch(e=>{if (current) setError(message(e));});
     return ()=>{
       current=false;
+      resume.remove();
       if (timer!==undefined) clearTimeout(timer);
       if (id) cancel();
     };
@@ -389,11 +415,15 @@ function Login({provider,close}:{provider:Provider;close:(verified:boolean)=>voi
   return <Modal transparent visible onRequestClose={()=>close(false)}>
     <View style={[s.grow,s.center,local.scrim,{backgroundColor:c.overlay}]}>
       <ScrollView style={[local.dialog,{backgroundColor:c.paper}]} contentContainerStyle={[s.center,s.stack,{padding:20}]}>
-        <Title small>{drives[provider]}扫码登录</Title>
-        {error ? <Note error>{error}</Note> : uri
-          ? <Image accessibilityLabel={drives[provider]+'登录二维码'} source={{uri}} onError={()=>setError("二维码加载失败")} style={{width:size,height:size}}/>
+        <Title small>{drives[provider]}登录</Title>
+        {error ? <Note error>{error}</Note> : session
+          ? <>
+            {!tv && session.openAvailable && <Action primary label={opening?'正在打开…':'打开'+app+'授权'} disabled={opening} onPress={()=>void openApp()}/>}
+            {openFailed && <Note error>无法打开{app}，请改用扫码登录。</Note>}
+            <Image accessibilityLabel={drives[provider]+'登录二维码'} source={{uri:session.qr}} onError={()=>setError("二维码加载失败")} style={{width:size,height:size}}/>
+            <Note>请用{app}扫码确认。{!tv && '如支持相册识别，可截图后在“扫一扫”中选取。请勿分享，用后删除截图。'}</Note>
+          </>
           : <ActivityIndicator color={c.accent}/>}
-        {!error && !!uri && <Note>请用{provider==='uc'?'UC 浏览器':'夸克'}扫码并确认。</Note>}
         <View style={s.flow}>
           <Action preferred={tv} label="取消" onPress={()=>close(false)}/>
           {!!error && <Action primary label="重新生成" onPress={()=>setAttempt(value=>value+1)}/>}

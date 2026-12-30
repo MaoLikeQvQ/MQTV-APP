@@ -14,6 +14,10 @@ final class NativePlatformActions {
                 Updater.create().force().start(activity);
                 return new JSONObject().put("handled", true);
             case "platform.open":
+                if ("receiver".equals(params.optString("target"))) {
+                    NativePlatformLifecycle.openReceiver(activity);
+                    return new JSONObject().put("handled", true);
+                }
                 if (!"files".equals(params.optString("target")))
                     return com.fongmi.android.tv.webui.service.NativeLibraryTools.open(activity, params.optString("target"));
                 Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)

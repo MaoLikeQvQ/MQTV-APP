@@ -1,0 +1,8 @@
+<resources>
+    <string name="receiver_title">等待投屏</string>
+    <string name="receiver_hint">将手机和电视连到同一个 Wi-Fi。\n在手机播放器中点投屏，选择上方设备。</string>
+    <string name="receiver_starting">正在启动接收服务…</string>
+    <string name="receiver_ready">接收服务已开启</string>
+    <string name="receiver_error">接收服务不可用，请检查网络后重新进入</string>
+    <string name="receiver_back">返回</string>
+</resources>

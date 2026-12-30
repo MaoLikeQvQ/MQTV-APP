@@ -15,6 +15,7 @@ import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.api.netdisk.WoggSpider;
+import com.fongmi.android.tv.api.policy.ShortDramaFilter;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.gson.ExtAdapter;
 import com.fongmi.android.tv.gson.HeaderAdapter;
@@ -112,6 +113,18 @@ public class Site implements Parcelable {
 
     @Ignore
     private boolean selected;
+
+    @Ignore
+    private final transient ShortDramaFilter listingFilter = new ShortDramaFilter();
+
+    public Result filterListing(Result result) {
+        return listingFilter.filter(getName(), result);
+    }
+
+    public void filterHome(Result result) {
+        listingFilter.update(result);
+        filterListing(result);
+    }
 
     public Site() {
     }

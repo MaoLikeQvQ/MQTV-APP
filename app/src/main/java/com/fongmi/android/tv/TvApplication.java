@@ -1,6 +1,8 @@
 package com.fongmi.android.tv;
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.res.Configuration;
 
 import androidx.fragment.app.FragmentActivity;
 
@@ -11,10 +13,22 @@ import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.tv.core.TvCore;
 
+import java.util.Locale;
 import java.util.function.Consumer;
 
 /** Platform integrations shared by both renderers and device flavors. */
 public class TvApplication extends App {
+    public static Context chineseContext(Context base) {
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.setLocale(Locale.SIMPLIFIED_CHINESE);
+        return base.createConfigurationContext(config);
+    }
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(chineseContext(base));
+    }
+
     @Override
     protected TvCore.Options coreOptions() {
         return new TvCore.Options(BuildConfig.APPLICATION_ID, BuildConfig.FLAVOR,

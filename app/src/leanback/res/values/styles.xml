@@ -11,10 +11,11 @@
         <item name="android:windowAnimationStyle">@style/NoAnim</item>
     </style>
 
-    <style name="Theme.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.Splash" parent="Theme.SplashScreen.IconBackground">
         <item name="postSplashScreenTheme">@style/Theme.App</item>
         <item name="windowSplashScreenBackground">@color/mq_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/launcher_icon_background</item>
     </style>
 
     <style name="Theme.App" parent="Theme.Base" />

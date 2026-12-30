@@ -6,9 +6,7 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -56,6 +54,7 @@ import com.fongmi.android.tv.ui.adapter.ChannelAdapter;
 import com.fongmi.android.tv.ui.adapter.EpgDataAdapter;
 import com.fongmi.android.tv.ui.adapter.GroupAdapter;
 import com.fongmi.android.tv.ui.custom.CustomKeyDown;
+import com.fongmi.android.tv.ui.custom.PlaybackGestureFeedback;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.InfoDialog;
@@ -68,7 +67,6 @@ import com.fongmi.android.tv.utils.Biometric;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PiP;
-import com.fongmi.android.tv.utils.EpgLayout;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Traffic;
 import com.fongmi.android.tv.utils.Util;
@@ -86,12 +84,14 @@ import java.util.List;
 public class LiveActivity extends PlaybackActivity implements CustomKeyDown.Listener, Biometric.Callback, PassListener, ConfigListener, LiveListener, GroupAdapter.OnClickListener, ChannelAdapter.OnClickListener, EpgDataAdapter.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LivePlaybackHost {
 
     private ActivityLiveBinding mBinding;
+    private LiveOverlay mOverlay;
     private LiveViewModel mViewModel;
     private LivePlaybackController mLive;
     private GroupAdapter mGroupAdapter;
     private ChannelAdapter mChannelAdapter;
     private EpgDataAdapter mEpgDataAdapter;
     private CustomKeyDown mKeyDown;
+    private PlaybackGestureFeedback mFeedback;
     private PiP mPiP;
     private Runnable mR1;
     private Runnable mR2;
@@ -146,7 +146,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected PlayerSeekView getSeekView() {
-        return mBinding.control.seek;
+        return mBinding.control.bar.seek;
     }
 
     @Override
@@ -162,8 +162,10 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        mOverlay = new LiveOverlay(mBinding);
         super.initView(savedInstanceState);
         mKeyDown = CustomKeyDown.create(this, mBinding.player);
+        mFeedback = new PlaybackGestureFeedback(mBinding.widget.gesture);
         setPadding(mBinding.control.getRoot());
         setPadding(mBinding.recycler, true);
         mHides = new ArrayList<>();
@@ -180,12 +182,19 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     @Override
     @SuppressLint("ClickableViewAccessibility")
     protected void initEvent() {
+        mBinding.control.bar.play.setOnClickListener(view -> checkPlay());
+        mBinding.control.bar.prev.setOnClickListener(view -> prevChannel());
+        mBinding.control.bar.next.setOnClickListener(view -> nextChannel());
+        mBinding.control.bar.channels.setOnClickListener(view -> showUI());
+        mBinding.control.bar.guide.setOnClickListener(view -> openGuide());
+        mBinding.control.bar.settings.setOnClickListener(view -> toggleSettings());
+        mBinding.control.bar.returnLive.setOnClickListener(view -> returnToLive());
+        mBinding.tabs.channels.setOnClickListener(view -> hideEpg());
+        mBinding.tabs.guide.setOnClickListener(view -> openGuide());
+        mBinding.tabs.close.setOnClickListener(view -> hideUI());
         mBinding.control.back.setOnClickListener(view -> onBack());
         mBinding.control.cast.setOnClickListener(view -> onCast());
         mBinding.control.info.setOnClickListener(view -> onInfo());
-        mBinding.control.play.setOnClickListener(view -> checkPlay());
-        mBinding.control.next.setOnClickListener(view -> nextChannel());
-        mBinding.control.prev.setOnClickListener(view -> prevChannel());
         mBinding.control.right.lock.setOnClickListener(view -> onLock());
         mBinding.control.right.rotate.setOnClickListener(view -> onRotate());
         mBinding.control.action.text.setOnClickListener(this::onTrack);
@@ -202,7 +211,6 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.action.player.setOnClickListener(view -> onPlayer());
         mBinding.control.action.decode.setOnClickListener(view -> onDecode());
         mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
-        mBinding.control.action.getRoot().setOnTouchListener(this::onActionTouch);
         mBinding.video.setOnTouchListener((view, event) -> mKeyDown.onTouchEvent(event));
     }
 
@@ -247,7 +255,6 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void onLiveParsed(Live live) {
         mViewModel.parseXml(live);
         setGroup(live);
-        setWidth(live);
     }
 
     private void onPlaybackObserved(PlaybackResult<LivePlayRequest> result) {
@@ -323,30 +330,6 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         }
     }
 
-    private void setWidth(Live live) {
-        int padding = ResUtil.dp2px(48);
-        if (live.getWidth() == 0) for (Group item : live.getGroups()) live.setWidth(Math.max(live.getWidth(), ResUtil.getTextWidth(item.getName(), 14)));
-        int width = live.getWidth() == 0 ? 0 : Math.min(live.getWidth() + padding, ResUtil.getScreenWidth() / 4);
-        setWidth(mBinding.group, width);
-    }
-
-    @Override
-    public void setWidth(Group group) {
-        int logo = ResUtil.dp2px(56);
-        int padding = ResUtil.dp2px(60);
-        if (group.isKeep()) group.setWidth(0);
-        if (group.getWidth() == 0) for (Channel item : group.getChannel()) group.setWidth(Math.max(group.getWidth(), (item.getLogo().isEmpty() ? 0 : logo) + ResUtil.getTextWidth(item.getNumber() + item.getName(), 14)));
-        int width = group.getWidth() == 0 ? 0 : Math.min(group.getWidth() + padding, ResUtil.getScreenWidth() / 2);
-        setWidth(mBinding.channel, width);
-    }
-
-    private void setWidth(View view, int width) {
-        ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (params.width == width) return;
-        params.width = width;
-        view.setLayoutParams(params);
-    }
-
     private void setPosition(int[] position) {
         if (position[0] == -1) return;
         int size = mGroupAdapter.getItemCount();
@@ -382,6 +365,8 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void onLock() {
+        hideUI();
+        mOverlay.showSettings(false);
         setLock(!isLock());
         setRequestedOrientation(getLockOrient());
         mKeyDown.setLock(isLock());
@@ -395,7 +380,33 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         setRequestedOrientation(PlaybackOrientation.getRotateOrientation(this));
     }
 
+    private void updateProgramme() {
+        Epg guide = mViewModel.epg().getValue();
+        if (mChannel == null || guide != null && !mChannel.getTvgId().equals(guide.getKey())) guide = null;
+        mOverlay.setProgramme(mChannel, guide, mLive.getGuideSelection(null), getZoneId(), service() != null && player().isLive());
+    }
+
+    private void openGuide() {
+        if (mChannel == null) return;
+        showUI();
+        setPosition();
+        showEpg(mChannel);
+    }
+
+    private void returnToLive() {
+        if (mChannel == null || service() == null) return;
+        EpgData current = mChannel.getGuide(getZoneId()).getCurrent();
+        if (current != null) onItemClick(current);
+    }
+
+    private void toggleSettings() {
+        if (isVisible(mBinding.recycler)) hideUI();
+        mOverlay.showSettings(!mOverlay.settingsVisible());
+        showControl();
+    }
+
     private void checkPlay() {
+        if (controller() == null || service() == null) return;
         if (player().isPlaying()) onPaused();
         else onPlay();
     }
@@ -467,25 +478,24 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         hideControl();
     }
 
-    private boolean onActionTouch(View v, MotionEvent e) {
-        if (e.getAction() == MotionEvent.ACTION_UP) setR1Callback();
-        return false;
-    }
-
     private int getLockOrient() {
         return PlaybackOrientation.getLockOrientation(this, isLock(), isRotate());
     }
 
     private void hideUI() {
         if (isGone(mBinding.recycler)) return;
-        mBinding.recycler.setVisibility(View.GONE);
+        mOverlay.showDrawer(false);
+        hideControl();
         setPosition();
     }
 
     private void showUI() {
-        if (isVisible(mBinding.recycler) || mGroupAdapter.getItemCount() == 0) return;
-        mBinding.recycler.setVisibility(View.VISIBLE);
-        mBinding.channel.requestFocus();
+        if (isLock() || isVisible(mBinding.recycler) || mGroupAdapter.getItemCount() == 0) return;
+        hideInfo();
+        mOverlay.showSettings(false);
+        updateProgramme();
+        App.removeCallbacks(mR1);
+        mOverlay.showDrawer(true);
         setPosition();
         hideEpg();
     }
@@ -498,15 +508,11 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         setEpg(guide, selected);
         int position = guide.getList().indexOf(selected);
         if (position >= 0) scrollToPosition(mBinding.epgData, position);
-        mBinding.epgData.setVisibility(View.VISIBLE);
-        mBinding.channel.setVisibility(View.GONE);
-        mBinding.group.setVisibility(View.GONE);
+        mOverlay.selectTab(true);
     }
 
     private void hideEpg() {
-        mBinding.channel.setVisibility(View.VISIBLE);
-        mBinding.group.setVisibility(View.VISIBLE);
-        mBinding.epgData.setVisibility(View.GONE);
+        mOverlay.selectTab(false);
     }
 
     @Override
@@ -518,7 +524,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     private void hideProgress() {
         mBinding.progress.getRoot().setVisibility(View.GONE);
-        updateCenterControls();
+        updateTransport();
         App.removeCallbacks(mR2);
         Traffic.reset();
     }
@@ -533,12 +539,12 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void hideError() {
         mBinding.widget.error.setVisibility(View.GONE);
         mBinding.widget.error.setText("");
-        updateCenterControls();
+        updateTransport();
     }
 
-    private void updateCenterControls() {
+    private void updateTransport() {
         boolean obscured = isLock() || isVisible(mBinding.progress.getRoot()) || isVisible(mBinding.widget.error);
-        mBinding.control.center.setVisibility(obscured ? View.GONE : View.VISIBLE);
+        mBinding.control.bar.transport.setVisibility(obscured ? View.GONE : View.VISIBLE);
     }
 
     private void showControl() {
@@ -546,23 +552,25 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.info.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.cast.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.right.rotate.setVisibility(isLock() ? View.GONE : View.VISIBLE);
-        updateCenterControls();
+        updateTransport();
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.back.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.top.setVisibility(isLock() ? View.GONE : View.VISIBLE);
-        mBinding.control.getRoot().setVisibility(View.VISIBLE);
+        updateProgramme();
+        PlaybackBar.show(mBinding.control.getRoot());
         setR1Callback();
         hideInfo();
     }
 
     private void hideControl() {
-        mBinding.control.getRoot().setVisibility(View.GONE);
+        mOverlay.showSettings(false);
+        PlaybackBar.hide(mBinding.control.getRoot());
         App.removeCallbacks(mR1);
     }
 
     private void showInfo() {
         mBinding.widget.infoPip.setVisibility(isInPictureInPictureMode() ? View.VISIBLE : View.GONE);
-        mBinding.widget.info.setVisibility(isInPictureInPictureMode() ? View.GONE : View.VISIBLE);
+        mBinding.widget.station.getRoot().setVisibility(isInPictureInPictureMode() ? View.GONE : View.VISIBLE);
         setR3Callback();
         hideControl();
         setInfo();
@@ -570,7 +578,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     private void hideInfo() {
         mBinding.widget.infoPip.setVisibility(View.GONE);
-        mBinding.widget.info.setVisibility(View.GONE);
+        mBinding.widget.station.getRoot().setVisibility(View.GONE);
         App.removeCallbacks(mR3);
     }
 
@@ -579,8 +587,16 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         App.post(mR2, 1000);
     }
 
+    @Override
+    protected void onBarInteractionChanged(boolean held) {
+        if (held) App.removeCallbacks(mR1);
+        else if (isVisible(mBinding.control.getRoot())) setR1Callback();
+    }
+
     private void setR1Callback() {
-        App.post(mR1, Constant.INTERVAL_HIDE);
+        App.removeCallbacks(mR1);
+        if (isBarHeld() || isScrubbing() || mOverlay.settingsVisible() || isVisible(mBinding.recycler)) return;
+        App.post(mR1, PlaybackBar.IDLE_MS);
     }
 
     private void setR3Callback() {
@@ -588,9 +604,9 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void onToggle() {
-        if (isVisible(mBinding.control.getRoot())) hideControl();
-        else if (isVisible(mBinding.recycler)) hideUI();
-        else showUI();
+        if (isVisible(mBinding.recycler)) hideUI();
+        else if (isVisible(mBinding.control.getRoot())) hideControl();
+        else showControl();
         hideInfo();
     }
 
@@ -661,27 +677,28 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void setInfo() {
-        mBinding.widget.play.setText("");
-        mBinding.widget.name.setMaxEms(48);
-        mChannel.loadLogo(mBinding.widget.logo);
-        mBinding.widget.line.setText(mChannel.getLine());
-        mBinding.widget.name.setText(mChannel.getShow());
+        mBinding.widget.station.play.setText("");
+        mBinding.widget.station.play.setVisibility(View.GONE);
+        mChannel.loadLogo(mBinding.widget.station.logo);
+        mBinding.widget.station.line.setText(mChannel.getLine());
+        mBinding.widget.station.name.setText(mChannel.getShow());
         mBinding.widget.namePip.setText(mChannel.getShow());
-        mBinding.widget.number.setText(mChannel.getNumber());
+        mBinding.widget.station.number.setText(mChannel.getNumber());
         mBinding.widget.numberPip.setText(mChannel.getNumber());
-        mBinding.widget.line.setVisibility(mChannel.getLineVisible());
-        mBinding.control.action.line.setText(mBinding.widget.line.getText());
-        mBinding.control.action.line.setVisibility(mBinding.widget.line.getVisibility());
+        mBinding.widget.station.line.setVisibility(mChannel.getLineVisible());
+        mBinding.control.action.line.setText(mBinding.widget.station.line.getText());
+        mBinding.control.action.line.setVisibility(mBinding.widget.station.line.getVisibility());
         mViewModel.getEpg(mChannel);
     }
 
     private void onEpgLoaded(Epg epg) {
         if (mChannel == null || !mChannel.getTvgId().equals(epg.getKey())) return;
         EpgData current = epg.getCurrent();
-        setEpg(epg, mLive.getGuideSelection(current));
-        boolean hasTitle = current != null && !current.getTitle().isEmpty();
-        mBinding.widget.name.setMaxEms(hasTitle ? 12 : 48);
-        mBinding.widget.play.setText(hasTitle ? current.format() : "");
+        EpgData selected = mLive.getGuideSelection(current);
+        setEpg(epg, selected);
+        boolean hasTitle = selected != null && !selected.getTitle().isEmpty();
+        mBinding.widget.station.play.setVisibility(hasTitle ? View.VISIBLE : View.GONE);
+        mBinding.widget.station.play.setText(hasTitle ? selected.format() : "");
         mLive.onEpgChanged(current);
     }
 
@@ -689,7 +706,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         LocalDate today = LocalDate.now(getZoneId());
         long start = mChannel.getCatchupStart(today, getZoneId());
         mEpgDataAdapter.setEpg(epg, today, start, selected);
-        if (!epg.getList().isEmpty()) setWidth(mBinding.epgData, EpgLayout.getWidth(mBinding.epgData, epg, today, start));
+        updateProgramme();
     }
 
     private void onXmlParsed(boolean success) {
@@ -804,7 +821,8 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     @Override
     public void renderPlaybackMetadata(MediaMetadata metadata) {
         if (service() != null && isOwner()) player().setMetadata(metadata);
-        mBinding.control.title.setText(metadata.displayTitle);
+        updateProgramme();
+        mBinding.control.title.setText(mChannel == null ? metadata.title : mChannel.getLine());
         mBinding.control.title.setSelected(true);
     }
 
@@ -814,10 +832,11 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void checkControl() {
-        if (isVisible(mBinding.control.getRoot())) showControl();
+        if (isVisible(mBinding.control.getRoot()) && isGone(mBinding.recycler)) showControl();
     }
 
     private void checkLockImg() {
+        mBinding.control.right.lock.setContentDescription(getString(isLock() ? R.string.mq_unlock_controls : R.string.mq_lock_controls));
         mBinding.control.right.lock.setImageResource(isLock() ? R.drawable.ic_control_lock_on : R.drawable.ic_control_lock_off);
     }
 
@@ -906,7 +925,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void updatePlayControl(boolean isPlaying) {
-        mBinding.control.play.setImageResource(isPlaying ? androidx.media3.ui.R.drawable.exo_icon_pause : androidx.media3.ui.R.drawable.exo_icon_play);
+        mOverlay.setPlaying(isPlaying);
         mPiP.update(this, isPlaying);
     }
 
@@ -1031,33 +1050,24 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     public void onSpeedUp() {
-        if (player().isLive()) return;
-        if (!player().isPlaying()) return;
-        PlaybackAction.startSpeedPress(player(), mBinding.widget.message);
+        if (!isBindingOwner() || mLive.getGuideSelection(null) == null) return;
+        PlaybackAction.hideSpeedHint(mBinding.widget.message);
+        mFeedback.startSpeed(player());
     }
 
     @Override
     public void onSpeedEnd() {
-        PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        player().setSpeed(1.0f);
+        mFeedback.restoreSpeed(isBindingOwner() ? player() : null);
     }
 
     @Override
     public void onBright(int progress) {
-        mBinding.widget.bright.setVisibility(View.VISIBLE);
-        mBinding.widget.brightProgress.setProgress(progress);
-        if (progress < 35) mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_low);
-        else if (progress < 70) mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_medium);
-        else mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_high);
+        mFeedback.brightness(progress);
     }
 
     @Override
     public void onVolume(int progress) {
-        mBinding.widget.volume.setVisibility(View.VISIBLE);
-        mBinding.widget.volumeProgress.setProgress(progress);
-        if (progress < 35) mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_low);
-        else if (progress < 70) mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_medium);
-        else mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_high);
+        mFeedback.volume(progress);
     }
 
     @Override
@@ -1074,15 +1084,15 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     public void onSeeking(long time) {
+        if (!isBindingOwner()) return;
         if (player().isLive()) return;
-        mBinding.widget.action.setImageResource(time > 0 ? R.drawable.ic_widget_forward : R.drawable.ic_widget_rewind);
-        mBinding.widget.time.setText(player().getPositionTime(time));
-        mBinding.widget.seek.setVisibility(View.VISIBLE);
+        mFeedback.seek(time, player().getPositionTime(time));
         hideProgress();
     }
 
     @Override
     public void onSeekEnd(long time) {
+        if (!isBindingOwner() || controller() == null) return;
         if (player().isLive()) return;
         seekTo(time);
     }
@@ -1094,17 +1104,21 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     public void onDoubleTap() {
+        if (isLock()) return;
         if (isVisible(mBinding.recycler)) hideUI();
-        if (isVisible(mBinding.control.getRoot())) hideControl();
-        else showControl();
+        checkPlay();
+        showControl();
     }
 
     @Override
     public void onTouchEnd() {
-        mBinding.widget.seek.setVisibility(View.GONE);
-        mBinding.widget.bright.setVisibility(View.GONE);
-        mBinding.widget.volume.setVisibility(View.GONE);
-        PlaybackAction.hideSpeedHint(mBinding.widget.message);
+        mFeedback.hide();
+    }
+
+    @Override
+    protected void onPause() {
+        if (mKeyDown != null) mKeyDown.cancelGesture();
+        super.onPause();
     }
 
     @Override
@@ -1155,12 +1169,15 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected void onBackInvoked() {
-        if (isVisible(mBinding.control.getRoot())) {
+        if (isVisible(mBinding.recycler)) {
+            if (isVisible(mBinding.epgData)) hideEpg();
+            else hideUI();
+        } else if (mOverlay.settingsVisible()) {
+            toggleSettings();
+        } else if (isVisible(mBinding.control.getRoot())) {
             hideControl();
-        } else if (isVisible(mBinding.widget.info)) {
+        } else if (isVisible(mBinding.widget.station.getRoot())) {
             hideInfo();
-        } else if (isVisible(mBinding.recycler)) {
-            hideUI();
         } else if (!isLock()) {
             if (isTaskRoot()) startActivity(new Intent(this, NativeAppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             super.onBackInvoked();

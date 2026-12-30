@@ -1,6 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TVFocusGuideView, View} from 'react-native';
-import {Text} from './typography';
+import {ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TVFocusGuideView, View, Text} from 'react-native';
 import {identity, request} from './client';
 import type {Detail, Settings, Video} from './client';
 import {Action, Icon, Note, styles as s, Title, useDesign} from './ui';
@@ -119,6 +118,7 @@ export function SourcePicker({video,choices,detail,index,apply}:{
   apply:(target:Video,data:Detail,lineIndex:number)=>void;
 }) {
   const {c}=useDesign();
+  const {tv}=useDesign();
   const [target,setTarget]=useState(video);
   const [draft,setDraft]=useState(detail);
   const [line,setLine]=useState(index);
@@ -149,9 +149,9 @@ export function SourcePicker({video,choices,detail,index,apply}:{
     {!!error?<View style={s.stack}><Note error>{error}</Note>
       <Action label="重试" onPress={()=>{setError('');retry(n=>n+1);}}/></View>
       :!draft&&!original&&<ActivityIndicator color={c.accent}/>}
-    {draft&&draft.sources.length>0&&<>
+    {draft&&draft.sources.length>(tv?1:0)&&<>
       <Note>播放线路</Note>
-      <View style={s.flow}>{draft.sources.map((v,i)=><Choice key={v.id+i} label={v.name||'线路 '+(i+1)}
+      <View style={s.flow}>{draft.sources.map((v,i)=><Choice key={v.id+i} label={tv||!v.name?'线路 '+(i+1):v.name}
         selected={line===i} onPress={()=>setLine(i)}/>)}</View>
     </>}
     <Action label="确认切换" primary disabled={!draft} onPress={()=>{if(draft)apply(target,draft,line);}}/>

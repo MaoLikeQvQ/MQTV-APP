@@ -10,6 +10,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <queries>
+        <package android:name="com.quark.browser" />
+        <package android:name="com.UCMobile" />
+    </queries>
+
     <supports-screens
         android:anyDensity="true"
         android:resizeable="true"
@@ -27,6 +32,7 @@
         </receiver>
         <activity
             android:name=".webui.NativeAppActivity"
+            android:supportsPictureInPicture="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="true"
             android:launchMode="singleTop"
@@ -131,11 +137,6 @@
 
         <service
             android:name=".service.DLNACastService"
-            android:exported="false" />
-
-        <activity-alias
-            android:name=".ui.activity.HomeActivity"
-            android:targetActivity=".webui.NativeAppActivity"
             android:exported="false" />
     </application>
 </manifest>

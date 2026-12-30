@@ -15,7 +15,6 @@ import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
-import com.facebook.react.common.assets.ReactFontManager;
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactHost;
 import com.facebook.react.interfaces.fabric.ReactSurface;
@@ -38,7 +37,6 @@ final class NextRenderer {
 
     static NextRenderer create(NativeAppActivity activity) {
         if (host == null) {
-            ReactFontManager.getInstance().addCustomFont(activity, "QYWenKai", R.font.lxgw_wenkai);
             try {
                 SoLoader.init(activity.getApplicationContext(), OpenSourceMergedSoMapping.INSTANCE);
             } catch (IOException failure) {

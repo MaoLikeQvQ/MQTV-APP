@@ -15,6 +15,8 @@ class AbiApkPackaging {
             delete project.fileTree(project.rootProject.file('Release/apk')) { include '**/*.apk' }
         }
         components.onVariants(components.selector().withBuildType('debug')) { variant ->
+            // Debug probes install one ABI at a time.
+            variant.outputs.findAll { it.filters.empty }.each { it.enabled.set(false) }
             configureFinalizer(project, android, components, variant, apkArtifact)
         }
         components.onVariants(components.selector().withBuildType('release')) { variant ->
@@ -33,7 +35,7 @@ class AbiApkPackaging {
             enable = true
             reset()
             include(*ABI_PAIRS.keySet().toList())
-            universalApk = false
+            universalApk = true
         }
     }
 
@@ -42,7 +44,7 @@ class AbiApkPackaging {
         def device = flavors['device'] ?: 'device'
         variant.outputs.each { output ->
             def abi = output.filters.find { it.filterType.name() == 'ABI' }?.identifier ?: 'universal'
-            output.outputFileName.set(output.versionName.map { version -> "晴雨影视-${version}-${abi}.apk" })
+            output.outputFileName.set(output.versionName.map { version -> "MQTV-${version}-${abi}.apk" })
         }
         return device
     }
@@ -71,14 +73,20 @@ class AbiApkPackaging {
     private static void configureReleaseExport(Project project, def variant, String device, def cleanExport) {
         def taskName = "assemble${variant.name.capitalize()}"
         def apkDirectory = project.layout.buildDirectory.dir("outputs/apk/${device}/release").get().asFile
+        def universal = variant.outputs.find { it.filters.empty }
+        // Phone and Tablet share the responsive touch application.
+        def labels = device == 'mobile' ? ['Phone', 'Tablet'] : ['TV']
         project.tasks.matching { it.name == taskName }.configureEach {
             dependsOn cleanExport
             doLast {
-                project.copy {
-                    from project.fileTree(dir: apkDirectory, includes: variant.outputs.collect { it.outputFileName.get() })
-                    into project.rootProject.file("Release/apk/${device}")
-                    eachFile { it.path = it.name }
-                    includeEmptyDirs = false
+                def apk = new File(apkDirectory, universal.outputFileName.get())
+                if (!apk.isFile()) throw new org.gradle.api.GradleException("Missing release APK: ${apk}")
+                labels.each { label ->
+                    project.copy {
+                        from apk
+                        into project.rootProject.file('Release/apk')
+                        rename { "MQTV-${label}-${universal.versionName.get()}.apk" }
+                    }
                 }
             }
         }

@@ -4,10 +4,10 @@ export type Video = {
   id: string; siteKey: string; vodId: string; cid: number; title: string; pic?: string;
   remark?: string; subtitle?: string; content?: string; key?: string;
   typeName?: string; year?: string; area?: string; director?: string; actor?: string; watchedAt?: number;
-  positionMs?: number; durationMs?: number; searchSources?: Video[];
+  positionMs?: number; durationMs?: number; searchSources?: Video[]; similar?: boolean; autoPlay?: boolean;
 };
 export type Item = {id: string; name: string};
-export type Listing = {items: Video[]; channels?: Item[]; page?: number; pageCount?: number};
+export type Listing = {items: Video[]; sections?: {title:string; items:Video[]}[]; channels?: Item[]; page?: number; pageCount?: number; homeSiteKey?: string; expiresAt?: number; stale?: boolean};
 export type Search = Listing & {
   sessionId: string; keyword: string; revision: number; completed: boolean;
   progress: {finished: number; total: number; failed: number};
@@ -23,7 +23,7 @@ export type Subscription = {
 export type Config = {
   id: number; configured: boolean; name: string; sites: {key: string; name: string}[];
   currentHomeKey: string; revision: number;
-  pluginTrust?: {digest:string; state:'pending'|'denied'|'allowed'; sources:string[]; count:number; kinds:string[]};
+  pluginTrust?: {digest:string; state:'denied'|'allowed'; sources:string[]; count:number; kinds:string[]};
 };
 export type Settings = Record<string, boolean | string | number>;
 export type Backup = {id:string; name:string; size:number; modifiedAt:number};
@@ -58,6 +58,9 @@ type Results = {
   'library.status': {cacheBytes:number; playbackCacheBytes:number; otherCacheBytes:number; availableBytes:number; complete:boolean;
     offlineDownloads:boolean; systemDownloads:boolean; systemStorage:boolean; cast:{sender:boolean; receiver:boolean; receiverName:string}};
   'subscription.list': Subscriptions;
+  'subscription.verify': {verified:boolean};
+  'subscription.commit': Subscriptions;
+  'subscription.cancel': {cancelled:boolean};
   'subscription.add': Subscriptions;
   'subscription.edit': Subscriptions;
   'subscription.trust': Subscriptions;
@@ -69,6 +72,7 @@ type Results = {
   'search.start': Search;
   'search.snapshot': Search;
   'search.cancel': Search;
+  'search.terms': {items: string[]; warning?: string};
   'search.history': {items: string[]};
   'search.history.clear': {items: string[]};
   'detail.load': Detail;
@@ -83,14 +87,18 @@ type Results = {
   'live.configure': {items: (Item & {locked: boolean})[]};
   'live.channels': {items: Item[]};
   'live.unlock': {items: Item[]};
-  'playback.open': {handled: boolean};
+  'playback.open': {handled: boolean; inline: boolean};
+  'playback.select': {handled: boolean};
+  'playback.close': {handled: boolean};
+  'playback.cancel': {cancelled: boolean};
   'playback.live.open': {handled: boolean};
   'platform.open': {handled: boolean};
   'update.check': {handled: boolean};
   'authorization.get': Account;
   'authorization.refresh': Account;
   'authorization.code': Account;
-  'authorization.qr.create': {id: string; qr: string};
+  'authorization.qr.create': {id: string; qr: string; openAvailable: boolean};
+  'authorization.qr.open': {handled: boolean};
   'authorization.qr.poll': {state: 'waiting' | 'expired' | 'verified'};
   'authorization.qr.cancel': {cancelled: boolean};
   'app.exit': {handled: boolean};
@@ -100,6 +108,28 @@ type Event = {type: string; payload: unknown};
 const pending = new Map<string, Pending>();
 const listeners = new Set<(value: Event) => void>();
 let serial = 0;
+let openingId: string | undefined;
+
+export function cancelPlayback() {
+  if (!openingId) return;
+  const id = openingId;
+  openingId = undefined;
+  void request('playback.cancel', {openingId: id}).catch(() => {});
+}
+
+export type PlaybackRoute = {siteKey:string; vodId:string; site:string; flag:string; line:number; status:string};
+export type PlaybackState = {slot:string; siteKey:string; vodId:string; flag:string;
+  episodeId?:string; episodeName?:string; favorite:boolean; routes:PlaybackRoute[]};
+
+export function listenPlayback(slot:string, update:(state:PlaybackState)=>void) {
+  const receive = ({type,payload}:Event) => {
+    if (type !== 'playback.state') return;
+    const state = payload as PlaybackState;
+    if (state.slot === slot) update(state);
+  };
+  listeners.add(receive);
+  return () => {listeners.delete(receive);};
+}
 
 export function connect(onEvent: (value: Event) => void) {
   listeners.add(onEvent);
@@ -108,6 +138,7 @@ export function connect(onEvent: (value: Event) => void) {
     const entry = pending.get(requestId);
     if (!entry) return;
     pending.delete(requestId);
+    if (requestId === openingId) openingId = undefined;
     clearTimeout(entry.timer);
     if (error) entry.reject(new Error(error.message || '操作失败，请重试'));
     else entry.resolve(result);
@@ -126,21 +157,25 @@ export function connect(onEvent: (value: Event) => void) {
       clearTimeout(entry.timer);
       entry.reject(new Error('页面已关闭'));
     }
+    openingId = undefined;
     pending.clear();
   };
 }
 
 export function request<K extends keyof Results>(action: K, params: object = {}): Promise<Results[K]> {
   const requestId = 'next_' + Date.now() + '_' + (++serial);
+  if (action === 'playback.open' || action === 'playback.live.open') openingId = requestId;
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       pending.delete(requestId);
+      if (requestId === openingId) cancelPlayback();
       reject(new Error('操作超时，请检查网络后重试'));
     }, action.startsWith('subscription.') || action.startsWith('backup.') || action === 'bootstrap' ? 180000 : 60000);
     pending.set(requestId, {resolve: value => resolve(value as Results[K]), reject, timer});
     try {
       NativeModules.QingyuApp.postMessage(JSON.stringify({protocolVersion: 1, requestId, action, params}));
     } catch (error) {
+      if (requestId === openingId) openingId = undefined;
       pending.delete(requestId);
       clearTimeout(timer);
       reject(error);

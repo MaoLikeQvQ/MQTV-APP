@@ -8,6 +8,10 @@ public interface VodDataSource {
 
     void detailContent(String key, String id);
 
+    default boolean invalidateCachedDetail(String key, String id) {
+        return false;
+    }
+
     void playerContent(VodPlayRequest request);
 
     void preloadContent(VodPlayRequest request);

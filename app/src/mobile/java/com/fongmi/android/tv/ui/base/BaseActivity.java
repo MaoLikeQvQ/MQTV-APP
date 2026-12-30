@@ -34,6 +34,9 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     protected abstract ViewBinding getBinding();
 
+    // The React host owns its content, back dispatcher and event registration.
+    protected boolean deferredContent() { return false; }
+
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(MobileApp.chineseContext(base));
@@ -41,6 +44,10 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if (deferredContent()) {
+            super.onCreate(savedInstanceState);
+            return;
+        }
         enableEdgeToEdge();
         enableDynamicColor();
         AppPalette.apply(this);
@@ -146,7 +153,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        EventBus.getDefault().unregister(this);
+        if (!deferredContent()) EventBus.getDefault().unregister(this);
         super.onDestroy();
     }
 }

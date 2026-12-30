@@ -73,6 +73,7 @@ import com.fongmi.android.tv.ui.adapter.QualityAdapter;
 import com.fongmi.android.tv.ui.adapter.QuickAdapter;
 import com.fongmi.android.tv.ui.custom.CustomKeyDownVod;
 import com.fongmi.android.tv.ui.custom.CustomMovement;
+import com.fongmi.android.tv.ui.custom.TvPlaybackControls;
 import com.fongmi.android.tv.ui.dialog.ChapterDialog;
 import com.fongmi.android.tv.ui.dialog.ContentDialog;
 import com.fongmi.android.tv.ui.dialog.DanmakuDialog;
@@ -115,6 +116,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     private PartAdapter mPartAdapter;
     private QuickAdapter mQuickAdapter;
     private ViewGroup.LayoutParams mFrameParams;
+    private TvPlaybackControls mControls;
     private CustomKeyDownVod mKeyDown;
     private Clock mClock;
     private View mFocus1;
@@ -128,6 +130,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     private List<Episode> mEpisodeChoices;
     private Episode mPlayingEpisode;
     private long mPreviewPosition = C.TIME_UNSET;
+    private final Runnable commitSeek = this::commitPreviewSeek;
     private boolean fullscreen;
     private boolean useParse;
 
@@ -288,7 +291,8 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         mFrameParams = mBinding.video.getLayoutParams();
-        mClock = Clock.create(mBinding.widget.clock);
+        mClock = Clock.create(mBinding.control.clock).format("HH:mm");
+        mControls = new TvPlaybackControls(mBinding.control);
         mKeyDown = CustomKeyDownVod.create(this);
         mR1 = this::hideControl;
         mR2 = this::updateFocus;
@@ -305,23 +309,33 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @SuppressLint("ClickableViewAccessibility")
     protected void initEvent() {
         mBinding.keep.setOnClickListener(view -> onKeep());
+        mBinding.control.back.setOnClickListener(view -> {
+            hideControl();
+            exitFullscreen();
+        });
+        mBinding.control.favorite.setOnClickListener(view -> onKeep());
         mBinding.video.setOnClickListener(view -> onVideo());
         mBinding.change.setOnClickListener(view -> onChange());
         mBinding.content.setOnClickListener(view -> onContent());
-        mBinding.control.action.play.setOnClickListener(view -> togglePlayback());
-        mBinding.control.action.episodes.setOnClickListener(view -> showEpisodes());
-        mBinding.control.action.lines.setOnClickListener(view -> showLines());
-        mBinding.control.action.text.setOnClickListener(this::onTrack);
+        mBinding.control.play.setOnClickListener(view -> togglePlayback());
+        mBinding.control.episodes.setOnClickListener(view -> showEpisodes());
+        mBinding.control.lines.setOnClickListener(view -> showLines());
+        mBinding.control.options.setOnClickListener(view -> {
+            App.removeCallbacks(mR1);
+            mControls.showOptions(mBinding.control.action.scale);
+        });
+        mBinding.control.sound.setOnClickListener(view -> {
+            if (isBindingOwner()) mControls.toggleMute(player().getPlayer());
+        });
+        mBinding.control.text.setOnClickListener(this::onTrack);
         mBinding.control.action.audio.setOnClickListener(this::onTrack);
         mBinding.control.action.video.setOnClickListener(this::onTrack);
-        mBinding.control.action.ending.setUpListener(this::onEndingAdd);
-        mBinding.control.action.ending.setDownListener(this::onEndingSub);
-        mBinding.control.action.opening.setUpListener(this::onOpeningAdd);
-        mBinding.control.action.opening.setDownListener(this::onOpeningSub);
-        mBinding.control.action.next.setOnClickListener(view -> checkNext());
+        mBinding.control.action.opening.setOnKeyListener(this::onSkipAdjustment);
+        mBinding.control.action.ending.setOnKeyListener(this::onSkipAdjustment);
+        mBinding.control.next.setOnClickListener(view -> checkNext());
         mBinding.control.action.prev.setOnClickListener(view -> checkPrev());
         mBinding.control.action.scale.setOnClickListener(view -> onScale());
-        mBinding.control.action.speed.setOnClickListener(view -> onSpeed());
+        mBinding.control.speed.setOnClickListener(view -> onSpeed());
         mBinding.control.action.reset.setOnClickListener(view -> onReset());
         mBinding.control.action.replay.setOnClickListener(view -> onReplay());
         mBinding.control.action.parse.setOnClickListener(view -> onParse());
@@ -332,7 +346,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         mBinding.control.action.edition.setOnClickListener(view -> onEdition());
         mBinding.control.action.chapter.setOnClickListener(view -> onChapter());
         mBinding.control.action.opening.setOnClickListener(view -> onOpening());
-        mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
+        mBinding.control.speed.setOnLongClickListener(view -> onSpeedLong());
         mBinding.control.action.ending.setOnLongClickListener(view -> onEndingReset());
         mBinding.control.action.opening.setOnLongClickListener(view -> onOpeningReset());
         mBinding.video.setOnTouchListener((view, event) -> mKeyDown.onTouchEvent(event));
@@ -373,7 +387,15 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     private void setVideoView() {
         setSeekNextFocusDown(R.id.play);
-        setActionFocusBoundary(mBinding.control.action.getRoot());
+        setActionFocusBoundary(mBinding.control.transport);
+        mBinding.control.favorite.setVisibility(View.VISIBLE);
+        mBinding.control.next.setVisibility(View.VISIBLE);
+        mBinding.control.action.prev.setVisibility(View.VISIBLE);
+        mBinding.control.action.autoNext.setVisibility(View.VISIBLE);
+        mBinding.control.action.repeat.setVisibility(View.VISIBLE);
+        mBinding.control.action.replay.setVisibility(View.VISIBLE);
+        mBinding.control.action.opening.setVisibility(View.VISIBLE);
+        mBinding.control.action.ending.setVisibility(View.VISIBLE);
         renderAutoNext();
         mBinding.control.action.danmaku.setVisibility(DanmakuSetting.isLoad() ? View.VISIBLE : View.GONE);
     }
@@ -607,7 +629,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     public void renderFlags(List<Flag> items) {
         dismissChoices();
-        mBinding.control.action.lines.setVisibility(items.size() > 1 ? View.VISIBLE : View.GONE);
+        mBinding.control.lines.setVisibility(items.size() > 1 ? View.VISIBLE : View.GONE);
         mBinding.flag.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mFlagAdapter.addAll(items);
     }
@@ -655,8 +677,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     public void renderHistory(History history) {
         mHistory = history;
-        mBinding.control.action.opening.setText(history.getOpening() <= 0 ? getString(R.string.play_op) : Util.timeMs(history.getOpening()));
-        mBinding.control.action.ending.setText(history.getEnding() <= 0 ? getString(R.string.play_ed) : Util.timeMs(history.getEnding()));
+        renderSkipTimes();
         player().setSpeed(SpeedSetting.getPlayback());
         setScale(getScale());
         setPartAdapter();
@@ -681,8 +702,10 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     public void renderPlaybackMetadata(MediaMetadata metadata) {
         if (service() != null && isOwner()) player().setMetadata(metadata);
-        mBinding.widget.title.setText(metadata.displayTitle);
-        mBinding.widget.title.setSelected(true);
+        CharSequence title = TextUtils.isEmpty(metadata.title) ? metadata.displayTitle : metadata.title;
+        mBinding.control.title.setText(title);
+        mBinding.control.subtitle.setText(TextUtils.equals(title, metadata.artist) ? "" : metadata.artist);
+        mBinding.control.size.setText("");
     }
 
     @Override
@@ -746,6 +769,11 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         else mBinding.progressLayout.showProgress();
     }
 
+    @Override
+    public List<Vod> cachedSources() {
+        return com.fongmi.android.tv.playback.PlaybackSources.available(getIntent(), getName());
+    }
+
     private void checkId() {
         Intent request = getIntent();
         mVod.checkId(request.getStringExtra("reactSourceId"), request.getStringExtra("reactEpisodeId"));
@@ -794,7 +822,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     private void setEpisodeAdapter(List<Episode> items) {
         dismissChoices();
-        mBinding.control.action.episodes.setVisibility(items.size() > 1 ? View.VISIBLE : View.GONE);
+        mBinding.control.episodes.setVisibility(items.size() > 1 ? View.VISIBLE : View.GONE);
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mEpisodeAdapter.addAll(items);
         setArrayAdapter(items.size());
@@ -832,6 +860,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
             hideControl();
             onClick.onClick(dialog, index);
         });
+        mChoiceDialog.setOnCancelListener(dialog -> hideControl());
         mChoiceDialog.setOnDismissListener(dialog -> {
             mChoiceDialog = null;
             mEpisodeChoices = null;
@@ -913,6 +942,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         mBinding.flag.setSelectedPosition(mFlagAdapter.getPosition());
         mKeyDown.setFull(true);
         setFullscreen(true);
+        mBinding.control.back.setVisibility(View.VISIBLE);
         mBinding.control.action.parse.setVisibility(View.GONE);
         mFocus2 = null;
     }
@@ -927,6 +957,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         getFocus1().requestFocus();
         mKeyDown.setFull(false);
         setFullscreen(false);
+        mBinding.control.back.setVisibility(View.GONE);
         mBinding.control.action.parse.setVisibility(isUseParse() ? View.VISIBLE : View.GONE);
         mFocus2 = null;
         hideInfo();
@@ -1000,6 +1031,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     private boolean onSpeedLong() {
         SpeedSetting.putPlayback(PlaybackAction.toggleSpeed(player(), mBinding.widget.message));
+        mBinding.control.speed.setText(SpeedSetting.format(player().getSpeed()));
         return true;
     }
 
@@ -1026,12 +1058,21 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         if (player().canSetOpening(position, duration)) setOpening(position);
     }
 
-    private void onOpeningAdd() {
-        setOpening(Math.max(0, Math.max(0, mHistory.getOpening()) + 1000));
+    // Up/down move through the vertical menu. Left/right adjust the focused skip time.
+    private boolean onSkipAdjustment(View view, int keyCode, KeyEvent event) {
+        if (!KeyUtil.isLeftKey(event) && !KeyUtil.isRightKey(event)) return false;
+        if (!KeyUtil.isActionDown(event)) return true;
+        long delta = KeyUtil.isRightKey(event) ? 1000 : -1000;
+        if (view == mBinding.control.action.opening) setOpening(Math.max(0, Math.max(0, mHistory.getOpening()) + delta));
+        else setEnding(Math.max(0, Math.max(0, mHistory.getEnding()) + delta));
+        return true;
     }
 
-    private void onOpeningSub() {
-        setOpening(Math.max(0, Math.max(0, mHistory.getOpening()) - 1000));
+    private void renderSkipTimes() {
+        String opening = Util.timeMs(Math.max(0, mHistory.getOpening()));
+        String ending = Util.timeMs(Math.max(0, mHistory.getEnding()));
+        mBinding.control.action.opening.setText(getString(R.string.mq_vod_skip_time, getString(R.string.play_op), opening));
+        mBinding.control.action.ending.setText(getString(R.string.mq_vod_skip_time, getString(R.string.play_ed), ending));
     }
 
     private boolean onOpeningReset() {
@@ -1041,21 +1082,13 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     private void setOpening(long opening) {
         mVod.setOpening(opening);
-        mBinding.control.action.opening.setText(opening <= 0 ? getString(R.string.play_op) : Util.timeMs(mHistory.getOpening()));
+        renderSkipTimes();
     }
 
     private void onEnding() {
         long position = player().getPosition();
         long duration = player().getDuration();
         if (player().canSetEnding(position, duration)) setEnding(duration - position);
-    }
-
-    private void onEndingAdd() {
-        setEnding(Math.max(0, Math.max(0, mHistory.getEnding()) + 1000));
-    }
-
-    private void onEndingSub() {
-        setEnding(Math.max(0, Math.max(0, mHistory.getEnding()) - 1000));
     }
 
     private boolean onEndingReset() {
@@ -1065,7 +1098,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     private void setEnding(long ending) {
         mVod.setEnding(ending);
-        mBinding.control.action.ending.setText(ending <= 0 ? getString(R.string.play_ed) : Util.timeMs(mHistory.getEnding()));
+        renderSkipTimes();
     }
 
     private void onTrack(View view) {
@@ -1120,35 +1153,34 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     }
 
     private void showInfo() {
-        mBinding.widget.top.setVisibility(View.VISIBLE);
+        if (isVisible(mBinding.control.getRoot())) return;
         mBinding.widget.center.setVisibility(View.VISIBLE);
         mBinding.widget.duration.setText(player().getDurationTime());
         mBinding.widget.position.setText(player().getPositionTime(0));
     }
 
     private void hideInfo() {
-        mBinding.widget.top.setVisibility(View.GONE);
         mBinding.widget.center.setVisibility(View.GONE);
     }
 
     private void showControl(View view) {
         if (service() == null || mHistory == null) return;
-        if (mPreviewPosition != C.TIME_UNSET) hideCenter();
-        mBinding.control.action.play.setText(player().isPlaying() ? R.string.pause : R.string.play);
-        mBinding.control.getRoot().setVisibility(View.VISIBLE);
-        view.requestFocus();
+        hideCenter();
+        PlaybackBar.show(mBinding.control.getRoot());
+        mControls.show(player().getPlayer(), view);
         setR1Callback();
     }
 
     private void hideControl() {
-        mBinding.control.getRoot().setVisibility(View.GONE);
+        PlaybackBar.hide(mBinding.control.getRoot());
         if (isFullscreen()) mBinding.video.requestFocus();
         App.removeCallbacks(mR1);
     }
 
     private void hideCenter() {
+        App.removeCallbacks(commitSeek);
         mPreviewPosition = C.TIME_UNSET;
-        mBinding.widget.action.setImageResource(R.drawable.ic_widget_play);
+        mBinding.widget.action.setImageResource(R.drawable.mq_vod_play);
         hideInfo();
     }
 
@@ -1157,15 +1189,16 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         App.post(mR3, 1000);
     }
 
-    private void setR1Callback() {
-        if (isScrubbing()) return;
-        App.post(mR1, Constant.INTERVAL_HIDE);
+    @Override
+    protected void onBarInteractionChanged(boolean held) {
+        if (held) App.removeCallbacks(mR1);
+        else if (isVisible(mBinding.control.getRoot())) setR1Callback();
     }
 
-    @Override
-    protected void onScrubbingChanged(boolean scrubbing) {
-        if (scrubbing) App.removeCallbacks(mR1);
-        else if (isVisible(mBinding.control.getRoot())) setR1Callback();
+    private void setR1Callback() {
+        App.removeCallbacks(mR1);
+        if (isBarHeld() || isScrubbing() || mControls.inOptions() || mChoiceDialog != null) return;
+        App.post(mR1, PlaybackBar.IDLE_MS);
     }
 
     private void setR2Callback() {
@@ -1206,7 +1239,11 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     }
 
     private void checkKeepImg() {
-        mBinding.keep.setCompoundDrawablesWithIntrinsicBounds(Keep.find(getHistoryKey()) == null ? R.drawable.ic_detail_keep_off : R.drawable.ic_detail_keep_on, 0, 0, 0);
+        boolean kept = Keep.find(getHistoryKey()) != null;
+        int icon = kept ? R.drawable.ic_detail_keep_on : R.drawable.ic_detail_keep_off;
+        mBinding.keep.setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0);
+        mBinding.control.favorite.setImageResource(icon);
+        mBinding.control.favorite.setSelected(kept);
     }
 
     private void createKeep() {
@@ -1322,7 +1359,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     @Override
     protected void onPlayingChanged(boolean isPlaying) {
-        mBinding.control.action.play.setText(isPlaying ? R.string.pause : R.string.play);
+        mControls.setPlaying(isPlaying);
         if (mPreviewPosition != C.TIME_UNSET) return;
         if (isPlaying) {
             hideCenter();
@@ -1334,7 +1371,14 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     @Override
     protected void onSizeChanged(VideoSize size) {
-        mBinding.widget.size.setText(player().getSizeText());
+        mBinding.control.size.setText(player().getSizeText());
+    }
+
+    @Override
+    public void onPositionDiscontinuity(@NonNull Player.PositionInfo previous, @NonNull Player.PositionInfo current, int reason) {
+        if (reason != Player.DISCONTINUITY_REASON_SEEK || !canTrackPlaybackProgress() || mHistory == null) return;
+        // A detail retry during buffering resumes from history before the next clock tick.
+        if (current.positionMs >= 0) mHistory.setPosition(current.positionMs);
     }
 
     @Override
@@ -1362,7 +1406,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     }
 
     private void setTrackVisible() {
-        PlaybackAction.setTracks(player(), mBinding.control.action.text, mBinding.control.action.audio, mBinding.control.action.video);
+        PlaybackAction.setTracks(player(), mBinding.control.text, mBinding.control.action.audio, mBinding.control.action.video);
     }
 
     private void setMediaOptionVisible() {
@@ -1420,17 +1464,23 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     }
 
     private View getFocus2() {
-        return mFocus2 == null || mFocus2.getVisibility() != View.VISIBLE || mFocus2 == mBinding.control.action.opening || mFocus2 == mBinding.control.action.ending ? mBinding.control.action.play : mFocus2;
+        return mFocus2 == null || mFocus2.getVisibility() != View.VISIBLE || mFocus2 == mBinding.control.action.opening || mFocus2 == mBinding.control.action.ending ? mBinding.control.play : mFocus2;
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (!hasFocus && mKeyDown != null) mKeyDown.cancel();
+        if (!hasFocus && mPreviewPosition != C.TIME_UNSET) hideCenter();
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (isFullscreen() && event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE) {
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) onBackInvoked();
+            return true;
+        }
+        trackBarKey(event);
         if (isFullscreen() && KeyUtil.isMenuKey(event)) {
             onToggle();
             return true;
@@ -1443,15 +1493,17 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
             return true;
         }
         if (isVisible(mBinding.control.getRoot())) {
-            setR1Callback();
-            mFocus2 = getCurrentFocus();
+            if (!mControls.inOptions()) mFocus2 = getCurrentFocus();
         } else if (isFullscreen() && mKeyDown.hasEvent(event)) {
             if (service() == null || mHistory == null) return true;
             if (!acceptPlaybackKey(event)) return true;
-            // VOD previews stay pending until confirmation. Other players retain their own seek timing.
+            // Accumulate remote repeats and seek once after the last release.
             if (KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event)) {
-                if (KeyUtil.isActionDown(event)) previewSeek(KeyUtil.isRightKey(event) ? Constant.INTERVAL_SEEK : -Constant.INTERVAL_SEEK);
-                else if (event.isCanceled()) hideCenter();
+                if (KeyUtil.isActionDown(event)) {
+                    App.removeCallbacks(commitSeek);
+                    previewSeek(KeyUtil.isRightKey(event) ? Constant.INTERVAL_SEEK : -Constant.INTERVAL_SEEK);
+                } else if (event.isCanceled()) hideCenter();
+                else if (mPreviewPosition != C.TIME_UNSET) App.post(commitSeek, 250);
                 return true;
             }
             return mKeyDown.onKeyDown(event);
@@ -1517,21 +1569,23 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     @Override
     public void onKeyCenter() {
-        if (mPreviewPosition == C.TIME_UNSET) {
-            showControl(mBinding.control.action.play);
-        } else {
-            if (controller() != null) controller().seekTo(mPreviewPosition);
-            hideCenter();
-        }
+        if (mPreviewPosition == C.TIME_UNSET) showControl(mBinding.control.play);
+        else commitPreviewSeek();
+    }
+
+    private void commitPreviewSeek() {
+        if (mPreviewPosition == C.TIME_UNSET) return;
+        if (isFullscreen() && isBindingOwner() && controller() != null) controller().seekTo(mPreviewPosition);
+        hideCenter();
     }
 
     private void togglePlayback() {
         if (service() == null || controller() == null) return;
         if (mPreviewPosition != C.TIME_UNSET) hideCenter();
+        hideControl();
         if (player().isPlaying()) onPaused();
         else if (player().isEmpty()) onRefresh();
         else onPlay();
-        hideControl();
     }
 
     @Override
@@ -1568,7 +1622,8 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     protected void onBackInvoked() {
         if (isVisible(mBinding.control.getRoot())) {
-            hideControl();
+            if (mControls.closeOptions()) setR1Callback();
+            else hideControl();
         } else if (mPreviewPosition != C.TIME_UNSET) {
             hideCenter();
         } else if (isFullscreen()) {
@@ -1587,7 +1642,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         saveHistory(true);
         DanmakuApi.cancel();
         RefreshEvent.keep();
-        App.removeCallbacks(mR1, mR2, mR3, mR4);
+        App.removeCallbacks(mR1, mR2, mR3, mR4, commitSeek);
         super.onDestroy();
     }
 }

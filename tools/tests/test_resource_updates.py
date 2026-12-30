@@ -199,6 +199,10 @@ public class AppDatabase {
 package com.fongmi.android.tv.api.config;
 public class MobileHomeFeed { public static void invalidateRuntime() {} }
 """,
+            "com/fongmi/android/tv/api/config/feed/FeedHttp.java": """
+package com.fongmi.android.tv.api.config.feed;
+public record FeedHttp(String tag) {}
+""",
             "com/fongmi/android/tv/api/config/VodConfig.java": """
 package com.fongmi.android.tv.api.config;
 import com.fongmi.android.tv.bean.Config;
@@ -225,13 +229,13 @@ public class VodConfig {
         active = config;
         consent = PluginConsent.read(config, snapshot);
     }
-    public static JsonObject refreshSnapshot(Config config, String tag) throws Exception {
+    public static JsonObject refreshSnapshot(Config config, com.fongmi.android.tv.api.config.feed.FeedHttp feed) throws Exception {
         JsonObject saved = config.snapshot() == null ? null : JsonParser.parseString(config.snapshot()).getAsJsonObject();
         return ResourceFeed.refresh(config.getUrl(), config.getUrl(), saved, (url, etag, remaining) -> {
             requests.add(url);
             if (started != null) { started.countDown(); release.await(); }
             if (fail) throw new java.io.IOException("simulated unavailable server");
-            String data = "{pluginTrust:{allow:true},sites:[{key:'demo',type:3,api:'" + plugin + "'},"
+            String data = "{sites:[{key:'demo',type:3,api:'" + plugin + "'},"
                     + "{key:'cms',type:1,api:'https://cms.example/list.json'}],version:" + requests.size() + "}";
             return new ResourceFeed.Response(url, "v" + requests.size(), data, data.length());
         });
@@ -265,6 +269,7 @@ public class ResourceUpdatesTest {
         String a = "https://a.example/feed?p=1&p=2&v=%2B";
         String b = "https://b.example/feed";
         VodSubscriptions.save(0, a, "A");
+        check(VodConfig.get().pluginConsent().allowed(), "new subscriptions enable plugins by default");
         int first = Config.vod().getId();
         String saved = Config.vod().snapshot();
         check(calls.equals(List.of(a)), "fetch only the selected address with its original parameters");
@@ -279,7 +284,7 @@ public class ResourceUpdatesTest {
         check(calls.size() == 1 && saved.equals(VodConfig.get().getConfig().snapshot()), "cold start restores the committed snapshot");
 
         var trust = VodConfig.get().pluginConsent();
-        check(trust.state().equals("pending"), "a feed cannot grant itself trust");
+        check(trust.allowed(), "cold start enables previously undecided plugins without a prompt");
         String digest = trust.manifest().digest();
         try { PluginConsent.decide(first, "obsolete", true); throw new AssertionError("accepted stale confirmation"); }
         catch (IllegalArgumentException expected) { }
@@ -302,7 +307,7 @@ public class ResourceUpdatesTest {
         VodConfig.fail = false;
         VodSubscriptions.save(0, b, "B");
         int second = Config.vod().getId();
-        check(!VodConfig.get().pluginConsent().allowed(), "A cannot grant trust to B");
+        check(VodConfig.get().pluginConsent().allowed(), "B independently defaults to enabled");
         try { PluginConsent.decide(first, digest, true); throw new AssertionError("inactive consent accepted"); }
         catch (IllegalArgumentException expected) { }
         check(ResourceUpdates.lastResult(first) == -1 && ResourceUpdates.lastResult(second) == 1, "per-subscription outcomes");
@@ -317,12 +322,17 @@ public class ResourceUpdatesTest {
         check(VodConfig.get().pluginConsent().allowed(), "unchanged active source restores its own choice");
         VodConfig.plugin = "csp_New";
         ResourceUpdates.refresh();
-        check(VodConfig.get().pluginConsent().state().equals("pending"), "changed declaration revokes old permission");
+        check(VodConfig.get().pluginConsent().allowed(), "new plugin declarations are enabled on refresh");
         try { PluginConsent.decide(first, digest, true); throw new AssertionError("stale digest accepted"); }
         catch (IllegalArgumentException expected) { }
+        PluginConsent.decide(first, VodConfig.get().pluginConsent().manifest().digest(), false);
         VodConfig.plugin = "csp_Demo";
         ResourceUpdates.refresh();
-        check(!VodConfig.get().pluginConsent().allowed(), "A -> B -> A declaration must not resurrect approval");
+        check(!VodConfig.get().pluginConsent().allowed(), "a changed declaration cannot override manual disable");
+        VodSubscriptions.activate(second);
+        check(VodConfig.get().pluginConsent().allowed(), "disabling A leaves B enabled");
+        VodSubscriptions.activate(first);
+        check(!VodConfig.get().pluginConsent().allowed(), "switching subscriptions preserves manual disable");
         PluginConsent.decide(first, digest, true);
         ResourceUpdates.refresh();
         check(VodConfig.get().pluginConsent().allowed(), "unrelated version changes preserve permission");
@@ -378,7 +388,7 @@ public class ResourceUpdatesTest {
         check(Config.vod().getId() == first && Config.find(first).getType() == 0
                 && Config.vod().getUrl().equals(a) && Config.vod().snapshot() != null,
                 "revalidated exact address restores the id used by history and favorites");
-        check(VodConfig.get().pluginConsent().state().equals("pending"), "restored subscription must request new consent");
+        check(VodConfig.get().pluginConsent().allowed(), "re-added subscription uses the enabled default");
         VodSubscriptions.remove(other);
         check(Config.vod().getId() == first && Config.find(other).getType() == -1,
                 "removing an inactive subscription must preserve active content");

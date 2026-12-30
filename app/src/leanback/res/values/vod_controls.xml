@@ -1,4 +1,10 @@
 <resources>
     <string name="detail_episode">Episodes</string>
     <string name="detail_flag">Sources</string>
+    <string name="mq_vod_mute">Mute</string>
+    <string name="mq_vod_unmute">Unmute</string>
+    <string name="mq_vod_end_cast">End casting</string>
+    <string name="mq_vod_casting">Casting</string>
+    <string name="mq_vod_cast_video">Cast video</string>
+    <string name="mq_vod_skip_time" translatable="false">%1$s　‹ %2$s ›</string>
 </resources>

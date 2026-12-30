@@ -1,20 +1,12 @@
 package com.fongmi.android.tv;
 
-import android.content.Context;
 import android.app.LocaleManager;
 import android.os.Build;
 import android.os.LocaleList;
-import android.content.res.Configuration;
-import java.util.Locale;
 
 /** The phone app uses Simplified Chinese independently of the device language. */
 public class MobileApp extends TvApplication {
     private int startedActivities;
-    public static Context chineseContext(Context base) {
-        Configuration config = new Configuration(base.getResources().getConfiguration());
-        config.setLocale(Locale.SIMPLIFIED_CHINESE);
-        return base.createConfigurationContext(config);
-    }
 
     @Override
     public void onCreate() {
@@ -44,10 +36,5 @@ public class MobileApp extends TvApplication {
         super.onActivityStopped(activity);
         startedActivities = Math.max(0, startedActivities - 1);
         if (startedActivities == 0) Updater.create().paused();
-    }
-
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(chineseContext(base));
     }
 }

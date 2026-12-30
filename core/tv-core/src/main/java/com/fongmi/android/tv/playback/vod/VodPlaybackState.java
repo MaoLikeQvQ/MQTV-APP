@@ -88,6 +88,11 @@ public class VodPlaybackState {
 
     void markExplicitSelection() {
         explicitSelection = true;
+        selectFirstSource = false;
+    }
+
+    void allowSourceSwitch() {
+        explicitSelection = false;
     }
 
     String initialSource() {

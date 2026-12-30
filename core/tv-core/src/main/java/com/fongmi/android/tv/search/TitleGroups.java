@@ -30,6 +30,26 @@ public final class TitleGroups<T> {
         return !query.isEmpty() && normalize(title).replaceAll("[\\s\\p{Z}\\p{P}\\p{S}]+", "").contains(query);
     }
 
+    // A short Han prefix can find a variant translation without broadening short or numbered queries.
+    public static String suggestionPrefix(String keyword) {
+        String query = normalize(keyword);
+        if (!query.matches("[\\u3400-\\u9fff]{5,}")) return "";
+        return query.substring(0, Math.min(6, (query.length() + 1) / 2));
+    }
+
+    public static boolean nearTitle(String title, String keyword) {
+        String query = normalize(keyword);
+        String prefix = suggestionPrefix(query);
+        if (prefix.isEmpty()) return false;
+        String name = normalize(title).replaceAll("[\\s\\p{Z}\\p{P}\\p{S}]+", "");
+        if (!name.startsWith(prefix) || name.length() < query.length()) return false;
+        int differences = 0;
+        for (int i = prefix.length(); i < query.length(); i++) {
+            if (name.charAt(i) != query.charAt(i) && ++differences > 1) return false;
+        }
+        return differences == 1;
+    }
+
     public static String titleKey(String name) {
         // CMS copies of this anime differ only by an optional closing wave separator.
         // Keep meaningful suffixes (season, movie commentary, language) in the identity.

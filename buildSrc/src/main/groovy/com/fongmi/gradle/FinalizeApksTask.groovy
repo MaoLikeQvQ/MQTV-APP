@@ -51,10 +51,16 @@ abstract class FinalizeApkWorkAction implements WorkAction<FinalizeApkParameters
     @Override
     void execute() {
         def abi = parameters.abi.get()
-        def removeAbi = AbiApkPackaging.otherAbi(abi)
-        if (!removeAbi) throw new GradleException("Unsupported ABI ${abi}")
         def inputApk = parameters.inputApk.get().asFile
         def outputApk = parameters.outputApk.get().asFile
+        // AGP signs and aligns the universal APK. Keep both Chaquopy runtimes intact.
+        if (abi == 'universal') {
+            outputApk.parentFile.mkdirs()
+            Files.copy(inputApk.toPath(), outputApk.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            return
+        }
+        def removeAbi = AbiApkPackaging.otherAbi(abi)
+        if (!removeAbi) throw new GradleException("Unsupported ABI ${abi}")
         def filtered = new File(outputApk.parentFile, "${outputApk.name}.filtered")
         def aligned = new File(outputApk.parentFile, "${outputApk.name}.aligned")
         def signed = new File(outputApk.parentFile, "${outputApk.name}.signed")
@@ -189,7 +195,7 @@ abstract class FinalizeApksTask extends DefaultTask {
     @TaskAction
     void finalizeApks() {
         transformationRequest.get().submit(this, workerExecutor.noIsolation(), FinalizeApkWorkAction) { artifact, outputLocation, params ->
-            def abi = artifact.filters.find { it.filterType.name() == 'ABI' }?.identifier
+            def abi = artifact.filters.empty ? 'universal' : artifact.filters.find { it.filterType.name() == 'ABI' }?.identifier
             if (!abi) throw new GradleException("No ABI filter for ${artifact.outputFile}")
             def inputFile = new File(artifact.outputFile)
             params.inputApk.set(inputFile)

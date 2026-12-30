@@ -16,9 +16,11 @@
 
 资源地址只在应用内配置。没有选中的订阅就不安排资源更新。在线更新与授权码服务可独立启用，参数见[构建说明](../../README.md#可选服务)。备份只有在用户确认后导出，换机恢复所需的完整订阅地址可能包含访问凭据。请将备份当作私人文件保管。
 
-插件确认依据包括来源、站点和解析器声明及声明中附带的摘要。没有内容摘要时，导入阶段无法识别相同 URL 下被替换的代码。外置插件与应用共享进程。多仓或私有网络规则不能安全地用于网页嗅探时限制该线路，带账号密码的 SOCKS 代理不可用。需要仓级代理、域名规则、按域请求头或私有凭据时只使用 ExoPlayer。
+订阅默认启用外部插件，包括刷新后新增的插件。外部插件与应用共享进程，请只添加可信订阅。可在“订阅管理 → 外部插件信任”中停用当前订阅的插件，刷新和切换订阅会保留该选择。没有内容摘要时，导入阶段无法识别相同 URL 下被替换的代码。
 
-旧版首页 Activity 仅保留未导出的 manifest 别名，兼容旧的应用内跳转。启动、直播和点播的父页面均指向 `NativeAppActivity`。点播、直播与电视投屏分别使用 `VideoActivity`、`LiveActivity` 和 `CastActivity` 的原生控件。
+多仓或私有网络规则不能安全地用于网页嗅探时限制该线路，带账号密码的 SOCKS 代理不可用。需要仓级代理、域名规则、按域请求头或私有凭据时只使用 ExoPlayer。
+
+应用启动、直播和点播的父页面都使用 `NativeAppActivity`。旧首页类及 manifest 别名已移除。点播、直播与电视投屏分别使用 `VideoActivity`、`LiveActivity` 和 `CastActivity` 的原生控件。
 
 ## 本地构建
 
@@ -60,11 +62,14 @@ adb shell am instrument -w -e isolated true com.fongmi.android.tv.test/com.fongm
 python3 -B tools/tv-next/fixture_server.py --video /path/to/local-test.mp4 --port 18763
 ```
 
-在空模拟器上执行以下命令。第一步将回环地址转到本机。第二步验证系统下载和本地文件可用性，并保留本地测试订阅。第三步只向播放器监听器注入解码故障，检查各模式的实际画面宽度和播放进度。重复运行时会续播，若进度已接近片尾，先在模拟器的「最近」中移除测试片的记录，避免跨集后进度归零影响断言。
+在空模拟器上执行以下命令。第一步将回环地址转到本机。第二步验证系统下载和本地文件可用性，并保留本地测试订阅。只测试播放交互时可省去 `-e offlineFixture true`。`recoverLocal` 只向播放器监听器注入解码故障，检查各模式的实际画面宽度和播放进度。重复运行时会续播，若进度已接近片尾，先在模拟器的「最近」中移除测试片的记录，避免跨集后进度归零影响断言。
 
 ```sh
 adb reverse tcp:18763 tcp:18763
 adb shell am instrument -w -e isolated true -e offlineFixture true -e seedLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe
+# 仅 mobile 包。检查窗口模式、操作栏按住停表与松手后 1.5 秒隐藏、横屏侧栏不改变视频尺寸。
+# 同时检查长按 2 倍速、松开及取消恢复原速、左右分区亮度和音量，以及双指缩放时不会触发倍速。
+adb shell am instrument -w -e isolated true -e gestureLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe
 adb shell am instrument -w -e isolated true -e recoverLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe
 adb shell am instrument -w -e isolated true -e autoNextLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe
 adb shell am instrument -w -e isolated true -e guideLocal true com.fongmi.android.tv.test/com.fongmi.android.tv.probe.SubscriptionProbe

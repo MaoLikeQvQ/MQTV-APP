@@ -3,6 +3,7 @@ package com.fongmi.android.tv.ui.custom;
 import android.app.Activity;
 import android.content.Context;
 import android.media.AudioManager;
+import android.os.SystemClock;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
@@ -11,7 +12,6 @@ import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.setting.LiveSetting;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
@@ -48,6 +48,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
     private CustomKeyDown(Activity activity, View videoView) {
         this.manager = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
         this.scaleDetector = new ScaleGestureDetector(activity, this);
+        this.scaleDetector.setQuickScaleEnabled(false);
         this.detector = new GestureDetector(activity, this);
         this.listener = (Listener) activity;
         this.videoView = videoView;
@@ -57,16 +58,44 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
 
     public boolean onTouchEvent(MotionEvent e) {
         int action = e.getActionMasked();
-        if (action == MotionEvent.ACTION_DOWN) multiTouch = false;
-        if (action == MotionEvent.ACTION_POINTER_DOWN) multiTouch = true;
-        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-            listener.onTouchEnd();
+        if (action == MotionEvent.ACTION_DOWN) {
             if (changeSpeed) listener.onSpeedEnd();
-            if (changeTime && action == MotionEvent.ACTION_UP) listener.onSeekEnd(time);
-            changeSpeed = false;
-            changeTime = false;
+            multiTouch = false;
+            reset();
         }
-        return e.getPointerCount() == 2 ? scaleDetector.onTouchEvent(e) : detector.onTouchEvent(e);
+        if (action == MotionEvent.ACTION_POINTER_DOWN && !multiTouch) {
+            // End the single-finger stream before a pinch. Its pending long press
+            // must not fire, and lifting the final finger must not commit a seek.
+            multiTouch = true;
+            cancelSingleTouch();
+        }
+        scaleDetector.onTouchEvent(e);
+        if (!multiTouch) detector.onTouchEvent(e);
+        if (!multiTouch && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)) {
+            finishTouch(action == MotionEvent.ACTION_UP);
+        }
+        return true;
+    }
+
+    private void finishTouch(boolean commit) {
+        if (changeSpeed) listener.onSpeedEnd();
+        if (changeTime && commit) listener.onSeekEnd(time);
+        listener.onTouchEnd();
+        reset();
+    }
+
+    private void cancelSingleTouch() {
+        long now = SystemClock.uptimeMillis();
+        MotionEvent cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+        detector.onTouchEvent(cancel);
+        cancel.recycle();
+        finishTouch(false);
+    }
+
+    public void cancelGesture() {
+        multiTouch = true;
+        cancelSingleTouch();
+        changeScale = false;
     }
 
     public void resetScale() {
@@ -83,6 +112,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
     }
 
     public void setLock(boolean lock) {
+        if (lock) cancelGesture();
         this.lock = lock;
     }
 
@@ -99,8 +129,8 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
     }
 
     private boolean isSide(MotionEvent e) {
-        int four = ResUtil.getScreenWidth(activity) / 4;
-        return !(e.getX() > four) || !(e.getX() < four * 3);
+        int four = videoView.getWidth() / 4;
+        return e.getX() <= four || e.getX() >= four * 3;
     }
 
     private void reset() {
@@ -110,14 +140,10 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
         changeSpeed = false;
         changeBright = false;
         changeVolume = false;
-        bright = Util.getBrightness(activity);
-        volume = manager.getStreamVolume(AudioManager.STREAM_MUSIC);
     }
 
     @Override
     public boolean onDown(@NonNull MotionEvent e) {
-        if (isMultiple(e) || isEdge(e) || changeScale || lock) return true;
-        reset();
         return true;
     }
 
@@ -130,10 +156,10 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
 
     @Override
     public boolean onScroll(MotionEvent e1, @NonNull MotionEvent e2, float distanceX, float distanceY) {
-        if (isMultiple(e1) || isEdge(e1) || changeScale || lock || changeSpeed) return true;
+        if (e1 == null || multiTouch || isMultiple(e1) || isEdge(e1) || changeScale || lock || changeSpeed) return true;
         float deltaX = e2.getX() - e1.getX();
         float deltaY = e1.getY() - e2.getY();
-        if (touch) checkFunc(Math.abs(deltaX), Math.abs(deltaY), vodGestureSides ? e1 : e2);
+        if (touch) checkFunc(Math.abs(deltaX), Math.abs(deltaY), e1);
         if (changeTime) listener.onSeeking(time = (long) (deltaX * 50));
         if (changeBright) setBright(deltaY);
         if (changeVolume) setVolume(deltaY);
@@ -142,7 +168,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
 
     @Override
     public boolean onDoubleTap(@NonNull MotionEvent e) {
-        if (isMultiple(e) || isEdge(e) || changeScale) return true;
+        if (isMultiple(e) || isEdge(e) || changeScale || lock) return true;
         listener.onDoubleTap();
         return true;
     }
@@ -156,7 +182,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
 
     @Override
     public boolean onFling(MotionEvent e1, @NonNull MotionEvent e2, float velocityX, float velocityY) {
-        if (isMultiple(e1) || isEdge(e1) || isSide(e1) || changeScale || lock || animating || (vodGestureSides && (changeBright || changeVolume))) return true;
+        if (e1 == null || multiTouch || isMultiple(e1) || isEdge(e1) || isSide(e1) || changeScale || lock || animating || (vodGestureSides && (changeBright || changeVolume))) return true;
         checkFunc(e1, e2);
         return true;
     }
@@ -180,16 +206,20 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
     }
 
     private void checkSide(MotionEvent e2) {
-        int half = vodGestureSides ? videoView.getWidth() / 2 : ResUtil.getScreenWidth(activity) / 2;
-        if (e2.getX() > half) changeVolume = true;
-        else changeBright = true;
+        int half = videoView.getWidth() / 2;
+        if (e2.getX() > half) {
+            volume = manager.getStreamVolume(AudioManager.STREAM_MUSIC);
+            changeVolume = true;
+        } else {
+            bright = Util.getBrightness(activity);
+            changeBright = true;
+        }
     }
 
     private void setBright(float deltaY) {
         int height = videoView.getMeasuredHeight();
-        float brightness = deltaY * 2.0f / height + bright;
-        if (brightness < 0) brightness = 0f;
-        if (brightness > 1.0f) brightness = 1.0f;
+        if (height == 0) return;
+        float brightness = Math.clamp(deltaY * 2.0f / height + bright, 0.01f, 1.0f);
         WindowManager.LayoutParams attributes = activity.getWindow().getAttributes();
         attributes.screenBrightness = brightness;
         activity.getWindow().setAttributes(attributes);
@@ -199,12 +229,11 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
     private void setVolume(float deltaY) {
         int height = videoView.getMeasuredHeight();
         int maxVolume = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        if (maxVolume == 0 || height == 0) return;
         float deltaV = deltaY * 2.0f / height * maxVolume;
-        float index = volume + deltaV;
-        if (index > maxVolume) index = maxVolume;
-        if (index < 0) index = 0;
-        manager.setStreamVolume(AudioManager.STREAM_MUSIC, (int) index, 0);
-        listener.onVolume((int) (index / maxVolume * 100.0f));
+        float index = Math.clamp(volume + deltaV, 0f, (float) maxVolume);
+        manager.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(index), 0);
+        listener.onVolume(Math.round(manager.getStreamVolume(AudioManager.STREAM_MUSIC) * 100f / maxVolume));
     }
 
     @Override
@@ -215,7 +244,7 @@ public class CustomKeyDown extends GestureDetector.SimpleOnGestureListener imple
 
     @Override
     public void onScaleEnd(@NonNull ScaleGestureDetector detector) {
-        App.post(() -> changeScale = false, 500);
+        changeScale = false;
     }
 
     @Override

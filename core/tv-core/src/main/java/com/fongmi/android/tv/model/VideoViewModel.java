@@ -1,6 +1,6 @@
 package com.fongmi.android.tv.model;
 
-import com.fongmi.tv.core.TvCore;
+import com.fongmi.android.tv.api.config.VodConfig;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -30,52 +30,35 @@ public class VideoViewModel extends SiteViewModel implements VodDataSource {
         return routeLatencies.getOrDefault(detailCacheKey(key, id), -1L);
     }
 
+    private final java.util.Set<String> cachedDetails = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private String detailCacheKey(String key, String id) {
-        return "mobile-route-detail-v1:" + key + ":" + id + ":"
-                + com.fongmi.android.tv.api.config.SearchSources.identity(com.fongmi.android.tv.api.config.VodConfig.get().getSite(key));
+        return VodDetails.identity(VodConfig.get().getSite(key), id);
     }
 
     public void invalidateRouteDetail(String key, String id) {
-        PageCache.remove(detailCacheKey(key, id));
+        String identity = detailCacheKey(key, id);
+        cachedDetails.remove(identity);
+        routeLatencies.remove(identity);
+        PageCache.remove(identity);
     }
 
-    /** Keep route discovery results private and copy them: playback mutates flags and episodes. */
-    public Result routeDetail(String key, String id) throws Exception {
-        if (!"mobile".equals(TvCore.options().flavor())) return SiteApi.detailContent(key, id);
-        com.fongmi.android.tv.bean.Site site = com.fongmi.android.tv.api.config.VodConfig.get().getSite(key);
+    @Override
+    public boolean invalidateCachedDetail(String key, String id) {
         String identity = detailCacheKey(key, id);
-        boolean privateSession = com.fongmi.android.tv.setting.Setting.isIncognito();
-        // Native Quark IDs require the matching persisted file registry. Its encrypted
-        // snapshot owns refresh and ordering; legacy page snapshots cannot restore it.
-        boolean nativeQuark = com.fongmi.android.tv.api.netdisk.WoggSpider.supports(site.getApi());
-        PageCache.Entry cached = privateSession || nativeQuark ? null : PageCache.read(identity);
-        if (cached != null && cached.fresh() && cached.requestMs() >= 0) {
-            routeLatencies.put(identity, cached.requestMs());
-            android.util.Log.d("VodTiming", "detail disk cache hit " + key);
-            return cached.result();
-        }
-        long start = android.os.SystemClock.elapsedRealtime();
-        Result result;
-        try {
-            result = SiteApi.detailContent(key, id);
-        } catch (Exception e) {
-            if (cached == null) throw e;
-            android.util.Log.w("VodTiming", "Detail update failed; using saved episodes", e);
-            return cached.result();
-        }
-        long requestMs = android.os.SystemClock.elapsedRealtime() - start;
-        routeLatencies.put(identity, requestMs);
-        if (site.getType() == 0 || site.getType() == 1) {
-            // CMS often puts an HTML player before its direct HLS line. Existing history still selects by flag.
-            result.getVod().getFlags().sort(java.util.Comparator.comparingInt(flag ->
-                    !flag.getEpisodes().isEmpty() && com.fongmi.android.tv.utils.Sniffer.isVideoFormat(flag.getEpisodes().get(0).getUrl()) ? 0 : 1));
-        }
-        android.util.Log.d("VodTiming", "detail " + key + " " + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
-        if (!privateSession && !nativeQuark && !com.fongmi.android.tv.setting.Setting.isIncognito()
-                && !result.getList().isEmpty() && !result.getVod().getFlags().isEmpty()) {
-            PageCache.write(identity, result, requestMs);
-        }
-        return result;
+        if (!cachedDetails.remove(identity)) return false;
+        routeLatencies.remove(identity);
+        PageCache.remove(identity);
+        return true;
+    }
+
+    public Result routeDetail(String key, String id) throws Exception {
+        String identity = detailCacheKey(key, id);
+        VodDetails.Loaded detail = VodDetails.load(key, id);
+        routeLatencies.put(identity, detail.requestMs());
+        if (detail.cached()) cachedDetails.add(identity);
+        else cachedDetails.remove(identity);
+        return detail.result();
     }
 
     public VideoViewModel() {
@@ -130,7 +113,7 @@ public class VideoViewModel extends SiteViewModel implements VodDataSource {
                     long start = android.os.SystemClock.elapsedRealtime();
                     Result result = type == TaskType.PRELOAD
                             ? request.readAheadResult(com.fongmi.android.tv.api.config.VodConfig.get().getSite(request.getKey()))
-                            : SiteApi.playerContent(request.getKey(), request.getFlag(), request.getId());
+                            : request.resolve();
                     android.util.Log.d("VodTiming", "resolve " + request.getKey() + " / " + request.getFlag() + " " + (android.os.SystemClock.elapsedRealtime() - start) + " ms, parse=" + result.getParse());
                     return new PlaybackResult<>(request, result);
                 },
@@ -147,6 +130,7 @@ public class VideoViewModel extends SiteViewModel implements VodDataSource {
     protected void onCleared() {
         requestTasks.cancelAll();
         routeLatencies.clear();
+        cachedDetails.clear();
         playbackState.reset();
         super.onCleared();
     }

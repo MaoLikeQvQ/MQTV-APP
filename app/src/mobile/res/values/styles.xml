@@ -33,9 +33,10 @@
         <item name="android:activityCloseExitAnimation">@anim/page_exit_right</item>
     </style>
 
-    <style name="Theme.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.Splash" parent="Theme.SplashScreen.IconBackground">
         <item name="postSplashScreenTheme">@style/Theme.App</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/launcher_icon_background</item>
         <item name="windowSplashScreenBackground">@color/night_background</item>
     </style>
 
@@ -73,7 +74,7 @@
         <item name="android:padding">8dp</item>
     </style>
 
-    <style name="ToolbarTextAppearance" parent="TextAppearance.Mq.TitleLarge">
+    <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
         <item name="android:textColor">@color/night_text</item>
         <item name="titleTextColor">@color/night_text</item>
@@ -89,7 +90,7 @@
         <item name="cornerSize">4dp</item>
     </style>
 
-    <style name="Cinema.NavigationText" parent="TextAppearance.Mq.LabelMedium">
+    <style name="Cinema.NavigationText" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textSize">12sp</item>
     </style>
 

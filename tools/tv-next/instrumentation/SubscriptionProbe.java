@@ -38,17 +38,23 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 /** Run only on an isolated, empty emulator. No real subscription or external endpoints. */
 public final class SubscriptionProbe extends Instrumentation {
     private static final String QUERY = "?a=1&a=2&token=secret%2B%3D&plus=x+y";
     private final CopyOnWriteArrayList<String> requests = new CopyOnWriteArrayList<>();
+    private final CountDownLatch slowFeed = new CountDownLatch(1);
+    private final CountDownLatch releaseFeed = new CountDownLatch(1);
     private String origin;
     private boolean offlineFixture;
     private boolean seedLocal;
     private boolean recoverLocal;
     private boolean autoNextLocal;
     private boolean guideLocal;
+    private boolean gestureLocal;
     private NativeAppService service;
 
     @Override public void onCreate(Bundle args) {
@@ -58,6 +64,7 @@ public final class SubscriptionProbe extends Instrumentation {
         seedLocal = "true".equals(args.getString("seedLocal"));
         recoverLocal = "true".equals(args.getString("recoverLocal"));
         autoNextLocal = "true".equals(args.getString("autoNextLocal"));
+        gestureLocal = "true".equals(args.getString("gestureLocal"));
         guideLocal = "true".equals(args.getString("guideLocal"));
         start();
     }
@@ -78,6 +85,11 @@ public final class SubscriptionProbe extends Instrumentation {
                 while (true) {
                     String line = reader.readLine();
                     if (line == null || line.isEmpty()) break;
+                }
+                if (path.equals("/cancel")) {
+                    slowFeed.countDown();
+                    releaseFeed.await(15, TimeUnit.SECONDS);
+                    continue;
                 }
                 String type = path.equals("/probe.js") || path.equals("/probe.py") ? "text/plain" : "application/json";
                 byte[] body = fixture(path).getBytes(StandardCharsets.UTF_8);
@@ -127,7 +139,7 @@ public final class SubscriptionProbe extends Instrumentation {
                 .put("key", "shared").put("name", "test").put("type", 1).put("api", origin + "/cms" + path.split("\\?")[0])));
         String media = offlineFixture ? "http://127.0.0.1:18763/video.mp4" : origin + "/two.mp4";
         String title = path.contains("child2") ? "海岸来信 第二季" : "海岸来信";
-        return new JSONObject().put("class", new JSONArray().put(new JSONObject().put("type_id", "42").put("type_name", "纪录片")))
+        return new JSONObject().put("class", new JSONArray().put(new JSONObject().put("type_id", "42").put("type_name", "电影")))
                 .put("page", 1).put("pagecount", 1).put("list", new JSONArray().put(new JSONObject()
                         .put("vod_name", title).put("vod_id", "item1").put("vod_pic", "../cover.jpg")
                         .put("vod_play_from", "first$$$second").put("vod_play_url", "1$" + origin + "/one.mp4$$$2$" + media)));
@@ -211,6 +223,41 @@ public final class SubscriptionProbe extends Instrumentation {
         }
     }
 
+    private void checkVerification(int first) throws Exception {
+        var request = new JSONObject().put("token", "slow").put("action", "subscription.edit")
+                .put("id", first).put("url", origin + "/cancel");
+        var pending = new FutureTask<>(() -> {
+            try {
+                service.execute("subscription.verify", request);
+                return false;
+            } catch (InterruptedException | java.io.IOException expected) {
+                return true;
+            }
+        });
+        new Thread(pending, "verify-cancel").start();
+        try {
+            check(slowFeed.await(10, TimeUnit.SECONDS), "verification did not reach fixture");
+            check(service.execute("subscription.cancel", new JSONObject().put("token", "slow")).getBoolean("cancelled"),
+                    "cancel blocked behind verification");
+            check(pending.get(5, TimeUnit.SECONDS), "cancelled request completed");
+        } finally {
+            releaseFeed.countDown();
+        }
+
+        var add = new JSONObject().put("action", "subscription.add").put("token", "discard")
+                .put("url", origin + "/unused" + QUERY);
+        var verified = service.execute("subscription.verify", add);
+        check(verified.getBoolean("verified") && !verified.toString().contains("secret"), "unsafe verification result");
+        check(service.execute("subscription.cancel", add).getBoolean("cancelled"), "staged subscription not cancelled");
+        try {
+            service.execute("subscription.commit", add);
+            throw new AssertionError("published cancelled subscription");
+        } catch (IllegalArgumentException expected) { /* expired token */ }
+        var list = call("subscription.list");
+        check(list.getJSONArray("items").length() == 1 && list.getJSONObject("config").getInt("id") == first
+                && (origin + "/first" + QUERY).equals(VodSubscriptions.require(first).getUrl()), "cancel changed subscription");
+    }
+
     private void runChecks() throws Exception {
         JSONObject initial = call("bootstrap");
         check(initial.getBoolean("ready") && !initial.getBoolean("configured"), "expected clean bootstrap");
@@ -240,7 +287,14 @@ public final class SubscriptionProbe extends Instrumentation {
         try { add("/bad"); throw new AssertionError("accepted invalid feed"); }
         catch (java.io.IOException | IllegalArgumentException expected) { /* expected */ }
         check(call("bootstrap").getJSONObject("config").getInt("id") == first, "lost valid feed");
-        int second = add("/multi");
+        checkVerification(first);
+        var next = new JSONObject().put("token", "next").put("action", "subscription.add").put("url", origin + "/multi");
+        service.execute("subscription.verify", next);
+        int requestsBeforeCommit = requests.size();
+        check(!service.execute("subscription.cancel", new JSONObject().put("token", "slow")).getBoolean("cancelled"),
+                "old cancellation discarded newer verification");
+        int second = service.execute("subscription.commit", next).getJSONObject("config").getInt("id");
+        check(requests.size() == requestsBeforeCommit, "verification fetched twice");
         JSONObject secondConfig = call("bootstrap").getJSONObject("config");
         check(second != first && secondConfig.getJSONArray("sites").length() == 2, "child keys");
         check(call("favorites.list").getJSONArray("items").length() == 0, "mixed subscriptions");
@@ -394,8 +448,8 @@ public final class SubscriptionProbe extends Instrumentation {
         Bundle result = new Bundle();
         int status = Activity.RESULT_CANCELED;
         try (ServerSocket server = new ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"))) {
-            if (recoverLocal || autoNextLocal) {
-                new PlaybackRecoveryChecks(this, result).run(autoNextLocal);
+            if (recoverLocal || autoNextLocal || gestureLocal) {
+                new PlaybackRecoveryChecks(this, result).run(autoNextLocal, gestureLocal);
                 result.putString("status", "PASS");
                 status = Activity.RESULT_OK;
                 return;

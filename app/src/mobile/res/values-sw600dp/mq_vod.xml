@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="mq_vod_inset">18dp</dimen>
+    <dimen name="mq_vod_title">44sp</dimen>
+    <dimen name="mq_vod_label">17sp</dimen>
+</resources>

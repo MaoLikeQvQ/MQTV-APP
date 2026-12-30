@@ -97,7 +97,6 @@ public final class Updater implements UpdateListener {
             return this;
         }
         manual = true;
-        Setting.putUpdate(true);
         return this;
     }
 
@@ -118,7 +117,11 @@ public final class Updater implements UpdateListener {
             return;
         }
         launchHandled = true;
-        if (!UpdateService.enabled() || !Setting.getUpdate() || !checking.compareAndSet(false, true)) return;
+        if (!UpdateService.enabled() || (!requested && !Setting.getUpdate())) return;
+        if (!checking.compareAndSet(false, true)) {
+            if (requested) Notify.show("正在检查更新，请稍后再试");
+            return;
+        }
         if (requested) Notify.show(R.string.update_check);
         worker.execute(() -> {
             try {
@@ -194,7 +197,6 @@ public final class Updater implements UpdateListener {
 
     @Override public void onCancel(View view) {
         // Dismissing UI must never cancel a task the user has already started.
-        if (pending != null && pending.downloadId < 0) Setting.putUpdate(false);
         DialogFragment current = dialog.get();
         if (current != null) current.dismiss();
     }

@@ -31,18 +31,6 @@
 
     <!-- Resource inflation can take place before onCreate (window preview, system dialogs). -->
     <style name="Theme.MqBase" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-        <item name="textAppearanceBodyLarge">@style/TextAppearance.Mq.BodyLarge</item>
-        <item name="textAppearanceBodyMedium">@style/TextAppearance.Mq.BodyMedium</item>
-        <item name="textAppearanceBodySmall">@style/TextAppearance.Mq.BodySmall</item>
-        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Mq.HeadlineSmall</item>
-        <item name="textAppearanceLabelLarge">@style/TextAppearance.Mq.LabelLarge</item>
-        <item name="textAppearanceLabelMedium">@style/TextAppearance.Mq.LabelMedium</item>
-        <item name="textAppearanceLabelSmall">@style/TextAppearance.Mq.LabelSmall</item>
-        <item name="textAppearanceTitleLarge">@style/TextAppearance.Mq.TitleLarge</item>
-        <item name="textAppearanceTitleMedium">@style/TextAppearance.Mq.TitleMedium</item>
-        <item name="textAppearanceTitleSmall">@style/TextAppearance.Mq.TitleSmall</item>
         <item name="mqPaper">@color/mq_background</item>
         <item name="mqSurface">@color/mq_surface</item>
         <item name="mqInk">@color/mq_foreground</item>
@@ -52,57 +40,6 @@
         <item name="mqSoft">@color/mq_selection</item>
         <item name="mqLine">@color/mq_rule</item>
         <item name="mqFocus">?attr/mqAccent</item>
-    </style>
-
-    <!-- Material widgets such as chips also load the font from their text appearance. -->
-    <style name="TextAppearance.Mq.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.BodySmall" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
-    </style>
-
-    <style name="TextAppearance.Mq.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">@font/lxgw_wenkai</item>
-        <item name="fontFamily">@font/lxgw_wenkai</item>
     </style>
 
     <style name="MqMint" parent="">

@@ -6,7 +6,7 @@ import android.app.Activity;
 import android.net.Uri;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.ResourceUpdateJob;
-import com.fongmi.android.tv.api.SiteApi;
+import com.fongmi.android.tv.api.config.NetdiskAccess;
 import com.fongmi.android.tv.api.config.VodSubscriptions;
 import com.fongmi.android.tv.api.config.ResourceUpdates;
 import com.fongmi.android.tv.api.config.VodConfig;
@@ -18,6 +18,7 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.db.AppDatabase;
+import com.fongmi.android.tv.model.VodDetails;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.Map;
@@ -28,9 +29,12 @@ public final class NativeAppService implements AutoCloseable {
     public record ImageRequest(String url, Map<String,String> headers) {}
     private static final Object CONFIG_LOCK=new Object();
     private static volatile boolean restoring;
+    // Local reads must not queue behind a network request holding CONFIG_LOCK.
+    private static final Object HISTORY_LOCK = new Object();
     private final NativeAuthorizationService authorization=new NativeAuthorizationService();
     private final NativeVideoMapper mapper=new NativeVideoMapper();
     private final NativeSearchService search;
+    private final NativeSubscriptions subscriptions = new NativeSubscriptions();
     private final NativeOfflineService offline = new NativeOfflineService();
     private final NativeHomeService home = new NativeHomeService();
     private final NativeBackupService backups=new NativeBackupService();
@@ -43,6 +47,11 @@ public final class NativeAppService implements AutoCloseable {
         search=new NativeSearchService(mapper,this.events);
     }
     public ImageRequest image(String token) { return closed?null:mapper.image(token); }
+    /** Called on the UI thread, with the same foreground check as other platform actions. */
+    public JSONObject openAuthorization(Activity activity, JSONObject params) throws Exception {
+        requireAvailable();
+        return authorization.open(activity, params);
+    }
     /** Native-only file picker result; never exposed as a bridge action accepting file paths. */
     public JSONObject importLive(Uri uri) throws Exception {
         synchronized(CONFIG_LOCK){requireAvailable();return live.importFile(uri);}
@@ -88,6 +97,7 @@ public final class NativeAppService implements AutoCloseable {
             return search.start(params,this::requireSubscription);
         }
         if("search.snapshot".equals(action)){requireAvailable();return search.snapshot(params);}
+        if ("subscription.cancel".equals(action)) { requireAvailable(); return subscriptions.cancel(params); }
         if("search.cancel".equals(action)){requireAvailable();return search.cancel(params);}
         if("settings.get".equals(action)){requireAvailable();return NativeSettingsService.get();}
         if("settings.set".equals(action)){requireAvailable();return NativeSettingsService.set(params);}
@@ -95,6 +105,15 @@ public final class NativeAppService implements AutoCloseable {
         if ("library.status".equals(action)) {
             requireAvailable();
             return NativeLibraryTools.status(com.fongmi.android.tv.App.get());
+        }
+        if ("history.list".equals(action)) {
+            synchronized (HISTORY_LOCK) {
+                requireAvailable();
+                long revision = VodSubscriptions.revision();
+                JSONObject result = history();
+                if (revision != VodSubscriptions.revision()) throw new IllegalStateException("订阅已切换");
+                return result;
+            }
         }
         if("backup.list".equals(action)){requireAvailable();return backups.list();}
         synchronized(CONFIG_LOCK) {
@@ -152,19 +171,22 @@ public final class NativeAppService implements AutoCloseable {
             case "home.load" -> { requireSubscription(); yield home.load(params, mapper); }
             case "detail.load" -> detail(params);
             case "detail.state" -> detailState(params);
-            case "history.list" -> history();
             case "history.delete" -> deleteHistory(params);
             case "favorites.list" -> favorites();
             case "favorites.set" -> favorite(params);
             case "subscription.list" -> NativeSubscriptions.list();
+            case "subscription.verify" -> subscriptions.verify(params);
             case "subscription.add", "subscription.edit", "subscription.activate", "subscription.trust", "subscription.refresh",
-                    "subscription.remove", "config.set", "resources.update" -> changeSubscription(action, params);
+                    "subscription.remove", "subscription.commit", "config.set", "resources.update" -> changeSubscription(action, params);
             case "sites.select" -> selectSite(params);
             default -> throw new IllegalArgumentException("Unsupported application action: "+action);
         };
     }
     private JSONObject restore(JSONObject params) throws Exception {
-        return backups.restore(params,()->{restoring=true;search.reset();},restored->{
+        return backups.restore(params,()->{
+            synchronized (HISTORY_LOCK) { restoring=true; }
+            search.reset();
+        },restored->{
             try {
                 if(restored) {
                     search.reset();live.close();mapper.clear();
@@ -214,7 +236,7 @@ public final class NativeAppService implements AutoCloseable {
         long before = VodSubscriptions.revision();
         try {
             if ("resources.update".equals(action)) ResourceUpdates.refresh();
-            else NativeSubscriptions.change(action, params);
+            else subscriptions.change(action, params);
         } finally {
             if (before != VodSubscriptions.revision()) {
                 syncRefreshJob();
@@ -242,9 +264,24 @@ public final class NativeAppService implements AutoCloseable {
         if(site.isEmpty())throw new IllegalArgumentException("站点不存在或资源已更新，请重新搜索");
         return site;
     }
+    /** Resolve a resume from the local library. The player can then recover an unavailable detail. */
+    public JSONObject resumeVideo(JSONObject params) throws Exception {
+        synchronized (CONFIG_LOCK) {
+            requireAvailable();
+            Site site = requireSite(params);
+            int cid = NativeAppInput.currentConfig(params.opt("cid"), VodConfig.getCid());
+            String id = NativeAppInput.text(params.opt("vodId"), "vodId", 8192);
+            History saved = History.find(key(site.getKey(), id, cid));
+            if (saved == null || !saved.canSave() || saved.getCid() != cid
+                    || !site.getKey().equals(saved.getSiteKey()) || !id.equals(saved.getVodId())
+                    || !NetdiskAccess.sourceAllowed(site.getName(), site.getKey(), site.getApi())) return null;
+            return mapper.video(saved);
+        }
+    }
+
     private Vod loadVideo(JSONObject params,Site site) throws Exception {
         String id=NativeAppInput.text(params.opt("vodId"),"vodId",8192);
-        Result result=SiteApi.detailContent(site.getKey(),id);
+        Result result=VodDetails.load(site.getKey(),id).result();
         Vod video=result.getList().stream().filter(item->id.equals(item.getId())).findFirst()
                 .orElseThrow(()->new IllegalStateException("影片详情不可用"));
         video.setSite(site);
@@ -335,5 +372,5 @@ public final class NativeAppService implements AutoCloseable {
         return new JSONObject().put("running",ResourceUpdates.isRunning()).put("lastUpdated",ResourceUpdates.lastUpdated())
                 .put("lastResult",ResourceUpdates.lastResult()).put("intervalDays",ResourceUpdates.intervalDays()).put("autoEnabled",ResourceUpdates.autoEnabled());
     }
-    @Override public void close(){closed=true;authorization.close();search.close();mapper.clear();backups.close();live.close();}
+    @Override public void close(){closed=true;subscriptions.close();authorization.close();search.close();mapper.clear();backups.close();live.close();}
 }

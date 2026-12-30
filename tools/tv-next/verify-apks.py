@@ -16,7 +16,10 @@ def check_core(apk, path, device):
     for asset in ("assets/js/lib/spider.js", "assets/cacert.pem"):
         if asset not in apk.namelist():
             raise ValueError(f"{path.name}: missing {asset}")
-    # Check debug DEX descriptors, not manifest text. The old launcher alias is intentional.
+    # Check debug DEX descriptors and ensure the retired launcher is absent from the manifest.
+    manifest = apk.read("AndroidManifest.xml")
+    if b"HomeActivity" in manifest or "HomeActivity".encode("utf-16le") in manifest:
+        raise ValueError(f"{path.name}: retired HomeActivity in manifest")
     required = {"webui/NativeAppActivity", "db/AppDatabase_Impl", "player/PlayerManager",
                 "api/loader/JarLoader", "api/loader/JsLoader", "api/loader/PyLoader"}
     retired = {"webui/NativePlayerControls", "ui/dialog/ReactUpdateDialog", "webui/NativePagePolicy",
@@ -46,6 +49,11 @@ def check_split(path, device, abi, player, bundles):
     with ZipFile(path) as apk:
         check_core(apk, path, device)
         files = set(apk.namelist())
+        # A stale sw600dp layout can shadow the new shared layout and crash ViewBinding on tablets.
+        if device == "mobile":
+            layouts = {name for name in files if name.endswith("/activity_video.xml")}
+            if layouts != {"res/layout/activity_video.xml"}:
+                raise ValueError(f"{path.name}: unexpected video layouts {layouts}, rerun :app:mergeMobileDebugResources --rerun")
         if any(name.startswith("assets/webui/") for name in files):
             raise ValueError(f"{path.name}: retired WebView assets found")
         obsolete = {"libxl_stat.so", "libxl_thunder_sdk.so", "libcore.so", "libjnidispatch.so"}

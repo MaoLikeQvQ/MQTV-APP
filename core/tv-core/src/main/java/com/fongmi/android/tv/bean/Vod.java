@@ -40,6 +40,10 @@ public class Vod implements Parcelable, Diffable<Vod> {
     @Element(name = "name", required = false)
     @SerializedName("vod_name")
     private String vodName;
+    @SerializedName("type_id")
+    private String typeId;
+    @SerializedName("type_id_1")
+    private String parentTypeId;
     @Element(name = "type", required = false)
     @SerializedName("type_name")
     private String typeName;
@@ -95,6 +99,8 @@ public class Vod implements Parcelable, Diffable<Vod> {
     protected Vod(Parcel in) {
         this.vodId = in.readString();
         this.vodName = in.readString();
+        this.typeId = in.readString();
+        this.parentTypeId = in.readString();
         this.typeName = in.readString();
         this.vodClass = in.readString();
         this.vodPic = in.readString();
@@ -142,6 +148,14 @@ public class Vod implements Parcelable, Diffable<Vod> {
 
     public void setName(String vodName) {
         this.vodName = vodName;
+    }
+
+    public String getTypeId() {
+        return typeId == null ? "" : typeId;
+    }
+
+    public String getParentTypeId() {
+        return parentTypeId == null ? "" : parentTypeId;
     }
 
     public String getTypeName() {
@@ -354,6 +368,8 @@ public class Vod implements Parcelable, Diffable<Vod> {
     public void writeToParcel(Parcel dest, int flags) {
         dest.writeString(this.vodId);
         dest.writeString(this.vodName);
+        dest.writeString(this.typeId);
+        dest.writeString(this.parentTypeId);
         dest.writeString(this.typeName);
         dest.writeString(this.vodClass);
         dest.writeString(this.vodPic);

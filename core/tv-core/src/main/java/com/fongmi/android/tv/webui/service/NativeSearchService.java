@@ -5,8 +5,11 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.search.AllSourcesSearch;
 import com.fongmi.android.tv.search.SearchSession;
+import com.fongmi.android.tv.search.TitleGroups;
+import com.github.catvod.utils.Trans;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -42,16 +45,28 @@ final class NativeSearchService implements AutoCloseable {
         synchronized(this) {
             if(closed||!active||!id.equals(sessionId))throw new IllegalArgumentException("Search session is stale");
         }
-        AllSourcesSearch next=new AllSourcesSearch(nextKeyword,refresh,new SearchSession.Listener<>() {
+        if (!refresh) {
+            // Rebuild cards from local source data. Poster tokens and authorizations are session-specific.
+            var cached = AllSourcesSearch.cached(nextKeyword);
+            synchronized (this) {
+                if (closed || !active || !id.equals(sessionId)) throw new IllegalArgumentException("Search session is stale");
+                for (var entry : cached.entrySet()) addItems(entry.getKey(), entry.getValue());
+                if (items.values().stream().anyMatch(mapper::searchVisible)) {
+                    finished = total = cached.size();
+                    discovering = false;
+                    revision++;
+                    return snapshotLocked();
+                }
+                items.clear();
+            }
+        }
+        // No usable visible result: bypass empty or filtered per-site entries as well.
+        AllSourcesSearch next=new AllSourcesSearch(nextKeyword,true,true,new SearchSession.Listener<>() {
             @Override public void onResult(Site site,Result result) {
                 synchronized(NativeSearchService.this) {
                     if(closed||!active||!id.equals(sessionId)) return;
-                    try {
-                        for(Vod vod:result.getList()) {
-                            JSONObject video=mapper.video(vod,site.getKey());items.put(video.getString("id"),video);
-                        }
-                        revision++;
-                    } catch(Exception error) { android.util.Log.w("NativeSearch","Cannot map search result",error);failed++; }
+                    addItems(site, result);
+                    revision++;
                 }
             }
             @Override public void onProgress(int done,int count,int errors,boolean pending) {
@@ -69,6 +84,18 @@ final class NativeSearchService implements AutoCloseable {
         }
         next.close();
         throw new IllegalArgumentException("Search session is stale");
+    }
+    private void addItems(Site site, Result result) {
+        for (Vod vod : result.getList()) {
+            try {
+                JSONObject video = mapper.video(vod, site.getKey());
+                if (TitleGroups.nearTitle(Trans.t2s(video.optString("title")), Trans.t2s(keyword)))
+                    video.put("similar", true);
+                items.put(video.getString("id"), video);
+            } catch (Exception error) {
+                android.util.Log.w("NativeSearch", "Cannot map search result", error);
+            }
+        }
     }
     synchronized JSONObject snapshot(JSONObject params) throws Exception { require(params);return snapshotLocked(); }
     /** 授权成功后重新发布已有结果，让隐藏的来源无需重复搜索即可出现。 */
@@ -102,12 +129,20 @@ final class NativeSearchService implements AutoCloseable {
                 .put("progress",new JSONObject().put("finished",finished).put("total",total).put("failed",failed).put("discovering",discovering));
     }
     private JSONArray groupedItems() throws Exception {
-        var groups = new com.fongmi.android.tv.search.TitleGroups<JSONObject>(
-                item -> com.github.catvod.utils.Trans.t2s(item.optString("title")),
+        var groups = new TitleGroups<JSONObject>(
+                item -> Trans.t2s(item.optString("title")),
                 item -> item.optString("id"));
-        groups.addAll(items.values().stream().filter(mapper::searchVisible).toList());
+        var visible = items.values().stream().filter(mapper::searchVisible).toList();
+        var exact = visible.stream().filter(item -> !item.optBoolean("similar")).toList();
+        groups.addAll(exact.isEmpty() ? visible : exact);
         JSONArray result = new JSONArray();
-        for (var group : groups.snapshot()) {
+        String query = TitleGroups.titleKey(Trans.t2s(keyword));
+        var ranked = groups.snapshot();
+        // Keep ties in arrival order. More sources must never push a full title below a partial match.
+        ranked.sort(Comparator.<TitleGroups.Group<JSONObject>>comparingInt(group ->
+                group.key().equals(query) ? 0 : group.key().startsWith(query) ? 1 : 2)
+                .thenComparingInt(group -> -group.sources().size()));
+        for (var group : ranked) {
             var choices = new java.util.ArrayList<>(group.sources());
             choices.sort(java.util.Comparator.comparing(item -> !item.optBoolean("netdisk")));
             JSONObject representative = new JSONObject(choices.get(0).toString());

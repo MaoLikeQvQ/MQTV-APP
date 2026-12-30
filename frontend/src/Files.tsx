@@ -1,6 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Alert, AppState, Modal, ScrollView, View} from 'react-native';
-import {Text} from './typography';
+import {ActivityIndicator, Alert, AppState, Modal, ScrollView, View, Text} from 'react-native';
 import {request} from './client';
 import type {Bootstrap, Item, OfflineTask} from './client';
 import {Action, FocusPage, Icon, Note, styles as s, Title, useDesign} from './ui';

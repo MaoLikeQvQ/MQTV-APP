@@ -1,9 +1,8 @@
 import React, {createContext, useContext, useEffect, useRef, useState} from 'react';
-import {Animated, Pressable, requireNativeComponent, StyleSheet, TextInput, TVFocusGuideView, View} from 'react-native';
+import {Animated, Pressable, requireNativeComponent, StyleSheet, TextInput, TVFocusGuideView, View, Text} from 'react-native';
 import type {ReactNode} from 'react';
 import type {StyleProp, TextInputProps, ViewProps, ViewStyle} from 'react-native';
 import type {Video} from './client';
-import {appFontFamily, Text} from './typography';
 
 // Opaque colors come from mqtv_themes.xml, also used by the Android player.
 export type Palette = {
@@ -58,7 +57,9 @@ export const styles = StyleSheet.create({
   heading:{fontSize:24,fontWeight:'700',letterSpacing:-0.4},
   caption:{fontSize:14,lineHeight:21},
   center:{alignItems:'center',justifyContent:'center'},
-  input:{minHeight:50,borderRadius:4,paddingHorizontal:14,paddingVertical:12,fontSize:16,borderWidth:1,fontFamily:appFontFamily},
+  // Browsers can still draw an automatic focus ring at zero outline width.
+  input:{minHeight:50,borderRadius:4,paddingHorizontal:14,paddingVertical:12,fontSize:16,borderWidth:1,
+    outlineStyle:'solid',outlineWidth:0},
 });
 
 export function Title({children, small=false}:{children:ReactNode; small?:boolean}) {
@@ -89,29 +90,39 @@ export function FocusPage({visible,children}:{visible:boolean;children:ReactNode
   </TVFocusGuideView>;
 }
 
-export function Action({label, onPress, primary=false, selected=false, disabled=false, danger=false, preferred=false, plain=false, style, children, onFocus, onLongPress}:{
-  label:string; onPress:()=>void; primary?:boolean; selected?:boolean; disabled?:boolean;
-  danger?:boolean; preferred?:boolean; plain?:boolean; onFocus?:()=>void; onLongPress?:()=>void; style?:StyleProp<ViewStyle>; children?:ReactNode;
+export function Action({label, onPress, primary=false, selected=false, disabled=false, keepFocusWhenDisabled=false, danger=false, preferred=false, plain=false, compact=false, minHeight=compact?44:48, style, children, onFocus, onLongPress}:{
+  label:string; onPress:()=>void; primary?:boolean; selected?:boolean; disabled?:boolean; keepFocusWhenDisabled?:boolean;
+  danger?:boolean; preferred?:boolean; plain?:boolean; compact?:boolean; minHeight?:number; onFocus?:()=>void; onLongPress?:()=>void; style?:StyleProp<ViewStyle>; children?:ReactNode;
 }) {
   const {tv,reduce,c}=useDesign();
   const lastFocus=useContext(LastFocus);
   const button=useRef<View>(null);
-  const [focus,setFocus]=useState(false);
+  const pointerDown=useRef(false);
+  const [showFocus,setShowFocus]=useState(false);
+  const endPointer=()=>{pointerDown.current=false;};
   const scale=useRef(new Animated.Value(1)).current;
   const press=(down:boolean)=>{
     if (!reduce) Animated.timing(scale,{toValue:down?0.97:1,duration:down?80:120,useNativeDriver:true}).start();
   };
   useEffect(()=>{if(reduce) scale.setValue(1);},[reduce,scale]);
   return <Pressable ref={button} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected,disabled}}
-    disabled={disabled} onPress={onPress} onLongPress={onLongPress} hasTVPreferredFocus={tv && preferred} focusable={!disabled}
-    onFocus={()=>{if(lastFocus)lastFocus.current=button;setFocus(true);onFocus?.();}} onBlur={()=>setFocus(false)}
+    disabled={disabled} onPress={onPress} onLongPress={onLongPress} hasTVPreferredFocus={tv && preferred}
+    focusable={!disabled||(keepFocusWhenDisabled&&showFocus)}
+    onPointerDown={()=>{pointerDown.current=true;setShowFocus(false);}}
+    onPointerUp={endPointer} onPointerCancel={endPointer} onPointerLeave={endPointer}
+    onFocus={()=>{
+      if(lastFocus)lastFocus.current=button;
+      setShowFocus(!pointerDown.current);
+      onFocus?.();
+    }}
+    onBlur={()=>setShowFocus(false)}
     onPressIn={()=>press(true)} onPressOut={()=>press(false)}
     style={[{borderRadius:3,opacity:disabled?0.54:1},style]}>
-    <Animated.View style={{minHeight:48,minWidth:48,alignItems:'center',justifyContent:'center',
-      borderRadius:3,paddingHorizontal:children?0:13,borderWidth:tv?3:1,
-      borderColor:focus?c.focus:c.transparent,transform:[{scale}],
+    <Animated.View style={{minHeight,minWidth:compact?40:48,alignItems:'center',justifyContent:'center',
+      borderRadius:3,paddingHorizontal:children||compact?0:13,borderWidth:1,
+      borderColor:showFocus?c.focus:c.transparent,transform:[{scale}],
       backgroundColor:primary?c.accent:plain?c.transparent:selected?c.soft:children?c.transparent:c.surface}}>
-      {focus&&primary&&<View pointerEvents="none" style={[StyleSheet.absoluteFill,{borderWidth:3,borderColor:c.paper}]}/>}
+      {showFocus&&primary&&<View pointerEvents="none" style={[StyleSheet.absoluteFill,{borderWidth:tv?1:3,borderColor:c.paper}]}/>}
       {children ?? <Text style={{fontSize:tv?17:15,fontWeight:primary||selected?'700':'500',
         color:danger?c.danger:primary?c.onAccent:selected?c.accent:c.ink}}>{label}</Text>}
     </Animated.View>
@@ -120,10 +131,9 @@ export function Action({label, onPress, primary=false, selected=false, disabled=
 
 export function Field(props:TextInputProps) {
   const {c}=useDesign();
-  const [focus,setFocus]=useState(false);
-  return <TextInput placeholderTextColor={c.faint} selectionColor={c.accent} autoCorrect={false} autoCapitalize="none"
-    onFocus={()=>setFocus(true)} onBlur={()=>setFocus(false)} {...props}
-    style={[styles.input,{color:c.ink,backgroundColor:c.surface,borderColor:focus?c.accent:c.line},props.style]}/>;
+  return <TextInput placeholderTextColor={c.faint} selectionColor={c.accent} underlineColorAndroid={c.transparent}
+    autoCorrect={false} autoCapitalize="none" {...props}
+    style={[styles.input,{color:c.ink,backgroundColor:c.surface,borderColor:c.line},props.style]}/>;
 }
 
 export function Fade({children,style}:{children:ReactNode;style?:StyleProp<ViewStyle>}) {

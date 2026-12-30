@@ -26,6 +26,9 @@ public class Class implements Parcelable, Diffable<Class> {
     @SerializedName(value = "type_id", alternate = "id")
     private String typeId;
 
+    @SerializedName("type_pid")
+    private String parentId;
+
     @Text
     @SerializedName(value = "type_name", alternate = "name")
     private String typeName;
@@ -53,6 +56,7 @@ public class Class implements Parcelable, Diffable<Class> {
 
     protected Class(Parcel in) {
         this.typeId = in.readString();
+        this.parentId = in.readString();
         this.typeName = in.readString();
         this.typeFlag = in.readString();
         this.filter = in.readByte() != 0;
@@ -72,6 +76,10 @@ public class Class implements Parcelable, Diffable<Class> {
 
     public void setTypeId(String typeId) {
         this.typeId = typeId;
+    }
+
+    public String getParentId() {
+        return parentId == null ? "" : parentId;
     }
 
     public String getTypeName() {
@@ -163,6 +171,7 @@ public class Class implements Parcelable, Diffable<Class> {
     @Override
     public void writeToParcel(Parcel dest, int flags) {
         dest.writeString(this.typeId);
+        dest.writeString(this.parentId);
         dest.writeString(this.typeName);
         dest.writeString(this.typeFlag);
         dest.writeByte(this.filter ? (byte) 1 : (byte) 0);

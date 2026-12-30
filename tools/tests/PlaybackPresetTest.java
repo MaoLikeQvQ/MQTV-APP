@@ -22,6 +22,7 @@ public final class PlaybackPresetTest {
         lateFrame();
         progress();
         rebuffer();
+        seekBuffering();
         System.out.println("PASS: storage limits, direct prefetch, recovery deadlines, pause, rebuffer, progress and cancellation");
     }
 
@@ -68,6 +69,22 @@ public final class PlaybackPresetTest {
         window.firstFrame();
         window.observe(25_950, 0, true, true, false);
         check(window.observe(26_000, 50, true, true, false) == State.EXPIRED, "round remains bounded");
+    }
+
+    private static void seekBuffering() {
+        PlaybackWindow window = new PlaybackWindow();
+        window.beginAttempt(0);
+        window.firstFrame();
+        window.observe(100, 100, true, true, false);
+        check(window.observe(600, 600, true, true, false) == State.STABLE, "ready before seek");
+        window.beginRebuffer(1_000, true);
+        window.seek(1_000);
+        check(window.observe(6_100, 25_000, true, false, false) == State.WAITING, "wait for a slow seek");
+        check(window.observe(16_000, 25_000, true, false, false) == State.RETRY, "keep a decoder retry");
+        window.beginAttempt(16_000);
+        window.firstFrame();
+        window.seek(19_000);
+        check(window.observe(21_000, 45_000, true, false, false) == State.EXPIRED, "seek cannot extend the round");
     }
 
     private static void rebuffer() {

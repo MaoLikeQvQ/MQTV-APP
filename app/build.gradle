@@ -27,10 +27,11 @@ android {
         arguments "-DANDROID_STL=c++_shared"
         abiFilters "arm64-v8a", "armeabi-v7a"
     }
-    // MPV needs additional libc++ exports on both ABIs. Verify the packaged runtime after linking.
-    packaging.jniLibs.pickFirsts.add("**/libc++_shared.so")
-    // CMake's Prefab inputs and the RN AAR ship the same builds with and without debug symbols.
-    packaging.jniLibs.pickFirsts.addAll(["**/libfbjni.so", "**/libjsi.so", "**/libreactnative.so"])
+    // Some dependencies also ship x86 libraries, but the player and Python runtime only support ARM.
+    packaging.jniLibs.excludes.addAll(["**/x86/**", "**/x86_64/**"])
+    // pickFirst takes precedence over excludes. Only deduplicate the ARM Prefab and RN copies.
+    packaging.jniLibs.pickFirsts.addAll(["**/arm*/libc++_shared.so", "**/arm*/libfbjni.so",
+                                        "**/arm*/libjsi.so", "**/arm*/libreactnative.so"])
     namespace = 'com.fongmi.android.tv'
 
     compileSdk libs.versions.compileSdk.get().toInteger()

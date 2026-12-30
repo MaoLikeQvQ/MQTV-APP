@@ -46,7 +46,10 @@ public class CustomKeyDownLive extends GestureDetector.SimpleOnGestureListener {
 
     public void onKeyDown(KeyEvent event) {
         if (KeyUtil.isActionUp(event) && event.isCanceled()) {
-            if (KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event)) reset();
+            if (KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event)) {
+                reset();
+                listener.onSeeking(0);
+            }
             return;
         }
         if (KeyUtil.isActionDown(event) && KeyUtil.isLeftKey(event)) {

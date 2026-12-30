@@ -10,6 +10,9 @@ JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
  "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/player/PlaybackWindow.java" \
  "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/player/PlaybackPreset.java" \
  "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/player/media/MediaCacheKey.java" \
+ "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/playback/vod/VodResumeCache.java" \
+ "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/playback/vod/ResumeEpisode.java" \
+ "$PROJECT_ROOT/tools/tests/VodResumeCacheTest.java" \
  "$PROJECT_ROOT/tools/tests/MediaCacheKeyTest.java" \
  "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/api/policy/SourcePolicy.java" \
  "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/utils/PlaybackKeyEvents.java" \
@@ -19,6 +22,7 @@ JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 "$JAVA" -cp "$TEST_OUTPUT" AutomaticPlaybackRecoveryTest
 "$JAVA" -cp "$TEST_OUTPUT" PlaybackPresetTest
 "$JAVA" -cp "$TEST_OUTPUT" MediaCacheKeyTest
+"$JAVA" -cp "$TEST_OUTPUT" com.fongmi.android.tv.playback.vod.VodResumeCacheTest
 "$JAVA" -cp "$TEST_OUTPUT" PlaybackKeyEventsTest
 
 # A source checkout without the local Media3 build can still test the pure playback policy.

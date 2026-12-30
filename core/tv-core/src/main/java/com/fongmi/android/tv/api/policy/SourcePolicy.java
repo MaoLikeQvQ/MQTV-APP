@@ -8,7 +8,8 @@ public final class SourcePolicy {
             "哔哩|嗶哩|哔哔|嗶嗶|bilibili|bili|apibdzy|紅果|红果|hongguo|hong_guo",
             Pattern.CASE_INSENSITIVE);
 
-    private static final Pattern SEARCH_CATEGORY = Pattern.compile("伦理|倫理|三级|三級|情色|理论|理論");
+    private static final Pattern RESTRICTED_CATEGORY = Pattern.compile(
+            "[伦倫]理|三[级級]|情色|色情|理[论論]|成人(?:片|电影|電影|影片|专区|專區)|A片");
 
     private static final Pattern NETDISK = Pattern.compile(
             "网盘|雲盤|云盘|夸克|夸父|阿里|百度|天翼|迅雷|玩偶|quark|aliyundrive|alipan|wogg|wobg|yunpan|uc网盘|115网盘|123盘|123云",
@@ -32,7 +33,7 @@ public final class SourcePolicy {
     private SourcePolicy() {}
 
     public static boolean blockedSearchCategory(String category) {
-        return category != null && SEARCH_CATEGORY.matcher(category).find();
+        return category != null && RESTRICTED_CATEGORY.matcher(category).find();
     }
 
     public static boolean allowedSource(String name, String key, String api) {

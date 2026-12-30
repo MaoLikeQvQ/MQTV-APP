@@ -12,4 +12,8 @@ final class NativePlatformLifecycle {
         AutoSize.cancelAdapt(activity);
         com.fongmi.android.tv.service.DLNARendererService.start(activity);
     }
+
+    static void openReceiver(NativeAppActivity activity) {
+        activity.startActivity(new android.content.Intent(activity, com.fongmi.android.tv.ui.activity.ReceiverActivity.class));
+    }
 }

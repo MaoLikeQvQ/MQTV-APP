@@ -35,7 +35,7 @@ adb shell am instrument -w com.fongmi.android.tv.test/com.fongmi.android.tv.prob
 
 ## 正式包校验
 
-按[根目录打包说明](../../README.md#打包与校验)同时构建两端正式包后，先核对[校验脚本](verify-release.py)中的 Android SDK Build Tools 路径、发布版本和签名指纹，再执行 `python3 -B tools/react-native/verify-release.py`。脚本检查四个 APK 的签名、版本、ABI、对齐、React Native 代码包及旧网页资源残留。真机播放、投屏、遥控器和升级安装需另行验收。
+按[根目录打包说明](../../README.md#打包与校验)同时构建两端正式包后，先核对[校验脚本](verify-release.py)中的 Android SDK Build Tools 版本、发布版本和签名指纹，再执行 `python3 -B tools/react-native/verify-release.py`。脚本检查 Phone、Tablet、TV 三个 APK 的签名、版本、双 ARM 架构、启动入口、对齐、React Native 代码包及旧网页资源残留。真机播放、投屏、遥控器和升级安装需另行验收。
 
 ## 历史记录
 

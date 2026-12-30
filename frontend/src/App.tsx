@@ -1,13 +1,12 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Keyboard, Platform, ScrollView, StatusBar, View, useWindowDimensions} from 'react-native';
-import {Text} from './typography';
-import {connect, request} from './client';
+import {ActivityIndicator, Keyboard, Platform, ScrollView, StatusBar, View, useWindowDimensions, Text} from 'react-native';
+import {cancelPlayback, connect, request} from './client';
 import type {Bootstrap, Config, Item, Search, Settings, Video} from './client';
 import {Action, Fade, FocusPage, Icon, Layout, Note, styles as s, Theme, Title, useDesign} from './ui';
 import type {SymbolName, ThemeProps} from './ui';
 import {Home, Library, errorText} from './Browse';
 import type {Page, Navigate} from './Browse';
-import {usePageInset} from './BrowseCards';
+import {phoneHomeRowHeight, usePageInset} from './BrowseCards';
 import {Watch, SearchPage} from './Watch';
 import {Subscriptions} from './Subscriptions';
 import {Preferences} from './Preferences';
@@ -79,7 +78,8 @@ function My({app,go,settings,files}:{app:Bootstrap;go:Navigate;settings:(key?:Se
         {row('本地播放','folder',()=>files(false))}
         {features?.offlineDownloads&&row('离线任务','download',()=>files(true),downloads?downloads+' 项下载中':'')}
         {features?.systemDownloads&&row('系统下载文件','folder',()=>request('platform.open',{target:'downloads'}).catch(e=>setError(errorText(e))))}
-        {features?.cast.receiver&&<Note>投屏接收 · {features.cast.receiverName}</Note>}
+        {features?.cast.receiver&&row('投屏接收','cast',()=>request('platform.open',{target:'receiver'})
+          .catch(e=>setError(errorText(e))),features.cast.receiverName)}
       </View>
       <View style={wide?s.grow:null}>
         <Note>服务与偏好</Note>
@@ -101,14 +101,14 @@ function Navigation({route,go,search,category}:{route:Page;go:Navigate;search:bo
     const link=(key:Page|'category')=>
       <Action key={key} plain label={key==='category'?'分类':titles[key]} selected={key===route}
         onPress={key==='category'?category:()=>go(key)}>
-        <Text style={{fontSize:small?16:19,color:route===key?c.accent:c.ink,paddingHorizontal:small?2:9}}>
+        <Text style={{fontSize:small?16:19,color:route===key?c.accent:c.ink,paddingHorizontal:small?2:6}}>
           {key==='category'?'分类':titles[key]}
         </Text>
       </Action>;
-    return <View style={[s.row,{height:66,paddingHorizontal:inset,gap:small?8:24}]}>
+    return <View style={[s.row,{height:66,paddingHorizontal:inset,gap:small?8:16}]}>
       <Brand/>
       <ScrollView horizontal style={s.grow} showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{alignItems:'center',gap:small?4:14}}>
+        contentContainerStyle={{alignItems:'center',gap:small?3:7}}>
         {link('home')}{search&&link('category')}{link('live')}{link('recent')}{link('favorites')}{link('preferences')}
       </ScrollView>
       {find}
@@ -162,17 +162,18 @@ function Content({app,setApp,route,go,back,current,setCurrent,reload,refresh,ext
     if(openHome)go('home');
   };
   const update=(settings:Settings)=>setApp(prev=>prev&&({...prev,settings}));
-  const watch={onBack:back,onDownloads:()=>setFilePage('offline'),onSettings:update,settings:app.settings,onSaved:refresh,reload};
+  const open=(video:Video)=>{cancelPlayback();setCurrent(video);};
+  const watch={onBack:back,onDownloads:()=>{cancelPlayback();setFilePage('offline');},onSettings:update,settings:app.settings,onSaved:refresh,reload};
   function page(){
     switch(route){
       case 'recent':
-      case 'favorites':return <Library key={route} kind={route} open={setCurrent} reload={reload} go={go} onBackRequest={childBack}/>;
+      case 'favorites':return <Library key={route} kind={route} open={open} reload={reload} go={go} onBackRequest={childBack}/>;
       case 'my':return <My app={app} go={go} settings={settings} files={offline=>setFilePage(offline?'offline':'local')}/>;
       case 'subscriptions':return <Subscriptions config={app.config} onChange={changed} onBackRequest={childBack}/>;
       case 'live':return <Live onBackRequest={childBack}/>;
       case 'preferences':return <Preferences key={initial||'menu'} initial={initial} bootstrap={app} onSettings={update}
         onBackRequest={childBack} onRestored={onRestored} onLibrary={()=>go('my')} onSubscriptions={()=>go('subscriptions')}/>;
-      case 'search':return <SearchPage external={external} open={setCurrent} results={search} onBackRequest={childBack} {...watch}/>;
+      case 'search':return <SearchPage external={external} open={open} results={search} onBackRequest={childBack} onBack={back} reload={reload}/>;
     }
   }
   const source=[app.config.id,app.config.revision,app.config.currentHomeKey].join('-');
@@ -185,11 +186,11 @@ function Content({app,setApp,route,go,back,current,setCurrent,reload,refresh,ext
     <View style={s.grow}>
       {topNav&&!home&&nav}
       <FocusPage visible={home} key={source}>
-        <Home app={app} go={go} open={setCurrent} reload={reload} scrollTop={scrollTop} visible={home} categoryRequest={categoryRequest}/>
+        <Home app={app} go={go} open={open} reload={reload} scrollTop={scrollTop} visible={home} categoryRequest={categoryRequest}/>
       </FocusPage>
       {home&&!rail&&<View pointerEvents="box-none" style={{position:'absolute',left:0,right:0,top:0}}>
-        {tv?nav:<View pointerEvents="box-none" style={[s.row,{height:52,paddingLeft:inset,paddingRight:5,justifyContent:'space-between'}]}>
-          <Brand/>{searchEnabled&&<Action plain label="搜索" onPress={()=>go('search')}><Icon name="search"/></Action>}
+        {tv?nav:<View pointerEvents="box-none" style={[s.row,{height:phoneHomeRowHeight,paddingLeft:inset,paddingRight:5,justifyContent:'space-between'}]}>
+          <Brand/>{searchEnabled&&<Action plain minHeight={phoneHomeRowHeight} label="搜索" onPress={()=>go('search')}><Icon name="search"/></Action>}
         </View>}
       </View>}
       {route!=='home'&&<FocusPage visible={!current} key={route}>
@@ -223,6 +224,7 @@ export default function App({themeId,palettes}:ThemeProps) {
   const childBack=useRef<(()=>boolean)|null>(null);
   const parent=useRef<Page>('home');
   const go:Navigate=(next)=>{
+    cancelPlayback();
     Keyboard.dismiss();
     if(next!==route&&['preferences','live','subscriptions','search'].includes(next))
       parent.current=route==='my'?'my':route==='preferences'&&next==='subscriptions'?'preferences':'home';
@@ -230,6 +232,7 @@ export default function App({themeId,palettes}:ThemeProps) {
     setInitial(undefined);setCurrent(undefined);setError('');setRoute(next);
   };
   function back() {
+    cancelPlayback();
     if(current){setCurrent(undefined);return;}
     if(route==='home'){void request('app.exit').catch(e=>setError(errorText(e)));return;}
     if(childBack.current?.())return;
@@ -240,7 +243,7 @@ export default function App({themeId,palettes}:ThemeProps) {
   useEffect(()=>{
     let active=true;
     const close=connect(({type,payload})=>{
-      if(type==='back')latest.current.back();
+      if(type==='back'||type==='playback.exit')latest.current.back();
       if(type==='search.changed')setSearch(payload as Search);
       if(type==='app.resume'||type==='history.changed')refresh();
       if(type==='app.resume')request('settings.get').then(settings=>{

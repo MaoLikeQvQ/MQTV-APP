@@ -1,12 +1,12 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, FlatList, Keyboard, ScrollView, StyleSheet, TVFocusGuideView, View} from 'react-native';
-import {Text} from './typography';
-import {identity, request} from './client';
-import type {Video, Detail, Search, OfflineTask} from './client';
-import {Action, Field, Icon, Note, Poster, Shade, styles as s, Title, useDesign} from './ui';
-import {Choice, Line, PlaybackOptions, sameVideo, Sheet, SourcePicker} from './WatchPanels';
+import {ActivityIndicator, Animated, Keyboard, ScrollView, StyleSheet, TVFocusGuideView, View, Text} from 'react-native';
+import {cancelPlayback, identity, listenPlayback, request} from './client';
+import type {Video, Detail, Search, OfflineTask, PlaybackRoute, PlaybackState} from './client';
+import {Action, Fade, Field, Icon, Note, Poster, Shade, styles as s, Title, useDesign} from './ui';
+import {Choice, PlaybackOptions, sameVideo, Sheet, SourcePicker} from './WatchPanels';
 import type {WatchOptions} from './WatchPanels';
-import {errorText} from './Browse';
+import {errorText, Grid, useResume} from './Browse';
+import {elapsed, Progress} from './BrowseCards';
 
 const pageSize=50;
 const keyboard=['ABCDEF','GHIJKL','MNOPQR','STUVWX','YZ0123','456789'];
@@ -16,6 +16,7 @@ function category(video:Video) {
   if(!type)return '';
   if(type.includes('动漫')||type.includes('动画'))return '动漫';
   if(type.includes('综艺'))return '综艺';
+  if(type.includes('纪录片'))return '纪录片';
   if(type.includes('电影')||type.endsWith('片'))return '电影';
   if(type.includes('剧'))return '剧集';
   return type;
@@ -23,11 +24,6 @@ function category(video:Video) {
 
 function summary(item:Video) {
   return [item.year,item.area,item.typeName,item.remark].filter(Boolean).join(' · ');
-}
-
-function elapsed(ms:number) {
-  const seconds=Math.max(0,Math.floor(ms/1000));
-  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
 
 function playbackChoices(current:Video,choices:Video[],params:object) {
@@ -45,29 +41,32 @@ function playbackChoices(current:Video,choices:Video[],params:object) {
   return result;
 }
 
-type SearchProps=WatchOptions & {
+type SearchProps={
   open:(video:Video)=>void;
   external:string;
   results:Search|null;
   onBackRequest?: React.MutableRefObject<(()=>boolean)|null>;
-  onSaved?:()=>void;
+  onBack:()=>void;
   reload?:number;
 };
 
-export function SearchPage({open,external,results,onBackRequest,onSaved,reload,...options}:SearchProps) {
+export function SearchPage({open,external,results,onBackRequest,onBack,reload}:SearchProps) {
   const {c,tv,wide,width,height}=useDesign();
   const pad=!tv&&wide;
   const splitTV=tv&&width>=680;
   const [watching,setWatching]=useState<Video[]>([]);
   const [filter,setFilter]=useState('');
   const [word,setWord]=useState(external);
+  const [suggestions,setSuggestions]=useState<{keyword:string;items:string[]} | null>(null);
   const [recent,setRecent]=useState<string[]>([]);
   const [snapshot,setSnapshot]=useState<Search|null>(null);
   const [selected,setSelected]=useState('');
-  const [sourcesFor,setSourcesFor]=useState<string>();
   const [editing,setEditing]=useState(true);
+  const [focusFirstKey,setFocusFirstKey]=useState(tv&&!external);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
+  const resume=useResume(setError,open);
+  const suggestionKeyword=editing?word.trim():'';
   const sequence=useRef(0);
   const session=useRef('');
   const submitting=useRef('');
@@ -82,20 +81,24 @@ export function SearchPage({open,external,results,onBackRequest,onSaved,reload,.
     setSnapshot(prev=>prev && prev.sessionId===value.sessionId && prev.revision>value.revision?prev:value);
   }
   function change(text:string) {
+    cancelPlayback();
     cancel();
+    if(text.trim()!==word.trim())setSuggestions(null);
     setWord(text.slice(0,128));setEditing(true);setBusy(false);setError('');
-    setSelected('');setSnapshot(null);setSourcesFor(undefined);setFilter('');
+    setSelected('');setSnapshot(null);setFilter('');
   }
-  function submit(term:string) {
+  function submit(term:string,refresh=false) {
     const keyword=term.trim();
     if(!keyword||keyword===submitting.current)return;
     Keyboard.dismiss();
+    cancelPlayback();
     cancel();
     const current=sequence.current;
     submitting.current=keyword;
+    setSuggestions(null);
     setWord(keyword);setEditing(false);setBusy(true);setError('');
-    setSelected('');setSnapshot(null);setSourcesFor(undefined);setFilter('');
-    request('search.start',{keyword}).then(first=>{
+    setSelected('');setSnapshot(null);setFilter('');
+    request('search.start',{keyword,refresh}).then(first=>{
       if(current!==sequence.current) {
         request('search.cancel',{sessionId:first.sessionId}).catch(()=>{});
         return;
@@ -120,6 +123,16 @@ export function SearchPage({open,external,results,onBackRequest,onSaved,reload,.
     request('search.history').then(r=>{if(mounted)setRecent(r.items);}).catch(()=>{});
     return ()=>{mounted=false;};
   },[editing]);
+  useEffect(()=>{
+    if(!suggestionKeyword)return;
+    let active=true;
+    const timer=setTimeout(()=>{
+      request('search.terms',{keyword:suggestionKeyword}).then(({items})=>{
+        if(active)setSuggestions({keyword:suggestionKeyword,items:[...new Set(items)].slice(0,8)});
+      }).catch(()=>{});
+    },250);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[suggestionKeyword]);
   useEffect(()=>{if(results)accept(results);},[results]);
   useEffect(()=>{
     if(!onBackRequest)return;
@@ -143,20 +156,36 @@ export function SearchPage({open,external,results,onBackRequest,onSaved,reload,.
   const categories=Array.from(new Set(all.map(category).filter(Boolean)));
   const selectedCategory=categories.includes(filter)?filter:'';
   const items=selectedCategory?all.filter(v=>category(v)===selectedCategory):all;
-  const preview=items.find(v=>v.id===selected)??items[0];
-  const pending=busy||!!(snapshot&&!snapshot.completed);
+  const pending=!error&&(snapshot?!snapshot.completed:busy);
   const canSubmit=!!word.trim()&&(!pending||word.trim()!==snapshot?.keyword);
+  const repeat=!!snapshot?.completed&&snapshot.keyword===word.trim();
+  const searchLabel=repeat?'重新搜索':'搜索';
+  const submitInput=()=>submit(word,repeat);
+  const iconSize=tv?24:18;
+  const loading=pending&&<ActivityIndicator size={iconSize} color={c.accent} accessibilityLabel="搜索中"/>;
   const input=<View style={[s.row,{flex:1,borderBottomWidth:1,borderBottomColor:c.line,gap:4}]}>
-    <Icon name="search" size={tv?24:18}/>
+    {loading||<Icon name="search" size={iconSize}/>}
     <Field accessibilityLabel="搜索片名" placeholder="搜索影视名称" maxLength={128}
       value={word} onChangeText={change} autoFocus={!tv&&!external} returnKeyType="search"
-      onSubmitEditing={()=>submit(word)} style={{flex:1,minWidth:0,paddingHorizontal:6,paddingVertical:6,
-        fontSize:tv?21:16,borderWidth:tv?2:0,backgroundColor:c.transparent}}/>
+      onSubmitEditing={submitInput}
+      style={{flex:1,minWidth:0,paddingHorizontal:6,paddingVertical:6,fontSize:tv?21:16,
+        borderWidth:0,backgroundColor:c.transparent}}/>
     {!tv&&!!word&&<Action label="清空" plain onPress={()=>change('')}><Icon name="close" size={15}/></Action>}
+  </View>;
+  const terms=suggestions?.keyword===suggestionKeyword?suggestions.items:[];
+  const sectionTitle=[s.heading,{color:c.ink,fontSize:tv?18:15}];
+  const suggested=!!terms.length&&<View style={{gap:4}}>
+    <Text style={sectionTitle}>搜索联想</Text>
+    {terms.map(term=><Action key={term} plain label={term} onPress={()=>submit(term)}>
+      <View style={[s.row,{width:'100%',paddingHorizontal:12,minHeight:46,borderBottomWidth:1,borderBottomColor:c.line}]}>
+        <Icon name="search" size={16} color={c.faint}/>
+        <Text numberOfLines={2} style={[s.grow,{color:c.ink,fontSize:pad?17:15}]}>{term}</Text>
+      </View>
+    </Action>)}
   </View>;
   const history=<View style={{gap:8}}>
     <View style={[s.row,{justifyContent:'space-between',minHeight:48}]}>
-      <Title small>搜索历史</Title>
+      <Text style={sectionTitle}>搜索历史</Text>
       {!!recent.length&&<Action plain label="清空记录" onPress={()=>request('search.history.clear')
         .then(()=>setRecent([])).catch(e=>setError(errorText(e)))}><Icon name="trash" size={18} color={c.faint}/></Action>}
     </View>
@@ -168,128 +197,112 @@ export function SearchPage({open,external,results,onBackRequest,onSaved,reload,.
   </View>;
   const recentViewing=pad&&<ScrollView keyboardShouldPersistTaps="handled" style={[s.grow,{borderLeftWidth:1,borderLeftColor:c.line}]}
     contentContainerStyle={[s.page,{paddingLeft:24,paddingTop:12}]}>
-    <Title small>最近观看</Title>
+    <Text style={sectionTitle}>最近观看</Text>
     {!watching.length&&<Note>暂无观看记录</Note>}
-    {watching.map(item=><Action key={item.key??item.id} plain label={item.title} onPress={()=>open(item)}>
-      <View style={[s.row,{width:'100%',gap:16}]}>
-        <Poster video={item} width={Math.min(150,width*.14)} aspectRatio={1.6} progress={false}/>
-        <View style={[s.grow,{gap:8}]}>
-          <Text numberOfLines={2} style={[s.label,{color:c.ink}]}>{item.title}</Text>
-          <Note>{[item.remark,item.positionMs?(item.durationMs?Math.min(100,Math.floor(100*item.positionMs/item.durationMs))+'%':'已看 '+elapsed(item.positionMs)):''].filter(Boolean).join(' · ')}</Note>
+    {watching.map(item=><View key={item.key??item.id} style={s.row}>
+      <Action style={s.grow} plain label={'继续观看 '+item.title} onPress={()=>resume.start(item)}>
+        <View style={[s.row,{width:'100%',gap:12}]}>
+          <Poster video={item} width={Math.min(150,width*.14)} aspectRatio={1.6} progress/>
+          <View style={[s.grow,{gap:8}]}>
+            <Text numberOfLines={2} style={[s.label,{color:c.ink}]}>{item.title}</Text>
+            {resume.pending===item.id?<ActivityIndicator color={c.accent}/>:<Progress video={item} resume/>}
+          </View>
         </View>
-      </View>
-    </Action>)}
+      </Action>
+      <Action plain label={'查看详情 '+item.title} onPress={()=>open(item)}>
+        <Text style={{color:c.faint,fontSize:14}}>详情</Text>
+      </Action>
+    </View>)}
   </ScrollView>;
-  const keys=tv&&<ScrollView style={splitTV?{width:Math.max(320,width*.35),maxWidth:540,flexGrow:0}:s.grow}
+  const keys=tv&&<ScrollView style={splitTV?{width:Math.max(272,width*.30),maxWidth:460,flexGrow:0}:s.grow}
     contentContainerStyle={{gap:height<570?8:16,paddingBottom:12}} keyboardShouldPersistTaps="handled">
     <View style={s.row}>
-      <Action label="返回" plain onPress={options.onBack}><Icon name="back"/></Action>
+      <Action label="返回" plain onPress={onBack}><Icon name="back"/></Action>
       <Title>影片搜索</Title>
     </View>
     <View style={s.row}>{input}</View>
     <TVFocusGuideView autoFocus style={{gap:height<570?4:8}}>
-      {keyboard.map(row=><View key={row} style={{flexDirection:'row',gap:6}}>
-        {[...row].map(ch=><Action key={ch} style={s.grow} label={ch} preferred={ch==='A'&&editing} onPress={()=>change(word+ch)}/>)}
+      {keyboard.map(row=><View key={row} style={{flexDirection:'row',gap:splitTV?4:6}}>
+        {[...row].map(ch=><Action key={ch} style={s.grow} label={ch} compact={splitTV}
+          preferred={ch==='A'&&focusFirstKey} onFocus={()=>setFocusFirstKey(false)} onPress={()=>change(word+ch)}/>)}
       </View>)}
       <View style={s.row}>
-        <Action plain label="删除" disabled={!word} onPress={()=>change(Array.from(word).slice(0,-1).join(''))}/>
-        <Action plain label="清空" disabled={!word} onPress={()=>change('')}/>
-        <Action label="搜索" primary disabled={!canSubmit} onPress={()=>submit(word)}/>
+        <Action plain label="删除" keepFocusWhenDisabled disabled={!word} onPress={()=>change(Array.from(word).slice(0,-1).join(''))}/>
+        <Action plain label="清空" keepFocusWhenDisabled disabled={!word} onPress={()=>change('')}/>
+        <Action plain label={searchLabel} disabled={!canSubmit} onPress={submitInput}/>
       </View>
     </TVFocusGuideView>
-    {editing&&!!recent.length&&!splitTV&&history}
+    {editing&&!splitTV&&history}
+    {editing&&!splitTV&&suggested}
   </ScrollView>;
   const feedback=!!error&&<View style={s.flow}><Note error>{error}</Note>
-    {!editing&&<Action label="重新搜索" onPress={()=>submit(word)}/>}</View>;
-  const resultsView=<View style={[s.grow,{gap:20,flexDirection:pad?'row':'column'}]}>
-    <TVFocusGuideView autoFocus={tv} style={[s.grow,{gap:10},pad&&{flex:0.85}]}>
-      {tv&&<Title>搜索结果</Title>}
-      {feedback}
-      {!tv&&categories.length>1&&<ScrollView horizontal style={{flexGrow:0}} showsHorizontalScrollIndicator={false}>
-        {['',...categories].map(type=><Choice key={type} label={type||'全部'} selected={selectedCategory===type}
-          onPress={()=>{setFilter(type);setSelected('');setSourcesFor(undefined);}}/>)}
-      </ScrollView>}
-      {(pending||(!tv&&snapshot))&&<View style={s.row}>
-        {pending&&<ActivityIndicator color={c.accent}/>}
-        <Note>{pending?'正在搜索':'已搜索'}{snapshot?' '+snapshot.progress.finished+(pending?' / '+snapshot.progress.total:'')+' 个来源':''}
-          {snapshot?.progress.failed?' · '+snapshot.progress.failed+' 个失败':''}</Note>
-      </View>}
-      {snapshot?.completed&&!items.length&&<Note>没有找到相关影片，请换个关键词或检查订阅。</Note>}
-      <FlatList style={s.grow} keyboardShouldPersistTaps="handled" data={items} keyExtractor={item=>item.id}
-        contentContainerStyle={{paddingBottom:28,gap:tv?18:12}} renderItem={({item,index})=>{
-          const count=item.searchSources?.length||1;
-          const expand=count>1&&!tv&&!pad;
-          const expanded=expand&&(sourcesFor===undefined?items.length===1:sourcesFor===item.id);
-          const thumb=tv?Math.min(204,width*.16):pad?Math.min(140,width*.12):Math.min(128,width*.29);
-          return <View style={{gap:10}}>
-            <View style={[s.row,{gap:2}]}>
-              <Action label={item.title} plain={!pad} style={s.grow} preferred={tv&&index===0&&!selected}
-                onFocus={tv?()=>setSelected(item.id):undefined} selected={pad&&item.id===preview?.id}
-                onPress={()=>pad?setSelected(item.id):open(item)}>
-                <View style={[s.row,{width:'100%',paddingVertical:4}]}>
-                  <Poster video={item} width={thumb} aspectRatio={tv?1.72:1.6} progress={false}/>
-                  <View style={[s.grow,{gap:6}]}>
-                    <Text style={{fontSize:tv?21:17,fontWeight:'700',color:c.ink}} numberOfLines={2}>{item.title}</Text>
-                    <Text style={[s.caption,{color:c.faint,fontSize:tv?16:14}]} numberOfLines={2}>
-                      {[summary(item),!expand?count+' 个来源':''].filter(Boolean).join(' · ')}
-                    </Text>
-                  </View>
-                </View>
-              </Action>
-              {expand&&<Action label={count+' 个来源'} plain style={{maxWidth:'30%'}} onPress={()=>setSourcesFor(expanded?'':item.id)}>
-                <View style={[s.row,{gap:2}]}><Text style={{color:c.accent,flexShrink:1}}>{count} 个来源</Text>
-                  <Icon name="chevron" size={12} color={c.accent}/></View>
-              </Action>}
-            </View>
-            {expanded&&<View style={{paddingTop:6}}>
-              <Note>可用来源</Note>
-              {item.searchSources?.map((v,i)=><Line key={v.id} label={v.subtitle||'来源 '+(i+1)}
-                value={v.remark} onPress={()=>open({...v,searchSources:item.searchSources})}/>)}
-            </View>}
-          </View>;
-        }}/>
-    </TVFocusGuideView>
-    {pad&&preview&&<View style={[s.grow,{borderLeftWidth:1,borderColor:c.line,paddingLeft:20}]}>
-      <Watch key={preview.id} video={preview} preview={open} onSaved={onSaved} reload={reload} {...options}/>
+    {!editing&&<Action label="重新搜索" onPress={()=>submit(word,true)}/>}</View>;
+  const resultsView=<TVFocusGuideView autoFocus={tv} style={[s.grow,{gap:10}]}>
+    {tv&&<View style={s.row}><Title>搜索结果</Title>{!splitTV&&loading}</View>}
+    {feedback}
+    {!tv&&categories.length>1&&<ScrollView horizontal style={{flexGrow:0}} showsHorizontalScrollIndicator={false}>
+      {['',...categories].map(type=><Choice key={type} label={type||'全部'} selected={selectedCategory===type}
+        onPress={()=>{setFilter(type);setSelected('');}}/>)}
+    </ScrollView>}
+    {all[0]?.similar&&<Note>相近片名</Note>}
+    {snapshot?.completed&&!!snapshot.progress.failed&&<View style={s.flow}>
+      <Note error={!items.length}>{snapshot.progress.failed===snapshot.progress.total
+        ? '所有站点都未能响应，请检查网络或订阅'
+        : `${items.length?'':'未找到相关影片，'}${snapshot.progress.failed} 个站点加载失败`}</Note>
+      <Action plain label="重新搜索" onPress={()=>submit(word,true)}/>
     </View>}
-  </View>;
+    {snapshot?.completed&&!snapshot.progress.failed&&!items.length&&<Note>没有找到相关影片，请换个关键词或检查订阅。</Note>}
+    <Grid key={selectedCategory} videos={items} open={open} search={{selectedId:selected,onFocus:setSelected}}/>
+  </TVFocusGuideView>;
   const gutter=tv?width*.045:pad?26:16;
   return <View style={[s.grow,{paddingHorizontal:gutter,paddingTop:tv?height*.05:pad?20:6,
-    flexDirection:splitTV?'row':'column',gap:splitTV?width*.045:pad?24:12}]}>
+    flexDirection:splitTV?'row':'column',gap:splitTV?width*.03:pad?24:12}]}>
     {!tv&&<View style={s.row}>
       {input}
-      {word.trim()||pad?<Action plain label="搜索" disabled={!canSubmit} onPress={()=>submit(word)}>
-        <Text style={{color:pad?c.accent:c.ink,fontSize:pad?18:16}}>搜索</Text></Action>
-        :<Action label="取消" plain onPress={options.onBack}/>}
+      {word.trim()||pad?<Action plain label={searchLabel} disabled={!canSubmit} onPress={submitInput}>
+        <Text style={{color:pad?c.accent:c.ink,fontSize:pad?18:16}}>{searchLabel}</Text></Action>
+        :<Action label="取消" plain onPress={onBack}/>}
     </View>}
     {tv&&(splitTV||editing)&&keys}
     {editing?(splitTV||!tv)&&<View style={[s.grow,{flexDirection:pad?'row':'column',gap:18}]}>
       <ScrollView keyboardShouldPersistTaps="handled" style={pad?{width:'28%',flexGrow:0}:s.grow} contentContainerStyle={s.page}>
-        {feedback}{history}
+        {feedback}{history}{suggested}
       </ScrollView>
       {recentViewing}
     </View>:resultsView}
   </View>;
 }
 
-function Cover({video,label,play,disabled,opening,onBack}:{
-  video:Video;label:string;play:()=>void;disabled:boolean;opening:boolean;onBack:()=>void;
+function Cover({video,label,play,disabled,loading,playing,onBack,slot,inline}:{
+  slot:string;inline:boolean;
+  video:Video;label:string;play:()=>void;disabled:boolean;loading:boolean;playing:boolean;onBack:()=>void;
 }) {
-  const {c,tv,height}=useDesign();
+  const {c,tv,height,reduce}=useDesign();
   const [width,setWidth]=useState(0);
+  const busy=loading||playing;
+  const dim=loading?0.35:playing?0.7:0;
+  const opacity=useRef(new Animated.Value(dim)).current;
+  useEffect(()=>{
+    if(reduce){opacity.setValue(dim);return;}
+    const transition=Animated.timing(opacity,{toValue:dim,duration:160,useNativeDriver:true});
+    transition.start();
+    return ()=>transition.stop();
+  },[opacity,dim,reduce]);
   const duration=video.durationMs??0;
   const position=video.positionMs??0;
-  return <View onLayout={e=>setWidth(Math.max(0,e.nativeEvent.layout.width-(tv?6:2)))}>
-    {width>0&&<Action plain preferred={tv&&!disabled} label={label} disabled={disabled}
-      style={opening?{opacity:1}:undefined} onPress={play}>
+  return <View nativeID={slot} collapsable={false} importantForAccessibility={inline?'no-hide-descendants':'auto'}
+    pointerEvents={inline?'none':'auto'} onLayout={e=>setWidth(Math.max(0,e.nativeEvent.layout.width-2))}>
+    <Action plain preferred={tv&&!disabled} label={label} disabled={disabled}
+      style={busy?{opacity:1}:undefined} onPress={play}>
       <Poster video={video} width="100%" aspectRatio={Math.max(16/9,width/(height*.67))} progress={false}/>
       <Shade direction="down" color={c.overlay} style={{bottom:'64%'}}/>
       <Shade direction="up" color={c.overlay} style={{top:'64%'}}/>
-      <View style={[StyleSheet.absoluteFill,s.center,opening&&{backgroundColor:'rgba(15,20,25,0.70)'}]}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'#0F1419',opacity}]}/>
+      <View style={[StyleSheet.absoluteFill,s.center]}>
         <View style={[s.row,{paddingVertical:10,paddingHorizontal:16,borderRadius:12,borderWidth:1,
           borderColor:'rgba(207,220,232,0.22)',backgroundColor:'rgba(26,32,38,0.91)'}]}>
-          {opening?<ActivityIndicator size={18} color="#CFDCE8"/>:<Icon name="play" color="#CFDCE8" size={19}/>}
-          <Text accessibilityLiveRegion={opening?'polite':'none'} style={[s.label,{color:'#F2F5F7'}]}>{label}</Text>
+          {busy?<ActivityIndicator size={18} color="#CFDCE8"/>:<Icon name="play" color="#CFDCE8" size={19}/>}
+          <Text accessibilityLiveRegion={busy?'polite':'none'} style={[s.label,{color:'#F2F5F7'}]}>{label}</Text>
         </View>
         {position>0&&<Text style={{position:'absolute',left:18,bottom:14,color:c.onMedia}}>
           {elapsed(position)}{duration>0?'  /  '+elapsed(duration):''}
@@ -298,7 +311,7 @@ function Cover({video,label,play,disabled,opening,onBack}:{
           <View style={{height:3,width:(Math.min(100,position/duration*100)+'%') as `${number}%`,backgroundColor:'#CFDCE8'}}/>
         </View>}
       </View>
-    </Action>}
+    </Action>
     <Action label="返回" plain onPress={onBack} style={{position:'absolute',left:tv?18:4,top:tv?14:4}}>
       <Icon name="back" color={c.onMedia} size={24}/>
     </Action>
@@ -309,7 +322,6 @@ type WatchProps=WatchOptions & {
   video:Video;
   onSaved?:()=>void;
   reload?:number;
-  preview?:(video:Video)=>void;
 };
 
 function lastEpisode(sources:Detail['sources'],progress:NonNullable<Detail['progress']>) {
@@ -356,7 +368,7 @@ function EpisodeGrid({items,selected,disabled,choose,offset,reverse,limit}:{
   </View>;
 }
 
-type Panel='影视详情'|'选集'|'切换来源'|'播放线路'|'播放设置'|'下载选集';
+type Panel='影视详情'|'选集'|'切换来源'|'播放设置'|'下载选集';
 
 function Synopsis({content}:{content:string}) {
   const {c,tv}=useDesign();
@@ -375,8 +387,44 @@ function Synopsis({content}:{content:string}) {
   </View>;
 }
 
-export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,onDownloads}:WatchProps) {
+function RouteStrip({routes,selected,choose,disabled}:{
+  routes:PlaybackRoute[];selected:number;choose:(route:PlaybackRoute,index:number)=>void;disabled:boolean;
+}) {
+  const {c,tv}=useDesign();
+  const scroll=useRef<ScrollView>(null);
+  const [width,setWidth]=useState(0);
+  const gap=8;
+  const cell=Math.max(1,Math.floor((width-gap)/2));
+  function revealSelection() {
+    if(width&&selected>=0)scroll.current?.scrollTo({x:Math.floor(selected/2)*2*(cell+gap),animated:false});
+  }
+  useEffect(revealSelection,[width,selected,cell]);
+  return <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} onContentSizeChange={revealSelection}
+    onLayout={e=>setWidth(e.nativeEvent.layout.width)} contentContainerStyle={{gap}}>
+    {routes.map((route,i)=>{
+      const active=i===selected;
+      const site=Array.from(route.site?.replace(/\s/g,'')||'当前来源').slice(0,4).join('');
+      const status=route.status&&route.status!=='已就绪'?' · '+route.status:'';
+      const label=site+' · 线路'+route.line+status;
+      return <Action plain key={JSON.stringify([route.siteKey,route.vodId,route.flag,route.line])}
+        label={label} selected={active} disabled={disabled} minHeight={tv?52:44}
+        onPress={()=>{if(!active)choose(route,i);}} style={{width:cell}}>
+        <View style={[s.center,{width:'100%',minHeight:tv?52:44,borderRadius:10,paddingHorizontal:6,
+          backgroundColor:active?c.soft:c.surface,borderWidth:active?2:0,borderColor:c.accent}]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
+            style={{fontSize:tv?17:14,color:active?c.accent:c.ink}}>{label}</Text>
+        </View>
+      </Action>;
+    })}
+  </ScrollView>;
+}
+
+export function Watch({video,onSaved,reload,onBack,settings,onSettings,onDownloads}:WatchProps) {
   const {c,tv,wide,width,height}=useDesign();
+  const [slot]=useState(()=>'mqtv-player-'+Date.now());
+  const [inline,setInline]=useState(false);
+  const [session,setSession]=useState<PlaybackState>();
+  const autoStarted=useRef(false);
   const [candidate,setCandidate]=useState(video);
   const [detail,setDetail]=useState<Detail>();
   const [source,setSource]=useState(0);
@@ -384,7 +432,7 @@ export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,o
   const [reversed,setReversed]=useState(false);
   const [part,setPart]=useState(0);
   const [error,setError]=useState('');
-  const [loading,setLoading]=useState(true);
+  const [loading,setLoading]=useState(!video.autoPlay);
   const [saving,setSaving]=useState(false);
   const [playing,setPlaying]=useState(false);
   const [panel,setPanel]=useState<Panel>();
@@ -401,33 +449,73 @@ export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,o
   const groups=Math.ceil(all.length/pageSize);
   const page=all.slice(part*pageSize,(part+1)*pageSize);
   const choices=video.searchSources??[];
-  const split=!preview&&(wide||(tv&&width>=680));
-  const phone=!split&&!tv&&!preview;
+  const split=wide||(tv&&width>=680);
+  const phone=!split&&!tv;
   const position=detail?.progress?.positionMs??current.positionMs??candidate.positionMs??0;
-  const progress=detail?.progress;
+  const progress=session?.episodeId?{episodeId:session.episodeId,sourceId:session.flag,
+    episodeName:session.episodeName,positionMs:0,durationMs:0}:detail?.progress;
   const chosen=detail&&progress&&lastEpisode(detail.sources,progress);
   const active=chosen&&chosen.index===source?all[chosen.episode]:undefined;
   const resume=position>0||!!chosen;
-  const playLabel=playing?'正在打开':resume?'继续观看':'播放';
-  const canPlay=!loading&&!playing&&!!(detail||choices.length>1);
+  const playLabel=loading?'正在加载详情':playing?'正在打开':resume?'继续观看':'播放';
+  const canPlay=!loading&&!playing&&!inline&&!!(video.autoPlay||detail||choices.length>1);
 
   useEffect(()=>{
-    if(preview)return;
-    let live=true;
-    request('library.status').then(value=>{if(live)setOffline(value.offlineDownloads);})
-      .catch(()=>{if(live)setOffline(false);});
-    return ()=>{live=false;};
-  },[preview]);
+    const stop=listenPlayback(slot,state=>{
+      setSession(state);
+      if(state.episodeId)setDetail(prev=>prev&&prev.video.siteKey===state.siteKey&&prev.video.vodId===state.vodId
+        &&prev.favorite!==state.favorite?{...prev,favorite:state.favorite}:prev);
+    });
+    return ()=>{
+      stop();
+      cancelPlayback();
+      if(!tv)void request('playback.close',{slot}).catch(()=>{});
+    };
+  },[slot,tv]);
+
   useEffect(()=>{
+    if(!session?.siteKey||!session.vodId||!session.episodeId)return;
+    if(detail&&session.siteKey===current.siteKey&&session.vodId===current.vodId)return;
+    let live=true;
+    request('detail.load',{cid:video.cid,siteKey:session.siteKey,vodId:session.vodId}).then(data=>{
+      if(!live)return;
+      setError('');setCandidate(data.video);setDetail(data);setReversed(false);setPart(0);
+    }).catch(e=>{if(live)setError(errorText(e));});
+    return ()=>{live=false;};
+  },[session?.siteKey,session?.vodId,session?.episodeId,current.siteKey,current.vodId,!!detail,video.cid]);
+
+  useEffect(()=>{
+    if(!session||!detail)return;
+    const index=detail.sources.findIndex(item=>item.id===session.flag);
+    if(index<0)return;
+    setSource(index);
+    setPart(chosen?Math.floor(chosen.episode/pageSize):0);
+  },[session?.flag,session?.episodeId,detail?.sources]);
+
+  useEffect(()=>{
+    if(!video.autoPlay||!canPlay||autoStarted.current)return;
+    autoStarted.current=true;
+    play();
+  },[video.autoPlay,canPlay]);
+
+  useEffect(()=>{
+    // A resume goes straight to the player. Read the selected detail after it resolves the episode.
+    if(video.autoPlay&&attempt===0)return;
     let live=true;
     setError('');setLoading(true);
     request('detail.load',identity(video)).then(value=>{if(live)setDetail(value);})
       .catch(e=>{if(live)setError(errorText(e));})
       .finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
-  },[attempt]);
+  },[attempt,video]);
   useEffect(()=>{
-    if(lastReload.current===reload)return;
+    let live=true;
+    request('library.status').then(value=>{if(live)setOffline(value.offlineDownloads);})
+      .catch(()=>{if(live)setOffline(false);});
+    return ()=>{live=false;};
+  },[]);
+  useEffect(()=>{
+    if(inline||lastReload.current===reload)return;
     lastReload.current=reload;
     let live=true;
     request('detail.state',identity(candidate)).then(state=>{
@@ -436,23 +524,31 @@ export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,o
       setDetail(prev=>prev&&{...prev,...state,progress:state.progress});
     }).catch(e=>{if(live)setError(errorText(e));});
     return ()=>{live=false;};
-  },[candidate,reload]);
+  },[candidate,reload,inline]);
   // A favorite update must not reset a manually chosen line or page.
   useEffect(()=>{
-    if(!chosen||manualLine)return;
+    if(session||!chosen||manualLine)return;
     setSource(chosen.index);
     setPart(Math.floor(chosen.episode/pageSize));
   },[detail?.sources,progress?.episodeId,manualLine]);
 
+  function select(mode:'choose'|'switch'|'episode'|'route',args:object={}) {
+    setPanel(undefined);setError('');
+    request('playback.select',{slot,mode,...args}).then(result=>{
+      if(!result.handled){setSession(undefined);setInline(false);setError('播放已结束，请重新播放');}
+    }).catch(e=>setError(errorText(e)));
+  }
+
   function play(episodeId?:string) {
+    if(inline&&episodeId){select('episode',{episodeId});return;}
     if(!canPlay||inFlight.current.play)return;
     inFlight.current.play=true;
     setPlaying(true);setError('');setPanel(undefined);
     // Normal resume omits both IDs. Explicit line or episode choices must reach the native player.
     const explicit=line&&(episodeId!==undefined||manualLine)?{sourceId:line.id,episodeId}:undefined;
-    const params={...identity(current),...explicit};
+    const params={...identity(current),...explicit,inlineSlot:tv?undefined:slot};
     const searchSources=choices.length?playbackChoices(current,choices,params):undefined;
-    request('playback.open',{...params,searchSources})
+    request('playback.open',{...params,searchSources,resume:!!video.autoPlay&&!explicit}).then(result=>setInline(result.inline))
       .catch(e=>setError(errorText(e)))
       .finally(()=>{inFlight.current.play=false;setPlaying(false);});
   }
@@ -500,10 +596,6 @@ export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,o
     {!!metadata&&<Note>{metadata}</Note>}
   </View>;
   const actions=<View style={[s.flow,{gap:phone?4:12,paddingVertical:8,borderBottomWidth:phone?1:0,borderColor:c.line}]}>
-    {preview&&<>
-      <Action primary label={playLabel} disabled={!canPlay} onPress={()=>play()}/>
-      <Action label="查看详情" onPress={()=>preview({...candidate,searchSources:choices})}/>
-    </>}
     {detail&&<Action plain label={favoriteLabel} selected={detail.favorite} disabled={saving} onPress={save} style={phone?s.grow:undefined}>
       <View style={[s.center,{gap:6,paddingVertical:6,flexDirection:phone?'column':'row'}]}>
         <Icon name={detail.favorite?'favoriteFilled':'favorite'} color={favoriteColor}/>
@@ -517,23 +609,38 @@ export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,o
       </View>
     </Action>}
     {!phone&&hasInfo&&<Action plain label="剧情简介" onPress={()=>setPanel('影视详情')}/>}
-    {!preview&&<Action label="设置" plain onPress={()=>setPanel('播放设置')} style={phone?s.grow:undefined}>
+    <Action label="设置" plain onPress={()=>{
+      if(inline)request('settings.get').then(onSettings).catch(e=>setError(errorText(e)));
+      setPanel('播放设置');
+    }} style={phone?s.grow:undefined}>
       <View style={[s.center,{gap:6,flexDirection:phone?'column':'row'}]}>
         <Icon name="tune"/><Text style={{fontSize:phone?13:16,color:c.ink}}>{phone?'设置':'播放设置'}</Text>
       </View>
-    </Action>}
+    </Action>
   </View>;
-  const status=<>
-    {loading&&<ActivityIndicator color={c.accent}/>}
-    {!!error&&<View style={s.stack}><Note error>{error}</Note>
-      {!detail&&<Action label="重试" onPress={()=>retry(n=>n+1)}/>}</View>}
-  </>;
-  const site=current.subtitle||candidate.subtitle;
-  const options=<View>
-    {(choices.length>1||!!site)&&<Line icon="layers" label={phone||choices.length<=1?'播放来源':'切换来源'} disabled={controlsDisabled}
-      value={site} onPress={choices.length>1?()=>setPanel('切换来源'):undefined}/>}
-    {line&&detail&&<Line icon="tune" label="播放线路" disabled={controlsDisabled}
-      value={line.name||'线路 '+(source+1)} onPress={detail.sources.length>1?()=>setPanel('播放线路'):undefined}/>}
+  const status=!!error&&<View style={s.stack}><Note error>{error}</Note>
+    {!detail&&<Action label="重试" onPress={()=>retry(n=>n+1)}/>}</View>;
+  const routes=session?.routes.length?session.routes:(detail?.sources??[]).map((item,i)=>({
+    siteKey:current.siteKey,vodId:current.vodId,flag:item.id,line:i+1,status:'',site:current.subtitle||candidate.subtitle||'',
+  }));
+  const selected=session?.routes.length?routes.findIndex(item=>item.siteKey===session.siteKey&&item.vodId===session.vodId&&item.flag===session.flag):source;
+  function chooseRoute(route:PlaybackRoute,index:number) {
+    if(inline){select('route',{siteKey:route.siteKey,vodId:route.vodId,flag:route.flag});return;}
+    if(detail)switchSource(candidate,detail,index);
+  }
+  const options=(!tv||!detail)&&<View style={{gap:4}}>
+    {(routes.length>0||choices.length>1)&&<View style={s.row}>
+      <View style={s.grow}><Title small>播放来源</Title></View>
+      {routes.length>1&&<Action plain label="切换播放" disabled={controlsDisabled}
+        onPress={()=>inline?select('switch'):chooseRoute(routes[(source+1)%routes.length],(source+1)%routes.length)}>
+        <Text style={{fontSize:tv?17:14,color:c.accent}}>切换播放</Text>
+      </Action>}
+      {(inline||choices.length>1||routes.length>1)&&<Action plain label="换源" disabled={controlsDisabled}
+        onPress={()=>inline?select('choose'):setPanel('切换来源')}>
+        <Text style={{fontSize:tv?17:14,color:c.accent}}>换源</Text>
+      </Action>}
+    </View>}
+    {routes.length>0&&<RouteStrip routes={routes} selected={selected} disabled={controlsDisabled} choose={chooseRoute}/>}
     {split&&!tv&&<PlaybackOptions compact settings={settings} onSettings={onSettings}/>}
   </View>;
   function episodes(full:boolean,downloadMode=false) {
@@ -542,8 +649,12 @@ export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,o
     return <View style={{gap:6}}>
       <View style={s.row}>
         <View style={s.grow}>
-          {full&&panel?<Note>{'共 '+all.length+' 集'+(watching?' · 上次观看 '+watching:'')}</Note>:<Title small>选集</Title>}
+          {full&&panel?<Note>{'共 '+all.length+' 集'+(watching?(inline?' · 正在播放 ':' · 上次观看 ')+watching:'')}</Note>:<Title small>选集</Title>}
         </View>
+        {tv&&!downloadMode&&(choices.length>1||routes.length>1)&&<Action plain label="换源"
+          disabled={controlsDisabled} onPress={()=>setPanel('切换来源')}>
+          <Text style={{fontSize:16,color:c.accent}}>换源</Text>
+        </Action>}
         {full&&all.length>1&&<Action plain label={reversed?'正序':'倒序'} onPress={reverse}>
           <View style={[s.row,{gap:4}]}><Text style={{fontSize:16,color:c.accent}}>{reversed?'倒序':'正序'}</Text>
             <Icon name="sort" color={c.accent} size={16}/></View>
@@ -589,17 +700,14 @@ export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,o
       {episodes(true,true)}
     </>}
     {panel==='播放设置'&&<PlaybackOptions settings={settings} onSettings={onSettings}/>}
-    {(panel==='切换来源'||panel==='播放线路')&&<SourcePicker video={candidate} detail={detail} choices={choices} index={source} apply={switchSource}/>}
+    {panel==='切换来源'&&<SourcePicker video={candidate} detail={detail} choices={choices} index={source} apply={switchSource}/>}
   </Sheet>;
-  if(preview)return <ScrollView contentContainerStyle={s.page}>
-    {labels}{status}{actions}{options}{episodes(true)}{overlays}
-  </ScrollView>;
-  const controls=<>{episodes(!phone)}{options}</>;
+  const controls=!loading&&<Fade style={{gap:split?20:14}}>{options}{episodes(!phone)}</Fade>;
   const info=<View style={{paddingHorizontal:tv?32:split?24:18,gap:14,paddingVertical:16}}>
-    {labels}{status}{actions}{!split&&controls}
+    {labels}{status}{!loading&&<Fade>{actions}</Fade>}{!split&&controls}
   </View>;
-  const cover=<Cover video={{...current,positionMs:position,durationMs:progress?.durationMs??current.durationMs??candidate.durationMs}}
-    label={playLabel} disabled={!canPlay} opening={playing} play={()=>play()} onBack={onBack}/>;
+  const cover=<Cover slot={slot} inline={inline} video={{...current,positionMs:position,durationMs:progress?.durationMs??current.durationMs??candidate.durationMs}}
+    label={playLabel} disabled={!canPlay} loading={loading} playing={playing} play={()=>play()} onBack={onBack}/>;
   return <TVFocusGuideView autoFocus={tv} style={[s.grow,split&&{flexDirection:'row'}]}>
     <View style={s.grow}>
       {height<480?<ScrollView>{cover}{info}</ScrollView>:<>
@@ -610,7 +718,11 @@ export function Watch({video,onSaved,preview,reload,onBack,settings,onSettings,o
     {split&&<TVFocusGuideView autoFocus={tv} style={{width:Math.min(tv?560:500,Math.max(tv?300:318,width*(tv ? .34 : .36))),
       backgroundColor:tv?c.surface:c.paper,borderLeftWidth:1,borderColor:c.line}}>
       <ScrollView contentContainerStyle={[s.page,{paddingTop:tv?32:22,paddingHorizontal:tv?24:20,gap:20}]}>
-        {controls}
+        {loading?<View style={s.stack} accessible={false}>
+          <View style={{width:'28%',height:18,borderRadius:4,backgroundColor:c.line}}/>
+          <View style={s.flow}>{Array.from({length:8},(_,i)=>
+            <View key={i} style={{width:'22%',height:46,borderRadius:4,backgroundColor:c.line}}/>)}</View>
+        </View>:controls}
       </ScrollView>
     </TVFocusGuideView>}
     {overlays}

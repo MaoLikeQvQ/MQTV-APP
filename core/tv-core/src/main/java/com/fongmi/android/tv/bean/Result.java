@@ -45,6 +45,10 @@ public class Result implements Parcelable {
     @SerializedName("class")
     private List<Class> types;
 
+    // A cached homepage has already had its hidden channels removed.
+    @SerializedName("_hiddenCategoryIds")
+    private List<String> hiddenCategoryIds;
+
     @Path("list")
     @ElementList(entry = "video", required = false, inline = true)
     @SerializedName("list")
@@ -219,6 +223,14 @@ public class Result implements Parcelable {
 
     public void setTypes(List<Class> types) {
         this.types = types;
+    }
+
+    public List<String> getHiddenCategoryIds() {
+        return hiddenCategoryIds == null ? Collections.emptyList() : hiddenCategoryIds;
+    }
+
+    public void setHiddenCategoryIds(List<String> ids) {
+        hiddenCategoryIds = ids.isEmpty() ? null : ids;
     }
 
     public List<Vod> getList() {

@@ -2,6 +2,7 @@ package com.fongmi.android.tv.api.config;
 
 import com.fongmi.tv.core.TvCore;
 
+import com.fongmi.android.tv.api.config.feed.FeedHttp;
 import com.fongmi.android.tv.api.config.feed.PluginConsent;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.db.AppDatabase;
@@ -54,10 +55,19 @@ public final class VodSubscriptions {
                 // A pre-migration record may contain raw JSON. Verify before replacing it.
             }
         }
-        fetch(selected, true, "subscription-init");
+        fetch(selected, true, new FeedHttp("subscription-init")).apply();
+    }
+
+    /** A validated snapshot stays native and cannot select or persist anything until accepted. */
+    public interface Prepared {
+        void apply() throws Exception;
     }
 
     public static synchronized void save(int id, String address, String name) throws Exception {
+        verifySave(id, address, name, new FeedHttp("subscription-save")).apply();
+    }
+
+    public static synchronized Prepared verifySave(int id, String address, String name, FeedHttp feed) throws Exception {
         String url = SubscriptionAddress.validate(address);
         Config existing = AppDatabase.get().getConfigDao().find(url, 0);
         if (existing != null && id > 0 && existing.getId() != id)
@@ -71,30 +81,37 @@ public final class VodSubscriptions {
             candidate.setParse(null);
         }
         candidate.name(SubscriptionAddress.displayName(name, url));
-        fetch(candidate, true, "subscription-save");
+        return fetch(candidate, true, feed);
     }
 
     public static synchronized void activate(int id) throws Exception {
+        verifyActivation(id, new FeedHttp("subscription-activate")).apply();
+    }
+
+    public static synchronized Prepared verifyActivation(int id, FeedHttp feed) throws Exception {
         Config candidate = require(id);
         SubscriptionAddress.validate(candidate.getUrl());
         String saved = candidate.snapshot();
         if (saved == null || saved.isBlank()) {
-            fetch(candidate, true, "subscription-activate");
-            return;
+            return fetch(candidate, true, feed);
         }
         JsonObject snapshot = JsonParser.parseString(saved).getAsJsonObject();
-        commit(candidate, snapshot, true);
+        return prepared(candidate, snapshot, true, false);
     }
 
     public static synchronized void refresh(int id) throws Exception {
-        Config candidate = require(id);
-        fetch(candidate, Config.vod().getId() == id, "subscription-refresh");
+        verifyRefresh(id, new FeedHttp("subscription-refresh")).apply();
     }
 
-    private static void fetch(Config candidate, boolean activate, String tag) throws Exception {
+    public static synchronized Prepared verifyRefresh(int id, FeedHttp feed) throws Exception {
+        Config candidate = require(id);
+        return fetch(candidate, Config.vod().getId() == id, feed);
+    }
+
+    private static Prepared fetch(Config candidate, boolean activate, FeedHttp feed) throws Exception {
         JsonObject snapshot;
         try {
-            snapshot = VodConfig.refreshSnapshot(candidate, tag);
+            snapshot = VodConfig.refreshSnapshot(candidate, feed);
         } catch (InterruptedException interrupted) {
             throw interrupted;
         } catch (Exception error) {
@@ -104,8 +121,18 @@ public final class VodSubscriptions {
                     : "订阅加载失败，请检查地址、资源格式和子仓是否可用");
         }
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
-        commit(candidate, snapshot, activate);
-        ResourceUpdates.record(candidate.getId(), true);
+        return prepared(candidate, snapshot, activate, true);
+    }
+
+    private static Prepared prepared(Config candidate, JsonObject snapshot, boolean activate, boolean fetched) {
+        long version = revision;
+        return () -> {
+            synchronized (VodSubscriptions.class) {
+                if (version != revision) throw new IllegalArgumentException("订阅已变化，请重新验证");
+                commit(candidate, snapshot, activate);
+                if (fetched) ResourceUpdates.record(candidate.getId(), true);
+            }
+        };
     }
 
     private static void commit(Config candidate, JsonObject snapshot, boolean activate) throws Exception {
