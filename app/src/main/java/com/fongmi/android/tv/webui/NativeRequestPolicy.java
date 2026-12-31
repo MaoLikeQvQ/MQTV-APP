@@ -9,6 +9,7 @@ public final class NativeRequestPolicy {
             "local.list", "local.play",
             "detail.load", "detail.state", "history.list", "history.delete", "favorites.list", "favorites.set", "settings.get", "settings.set",
             "subscription.verify", "subscription.commit", "subscription.cancel",
+            "subscription.qr.create", "subscription.qr.poll", "subscription.qr.cancel",
             "subscription.list", "subscription.add", "subscription.edit", "subscription.activate", "subscription.refresh", "subscription.remove", "subscription.trust",
             "authorization.get", "authorization.refresh", "authorization.code", "authorization.qr.create", "authorization.qr.open", "authorization.qr.poll", "authorization.qr.cancel",
             "resources.status", "resources.update", "playback.open", "playback.cancel", "playback.close", "playback.select", "update.check", "theme.set",

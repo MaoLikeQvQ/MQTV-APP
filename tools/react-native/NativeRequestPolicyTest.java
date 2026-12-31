@@ -15,6 +15,10 @@ public class NativeRequestPolicyTest {
     check(NativeRequestPolicy.validRequest("feed", "subscription.verify", 1));
     check(NativeRequestPolicy.validRequest("feed", "subscription.commit", 1));
     check(NativeRequestPolicy.validRequest("feed", "subscription.cancel", 1));
+    check(NativeRequestPolicy.validRequest("scan", "subscription.qr.create", 1));
+    check(NativeRequestPolicy.validRequest("scan", "subscription.qr.poll", 1));
+    check(NativeRequestPolicy.validRequest("scan", "subscription.qr.cancel", 1));
+    check(!NativeRequestPolicy.validRequest("scan", "subscription.qr.commit", 1));
     check(NativeRequestPolicy.validRequest("access", "authorization.refresh", 1));
     check(NativeRequestPolicy.validRequest("access", "authorization.qr.open", 1));
     check(!NativeRequestPolicy.validRequest("access", "authorization.openUrl", 1));

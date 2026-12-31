@@ -2,52 +2,38 @@ package com.fongmi.android.tv;
 
 import android.view.View;
 
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.LiveData;
 
 import com.fongmi.android.tv.impl.UpdateListener;
-import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.ui.dialog.UpdateDialog;
+import com.fongmi.android.tv.update.UpdatePackageVerifier;
+import com.fongmi.android.tv.update.UpdateService;
+import com.fongmi.android.tv.update.UpdateStatus;
 import com.fongmi.android.tv.utils.Download;
 import com.fongmi.android.tv.utils.FileUtil;
-import com.fongmi.android.tv.ui.dialog.UpdateDialog;
-import com.fongmi.android.tv.update.UpdateService;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
-import com.fongmi.android.tv.utils.UpdateCache;
 import com.github.catvod.utils.Path;
 
 import java.io.File;
+import java.lang.ref.WeakReference;
 
-public class Updater implements Download.Callback, UpdateListener {
-
-    private Download download;
-    private String expectedHash = "";
-    private long expectedSize;
-    private static final java.util.concurrent.atomic.AtomicBoolean active = new java.util.concurrent.atomic.AtomicBoolean();
-    private final java.util.concurrent.atomic.AtomicBoolean checking = new java.util.concurrent.atomic.AtomicBoolean();
-    private boolean manual;
-    private boolean ownsDownload;
-    private java.lang.ref.WeakReference<androidx.fragment.app.DialogFragment> dialog = new java.lang.ref.WeakReference<>(null);
-    public record State(boolean downloading, int progress, boolean ready) {}
-    private final androidx.lifecycle.MutableLiveData<State> state = new androidx.lifecycle.MutableLiveData<>(new State(false, 0, false));
-    public androidx.lifecycle.LiveData<State> state() { return state; }
-    public void registerDialog(androidx.fragment.app.DialogFragment value) { dialog = new java.lang.ref.WeakReference<>(value); }
+public final class Updater implements Download.Callback, UpdateListener {
     private static final class Holder { private static final Updater INSTANCE = new Updater(); }
+    public static Updater create() { return Holder.INSTANCE; }
+
+    private final UpdateStatus state = new UpdateStatus();
+    private WeakReference<DialogFragment> dialog = new WeakReference<>(null);
+    private UpdateService.Offer pending;
+    private boolean manual;
 
     private Updater() {}
-
-    public static Updater create() {
-        return Holder.INSTANCE;
-    }
-
-    private File getFile() {
-        return Path.cache("update.apk");
-    }
+    public LiveData<UpdateStatus.State> state() { return state; }
+    public void registerDialog(DialogFragment value) { dialog = new WeakReference<>(value); }
 
     public Updater force() {
-        if (!UpdateService.enabled()) {
-            Notify.show(UpdateService.DISABLED);
-            return this;
-        }
         manual = true;
         return this;
     }
@@ -55,82 +41,44 @@ public class Updater implements Download.Callback, UpdateListener {
     public void start(FragmentActivity activity) {
         boolean requested = manual;
         manual = false;
-        if (!UpdateService.enabled() || (!requested && !Setting.getUpdate()) || !canShow(activity)) return;
-        if (active.get()) {
-            if (requested) Notify.show("更新正在处理中，请稍候");
-            return;
+        if (pending == null) {
+            state.check(activity, requested, this::offer);
+        } else if (requested && state.getValue().ready()) {
+            verify(Path.cache("update.apk"), true);
+        } else if (requested) {
+            offer(activity, pending);
         }
-        if (!checking.compareAndSet(false, true)) {
-            if (requested) Notify.show("正在检查更新，请稍后再试");
-            return;
-        }
-        if (requested) Notify.show(R.string.update_check);
-        try { Task.execute(() -> doInBackground(new java.lang.ref.WeakReference<>(activity), requested)); }
-        catch (RuntimeException error) { checking.set(false); throw error; }
-    }
-
-    private void doInBackground(java.lang.ref.WeakReference<FragmentActivity> host, boolean requested) {
-        try {
-            var update = UpdateService.check();
-            if (update == null) {
-                if (requested) App.post(() -> Notify.show("当前已是兼容的最新版本"));
-                return;
-            }
-            App.post(() -> offer(host.get(), update));
-        } catch (Exception e) {
-            if (requested) App.post(() -> Notify.show("检查更新失败，请稍后重试"));
-        } finally { checking.set(false); }
-    }
-
-    private static boolean canShow(FragmentActivity activity) {
-        return activity != null && !activity.isFinishing() && !activity.isDestroyed()
-                && !activity.getSupportFragmentManager().isStateSaved();
     }
 
     private void offer(FragmentActivity activity, UpdateService.Offer update) {
-        if (!canShow(activity) || active.get()) return;
-        expectedHash = update.hash();
-        expectedSize = update.size();
-        download = Download.create(update.url(), getFile()).client(UpdateService.client()).maxBytes(expectedSize);
-        state.setValue(new State(false, 0, false));
-        dismiss();
-        registerDialog(UpdateDialog.show(activity, update.version(), update.notes()));
+        pending = update;
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || activity.getSupportFragmentManager().isStateSaved()) return;
+        var current = dialog.get();
+        if (current == null || !current.isAdded())
+            registerDialog(UpdateDialog.show(activity, update.version(), update.notes()));
     }
 
-    @Override
-    public void onConfirm(View view) {
-        var prompt = dialog.get();
-        if (prompt == null || !canShow(prompt.getActivity())) return;
-        if (download == null) {
+    @Override public void onConfirm(View view) {
+        if (pending == null) {
             dismiss();
             Notify.show(R.string.update_recheck);
             return;
         }
-        if (!active.compareAndSet(false, true)) {
-            Notify.show("更新正在处理中，请稍候");
-            return;
+        if (state.getValue().downloading()) return;
+        var client = UpdateService.client();
+        if (UpdateService.githubEnabled()) {
+            // Release assets redirect to HTTPS storage. Custom update endpoints stay redirect-free.
+            client = client.newBuilder().followRedirects(true).followSslRedirects(false).build();
         }
-        if (view != null) view.setEnabled(false);
-        state.setValue(new State(true, 0, false));
-        ownsDownload = true;
-        Task.execute(() -> {
-            boolean cached = UpdateCache.matches(getFile(), expectedHash, expectedSize);
-            App.post(() -> {
-                if (cached) {
-                    ownsDownload = false;
-                    active.set(false);
-                    state.setValue(new State(false, 100, true));
-                    FileUtil.openFile(getFile());
-                    dismiss();
-                } else download.start(this);
-            });
-        });
+        var url = UpdateDialog.downloadUrl(dialog.get(), pending.url());
+        state.downloading(0);
+        try {
+            Download.create(url, Path.cache("update.apk")).client(client).maxBytes(pending.size()).start(this);
+        } catch (RuntimeException e) { error("无法开始下载，请稍后重试"); }
     }
 
-    @Override
-    public void onCancel(View view) {
-        dismiss();
-    }
+    @Override public void onCancel(View view) { dismiss(); }
 
     private void dismiss() {
         var current = dialog.get();
@@ -138,34 +86,40 @@ public class Updater implements Download.Callback, UpdateListener {
         if (current != null) current.dismissAllowingStateLoss();
     }
 
-    @Override
-    public void progress(int progress) {
-        state.setValue(new State(ownsDownload, progress, false));
-    }
+    @Override public void progress(int progress) { state.downloading(Math.min(progress, 99)); }
 
-    @Override
-    public void error(String msg) {
-        state.setValue(new State(false, 0, false));
-        ownsDownload = false;
-        active.set(false);
-        Notify.show(msg);
+    @Override public void error(String msg) {
+        state.available(pending.version());
         dismiss();
+        Notify.show("更新下载失败，请重新选择下载线路或稍后重试");
     }
 
-    @Override
-    public void success(File file) {
-        state.setValue(new State(true, 100, false));
-        ownsDownload = false;
+    @Override public void success(File file) { verify(file, false); }
+
+    private void verify(File file, boolean install) {
+        var item = pending;
+        state.downloading(100);
         Task.execute(() -> {
-            boolean verified = UpdateCache.matches(file, expectedHash, expectedSize);
-            if (!verified) file.delete();
-            App.post(() -> {
-                active.set(false);
-                state.setValue(new State(false, verified ? 100 : 0, verified));
-                if (verified) FileUtil.openFile(file);
-                else Notify.show("安装包校验失败，请重新下载");
-            });
+            try {
+                UpdatePackageVerifier.verify(file, item.hash(), item.size(), item.code());
+                App.post(() -> {
+                    var prompt = dialog.get();
+                    boolean visible = prompt != null && prompt.isResumed();
+                    state.ready();
+                    dismiss();
+                    if (install || visible) {
+                        try { FileUtil.openFile(file); }
+                        catch (RuntimeException error) { Notify.show("无法打开系统安装程序，安装包已保留"); }
+                    } else Notify.show("更新已下载，可在设置中安装");
+                });
+            } catch (Exception error) {
+                file.delete();
+                App.post(() -> {
+                    state.available(item.version());
+                    dismiss();
+                    Notify.show("安装包校验失败，请重新下载");
+                });
+            }
         });
-        dismiss();
     }
 }

@@ -9,8 +9,10 @@ import {errorText} from './Browse';
 export function Sheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}) {
   const {c,reduce,tv,wide,width,height}=useDesign();
   const side=tv||wide||width>height;
+  // TV dialog metrics can lag behind a display mode change. Anchor to the measured app viewport.
+  const viewport=tv?{width,height}:s.grow;
   return <Modal transparent animationType={reduce?'none':side?'fade':'slide'} onRequestClose={close}>
-    <View style={[s.grow,{justifyContent:'flex-end',alignItems:side?'flex-end':'stretch'}]}>
+    <View style={[viewport,{justifyContent:'flex-end',alignItems:side?'flex-end':'stretch'}]}>
       <Pressable accessibilityLabel="关闭面板" accessibilityRole="button" onPress={close} focusable={false}
         style={[StyleSheet.absoluteFill,{backgroundColor:c.overlay}]}/>
       <TVFocusGuideView autoFocus={tv} trapFocusLeft trapFocusRight accessibilityViewIsModal

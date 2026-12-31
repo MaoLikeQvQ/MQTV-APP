@@ -1,13 +1,17 @@
-<p align="center"><img src="docs/branding/logo-1.png" alt="MQTV" width="96" /></p>
+<p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="MQTV" width="96" /></p>
 <h1 align="center">MQTV</h1>
 
 <p align="center">
   <strong>面向 Android 手机、平板和电视的开源播放器</strong><br />
-  自定义订阅 · 点播与直播 · 本地播放
+  自定义订阅 · 点播与直播 · 本地播放<br />
+  <a href="docs/release-notes/7.0.0.md">7.0.0 版本说明</a>
 </p>
 
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
+  <a href="#电视扫码添加订阅">电视扫码</a> ·
+  <a href="#版本更新">版本更新</a> ·
+  <a href="#界面预览">界面预览</a> ·
   <a href="#二开亮点">二开亮点</a> ·
   <a href="#开发文档">开发文档</a>
 </p>
@@ -37,6 +41,101 @@ MQTV 基于 [FongMi/TV（影視TV）](https://github.com/FongMi/TV) 二次开发
 首页没有内容时，先检查订阅是否已保存并启用。刷新失败时，MQTV 会保留上次成功加载的配置。想看本地文件，直接在系统文件管理器里用 MQTV 打开即可。
 
 > MQTV 不预置订阅，也不提供或托管影视资源。请只接入可信且有权访问的内容。分享截图、日志或反馈时，请隐藏订阅参数、授权码和账号凭据。
+
+### 电视扫码添加订阅
+
+1. 让手机和电视连接同一局域网。首次使用时，在电视首页选择 **添加订阅**。已有订阅时，进入 **设置 → 订阅管理 → 添加订阅**。
+2. 左侧会自动显示二维码，右侧可用遥控器手动输入。用手机扫码，在浏览器里粘贴完整链接，选择 **发送到电视**。
+3. 在电视上核对来源域名和订阅名称，按 **保存并使用**。如果链接有误，按返回键重新扫码。
+
+**保持扫码页在前台，二维码就不会定时更换。** 手机发送成功、退出扫码页或应用切到后台后，旧码失效。编辑已有订阅时，选择 **手机扫码输入** 即可显示二维码。
+
+扫码页面由电视临时提供，无需安装手机应用或另行部署服务。手机与电视之间通过 HTTP 明文传输，请仅在可信局域网内使用。
+
+### 遥控器操作
+
+在电视的 **设置** 页按上下键切换分类，右侧内容会跟随焦点变化。按右键进入选项，按返回键依次收起展开的选项、回到左侧分类、退出设置。直播、本地播放和离线任务都在 **播放与文件** 中。
+
+影片详情页有多个可用来源时，选择 **换源**，在侧栏中选择来源和线路，再按 **确认切换**。按返回键可以直接关闭侧栏。
+
+## 版本更新
+
+MQTV 默认在启动时检查 [GitHub Releases](https://github.com/MaoLikeQvQ/MQTV-APP/releases/latest) 的最新正式版。发现新版本后，可在[中文更新弹窗](docs/screenshots/tv-update-prompt.png)中选择 **更新** 或 **稍后**。选择稍后，设置入口会保留更新标记。
+
+| 设备 | 手动检查路径 | 下载进度截图 |
+| --- | --- | --- |
+| 手机 | **我的 → 设置 → 版本更新** | [手机设置页](docs/screenshots/phone-update.png) |
+| 平板 | **我的 → 设置 → 版本更新** | [平板分栏设置页](docs/screenshots/tablet-update.png) |
+| 电视、盒子 | **设置 → 版本更新** | [电视设置页](docs/screenshots/tv-update.png) |
+
+- 在 **版本更新** 中可以关闭自动检查，之后仍可手动检查。下载时可关闭弹窗，在设置中查看百分比和进度条。
+- 手机、平板和电视默认通过第三方加速线路 `gh-proxy.com` 下载安装包。可在更新弹窗的 **下载线路** 中切换到 `ghproxy.net` 或 GitHub 直连。代理只用于下载公开 APK，版本信息和 SHA-256 校验值仍从 GitHub 获取。
+- 安装前会核对文件大小、SHA-256、包名、版本和签名。校验失败时请切换线路重新下载。安装由 Android 系统确认。
+
+## 界面预览
+
+在手机、平板和 TV 盒子上搜索《租借女友》，从搜索结果进入第一季详情，播放第 1 集。
+
+**首页 → 搜索联想 → 搜索结果 → 影片详情 → 全屏播放**
+
+以下截图均由 Android 模拟器直接截取。点击任意截图可查看原图，也可以[浏览全部高清 PNG](docs/screenshots/)。
+
+### 手机
+
+<table>
+  <tr><th width="25%">首页</th><th width="25%">搜索</th><th width="25%">结果</th><th width="25%">详情</th></tr>
+  <tr>
+    <td><a href="docs/screenshots/phone-home.png"><img src="docs/screenshots/phone-home.png" width="100%" alt="手机首页的精选推荐" /></a></td>
+    <td><a href="docs/screenshots/phone-search.png"><img src="docs/screenshots/phone-search.png" width="100%" alt="手机输入「租借女友」后的搜索联想" /></a></td>
+    <td><a href="docs/screenshots/phone-results.png"><img src="docs/screenshots/phone-results.png" width="100%" alt="手机「租借女友」搜索结果" /></a></td>
+    <td><a href="docs/screenshots/phone-detail.png"><img src="docs/screenshots/phone-detail.png" width="100%" alt="手机《租借女友》第一季详情" /></a></td>
+  </tr>
+  <tr><th colspan="4">横屏播放</th></tr>
+  <tr><td colspan="4" align="center"><a href="docs/screenshots/phone-playback.png"><img src="docs/screenshots/phone-playback.png" width="68%" alt="手机《租借女友》第一季第 1 集全屏播放" /></a></td></tr>
+</table>
+
+### 平板与 TV 盒子
+
+<table>
+  <tr><th width="50%">平板</th><th width="50%">TV 盒子</th></tr>
+  <tr>
+    <td><a href="docs/screenshots/tablet-home.png"><img src="docs/screenshots/tablet-home.png" width="100%" alt="平板首页的精选推荐" /></a></td>
+    <td><a href="docs/screenshots/tv-home.png"><img src="docs/screenshots/tv-home.png" width="100%" alt="TV 盒子首页的精选推荐" /></a></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/tablet-search.png"><img src="docs/screenshots/tablet-search.png" width="100%" alt="平板输入「租借女友」后的搜索联想" /></a></td>
+    <td><a href="docs/screenshots/tv-search.png"><img src="docs/screenshots/tv-search.png" width="100%" alt="TV 盒子输入「租借女友」后的搜索联想" /></a></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/tablet-results.png"><img src="docs/screenshots/tablet-results.png" width="100%" alt="平板「租借女友」搜索结果" /></a></td>
+    <td><a href="docs/screenshots/tv-results.png"><img src="docs/screenshots/tv-results.png" width="100%" alt="TV 盒子「租借女友」搜索结果" /></a></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/tablet-detail.png"><img src="docs/screenshots/tablet-detail.png" width="100%" alt="平板《租借女友》第一季详情" /></a></td>
+    <td><a href="docs/screenshots/tv-detail.png"><img src="docs/screenshots/tv-detail.png" width="100%" alt="TV 盒子《租借女友》第一季详情" /></a></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/tablet-playback.png"><img src="docs/screenshots/tablet-playback.png" width="100%" alt="平板《租借女友》第一季第 1 集全屏播放" /></a></td>
+    <td><a href="docs/screenshots/tv-playback.png"><img src="docs/screenshots/tv-playback.png" width="100%" alt="TV 盒子《租借女友》第一季第 1 集全屏播放" /></a></td>
+  </tr>
+</table>
+
+### TV 订阅、更新和换源
+
+订阅截图使用测试链接。更新截图使用本地测试服务，演示从测试版本 `6.9.9` 下载 `7.0.0` 的过程。
+
+<table>
+  <tr><th width="50%">订阅管理</th><th width="50%">确认手机发来的订阅</th></tr>
+  <tr>
+    <td><a href="docs/screenshots/tv-subscriptions.png"><img src="docs/screenshots/tv-subscriptions.png" width="100%" alt="遥控器焦点停在添加订阅" /></a></td>
+    <td><a href="docs/screenshots/tv-confirm.png"><img src="docs/screenshots/tv-confirm.png" width="100%" alt="电视显示来源域名，等待确认保存" /></a></td>
+  </tr>
+  <tr><th>版本更新</th><th>切换来源</th></tr>
+  <tr>
+    <td><a href="docs/screenshots/tv-update.png"><img src="docs/screenshots/tv-update.png" width="100%" alt="电视设置中的版本下载进度" /></a></td>
+    <td><a href="docs/screenshots/tv-sources.png"><img src="docs/screenshots/tv-sources.png" width="100%" alt="影片详情右侧的来源和线路选择面板" /></a></td>
+  </tr>
+</table>
 
 ## 二开亮点
 
@@ -82,16 +181,26 @@ storePassword=your-keystore-password
 
 ### 可选服务
 
-点播订阅在应用内配置，无需在构建时指定资源服务器。在线更新和网盘授权码服务默认关闭，个人扫码登录不依赖授权码服务。需要启用时，可在 Gradle 命令后追加以下参数。
+点播订阅在应用内配置，无需在构建时指定资源服务器。默认通过 GitHub Releases 检查更新。网盘授权码服务默认关闭，个人扫码登录不依赖授权码服务。可在 Gradle 命令后追加以下参数。
 
 | Gradle 参数示例 | 作用 |
 | --- | --- |
-| `-PappUpdateUrl=https://updates.example/api/update` | 指定完整的版本检查接口。 |
+| `-PappUpdateUrl=https://updates.example/api/update` | 改用自建更新接口，传入空值 `-PappUpdateUrl=` 可停用在线更新。 |
 | `-PauthBaseUrl=https://auth.example` | 在基础地址后分别追加 `/api/authorizations/quark` 和 `/api/authorizations/uc`。 |
 | `-PquarkAuthUrl=https://auth.example/api/authorizations/quark` | 单独指定夸克授权接口，优先于基础地址。 |
 | `-PucAuthUrl=https://auth.example/api/authorizations/uc` | 单独指定 UC 授权接口，优先于基础地址。 |
 
 以上地址仅为示例。正式包的更新与授权码服务只接受 HTTPS，Debug 包额外允许对 `localhost`、`127.0.0.1` 和 `10.0.2.2` 使用 HTTP。服务地址会写入 APK，请勿在地址中放入密钥。
+
+### 发布到 GitHub Releases
+
+当前版本为 `7.0.0`，Android `versionCode` 为 `700`。使用 `v7.0.0` 或 `7.0.0` 作为标签，将以下三个正式 APK 上传到同一条 Release 后再发布。应用内更新弹窗使用中文，只展示 Release 正文中含中文的行。写发布说明时可参考 [7.0.0 版本说明](docs/release-notes/7.0.0.md)。
+
+- `MQTV-Phone-7.0.0.apk`
+- `MQTV-Tablet-7.0.0.apk`
+- `MQTV-TV-7.0.0.apk`
+
+应用读取最新正式版，跳过草稿和预发布版。标签中的次版本号和修订号各占一位，例如 `v7.0.1` 对应 `701`。安装包版本号须与标签匹配，且 GitHub 资产信息中须有 SHA-256 摘要。已安装相同或更高版本的用户不会收到提醒。
 
 ### 打包与校验
 
@@ -159,3 +268,12 @@ npm --prefix frontend ci
 ## 许可证
 
 本项目沿用上游的 [GNU 通用公共许可证第 3 版（GPLv3）](LICENSE.md)。第三方组件遵循各自的许可证。
+
+## Star History
+
+<a href="https://www.star-history.com/#MaoLikeQvQ/MQTV-APP&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=MaoLikeQvQ/MQTV-APP&amp;type=Date&amp;theme=dark">
+    <img src="https://api.star-history.com/svg?repos=MaoLikeQvQ/MQTV-APP&amp;type=Date" alt="MQTV-APP 的 GitHub Star 增长趋势">
+  </picture>
+</a>

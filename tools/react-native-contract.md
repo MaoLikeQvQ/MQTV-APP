@@ -21,6 +21,8 @@
 
 - bootstrap 初始化资源失败仍返回 `{ready:false,error:安全文案,config,settings,...}`，允许进入设置配置与资源更新。首页请求继续真实失败，不返回示例。
 - `subscription.list {}` 返回 `{items,config}`。列表只提供订阅 ID、名称、激活状态、站点数和刷新结果，不回传完整地址。
+- 电视端添加订阅时自动发起扫码，编辑时按需发起。`subscription.qr.create {}` 返回 `{id,qr}`。临时页面仅在电视的私有 IPv4 地址监听，手机通过 HTTP 提交一次。扫码会话不设定时过期或轮换。退出扫码时调用 `subscription.qr.cancel {id}`，电视应用暂停时也会关闭接收。
+- `subscription.qr.poll {id}` 返回 `{state:"waiting"|"expired"}` 或一次性的 `{state:"received",url,name,host}`。只显示来源主机和名称，完整地址用于用户确认后的订阅验证。手机页面没有读取、验证或保存电视订阅的权限。
 - 前端添加、编辑、启用和刷新订阅时先发 `subscription.verify {token,action,...}`。验证结果仅暂存在原生端，返回 `{verified:true}`。用户取消或离开时用 `subscription.cancel {token}` 中止验证，保留表单输入。只有仍在等待该次验证的页面才能用 `subscription.commit {token}` 提交一次，返回 `{items,config,channels}`。已取消、已消费或配置有变化的令牌不能提交。
 - `subscription.add {url,name?}` 接受带参数的完整 HTTP(S) 地址。`subscription.edit {id,url?,name?}` 省略地址时沿用当前记录。`config.set {url}` 兼容旧调用，返回当前 config。
 - `subscription.activate`、`subscription.refresh`、`subscription.remove` 传入 `{id}`。外部插件默认启用，`config.pluginTrust.state` 为 `allowed` 或 `denied`。使用 `subscription.trust {id,digest,allow}` 切换当前订阅的插件开关，提交时校验清单摘要，刷新后保留手动停用选择。成功的 subscription 写操作返回 `{items,config,channels}`。
@@ -49,7 +51,7 @@
 - `playback.cancel {openingId}` 按原请求 ID 取消尚未启动的点播或直播，返回 `{cancelled:boolean}`。返回、离开页面、请求超时或发起下一次播放时让旧请求失效。被取消的打开请求返回 `{handled:false}`，迟到的结果不得启动播放器。
 - `playback.live.open {channelId}` 由宿主通过 `service.liveChannel` 解析已授权的频道令牌。宿主写入 `reactPlayback=true`、`empty=false`、`reactLiveConfigId`、`reactLiveGroupIndex` 和 `reactLiveChannelIndex` 启动未导出的 `LiveActivity`。配置或下标失效时退出，不自动改播其他频道。
 - `LivePlaybackController` 处理直播线路、错误换线、切台和 EPG 回看。原生列表仅显示公开分组和用户已解锁的分组。电视 `CastActivity` 通过 DLNA 接收远程播放指令，界面和遥控键由原生层处理。
-- 版本检查和安装使用独立的更新服务与 Android 弹窗。React Native 只负责触发检查及展示入口。配置见[可选服务](../README.md#可选服务)。
+- `update.check {}` 触发手动检查或打开当前更新任务。原生端通过 `update.state` 事件发送 `{version,checking,downloading,progress,ready}`。下载中进度为 -1 表示总量未知，100 表示正在校验，校验通过后 `ready` 为真。下载地址、文件校验和安装由 Android 处理。默认使用 [GitHub Releases](../README.md#版本更新)，也可[配置更新服务](../README.md#可选服务)。
 
 ## 备份与恢复
 

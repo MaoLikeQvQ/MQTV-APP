@@ -1,16 +1,17 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Alert, AppState, Image, Modal, ScrollView, StyleSheet, View, Text} from 'react-native';
+import {ActivityIndicator, Alert, AppState, Image, Modal, ScrollView, StyleSheet, TVFocusGuideView, View, Text} from 'react-native';
 import {request} from './client';
 import type {Account, Backup, Bootstrap, Settings} from './client';
 import {Action, Fade, Field, Icon, Mark, Note, styles as s, ThemePicker, Title, useDesign} from './ui';
 import type {SymbolName} from './ui';
+import {useUpdate} from './UpdateStatus';
 
 type Props = {
   bootstrap: Bootstrap;
   onSettings: (settings:Settings)=>void;
-  initial?: 'drive'|'about'|'playback'|'storage';
+  initial?: Section;
   onSubscriptions?: ()=>void;
-  onLibrary?: ()=>void;
+  library?: React.ReactNode;
   onRestored: ()=>void;
   onBackRequest?: React.MutableRefObject<(()=>boolean)|null>;
 };
@@ -20,6 +21,7 @@ const providers: Provider[] = ['quark','uc'];
 const sections = {
   playback:'播放设置', danmaku:'弹幕设置', general:'通用设置', drive:'网盘授权',
   storage:'存储空间', backup:'备份与恢复', update:'版本更新', about:'关于应用',
+  subscriptions:'订阅管理', library:'播放与文件',
 };
 type Section = keyof typeof sections;
 const speeds = [0.5,0.75,0.8,1,1.2,1.25,1.5,2,3,5];
@@ -28,25 +30,33 @@ const message = (error:unknown) => error instanceof Error ? error.message : '操
 
 type EntryProps = {
   title:string; icon?:SymbolName; value?:string; active?:boolean; preferred?:boolean;
-  label?:string; onPress:()=>void; disabled?:boolean;
+  label?:string; onPress:()=>void; onFocus?:()=>void; disabled?:boolean; highlight?:boolean;
 };
-function Entry({title,icon,value,active,preferred,label,onPress,disabled}:EntryProps) {
+function Entry({title,icon,value,active,preferred,label,onPress,onFocus,disabled,highlight}:EntryProps) {
   const {c,tv} = useDesign();
-  return <Action label={label??title} plain preferred={preferred} selected={active} disabled={disabled} onPress={onPress}>
-    <View style={[s.row,local.row,{borderColor:c.line}]}>
+  const menu=tv && active!==undefined;
+  return <Action label={label??(highlight?title+'，'+value:title)} plain compact={menu} preferred={preferred} selected={active}
+    disabled={disabled} keepFocusWhenDisabled={tv} onPress={onPress} onFocus={onFocus}>
+    <View style={[s.row,local.row,{borderColor:c.line},tv && {paddingHorizontal:10},menu && local.menuRow]}>
       {icon && !tv && <Icon name={icon} color={c.accent} size={19}/>}
       <Text style={[s.grow,{color:active?c.accent:c.ink,fontSize:tv?18:16}]}>{title}</Text>
-      {!!value && <Text numberOfLines={1} style={{maxWidth:'46%',fontSize:tv?16:14,color:c.faint}}>{value}</Text>}
+      {!!value && <Text numberOfLines={1} style={{maxWidth:'46%',fontSize:tv?16:14,color:highlight?c.accent:c.faint}}>{value}</Text>}
       <Icon name="chevron" size={16} color={c.faint}/>
     </View>
   </Action>;
 }
 
-export function Preferences({bootstrap,onSettings,initial,onSubscriptions,onLibrary,onRestored,onBackRequest}:Props) {
+export function Preferences({bootstrap,onSettings,initial,onSubscriptions,library,onRestored,onBackRequest}:Props) {
   const {tv,wide} = useDesign();
+  const {status} = useUpdate();
   const split = tv || wide;
   const [section,setSection] = useState<Section|undefined>(initial);
   const [picker,setPicker] = useState('');
+  const [restorePicker,setRestorePicker] = useState('');
+  const [menuFocus,setMenuFocus] = useState<Section|undefined>(tv ? initial??'playback' : undefined);
+  const menuGuide = useRef<React.ElementRef<typeof TVFocusGuideView>>(null);
+  const detailGuide = useRef<React.ElementRef<typeof TVFocusGuideView>>(null);
+  const inDetail = useRef(false);
   const [error,setError] = useState('');
   const saving = useRef(false);
   const restoring = useRef(false);
@@ -57,27 +67,36 @@ export function Preferences({bootstrap,onSettings,initial,onSubscriptions,onLibr
     if (restoring.current) return;
     setSection(item);
     setPicker('');
+    setRestorePicker('');
     setError('');
+  }
+  function closePicker() {
+    if (tv) setRestorePicker(picker);
+    setPicker('');
   }
   useEffect(()=>{
     if (!onBackRequest) return;
     onBackRequest.current = () => {
       if (restoring.current) return true;
-      if (picker) {setPicker('');return true;}
+      if (picker) {closePicker();return true;}
+      if (tv && inDetail.current) {
+        menuGuide.current?.requestTVFocus();
+        return true;
+      }
       if (!split && section && section!==initial) {select(initial);return true;}
       return false;
     };
     return ()=>{onBackRequest.current=null;};
-  },[initial,section,split,picker,onBackRequest]);
+  },[initial,section,split,tv,picker,onBackRequest]);
 
   async function save(key:string, value:boolean|number) {
     if (saving.current) return;
-    if (settings[key] === value) {setPicker('');return;}
+    if (settings[key] === value) {closePicker();return;}
     saving.current = true;
     setError('');
     try {
       onSettings(await request('settings.set',{key,value}));
-      setPicker('');
+      closePicker();
     } catch (e) { setError(message(e)); }
     finally { saving.current = false; }
   }
@@ -88,32 +107,47 @@ export function Preferences({bootstrap,onSettings,initial,onSubscriptions,onLibr
   function options(key:string, title:string, labels:string[], values?:number[]) {
     const index = values ? values.indexOf(currentSpeed) : Number(settings[key]);
     return <>
-      <Entry title={title} value={labels[index]} onPress={()=>setPicker(picker===key?'':key)}/>
+      <Entry title={title} value={labels[index]} preferred={restorePicker===key}
+        onFocus={()=>setRestorePicker('')} onPress={()=>setPicker(picker===key?'':key)}/>
       {picker===key && <View style={s.flow}>{labels.map((label,i)=>
-        <Action key={label} plain label={label} selected={index===i} onPress={()=>void save(key,values?.[i]??i)}/>
+        <Action key={label} plain label={label} selected={index===i} preferred={tv && index===i}
+          onPress={()=>void save(key,values?.[i]??i)}/>
       )}</View>}
     </>;
   }
   const currentSpeed = Number(Number(settings.speed).toFixed(2)) || 1;
   const choices = speeds.includes(currentSpeed) ? speeds : [...speeds,currentSpeed].sort((a,b)=>a-b);
-  function entry(item:Section, icon:SymbolName, value?:string) {
+  function entry(item:Section, icon?:SymbolName, value?:string) {
     return <Entry title={sections[item]} icon={icon} value={value} active={item===selected}
-      preferred={tv && item===(initial??'playback')} onPress={()=>select(item)}/>;
+      highlight={item==='update'&&!!status}
+      preferred={menuFocus===item}
+      onFocus={tv ? ()=>{
+        inDetail.current=false;
+        setMenuFocus(undefined);
+        select(item);
+      } : undefined}
+      onPress={()=>{
+        if (item==='subscriptions') return onSubscriptions?.();
+        if (tv && item==='about' && !bootstrap.updateEnabled) return select(item);
+        if (!tv) return select(item);
+        if (item!==selected) select(item);
+        requestAnimationFrame(()=>detailGuide.current?.requestTVFocus());
+      }}/>;
   }
-  const menu = <ScrollView style={split?{width:'28%',flexGrow:0}:s.grow} contentContainerStyle={local.content}>
-    {tv ? <View style={local.title}><Title>设置</Title></View> : <Note>观看</Note>}
+  const menu = <ScrollView style={tv?s.grow:split?{width:'28%',flexGrow:0}:s.grow} contentContainerStyle={tv?{paddingBottom:10}:local.content}>
+    {tv ? <View style={{paddingBottom:8}}><Title>设置</Title></View> : <Note>观看</Note>}
     {entry('playback','play')}
     {!tv && entry('danmaku','captions')}
     {!tv && <View style={local.group}><Note>应用</Note></View>}
     {!tv && entry('general','tune',split?undefined:'主题与隐私')}
     {bootstrap.authorizationEnabled && entry('drive','cloud')}
-    {tv && onSubscriptions && <Entry title="订阅管理" onPress={onSubscriptions}/>}
-    {tv && onLibrary && <Entry title="播放与文件" onPress={onLibrary}/>}
+    {tv && onSubscriptions && entry('subscriptions')}
+    {tv && library && entry('library')}
     {tv && entry('general','tune')}
     {entry('storage','folder')}
     {entry('backup','layers')}
     {!tv && <View style={local.group}><Note>其他</Note></View>}
-    {bootstrap.updateEnabled && entry('update','refresh',bootstrap.version)}
+    {bootstrap.updateEnabled && entry('update','refresh',status||bootstrap.version)}
     {entry('about','info')}
   </ScrollView>;
 
@@ -121,6 +155,12 @@ export function Preferences({bootstrap,onSettings,initial,onSubscriptions,onLibr
     <View style={local.title}><Title small={!tv}>{selected==='playback'&&tv?'播放偏好':sections[selected]}</Title></View>
     <Fade>
       {!!error && <Note error>{error}</Note>}
+      {selected==='subscriptions' && onSubscriptions && <View style={s.stack}>
+        <Note>{bootstrap.configured?'当前订阅':'暂未添加订阅'}</Note>
+        {bootstrap.configured && <Title small>{bootstrap.config.name}</Title>}
+        <Entry title={bootstrap.configured?'管理订阅':'添加订阅'} onPress={onSubscriptions}/>
+      </View>}
+      {selected==='library' && library}
       {selected==='playback' && <>
         {toggle('autoNext','自动连播')}
         {options('speed',tv?'默认倍速':'播放倍速',choices.map(value=>(value===1?'1.0':value)+'×'),choices)}
@@ -159,15 +199,20 @@ export function Preferences({bootstrap,onSettings,initial,onSubscriptions,onLibr
     </Fade>
   </ScrollView>;
   return <View style={[s.grow,{flexDirection:'row',gap:tv?'7%':28,paddingTop:tv?22:12}]}>
-    {(split||!selected)&&menu}
-    {detail}
+    {tv ? <>
+      <TVFocusGuideView ref={menuGuide} autoFocus trapFocusRight={selected==='about'&&!bootstrap.updateEnabled} style={{width:'28%'}}>{menu}</TVFocusGuideView>
+      <TVFocusGuideView ref={detailGuide} key={selected} autoFocus style={s.grow}
+        onFocus={()=>{inDetail.current=true;}} onBlur={()=>{inDetail.current=false;}}>
+        {detail}
+      </TVFocusGuideView>
+    </> : <>{(split||!selected)&&menu}{detail}</>}
   </View>;
 }
 
 function Toggle({label,hint,enabled,change}:{label:string;hint?:string;enabled:boolean;change:()=>void}) {
   const {c,tv} = useDesign();
   return <Action plain label={label+(enabled?'，已开启':'，已关闭')} onPress={change}>
-    <View style={[s.row,local.row,{borderColor:c.line}]}>
+    <View style={[s.row,local.row,{borderColor:c.line},tv && {paddingHorizontal:10}]}>
       <View style={s.grow}>
         <Text style={{color:c.ink,fontSize:tv?18:16}}>{label}</Text>
         {hint && <Text style={[s.caption,{color:c.faint}]}>{hint}</Text>}
@@ -180,17 +225,37 @@ function Toggle({label,hint,enabled,change}:{label:string;hint?:string;enabled:b
 }
 
 function UpdateCheck() {
+  const {c}=useDesign();
+  const {state,verifying,percent}=useUpdate();
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
+  const checking=busy||state?.checking;
+  let title='检查更新';
+  if (checking) title='正在检查…';
+  else if (state?.ready) title='安装更新';
+  else if (verifying) title='正在校验安装包…';
+  else if (state?.downloading) title='查看下载进度';
+  else if (state?.version) title='查看新版本';
   async function check() {
-    if (busy) return;
+    if (checking||verifying) return;
     setBusy(true); setError('');
     try { await request('update.check'); }
     catch (e) { setError(message(e)); }
     finally { setBusy(false); }
   }
   return <>
-    <Entry title={busy?'正在检查…':'检查更新'} icon="refresh" onPress={()=>void check()} disabled={busy}/>
+    <Entry title={title} value={state?.version} highlight={!!state?.version} icon="refresh"
+      onPress={()=>void check()} disabled={checking||verifying}/>
+    {state?.downloading && !verifying && <View style={s.row}>
+      {percent ? <>
+        <View accessibilityRole="progressbar" accessibilityLabel="更新下载进度"
+          accessibilityValue={{min:0,max:100,now:state.progress}}
+          style={[s.grow,{height:5,borderRadius:3,backgroundColor:c.line,overflow:'hidden'}]}>
+          <View style={{height:'100%',width:`${state.progress}%`,backgroundColor:c.accent}}/>
+        </View>
+        <Text style={{color:c.accent,fontVariant:['tabular-nums']}}>{percent}</Text>
+      </> : <><ActivityIndicator color={c.accent}/><Note>正在下载更新…</Note></>}
+    </View>}
     {!!error && <Note error>{error}</Note>}
   </>;
 }
@@ -437,6 +502,7 @@ const local = StyleSheet.create({
   content:{flexGrow:1,paddingBottom:44},
   group:{marginTop:26},
   title:{paddingBottom:18},
+  menuRow:{minHeight:42,paddingVertical:6},
   row:{width:'100%',minHeight:56,paddingVertical:10,borderBottomWidth:1},
   panel:{gap:12,paddingVertical:16,borderBottomWidth:1},
   track:{width:40,height:24,padding:3,borderRadius:12},

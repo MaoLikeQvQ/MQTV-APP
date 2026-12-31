@@ -50,6 +50,8 @@ public final class NativeAppActivity extends NativePlaybackHost {
     private final Set<String> pending = ConcurrentHashMap.newKeySet();
     private NativeAppService service;
     private DeviceEnvironment environment;
+    private SubscriptionReceiver subscriptionReceiver;
+    private boolean foreground;
     private NextRenderer renderer;
     private FrameLayout content;
     // Only remember files explicitly picked in this Activity. Never send a URI to JS.
@@ -167,7 +169,11 @@ public final class NativeAppActivity extends NativePlaybackHost {
                             ready = true;
                             if (firstReady) {
                                 com.fongmi.android.tv.utils.PermissionUtil.requestNotify(this);
-                                com.fongmi.android.tv.Updater.create().start(this);
+                                var updater = com.fongmi.android.tv.Updater.create();
+                                updater.state().observe(this, state -> event("update.state", new JSONObject(java.util.Map.of(
+                                        "version", state.version(), "checking", state.checking(),
+                                        "downloading", state.downloading(), "progress", state.progress(), "ready", state.ready()))));
+                                updater.start(this);
                             }
                             handleIntent(getIntent());
                         }
@@ -184,6 +190,33 @@ public final class NativeAppActivity extends NativePlaybackHost {
 
     private JSONObject execute(String action, JSONObject params, long current) throws Exception {
         switch (action) {
+            case "subscription.qr.create": {
+                if (!environment.isTelevision()) throw new IllegalArgumentException("仅支持电视端扫码输入");
+                var receiver = SubscriptionReceiver.open();
+                try {
+                    JSONObject code = receiver.code();
+                    synchronized (this) {
+                        if (!foreground || !active(current)) throw new IllegalStateException();
+                        closeReceiver();
+                        subscriptionReceiver = receiver;
+                    }
+                    return code;
+                } catch (Exception error) {
+                    receiver.close();
+                    throw error;
+                }
+            }
+            case "subscription.qr.poll":
+            case "subscription.qr.cancel": {
+                synchronized (this) {
+                    boolean matches = subscriptionReceiver != null && subscriptionReceiver.matches(params.getString("id"));
+                    if ("subscription.qr.cancel".equals(action)) {
+                        if (matches) closeReceiver();
+                        return new JSONObject().put("cancelled", matches);
+                    }
+                    return matches ? subscriptionReceiver.poll() : new JSONObject().put("state", "expired");
+                }
+            }
             case "environment.get": return snapshot(params);
             case "theme.set": {
                 String id = params.getString("id");
@@ -424,6 +457,7 @@ public final class NativeAppActivity extends NativePlaybackHost {
     }
     private void showFailure(String message) {
         if (closed || isFinishing()) return;
+        closeReceiver();
         generation++;
         ready = false;
         LinearLayout layout = new LinearLayout(this);
@@ -484,6 +518,7 @@ public final class NativeAppActivity extends NativePlaybackHost {
     }
     @Override protected void onResume() {
         super.onResume();
+        synchronized (this) { foreground = true; }
         if (!inlineFullscreen() && "mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) NativePlatformLifecycle.start(this);
         if (renderer != null) renderer.resume();
         EventBus.getDefault().register(this);
@@ -494,7 +529,15 @@ public final class NativeAppActivity extends NativePlaybackHost {
     public void onLibraryRefresh(RefreshEvent refresh) {
         if (ready && refresh.getType() == RefreshEvent.Type.HISTORY) event("history.changed", new JSONObject());
     }
+    private synchronized void closeReceiver() {
+        if (subscriptionReceiver != null) subscriptionReceiver.close();
+        subscriptionReceiver = null;
+    }
     @Override protected void onPause() {
+        synchronized (this) {
+            foreground = false;
+            closeReceiver();
+        }
         cancelPlayback();
         EventBus.getDefault().unregister(this);
         if (renderer != null) renderer.pause();

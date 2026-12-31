@@ -7,6 +7,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public final class ServiceBoundaryTest {
@@ -18,6 +19,51 @@ public final class ServiceBoundaryTest {
         try { UpdateService.check(); }
         catch (IOException expected) { return; }
         throw new AssertionError("unsafe update accepted");
+    }
+
+    private static JSONObject release(String tag) throws Exception {
+        String version = tag.startsWith("v") ? tag.substring(1) : tag;
+        JSONArray assets = new JSONArray();
+        for (String device : new String[]{"Phone", "Tablet", "TV"}) {
+            String name = "MQTV-" + device + "-" + version + ".apk";
+            assets.put(new JSONObject().put("name", name).put("state", "uploaded").put("size", 512)
+                    .put("digest", "sha256:" + "a".repeat(64))
+                    .put("browser_download_url", "https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/" + tag + "/" + name));
+        }
+        return new JSONObject().put("tag_name", tag).put("draft", false).put("prerelease", false)
+                .put("body", "更新说明").put("assets", assets);
+    }
+
+    private static void rejectGitHub(JSONObject release) throws Exception {
+        try { UpdateService.githubRelease(release, "Phone"); }
+        catch (IOException expected) { return; }
+        throw new AssertionError("accepted invalid GitHub release");
+    }
+
+    private static void githubReleases() throws Exception {
+        System.setProperty("fixture.update", UpdateService.GITHUB_LATEST);
+        check(UpdateService.enabled() && UpdateService.githubEnabled(), "GitHub source disabled");
+        for (String device : new String[]{"Phone", "Tablet", "TV"}) {
+            var offer = UpdateService.githubRelease(release("v7.0.1"), device);
+            check(offer.code() == 701 && offer.version().equals("7.0.1") && offer.notes().equals("更新说明")
+                    && offer.hash().equals("a".repeat(64)) && offer.size() == 512
+                    && offer.url().endsWith("/v7.0.1/MQTV-" + device + "-7.0.1.apk"), "wrong GitHub offer " + device);
+        }
+        check(UpdateService.githubRelease(release("7.1.2"), "TV").code() == 712, "plain version tag");
+        check(UpdateService.githubRelease(release("7.0.0"), "TV") == null, "current release");
+        check(UpdateService.githubRelease(release("v6.0.3"), "TV") == null, "older release");
+        for (String key : new String[]{"draft", "prerelease"})
+            check(UpdateService.githubRelease(release("v7.0.1").put(key, true), "TV") == null, key);
+        rejectGitHub(release("v7.0.10"));
+        rejectGitHub(release("v7.0.1").put("assets", new JSONArray()));
+        for (String key : new String[]{"name", "state", "digest", "browser_download_url", "size"}) {
+            JSONObject invalid = release("7.0.1");
+            invalid.getJSONArray("assets").getJSONObject(0).put(key, "invalid");
+            rejectGitHub(invalid);
+        }
+        JSONObject oversized = release("7.0.1");
+        oversized.getJSONArray("assets").getJSONObject(0).put("size", 501L * 1024 * 1024);
+        rejectGitHub(oversized);
     }
 
     private static void authorization(String provider, String originalStorage) throws Exception {
@@ -46,6 +92,7 @@ public final class ServiceBoundaryTest {
             check(!ServiceEndpoint.enabled(invalid, false), "invalid release address accepted");
         check(!UpdateService.enabled(), "empty update configuration");
         rejectUpdate();
+        githubReleases();
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         AtomicInteger calls = new AtomicInteger();
         AtomicReference<String> query = new AtomicReference<>();
@@ -66,15 +113,15 @@ public final class ServiceBoundaryTest {
         try {
             String base = "http://127.0.0.1:" + server.getAddress().getPort();
             System.setProperty("fixture.update", base + "/api/update");
-            JSONObject payload = new JSONObject().put("updateAvailable", true).put("versionCode", 604)
-                    .put("versionName", "6.0.4").put("downloadUrl", "/candidate.apk")
+            JSONObject payload = new JSONObject().put("updateAvailable", true).put("versionCode", 701)
+                    .put("versionName", "7.0.1").put("downloadUrl", "/candidate.apk")
                     .put("size", 512).put("sha256", "a".repeat(64));
             body.set(payload.toString());
             var result = UpdateService.check();
             check(result.url().equals(base + "/candidate.apk") && result.size() == 512, "relative download");
             check(query.get().contains("packageName=tv.fixture") && query.get().contains("flavor=leanback")
                     && query.get().contains("abis=armeabi-v7a") && query.get().contains("sdk=24")
-                    && query.get().contains("versionCode=603"), "device parameters");
+                    && query.get().contains("versionCode=700"), "device parameters");
             body.set(payload.put("sha256", "malformed").toString());
             rejectUpdate();
             body.set(payload.put("sha256", "a".repeat(64)).put("downloadUrl", "file:///unsafe.apk").toString());
@@ -85,6 +132,6 @@ public final class ServiceBoundaryTest {
             rejectUpdate();
             check(calls.get() == 4, "unexpected redirect");
         } finally { server.stop(0); }
-        System.out.println("PASS: local QR storage, optional authorization, disabled updates, isolated update requests");
+        System.out.println("PASS: local QR storage, optional authorization, disabled updates, GitHub releases, isolated update requests");
     }
 }

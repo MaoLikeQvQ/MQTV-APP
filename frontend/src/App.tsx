@@ -10,6 +10,7 @@ import {phoneHomeRowHeight, usePageInset} from './BrowseCards';
 import {Watch, SearchPage} from './Watch';
 import {Subscriptions} from './Subscriptions';
 import {Preferences} from './Preferences';
+import {UpdateBadge, useUpdate, UpdateProvider} from './UpdateStatus';
 import {Live} from './Live';
 import {Files} from './Files';
 
@@ -22,7 +23,7 @@ const icons:Partial<Record<Page,[SymbolName,SymbolName]>>={
   home:['home','homeFilled'], recent:['history','historyFilled'], favorites:['favorite','favoriteFilled'],
   my:['person','personFilled'], live:['live','live'], search:['search','search'],
 };
-type SettingsSection='drive'|'about';
+type SettingsSection='drive'|'about'|'subscriptions'|'library';
 type BackRequest=React.MutableRefObject<(()=>boolean)|null>;
 
 function Brand(){
@@ -31,9 +32,23 @@ function Brand(){
     letterSpacing:-1.1,fontSize:tv?29:rail?25:23}}>MQTV</Text>;
 }
 
-function My({app,go,settings,files}:{app:Bootstrap;go:Navigate;settings:(key?:SettingsSection)=>void;files:(offline:boolean)=>void}) {
-  const {c,wide,tv,rail}=useDesign();
-  const pad=usePageInset();
+function useMenuRow() {
+  const {c,tv}=useDesign();
+  return function row(label:string,icon:SymbolName,press:()=>void,description?:string,highlight=false) {
+    return <Action plain label={description?label+'，'+description:label} onPress={press}>
+      <View style={[s.row,{width:'100%',minHeight:60,gap:13,borderBottomWidth:1,borderColor:c.line}]}>
+        <Icon name={icon} color={c.accent} size={20}/>
+        <Text style={[s.grow,{color:c.ink,fontSize:tv?18:16}]}>{label}</Text>
+        {!!description&&<Text style={{color:highlight?c.accent:c.faint,fontSize:13}}>{description}</Text>}
+        <Icon name="chevron" color={c.faint} size={16}/>
+      </View>
+    </Action>;
+  };
+}
+
+function PlaybackFiles({app,go,files}:{app:Bootstrap;go:Navigate;files:(offline:boolean)=>void}) {
+  const {rail}=useDesign();
+  const row=useMenuRow();
   const [error,setError]=useState('');
   const [features,setFeatures]=useState<Awaited<ReturnType<typeof request<'library.status'>>>>();
   const [downloads,setDownloads]=useState(0);
@@ -49,16 +64,22 @@ function My({app,go,settings,files}:{app:Bootstrap;go:Navigate;settings:(key?:Se
     }).catch(e=>{if(active)setError(errorText(e));});
     return ()=>{active=false;};
   },[app.config.id,app.configured]);
-  function row(label:string,icon:SymbolName,press:()=>void,description?:string) {
-    return <Action plain label={label} onPress={press}>
-      <View style={[s.row,{width:'100%',minHeight:60,gap:13,borderBottomWidth:1,borderColor:c.line}]}>
-        <Icon name={icon} color={c.accent} size={20}/>
-        <Text style={[s.grow,{color:c.ink,fontSize:tv?18:16}]}>{label}</Text>
-        {!!description&&<Text style={{color:c.faint,fontSize:13}}>{description}</Text>}
-        <Icon name="chevron" color={c.faint} size={16}/>
-      </View>
-    </Action>;
-  }
+  return <>
+    {!rail&&row('电视直播','live',()=>go('live'))}
+    {row('本地播放','folder',()=>files(false))}
+    {features?.offlineDownloads&&row('离线任务','download',()=>files(true),downloads?downloads+' 项下载中':'')}
+    {features?.systemDownloads&&row('系统下载文件','folder',()=>request('platform.open',{target:'downloads'}).catch(e=>setError(errorText(e))))}
+    {features?.cast.receiver&&row('投屏接收','cast',()=>request('platform.open',{target:'receiver'})
+      .catch(e=>setError(errorText(e))),features.cast.receiverName)}
+    {!!error&&<Note error>{error}</Note>}
+  </>;
+}
+
+function My({app,go,settings,library}:{app:Bootstrap;go:Navigate;settings:(key?:SettingsSection)=>void;library:React.ReactNode}) {
+  const {c,wide,rail}=useDesign();
+  const {status,percent}=useUpdate();
+  const pad=usePageInset();
+  const row=useMenuRow();
   return <ScrollView contentContainerStyle={[s.page,{paddingHorizontal:pad,paddingTop:rail?26:18,gap:30}]}>
     <Text style={{color:c.ink,fontWeight:'700',fontSize:30}}>我的</Text>
     <Action label="订阅管理" plain onPress={()=>go('subscriptions')}>
@@ -74,36 +95,35 @@ function My({app,go,settings,files}:{app:Bootstrap;go:Navigate;settings:(key?:Se
     <View style={{flexDirection:wide?'row':'column',gap:wide?36:24}}>
       <View style={wide?s.grow:null}>
         <Note>播放与文件</Note>
-        {!rail&&row('电视直播','live',()=>go('live'))}
-        {row('本地播放','folder',()=>files(false))}
-        {features?.offlineDownloads&&row('离线任务','download',()=>files(true),downloads?downloads+' 项下载中':'')}
-        {features?.systemDownloads&&row('系统下载文件','folder',()=>request('platform.open',{target:'downloads'}).catch(e=>setError(errorText(e))))}
-        {features?.cast.receiver&&row('投屏接收','cast',()=>request('platform.open',{target:'receiver'})
-          .catch(e=>setError(errorText(e))),features.cast.receiverName)}
+        {library}
       </View>
       <View style={wide?s.grow:null}>
         <Note>服务与偏好</Note>
         {app.authorizationEnabled&&row('网盘授权','cloud',()=>settings('drive'))}
-        {row('设置','settings',()=>settings())}
+        {row('设置','settings',()=>settings(),percent?'更新下载中 '+percent:status,true)}
         {row('关于应用','info',()=>settings('about'))}
       </View>
     </View>
-    {!!error&&<Note error>{error}</Note>}
   </ScrollView>;
 }
 
 function Navigation({route,go,search,category}:{route:Page;go:Navigate;search:boolean;category:()=>void}) {
   const {rail,c,tv,width}=useDesign();
+  const {status}=useUpdate();
+  const updateLabel=status?'，应用更新，'+status:'';
   const inset=usePageInset();
   const find=search?<Action plain label="搜索" onPress={()=>go('search')}><Icon name="search" size={tv?26:22}/></Action>:null;
   if(tv){
     const small=width<900;
     const link=(key:Page|'category')=>
-      <Action key={key} plain label={key==='category'?'分类':titles[key]} selected={key===route}
+      <Action key={key} plain label={key==='category'?'分类':titles[key]+(key==='preferences'?updateLabel:'')} selected={key===route}
         onPress={key==='category'?category:()=>go(key)}>
-        <Text style={{fontSize:small?16:19,color:route===key?c.accent:c.ink,paddingHorizontal:small?2:6}}>
-          {key==='category'?'分类':titles[key]}
-        </Text>
+        <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:small?2:6,gap:4}}>
+          <Text style={{fontSize:small?16:19,color:route===key?c.accent:c.ink}}>
+            {key==='category'?'分类':titles[key]}
+          </Text>
+          {key==='preferences'&&<UpdateBadge/>}
+        </View>
       </Action>;
     return <View style={[s.row,{height:66,paddingHorizontal:inset,gap:small?8:16}]}>
       <Brand/>
@@ -118,9 +138,12 @@ function Navigation({route,go,search,category}:{route:Page;go:Navigate;search:bo
   const buttons=items.map(key=>{
     const selected=key===route;
     const color=selected?c.accent:c.faint;
-    return <Action key={key} plain label={titles[key]} selected={selected} onPress={()=>go(key)} style={rail?undefined:s.grow}>
+    return <Action key={key} plain label={titles[key]+(key==='my'?updateLabel:'')} selected={selected} onPress={()=>go(key)} style={rail?undefined:s.grow}>
       <View style={[rail?s.row:s.center,{width:'100%',gap:rail?10:3,height:rail?54:53,paddingLeft:rail?14:0}]}>
-        <Icon name={icons[key]![selected?1:0]} color={color} size={rail?20:22}/>
+        <View>
+          <Icon name={icons[key]![selected?1:0]} color={color} size={rail?20:22}/>
+          {key==='my'&&<UpdateBadge/>}
+        </View>
         <Text style={{fontWeight:selected?'700':'500',fontSize:rail?16:11,color}}>{titles[key]}</Text>
       </View>
     </Action>;
@@ -164,15 +187,16 @@ function Content({app,setApp,route,go,back,current,setCurrent,reload,refresh,ext
   const update=(settings:Settings)=>setApp(prev=>prev&&({...prev,settings}));
   const open=(video:Video)=>{cancelPlayback();setCurrent(video);};
   const watch={onBack:back,onDownloads:()=>{cancelPlayback();setFilePage('offline');},onSettings:update,settings:app.settings,onSaved:refresh,reload};
+  const library=<PlaybackFiles app={app} go={go} files={offline=>setFilePage(offline?'offline':'local')}/>;
   function page(){
     switch(route){
       case 'recent':
       case 'favorites':return <Library key={route} kind={route} open={open} reload={reload} go={go} onBackRequest={childBack}/>;
-      case 'my':return <My app={app} go={go} settings={settings} files={offline=>setFilePage(offline?'offline':'local')}/>;
+      case 'my':return <My app={app} go={go} settings={settings} library={library}/>;
       case 'subscriptions':return <Subscriptions config={app.config} onChange={changed} onBackRequest={childBack}/>;
       case 'live':return <Live onBackRequest={childBack}/>;
       case 'preferences':return <Preferences key={initial||'menu'} initial={initial} bootstrap={app} onSettings={update}
-        onBackRequest={childBack} onRestored={onRestored} onLibrary={()=>go('my')} onSubscriptions={()=>go('subscriptions')}/>;
+        onBackRequest={childBack} onRestored={onRestored} library={library} onSubscriptions={()=>go('subscriptions')}/>;
       case 'search':return <SearchPage external={external} open={open} results={search} onBackRequest={childBack} onBack={back} reload={reload}/>;
     }
   }
@@ -227,7 +251,7 @@ export default function App({themeId,palettes}:ThemeProps) {
     cancelPlayback();
     Keyboard.dismiss();
     if(next!==route&&['preferences','live','subscriptions','search'].includes(next))
-      parent.current=route==='my'?'my':route==='preferences'&&next==='subscriptions'?'preferences':'home';
+      parent.current=route==='my'?'my':route==='preferences'&&(next==='subscriptions'||next==='live')?'preferences':'home';
     if(next!=='search'){setSearch(null);setExternal('');}
     setInitial(undefined);setCurrent(undefined);setError('');setRoute(next);
   };
@@ -236,6 +260,12 @@ export default function App({themeId,palettes}:ThemeProps) {
     if(current){setCurrent(undefined);return;}
     if(route==='home'){void request('app.exit').catch(e=>setError(errorText(e)));return;}
     if(childBack.current?.())return;
+    if(tv && parent.current==='preferences' && (route==='live'||route==='subscriptions')){
+      go('preferences');
+      parent.current='home';
+      setInitial(route==='live'?'library':'subscriptions');
+      return;
+    }
     go(tabs.includes(route)?'home':parent.current);
   }
   const latest=useRef({back,go});
@@ -280,10 +310,12 @@ export default function App({themeId,palettes}:ThemeProps) {
         <StatusBar hidden={tv} barStyle="light-content" backgroundColor={c.paper}/>
         {!!error&&<View style={[s.row,{padding:15}]}><View style={s.grow}><Note error>{error}</Note></View>
           <Action label={app?'关闭':'重试'} onPress={()=>app?setError(''):retry(n=>n+1)}/></View>}
-        {app?<Content {...{app,setApp,route,go,back,current,setCurrent,reload,refresh,external,search,childBack,initial}}
-          settings={key=>{go('preferences');setInitial(key);}}
-          onRestored={()=>{go('home');setApp(undefined);retry(n=>n+1);}}/>:
-          !error&&<View style={[s.grow,s.center]}><Brand/><ActivityIndicator style={{marginTop:20}} color={c.accent}/></View>}
+        <UpdateProvider enabled={!!app?.updateEnabled}>
+          {app?<Content {...{app,setApp,route,go,back,current,setCurrent,reload,refresh,external,search,childBack,initial}}
+            settings={key=>{go('preferences');setInitial(key);}}
+            onRestored={()=>{go('home');setApp(undefined);retry(n=>n+1);}}/>:
+            !error&&<View style={[s.grow,s.center]}><Brand/><ActivityIndicator style={{marginTop:20}} color={c.accent}/></View>}
+        </UpdateProvider>
       </View>
     </Layout.Provider>
   </Theme.Provider>;

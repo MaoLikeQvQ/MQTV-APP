@@ -9,6 +9,7 @@ lib-*.aar
 /Release
 /docs/*
 !/docs/branding/
+!/docs/screenshots/
 !/docs/release-notes/
 /.player-build/
 

@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, Keyboard, ScrollView, View, Text} from 'react-native';
+import {ActivityIndicator, Alert, Image, Keyboard, Modal, ScrollView, View, Text} from 'react-native';
 import {request} from './client';
 import type {Config, Item, Subscription} from './client';
 import {Action, Field, Icon, Note, Title, styles, useDesign} from './ui';
@@ -19,6 +19,82 @@ function discard(token:string) {
   void request('subscription.cancel', {token}).catch(() => {});
 }
 
+type Draft = {url:string; name:string; host:string};
+function PhoneInput({inline=false,close}: {inline?:boolean;close:(draft?:Draft)=>void}) {
+  const {c,height,width} = useDesign();
+  const [qr,setQr] = useState('');
+  const [error,setError] = useState('');
+  const [attempt,setAttempt] = useState(0);
+  const onReceive = useRef(close);
+  onReceive.current = close;
+  const size = Math.min(230, height * 0.42, width * 0.28);
+
+  useEffect(()=>{
+    let active = true;
+    let id = '';
+    let timer:ReturnType<typeof setTimeout>;
+    const cancel = () => void request('subscription.qr.cancel',{id}).catch(()=>{});
+    async function poll() {
+      try {
+        const result = await request('subscription.qr.poll',{id});
+        if (!active) return;
+        if (result.state === 'received') onReceive.current(result);
+        else if (result.state === 'expired') setError('二维码已失效，请重新生成');
+        else timer = setTimeout(poll, 800);
+      } catch {
+        if (active) setError('连接中断，请重新生成二维码');
+      }
+    }
+    setError('');
+    setQr('');
+    request('subscription.qr.create').then(session=>{
+      id = session.id;
+      if (!active) return cancel();
+      setQr(session.qr);
+      timer = setTimeout(poll, 800);
+    }).catch(e=>{if (active) setError(e.message);});
+    return ()=>{
+      active = false;
+      clearTimeout(timer);
+      if (id) cancel();
+    };
+  },[attempt]);
+
+  const code = <View style={[styles.center,{width:size,height:size}]}>
+    {qr ? <Image accessibilityLabel="手机输入订阅二维码" source={{uri:qr}} style={{width:size,height:size}}
+      onError={()=>setError('二维码加载失败')}/> : <ActivityIndicator color={c.accent}/>}
+  </View>;
+  const retry = <Action preferred label="重新生成" onPress={()=>setAttempt(n=>n+1)}/>;
+  if (inline) return <View style={[styles.center,styles.stack,{width:'43%'}]}>
+    <Title small>手机扫码添加</Title>
+    {error ? <View style={[styles.center,styles.stack,{minHeight:size}]}>
+      <Note error>{error}</Note>
+      {retry}
+    </View> : <>
+      {code}
+      <Text style={[styles.caption,{textAlign:'center',color:c.faint,fontSize:15}]}>手机与电视连接同一局域网{'\n'}扫码后粘贴订阅链接并发送</Text>
+    </>}
+  </View>;
+  return <Modal transparent visible onRequestClose={()=>close()}>
+    <View style={[styles.grow,styles.center,{backgroundColor:c.overlay}]}>
+      <View style={[styles.row,{width:Math.min(width-48,650),gap:28,padding:28,borderRadius:14,backgroundColor:c.paper}]}>
+        {!error && code}
+        <View style={[styles.grow,styles.stack]}>
+          <Title small>手机扫码输入</Title>
+          {error ? <Note error>{error}</Note> : <>
+            <Text style={{color:c.ink,fontSize:17,lineHeight:26}}>手机和电视连接同一局域网。用手机扫码，粘贴订阅链接并发送。</Text>
+            <Note>请保持此页面打开，发送后二维码失效。</Note>
+          </>}
+          <View style={styles.flow}>
+            {!!error && retry}
+            <Action preferred={!error} label="取消" onPress={()=>close()}/>
+          </View>
+        </View>
+      </View>
+    </View>
+  </Modal>;
+}
+
 export function Subscriptions({config, onChange, onBackRequest}: Props) {
   const {wide, tv, c} = useDesign();
   const [items, setItems] = useState<Subscription[]>([]);
@@ -26,6 +102,8 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
   const [editing, setEditing] = useState<Subscription | null>(null);
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const [draft, setDraft] = useState<Draft>();
   const [filter, setFilter] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [pending, setPending] = useState<Operation>();
@@ -66,6 +144,7 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
   }, [config.id, config.revision]);
 
   function edit(item: Subscription | null) {
+    setDraft(undefined);
     setPage('edit');
     setEditing(item);
     setName(item?.name ?? '');
@@ -75,7 +154,14 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
     setError('');
   }
 
+  function resetDraft() {
+    setDraft(undefined);
+    setNotice('');
+    setError('');
+  }
+
   function closePanel() {
+    setDraft(undefined);
     setPage(undefined);
     setEditing(null);
     setName('');
@@ -98,8 +184,16 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
   useEffect(()=>{
     if (!onBackRequest) return;
     onBackRequest.current = () => {
+      if (scanning) {
+        setScanning(false);
+        return true;
+      }
       if (busy.current) {
         cancelVerification();
+        return true;
+      }
+      if (draft) {
+        resetDraft();
         return true;
       }
       if (!page) return false;
@@ -107,7 +201,7 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
       return true;
     };
     return () => {onBackRequest.current = null;};
-  },[page,onBackRequest,config.configured]);
+  },[page,onBackRequest,config.configured,scanning,draft]);
 
   async function run(label: string, action: () => Promise<void>, token?:string) {
     if (busy.current) return;
@@ -164,10 +258,10 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
   }
 
   function save() {
-    const address = url.trim();
+    const address = draft?.url ?? url.trim();
     if (!editing && !address) return;
     change(editing ? 'subscription.edit' : 'subscription.add', {
-      ...(editing && {id: editing.id}), name: name.trim(), ...(address && {url: address}),
+      ...(editing && {id: editing.id}), name: (draft?.name ?? name).trim(), ...(address && {url: address}),
     });
   }
 
@@ -191,15 +285,35 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
   const homeName = home?.name || home?.key || '未选择';
   const rule = {borderBottomWidth:1, borderColor:c.line};
   const label = {color:c.ink,fontSize:tv?18:16};
-  const editor = <View style={styles.stack}>
-    <Title small>{editing ? '修改订阅' : '添加订阅'}</Title>
-    <Field key={editing?.id ?? 'new'} accessibilityLabel="订阅地址" keyboardType="url" maxLength={4096}
-      autoComplete="off" importantForAutofill="no" hasTVPreferredFocus={tv}
+  function receive(value?:Draft) {
+    setScanning(false);
+    if (!value || busy.current) return;
+    Keyboard.dismiss();
+    setError('');
+    setNotice('');
+    setDraft({...value,name:value.name || name});
+  }
+
+  const tvAdd = tv && !editing;
+  const editor = <View style={[styles.stack,tvAdd && {width:'100%',maxWidth:420,alignSelf:'center'}]}>
+    <View style={[styles.row,{justifyContent:'space-between'}]}>
+      <Title small>{editing ? '修改订阅' : !tv ? '添加订阅' : draft ? '确认订阅' : '手动输入'}</Title>
+      {tv && editing && <Action label="手机扫码输入" preferred={!draft} disabled={disabled}
+        onPress={()=>{Keyboard.dismiss(); setScanning(true);}}/>}
+    </View>
+    {scanning && <PhoneInput close={receive}/>}
+    {draft ? <View style={styles.stack}>
+      <Note>已收到手机发送的订阅，请核对来源后保存</Note>
+      <Text style={label}>{draft.host}</Text>
+    </View> : <Field key={editing?.id ?? 'new'} accessibilityLabel="订阅地址" keyboardType="url" maxLength={4096}
+      autoComplete="off" importantForAutofill="no" hasTVPreferredFocus={tvAdd}
       placeholder={editing ? '新地址，留空保留原地址' : '输入或粘贴完整订阅地址'}
-      value={url} onChangeText={setUrl} editable={!disabled} />
+      value={url} onChangeText={setUrl} editable={!disabled} />}
     <Field accessibilityLabel="订阅名称（可选）" placeholder="订阅名称（可选）" maxLength={100}
-      value={name} onChangeText={setName} returnKeyType="done" onSubmitEditing={save} editable={!disabled} />
-    <Action primary label="保存并使用" disabled={disabled || (!editing && !url.trim())} onPress={save} />
+      value={draft?.name ?? name} onChangeText={text=>draft ? setDraft({...draft,name:text}) : setName(text)}
+      returnKeyType="done" onSubmitEditing={save} editable={!disabled} />
+    <Action primary preferred={!!draft} label="保存并使用" disabled={disabled || (!editing && !draft && !url.trim())} onPress={save} />
+    {!!draft && <Action plain label={tvAdd?'重新扫码或输入':'重新输入地址'} disabled={disabled} onPress={resetDraft}/>}
     {editing && <>
       <Note>{editing.siteCount} 个站点{editing.lastUpdated > 0 ? ' · 上次更新 ' + new Date(editing.lastUpdated).toLocaleString() : ''}</Note>
       <View style={styles.flow}>
@@ -208,15 +322,22 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
         <Action plain label="移除" danger disabled={disabled} onPress={()=>remove(editing)}/>
       </View>
     </>}
-    {!editing && config.configured && <Action plain label="取消" disabled={disabled} onPress={closePanel}/>}
+    {!editing && config.configured && !tv && <Action plain label="取消" disabled={disabled} onPress={closePanel}/>}
   </View>;
 
+  const addSubscription = <Action plain label="添加订阅" preferred={tv&&!page} disabled={disabled} style={rule} onPress={()=>edit(null)}>
+      <View style={[styles.row,{width:'100%',minHeight:54}]}>
+        <Icon name="plus" size={20} color={c.accent}/>
+        <Text style={[styles.grow,label]}>添加订阅</Text>
+        <Icon name="chevron" size={16} color={c.faint}/>
+      </View>
+    </Action>;
   const list = <View>
     {config.configured && <View style={[rule,{paddingBottom:20,marginBottom:24,gap:6}]}>
       <Note>当前订阅</Note>
       <View style={styles.row}>
         <Text style={[styles.grow, label,{fontWeight:'700'}]}>{config.name}</Text>
-        <Action plain label="刷新" disabled={disabled} preferred={tv&&!page}
+        <Action plain label="刷新" disabled={disabled}
           onPress={()=>change('subscription.refresh',{id:config.id})}>
           <Icon name="refresh" size={20}/>
         </Action>
@@ -224,6 +345,7 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
       <Note>首页站点 · {homeName}</Note>
     </View>}
     {failedList && <Action label="重新读取订阅列表" disabled={disabled} onPress={() => void readList()} />}
+    {tv && <View style={{marginBottom:16}}>{addSubscription}</View>}
     {!!items.length && <Note>全部订阅</Note>}
     {items.map(item => <View key={item.id} style={rule}>
       <View style={[styles.row,{minHeight:58}]}>
@@ -240,13 +362,7 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
       </View>
       {item.lastResult<0&&<Note error>上次刷新失败，已保留原有内容。</Note>}
     </View>)}
-    <Action plain label="添加订阅" disabled={disabled} style={rule} onPress={()=>edit(null)}>
-      <View style={[styles.row,{width:'100%',minHeight:54}]}>
-        <Icon name="plus" size={20} color={c.accent}/>
-        <Text style={[styles.grow,label]}>添加订阅</Text>
-        <Icon name="chevron" size={16} color={c.faint}/>
-      </View>
-    </Action>
+    {!tv && addSubscription}
   </View>;
 
   const query = filter.trim().toLowerCase();
@@ -299,12 +415,16 @@ export function Subscriptions({config, onChange, onBackRequest}: Props) {
     </View>
   </View>;
   const detail = page==='edit' ? editor : page==='sites' ? choices : page==='trust' ? consent : preferences;
-  const showEditor = !config.configured && !items.length;
+  const showEditor = (!config.configured && !items.length) || (tvAdd && page==='edit');
   return <View style={[styles.grow,{gap:14,paddingTop:12}]}>
     {status}
-    {showEditor ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
+    {showEditor ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page,tv && {justifyContent:'center'}]}>
       {failedList && <Action label="重新读取订阅列表" disabled={disabled} onPress={() => void readList()} />}
-      {editor}
+      {tvAdd && !draft && !disabled ? <View style={[styles.row,{width:'100%',maxWidth:860,alignSelf:'center',gap:0}]}>
+        <PhoneInput inline close={receive}/>
+        <View style={{width:1,height:'78%',backgroundColor:c.line}}/>
+        <View style={[styles.grow,{paddingHorizontal:'5%'}]}>{editor}</View>
+      </View> : editor}
     </ScrollView> : split ? <View style={[styles.grow,{flexDirection:'row',gap:36}]}>
       <ScrollView style={styles.grow} contentContainerStyle={styles.page}>{list}</ScrollView>
       <ScrollView key={page} keyboardShouldPersistTaps="handled" style={styles.grow} contentContainerStyle={styles.page}>

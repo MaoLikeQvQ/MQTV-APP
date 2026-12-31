@@ -10,8 +10,8 @@ rootProject.file('local.properties').withInputStream {
     localProps.load(it)
 }
 
-// Resource subscriptions are supplied at runtime. Update and authorization are independent opt-ins.
-def appUpdateUrl = providers.gradleProperty("appUpdateUrl").getOrElse("")
+// Updates default to GitHub Releases, independently of subscriptions and optional authorization services.
+def appUpdateUrl = providers.gradleProperty("appUpdateUrl").getOrElse("https://api.github.com/repos/MaoLikeQvQ/MQTV-APP/releases/latest")
 def authBaseUrl = providers.gradleProperty("authBaseUrl").getOrElse("").trim().replaceAll('/+$', '')
 def ucAuthUrl = providers.gradleProperty("ucAuthUrl").getOrElse("")
 def quarkAuthUrl = providers.gradleProperty("quarkAuthUrl").getOrElse("")
@@ -40,8 +40,8 @@ android {
         applicationId "com.fongmi.android.tv"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
-        versionCode 603
-        versionName "6.0.3"
+        versionCode 700
+        versionName "7.0.0"
         buildConfigField "String", "APP_UPDATE_URL", groovy.json.JsonOutput.toJson(appUpdateUrl)
         javaCompileOptions {
             annotationProcessorOptions {

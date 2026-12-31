@@ -32,10 +32,12 @@ import java.util.List;
 /** Android host for the packaged TypeScript bundle. No Metro or WebView is needed at runtime. */
 final class NextRenderer {
     private static ReactHost host;
+    private static int hostDensity;
     private final NativeAppActivity activity;
     private final ReactSurface surface;
 
     static NextRenderer create(NativeAppActivity activity) {
+        int density = activity.getResources().getDisplayMetrics().densityDpi;
         if (host == null) {
             try {
                 SoLoader.init(activity.getApplicationContext(), OpenSourceMergedSoMapping.INSTANCE);
@@ -46,7 +48,11 @@ final class NextRenderer {
             host = DefaultReactHost.getDefaultReactHost(activity.getApplicationContext(),
                     List.of(new MainReactPackage(), new Bindings()), "index", "index.android.bundle",
                     null, null, false, List.of(), error -> { throw new IllegalStateException(error); }, null);
+        } else if (density != hostDensity && "leanback".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) {
+            // The previous React instance measured its cached text at the old TV density.
+            host.reload("TV display density changed");
         }
+        hostDensity = density;
         return new NextRenderer(activity);
     }
 
@@ -90,7 +96,7 @@ final class NextRenderer {
         }
     }
 
-    /** The navigation and launcher use the same local vector assets offline. */
+    /** Navigation icons and the app logo use local Android resources. */
     public static final class IconManager extends SimpleViewManager<ImageView> {
         @NonNull @Override public String getName() { return "QingyuIcon"; }
         @NonNull @Override protected ImageView createViewInstance(@NonNull ThemedReactContext context) {
@@ -113,7 +119,7 @@ final class NextRenderer {
                 case "chevron" -> R.drawable.qy_chevron;
                 case "settings" -> R.drawable.qy_settings;
                 case "network" -> R.drawable.qy_network;
-                case "brand" -> R.drawable.qy_brand;
+                case "brand" -> R.mipmap.ic_launcher;
                 case "play" -> R.drawable.qy_play;
                 case "live" -> R.drawable.qy_live;
                 case "folder" -> R.drawable.qy_folder;

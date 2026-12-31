@@ -14,7 +14,8 @@ bundle = (root / "app/build/generated/tvNextAssets/index.android.bundle").read_b
 release = root / 'Release/apk'
 devices = {'Phone': 'mobile', 'Tablet': 'mobile', 'TV': 'leanback'}
 elf_class = {'armeabi-v7a': 1, 'arm64-v8a': 2}
-packages = {device: release / f'MQTV-{device}-6.0.3.apk' for device in devices}
+version_name, version_code = '7.0.0', 700
+packages = {device: release / f'MQTV-{device}-{version_name}.apk' for device in devices}
 assert set(release.rglob('*.apk')) == set(packages.values()), 'Unexpected or missing release APKs'
 results = []
 for device, path in packages.items():
@@ -24,7 +25,7 @@ for device, path in packages.items():
     certs = subprocess.check_output([str(sdk / 'apksigner'), 'verify', '--print-certs', str(path)], text=True)
     cert = re.search(r'certificate SHA-256 digest: ([0-9a-f]+)', certs).group(1)
     assert cert == expected, path
-    assert "versionCode='603'" in badging and "versionName='6.0.3'" in badging
+    assert f"versionCode='{version_code}'" in badging and f"versionName='{version_name}'" in badging
     assert "application-label:'MQTV'" in badging
     assert 'application-debuggable' not in badging
     assert 'com.fongmi.android.tv.webui.NativeAppActivity' in badging
@@ -51,7 +52,7 @@ for device, path in packages.items():
             assert header[:4] == b'\x7fELF' and header[4] == elf_class[name.split('/')[1]], (path, name)
     results.append({
         'source': str(path), 'fileName': path.name, 'applicationLabel': 'MQTV',
-        'versionCode': 603, 'versionName': '6.0.3', 'flavor': flavor, 'device': device,
+        'versionCode': version_code, 'versionName': version_name, 'flavor': flavor, 'device': device,
         'nativeAbis': sorted(abis), 'nativeLibraryCount': len(native), 'elfClassVerified': True,
         'debuggable': False, 'noProbeActivity': True, 'reactLauncherVerified': True,
         'liveSelectionInternal': True, 'signatureVerified': True, 'certificateSHA256': cert,

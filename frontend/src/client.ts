@@ -26,6 +26,9 @@ export type Config = {
   pluginTrust?: {digest:string; state:'denied'|'allowed'; sources:string[]; count:number; kinds:string[]};
 };
 export type Settings = Record<string, boolean | string | number>;
+export type UpdateState = {
+  version: string; checking: boolean; downloading: boolean; progress: number; ready: boolean;
+};
 export type Backup = {id:string; name:string; size:number; modifiedAt:number};
 export type Bootstrap = {
   ready: boolean; configured: boolean; config: Config; channels: Item[]; version: string;
@@ -58,6 +61,9 @@ type Results = {
   'library.status': {cacheBytes:number; playbackCacheBytes:number; otherCacheBytes:number; availableBytes:number; complete:boolean;
     offlineDownloads:boolean; systemDownloads:boolean; systemStorage:boolean; cast:{sender:boolean; receiver:boolean; receiverName:string}};
   'subscription.list': Subscriptions;
+  'subscription.qr.create': {id:string; qr:string};
+  'subscription.qr.poll': {state:'waiting'|'expired'} | {state:'received'; url:string; name:string; host:string};
+  'subscription.qr.cancel': {cancelled:boolean};
   'subscription.verify': {verified:boolean};
   'subscription.commit': Subscriptions;
   'subscription.cancel': {cancelled:boolean};
@@ -126,6 +132,14 @@ export function listenPlayback(slot:string, update:(state:PlaybackState)=>void) 
     if (type !== 'playback.state') return;
     const state = payload as PlaybackState;
     if (state.slot === slot) update(state);
+  };
+  listeners.add(receive);
+  return () => {listeners.delete(receive);};
+}
+
+export function listenUpdates(update:(state:UpdateState)=>void) {
+  const receive = ({type,payload}:Event) => {
+    if (type === 'update.state') update(payload as UpdateState);
   };
   listeners.add(receive);
   return () => {listeners.delete(receive);};
