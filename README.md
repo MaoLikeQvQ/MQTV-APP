@@ -1,6 +1,13 @@
 <p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="MQTV" width="88" /></p>
 <h1 align="center">MQTV</h1>
 <p align="center">适用于 Android 手机、平板和电视的开源播放器，支持直播、点播和本地播放</p>
+
+<p align="center">
+  <a href="https://github.com/MaoLikeQvQ/MQTV">Web 版</a>（<a href="https://github.com/MaoLikeQvQ/MQTV#快速部署">快速部署</a>） ·
+  <a href="https://github.com/MaoLikeQvQ/MQTV-Desktop">PC 桌面版</a>（<a href="https://github.com/MaoLikeQvQ/MQTV-Desktop/releases/latest">Windows / macOS 下载</a>） ·
+  <strong>Android 版</strong>
+</p>
+
 <p align="center">
   <a href="#下载安装">下载安装</a> ·
   <a href="#项目亮点">项目亮点</a> ·
