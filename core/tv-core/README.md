@@ -25,7 +25,7 @@ python3 -B tools/tv-next/verify-core.py
 
 ## 在本仓库验证二进制接入
 
-默认开发构建通过 `project(':tv-core')` 联调。指定 `tvCoreSdk` 时只配置 `:app`，不包含四个 Java 业务及运行时源码项目。可用 `projects` 核实。宿主仍需按[根目录说明](../../README.md#准备环境)配置签名和原生构建环境，在仓库根目录运行 `npm --prefix frontend ci` 安装前端依赖。
+默认开发构建通过 `project(':tv-core')` 联调。指定 `tvCoreSdk` 时只配置 `:app`，不包含四个 Java 业务及运行时源码项目。可用 `projects` 核实。宿主仍需按[开发指南](../../DEVELOPMENT.md#准备环境)配置签名和原生构建环境，在仓库根目录运行 `npm --prefix frontend ci` 安装前端依赖。
 
 ```sh
 bash ./gradlew -PtvCoreSdk=core/tv-core/build/outputs/sdk --max-workers=1 \

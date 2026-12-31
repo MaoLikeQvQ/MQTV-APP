@@ -51,7 +51,7 @@
 - `playback.cancel {openingId}` 按原请求 ID 取消尚未启动的点播或直播，返回 `{cancelled:boolean}`。返回、离开页面、请求超时或发起下一次播放时让旧请求失效。被取消的打开请求返回 `{handled:false}`，迟到的结果不得启动播放器。
 - `playback.live.open {channelId}` 由宿主通过 `service.liveChannel` 解析已授权的频道令牌。宿主写入 `reactPlayback=true`、`empty=false`、`reactLiveConfigId`、`reactLiveGroupIndex` 和 `reactLiveChannelIndex` 启动未导出的 `LiveActivity`。配置或下标失效时退出，不自动改播其他频道。
 - `LivePlaybackController` 处理直播线路、错误换线、切台和 EPG 回看。原生列表仅显示公开分组和用户已解锁的分组。电视 `CastActivity` 通过 DLNA 接收远程播放指令，界面和遥控键由原生层处理。
-- `update.check {}` 触发手动检查或打开当前更新任务。原生端通过 `update.state` 事件发送 `{version,checking,downloading,progress,ready}`。下载中进度为 -1 表示总量未知，100 表示正在校验，校验通过后 `ready` 为真。下载地址、文件校验和安装由 Android 处理。默认使用 [GitHub Releases](../README.md#版本更新)，也可[配置更新服务](../README.md#可选服务)。
+- `update.check {}` 触发手动检查或打开当前更新任务。原生端通过 `update.state` 事件发送 `{version,checking,downloading,progress,ready}`。下载中进度为 -1 表示总量未知，100 表示正在校验，校验通过后 `ready` 为真。下载地址、文件校验和安装由 Android 处理。默认使用 [GitHub Releases](https://github.com/MaoLikeQvQ/MQTV-APP/releases/latest)，也可[配置更新服务](../DEVELOPMENT.md#可选服务)。
 
 ## 备份与恢复
 

@@ -1,6 +1,6 @@
 # React Native 宿主与业务回归
 
-手机、平板与电视均由 `NativeAppActivity` 加载 APK 内的 React Native 前端。点播、直播、投屏控件和更新提示由 Android 提供。先按[构建说明](../../README.md#构建-apk)准备工具链、播放器 AAR 和签名，以下命令从仓库根目录执行。
+手机、平板与电视均由 `NativeAppActivity` 加载 APK 内的 React Native 前端。点播、直播、投屏控件和更新提示由 Android 提供。先按[构建说明](../../DEVELOPMENT.md#准备环境)准备工具链、播放器 AAR 和签名，以下命令从仓库根目录执行。
 
 ## 本地检查
 
@@ -35,7 +35,7 @@ adb shell am instrument -w com.fongmi.android.tv.test/com.fongmi.android.tv.prob
 
 ## 正式包校验
 
-按[根目录打包说明](../../README.md#打包与校验)同时构建两端正式包后，先核对[校验脚本](verify-release.py)中的 Android SDK Build Tools 版本、发布版本和签名指纹，再执行 `python3 -B tools/react-native/verify-release.py`。脚本检查 Phone、Tablet、TV 三个 APK 的签名、版本、双 ARM 架构、启动入口、对齐、React Native 代码包及旧网页资源残留。真机播放、投屏、遥控器和升级安装需另行验收。
+按[打包说明](../../DEVELOPMENT.md#打包与校验)同时构建两端正式包后，先核对[校验脚本](verify-release.py)中的 Android SDK Build Tools 版本、发布版本和签名指纹，再执行 `python3 -B tools/react-native/verify-release.py`。脚本检查 Phone、Tablet、TV 三个 APK 的签名、版本、双 ARM 架构、启动入口、对齐、React Native 代码包及旧网页资源残留。真机播放、投屏、遥控器和升级安装需另行验收。
 
 ## 历史记录
 
