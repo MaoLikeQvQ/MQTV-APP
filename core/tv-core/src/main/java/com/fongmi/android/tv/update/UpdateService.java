@@ -42,7 +42,9 @@ public final class UpdateService {
         return GITHUB_LATEST.equals(TvCore.options().appUpdateUrl());
     }
 
-    public record Offer(String url, String hash, long size, long code, String version, String notes) {}
+    public record Delta(String url, String hash, long size) {}
+
+    public record Offer(String url, String hash, long size, long code, String version, String notes, Delta delta) {}
 
     public static Offer check() throws Exception {
         return check("leanback".equals(TvCore.options().flavor()) ? "TV" : "Phone");
@@ -80,7 +82,7 @@ public final class UpdateService {
             if (path.isBlank() || !ServiceEndpoint.enabled(download, TvCore.options().debug())
                     || !hash.matches("(?i)[0-9a-f]{64}") || size <= 0 || size > MAX_SIZE)
                 throw new IOException("更新包信息无效");
-            return new Offer(download, hash, size, code, json.getString("versionName"), json.optString("notes"));
+            return new Offer(download, hash, size, code, json.getString("versionName"), json.optString("notes"), null);
         }
     }
 
@@ -101,16 +103,32 @@ public final class UpdateService {
         String url = "https://github.com/" + REPOSITORY + "/releases/download/" + tag + "/" + name;
         var assets = release.getJSONArray("assets");
         for (int i = 0; i < assets.length(); i++) {
-            JSONObject asset = assets.getJSONObject(i);
-            if (!name.equals(asset.optString("name"))) continue;
+            JSONObject asset = assets.optJSONObject(i);
+            if (asset == null || !name.equals(asset.optString("name"))) continue;
             String digest = asset.optString("digest");
             long size = asset.optLong("size");
             if (!"uploaded".equals(asset.optString("state")) || !url.equals(asset.optString("browser_download_url"))
                     || !digest.matches("sha256:[0-9a-fA-F]{64}") || size <= 0 || size > MAX_SIZE)
                 throw new IOException("GitHub 安装包信息无效");
             String notes = release.isNull("body") ? "" : release.optString("body");
-            return new Offer(url, digest.substring("sha256:".length()), size, code, version, notes);
+            return new Offer(url, digest.substring("sha256:".length()), size, code, version, notes,
+                    findDelta(assets, url, size));
         }
         throw new IOException("GitHub 当前版本缺少 " + device + " 安装包");
+    }
+
+    private static Delta findDelta(org.json.JSONArray assets, String apk, long fullSize) {
+        String url = apk.substring(0, apk.length() - 4) + "-from-" + TvCore.options().versionCode() + ".mqd";
+        String name = url.substring(url.lastIndexOf('/') + 1);
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject asset = assets.optJSONObject(i);
+            if (asset == null || !name.equals(asset.optString("name"))) continue;
+            long size = asset.optLong("size");
+            String digest = asset.optString("digest");
+            if ("uploaded".equals(asset.optString("state")) && url.equals(asset.optString("browser_download_url"))
+                    && digest.matches("sha256:[0-9a-fA-F]{64}") && size > 36 && size < fullSize)
+                return new Delta(url, digest.substring(7), size);
+        }
+        return null;
     }
 }

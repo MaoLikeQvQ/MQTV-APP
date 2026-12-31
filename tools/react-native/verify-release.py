@@ -14,7 +14,7 @@ bundle = (root / "app/build/generated/tvNextAssets/index.android.bundle").read_b
 release = root / 'Release/apk'
 devices = {'Phone': 'mobile', 'Tablet': 'mobile', 'TV': 'leanback'}
 elf_class = {'armeabi-v7a': 1, 'arm64-v8a': 2}
-version_name, version_code = '7.0.0', 700
+version_name, version_code = '7.0.1', 701
 packages = {device: release / f'MQTV-{device}-{version_name}.apk' for device in devices}
 assert set(release.rglob('*.apk')) == set(packages.values()), 'Unexpected or missing release APKs'
 results = []

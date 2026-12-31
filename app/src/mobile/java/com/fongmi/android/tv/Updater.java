@@ -24,6 +24,7 @@ import androidx.lifecycle.LiveData;
 import com.fongmi.android.tv.impl.UpdateListener;
 import com.fongmi.android.tv.update.UpdateStatus;
 import com.fongmi.android.tv.ui.dialog.UpdateDialog;
+import com.fongmi.android.tv.update.ApkDelta;
 import com.fongmi.android.tv.update.UpdatePackageVerifier;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.update.UpdateService;
@@ -46,6 +47,10 @@ public final class Updater implements UpdateListener {
         String url = "", hash = "", version = "", notes = "";
         long size, code, downloadId = -1;
         boolean ready, nextLaunch;
+        String deltaUrl, deltaHash;
+        long deltaSize;
+
+        long downloadSize() { return deltaUrl == null ? size : deltaSize; }
     }
 
     private final UpdateStatus state = new UpdateStatus();
@@ -83,13 +88,17 @@ public final class Updater implements UpdateListener {
         if (directory == null) throw new IllegalStateException("更新下载目录不可用");
         return new File(directory, "update-" + item.code + ".apk");
     }
+    private File patch(PackageUpdate item) { return new File(file(item).getPath() + ".mqd"); }
     private void save() { preferences().edit().putString("pending", App.gson().toJson(pending)).commit(); }
     private void clear() {
         PackageUpdate old = pending;
         pending = null;
         preferences().edit().remove("pending").commit();
         if (old != null && old.downloadId >= 0) manager().remove(old.downloadId);
-        if (old != null) file(old).delete();
+        if (old != null) {
+            file(old).delete();
+            patch(old).delete();
+        }
         state.reset();
     }
 
@@ -129,6 +138,11 @@ public final class Updater implements UpdateListener {
     private void offer(FragmentActivity activity, UpdateService.Offer offer) {
         PackageUpdate item = new PackageUpdate();
         item.url = offer.url();
+        if (offer.delta() != null) {
+            item.deltaUrl = offer.delta().url();
+            item.deltaHash = offer.delta().hash();
+            item.deltaSize = offer.delta().size();
+        }
         item.hash = offer.hash();
         item.size = offer.size();
         item.code = offer.code();
@@ -165,18 +179,37 @@ public final class Updater implements UpdateListener {
         try {
             if (pending != item || item.downloadId >= 0) return;
             file(item).delete();
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(UpdateDialog.downloadUrl(dialog.get(), item.url)))
+            boolean incremental = item.deltaUrl != null;
+            File destination = incremental ? patch(item) : file(item);
+            if (incremental) destination.delete();
+            String url = UpdateDialog.downloadUrl(dialog.get(), incremental ? item.deltaUrl : item.url);
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url))
                     .setTitle(App.get().getString(R.string.app_name) + " " + item.version)
                     .setDescription(App.get().getString(R.string.update_in_background))
-                    .setMimeType("application/vnd.android.package-archive")
+                    .setMimeType(incremental ? "application/octet-stream" : "application/vnd.android.package-archive")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-                    .setAllowedOverMetered(true).setDestinationUri(Uri.fromFile(file(item)));
+                    .setAllowedOverMetered(true).setDestinationUri(Uri.fromFile(destination));
             item.downloadId = manager().enqueue(request);
             save();
             state.downloading(0);
             refresh(null);
-        } catch (Exception e) { fail("无法开始下载，请稍后重试"); }
+        } catch (Exception e) { downloadFailed(item, "无法开始下载，请稍后重试"); }
         finally { startingDownload.set(false); }
+    }
+
+    private void downloadFailed(PackageUpdate item, String message) {
+        if (pending != item || item.ready) return;
+        if (item.deltaUrl == null) {
+            fail(message);
+            return;
+        }
+        if (item.downloadId >= 0) manager().remove(item.downloadId);
+        item.downloadId = -1;
+        item.deltaUrl = null;
+        patch(item).delete();
+        save();
+        Notify.show("增量更新失败，正在下载完整安装包");
+        App.post(() -> { if (pending == item) onConfirm(null); });
     }
 
     @Override public void onCancel(View view) {
@@ -203,15 +236,15 @@ public final class Updater implements UpdateListener {
                     return;
                 }
                 long bytes = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
-                if (item.size > 0 && bytes > item.size) throw new Exception("安装包大小超出预期，请重新下载");
-                long total = item.size > 0 ? item.size : cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                if (item.downloadSize() > 0 && bytes > item.downloadSize()) throw new Exception("安装包大小超出预期，请重新下载");
+                long total = item.downloadSize() > 0 ? item.downloadSize() : cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
                 int progress = total > 0 ? (int) Math.min(99, bytes * 100 / total) : -1;
                 App.post(() -> {
                     if (pending != item) return;
                     state.downloading(progress);
                     if (App.activity() != null) App.post(poll, 500);
                 });
-            } catch (Exception e) { App.post(() -> fail(e.getMessage())); }
+            } catch (Exception e) { App.post(() -> downloadFailed(item, e.getMessage())); }
             finally {
                 polling.set(false);
                 if (completion != null && !verified) completion.run();
@@ -223,18 +256,23 @@ public final class Updater implements UpdateListener {
         if (!verifying.compareAndSet(false, true)) { if (completion != null) completion.run(); return; }
         App.post(() -> state.downloading(100));
         try {
+            if (item.deltaUrl != null) {
+                ApkDelta.apply(new File(App.get().getApplicationInfo().sourceDir), patch(item),
+                        item.deltaHash, item.deltaSize, file(item), item.size);
+            }
             UpdatePackageVerifier.verify(file(item), item.hash, item.size, item.code);
             App.post(() -> {
                 if (pending != item) return;
                 item.ready = true;
                 save();
+                if (item.deltaUrl != null) patch(item).delete();
                 state.ready();
                 dismissDownload();
                 Activity activity = App.activity();
                 if (activity instanceof FragmentActivity fragment && canShow(fragment)) offerInstall(fragment);
                 else notifyReady(false);
             });
-        } catch (Exception e) { App.post(() -> fail(e.getMessage())); }
+        } catch (Exception e) { App.post(() -> downloadFailed(item, e.getMessage())); }
         finally { verifying.set(false); if (completion != null) completion.run(); }
     }
 

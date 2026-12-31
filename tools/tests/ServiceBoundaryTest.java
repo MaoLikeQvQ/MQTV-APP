@@ -54,6 +54,19 @@ public final class ServiceBoundaryTest {
         check(UpdateService.githubRelease(release("v6.0.3"), "TV") == null, "older release");
         for (String key : new String[]{"draft", "prerelease"})
             check(UpdateService.githubRelease(release("v7.0.1").put(key, true), "TV") == null, key);
+        JSONObject update = release("v7.0.1");
+        String name = "MQTV-Phone-7.0.1-from-700.mqd";
+        JSONObject patch = new JSONObject().put("name", name).put("state", "uploaded").put("size", 128)
+                .put("digest", "sha256:" + "b".repeat(64))
+                .put("browser_download_url", "https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.1/" + name);
+        update.getJSONArray("assets").put(patch);
+        var matched = UpdateService.githubRelease(update, "Phone");
+        check(matched.delta().size() == 128 && matched.size() == 512, "delta and full fallback");
+        check(UpdateService.githubRelease(update, "TV").delta() == null, "wrong device");
+        patch.put("size", 512);
+        check(UpdateService.githubRelease(update, "Phone").delta() == null, "no savings");
+        patch.put("size", 128).put("browser_download_url", "https://example.com/" + name);
+        check(UpdateService.githubRelease(update, "Phone").delta() == null, "foreign delta");
         rejectGitHub(release("v7.0.10"));
         rejectGitHub(release("v7.0.1").put("assets", new JSONArray()));
         for (String key : new String[]{"name", "state", "digest", "browser_download_url", "size"}) {

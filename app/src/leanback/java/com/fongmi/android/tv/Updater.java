@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData;
 
 import com.fongmi.android.tv.impl.UpdateListener;
 import com.fongmi.android.tv.ui.dialog.UpdateDialog;
+import com.fongmi.android.tv.update.ApkDelta;
 import com.fongmi.android.tv.update.UpdatePackageVerifier;
 import com.fongmi.android.tv.update.UpdateService;
 import com.fongmi.android.tv.update.UpdateStatus;
@@ -28,6 +29,7 @@ public final class Updater implements Download.Callback, UpdateListener {
     private WeakReference<DialogFragment> dialog = new WeakReference<>(null);
     private UpdateService.Offer pending;
     private boolean manual;
+    private boolean incremental;
 
     private Updater() {}
     public LiveData<UpdateStatus.State> state() { return state; }
@@ -66,15 +68,21 @@ public final class Updater implements Download.Callback, UpdateListener {
             return;
         }
         if (state.getValue().downloading()) return;
+        download(pending.delta() != null);
+    }
+
+    private void download(boolean useDelta) {
+        incremental = useDelta;
         var client = UpdateService.client();
         if (UpdateService.githubEnabled()) {
             // Release assets redirect to HTTPS storage. Custom update endpoints stay redirect-free.
             client = client.newBuilder().followRedirects(true).followSslRedirects(false).build();
         }
-        var url = UpdateDialog.downloadUrl(dialog.get(), pending.url());
+        var url = UpdateDialog.downloadUrl(dialog.get(), useDelta ? pending.delta().url() : pending.url());
         state.downloading(0);
         try {
-            Download.create(url, Path.cache("update.apk")).client(client).maxBytes(pending.size()).start(this);
+            Download.create(url, Path.cache(useDelta ? "update.mqd" : "update.apk")).client(client)
+                    .maxBytes(useDelta ? pending.delta().size() : pending.size()).start(this);
         } catch (RuntimeException e) { error("无法开始下载，请稍后重试"); }
     }
 
@@ -89,20 +97,38 @@ public final class Updater implements Download.Callback, UpdateListener {
     @Override public void progress(int progress) { state.downloading(Math.min(progress, 99)); }
 
     @Override public void error(String msg) {
+        if (incremental) {
+            fallback();
+            return;
+        }
         state.available(pending.version());
         dismiss();
         Notify.show("更新下载失败，请重新选择下载线路或稍后重试");
     }
 
-    @Override public void success(File file) { verify(file, false); }
+    private void fallback() {
+        Path.cache("update.mqd").delete();
+        Notify.show("增量更新失败，正在下载完整安装包");
+        download(false);
+    }
+
+    @Override public void success(File file) { verify(Path.cache("update.apk"), false); }
 
     private void verify(File file, boolean install) {
         var item = pending;
+        boolean applyDelta = incremental && !install;
         state.downloading(100);
         Task.execute(() -> {
             try {
+                if (applyDelta) {
+                    File patch = Path.cache("update.mqd");
+                    ApkDelta.apply(new File(App.get().getApplicationInfo().sourceDir), patch,
+                            item.delta().hash(), item.delta().size(), file, item.size());
+                    patch.delete();
+                }
                 UpdatePackageVerifier.verify(file, item.hash(), item.size(), item.code());
                 App.post(() -> {
+                    incremental = false;
                     var prompt = dialog.get();
                     boolean visible = prompt != null && prompt.isResumed();
                     state.ready();
@@ -115,6 +141,10 @@ public final class Updater implements Download.Callback, UpdateListener {
             } catch (Exception error) {
                 file.delete();
                 App.post(() -> {
+                    if (applyDelta) {
+                        fallback();
+                        return;
+                    }
                     state.available(item.version());
                     dismiss();
                     Notify.show("安装包校验失败，请重新下载");

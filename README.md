@@ -22,13 +22,13 @@
 
 | 设备 | 国内加速（第三方） | GitHub 直连 |
 | --- | --- | --- |
-| 手机 | [下载手机版](https://gh-proxy.com/https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.0/MQTV-Phone-7.0.0.apk) | [MQTV-Phone-7.0.0.apk](https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.0/MQTV-Phone-7.0.0.apk) |
-| 平板 | [下载平板版](https://gh-proxy.com/https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.0/MQTV-Tablet-7.0.0.apk) | [MQTV-Tablet-7.0.0.apk](https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.0/MQTV-Tablet-7.0.0.apk) |
-| 电视、盒子、投影仪 | [下载电视版](https://gh-proxy.com/https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.0/MQTV-TV-7.0.0.apk) | [MQTV-TV-7.0.0.apk](https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.0/MQTV-TV-7.0.0.apk) |
+| 手机 | [下载手机版](https://gh-proxy.com/https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.1/MQTV-Phone-7.0.1.apk) | [MQTV-Phone-7.0.1.apk](https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.1/MQTV-Phone-7.0.1.apk) |
+| 平板 | [下载平板版](https://gh-proxy.com/https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.1/MQTV-Tablet-7.0.1.apk) | [MQTV-Tablet-7.0.1.apk](https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.1/MQTV-Tablet-7.0.1.apk) |
+| 电视、盒子、投影仪 | [下载电视版](https://gh-proxy.com/https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.1/MQTV-TV-7.0.1.apk) | [MQTV-TV-7.0.1.apk](https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.1/MQTV-TV-7.0.1.apk) |
 
 手机和平板共用同一个自适应安装包，任选其一即可。
 
-[全部发行版](https://github.com/MaoLikeQvQ/MQTV-APP/releases) · [SHA-256 校验值](https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.0/SHA256SUMS.txt)
+[全部发行版](https://github.com/MaoLikeQvQ/MQTV-APP/releases) · [SHA-256 校验值](https://github.com/MaoLikeQvQ/MQTV-APP/releases/download/v7.0.1/SHA256SUMS.txt)
 
 ## 项目亮点
 
