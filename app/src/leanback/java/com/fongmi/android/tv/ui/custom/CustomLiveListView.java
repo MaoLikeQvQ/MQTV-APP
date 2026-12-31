@@ -13,7 +13,7 @@ import com.fongmi.android.tv.utils.KeyUtil;
 
 public class CustomLiveListView extends VerticalGridView {
 
-    private Callback listener;
+    private View tab;
 
     public CustomLiveListView(@NonNull Context context) {
         super(context);
@@ -27,33 +27,25 @@ public class CustomLiveListView extends VerticalGridView {
         super(context, attrs, defStyle);
     }
 
-    public void setListener(Callback listener) {
-        this.listener = listener;
+    public void setTab(View tab) {
+        this.tab = tab;
     }
 
     private boolean onKeyDown() {
-        if (getSelectedPosition() != getAdapter().getItemCount() - 1) return false;
+        if (getAdapter() == null || getSelectedPosition() < 0 || getSelectedPosition() != getAdapter().getItemCount() - 1) return false;
         setSelectedPosition(0);
         return true;
     }
 
     private boolean onKeyUp() {
-        if (getSelectedPosition() != 0) return false;
-        setSelectedPosition(getAdapter().getItemCount() - 1);
-        return true;
+        return getSelectedPosition() == 0 && tab != null && tab.requestFocus();
     }
 
     @Override
     public boolean dispatchKeyEvent(@NonNull KeyEvent event) {
         if (getVisibility() == View.GONE || event.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(event);
-        if (getVisibility() == View.VISIBLE && listener != null) listener.setUITimer();
-        if (KeyUtil.isDownKey(event)) return onKeyDown();
-        if (KeyUtil.isUpKey(event)) return onKeyUp();
+        if (KeyUtil.isDownKey(event) && onKeyDown()) return true;
+        if (KeyUtil.isUpKey(event) && onKeyUp()) return true;
         return super.dispatchKeyEvent(event);
-    }
-
-    public interface Callback {
-
-        void setUITimer();
     }
 }

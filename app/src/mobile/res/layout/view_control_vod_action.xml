@@ -4,29 +4,42 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:fillViewport="true"
-    android:paddingStart="8dp"
-    android:paddingEnd="8dp"
     android:scrollbars="none">
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:gravity="end|center_vertical"
         android:orientation="horizontal">
 
         <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/episodes"
-            style="@style/Control"
-            android:text="@string/detail_episode" />
-
-        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/speed"
-            style="@style/Control"
+            style="@style/MqVodAction"
             android:fontFeatureSettings="tnum"
             android:text="@string/play_speed" />
 
         <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/text"
+            style="@style/MqVodAction"
+            android:tag="3"
+            android:text="@string/play_track_text"
+            android:visibility="gone" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/lines"
+            style="@style/MqVodAction"
+            android:text="@string/detail_flag"
+            android:visibility="gone" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/episodes"
+            style="@style/MqVodAction"
+            android:text="@string/detail_episode"
+            android:visibility="gone" />
+
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/reset"
-            style="@style/Control"
+            style="@style/MqVodAction"
             android:text="@string/play_reset" />
 
         <!-- Dialog actions keep their bindings and availability without crowding the toolbar. -->
@@ -44,16 +57,9 @@
                 tools:visibility="visible" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/player"
+                android:id="@+id/autoNext"
                 style="@style/Control"
-                android:text="@string/play_exo"
-                android:visibility="gone" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/decode"
-                style="@style/Control"
-                android:text="@string/play_decode"
-                android:visibility="gone" />
+                tools:text="自动连播（开）" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/replay"
@@ -69,12 +75,6 @@
                 android:id="@+id/scale"
                 style="@style/Control"
                 android:text="@string/play_scale" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/text"
-                style="@style/Control"
-                android:tag="3"
-                android:text="@string/play_track_text" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/audio"

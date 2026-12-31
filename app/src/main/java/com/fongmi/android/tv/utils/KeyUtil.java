@@ -12,6 +12,10 @@ public class KeyUtil {
         return event.getAction() == KeyEvent.ACTION_UP;
     }
 
+    private static boolean isReleased(KeyEvent event) {
+        return isActionUp(event) && !event.isCanceled();
+    }
+
     public static boolean isEnterKey(KeyEvent event) {
         return event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || event.getKeyCode() == KeyEvent.KEYCODE_ENTER || event.getKeyCode() == KeyEvent.KEYCODE_SPACE || event.getKeyCode() == KeyEvent.KEYCODE_NUMPAD_ENTER;
     }
@@ -41,22 +45,22 @@ public class KeyUtil {
     }
 
     public static boolean isMenuKey(KeyEvent event) {
-        return isActionUp(event) && event.getKeyCode() == KeyEvent.KEYCODE_MENU;
+        return isReleased(event) && event.getKeyCode() == KeyEvent.KEYCODE_MENU;
     }
 
     public static boolean isMediaPlayPause(KeyEvent event) {
-        return isActionUp(event) && (event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY || event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PAUSE);
+        return isReleased(event) && (event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY || event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PAUSE);
     }
 
     public static boolean isMediaStop(KeyEvent event) {
-        return isActionUp(event) && event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_STOP;
+        return isReleased(event) && event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_STOP;
     }
 
     public static boolean isMediaRewind(KeyEvent event) {
-        return isActionUp(event) && event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_REWIND;
+        return isReleased(event) && event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_REWIND;
     }
 
     public static boolean isMediaFastForward(KeyEvent event) {
-        return isActionUp(event) && event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD;
+        return isReleased(event) && event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD;
     }
 }

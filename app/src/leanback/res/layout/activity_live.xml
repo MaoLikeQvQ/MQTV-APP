@@ -32,13 +32,12 @@
             android:id="@+id/control"
             layout="@layout/view_control_live"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
+            android:layout_height="match_parent"
             android:visibility="gone" />
 
         <include
             android:id="@+id/progress"
-            layout="@layout/view_progress"
+            layout="@layout/view_playback_progress"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
@@ -46,44 +45,57 @@
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/recycler"
-        android:layout_width="wrap_content"
+        android:layout_width="320dp"
         android:layout_height="match_parent"
-        android:background="@drawable/shape_live_list"
-        android:orientation="horizontal"
+        android:background="@drawable/mq_playback_panel"
+        android:clickable="true"
+        android:orientation="vertical"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <com.fongmi.android.tv.ui.custom.CustomLiveListView
-            android:id="@+id/group"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:padding="12dp"
-            tools:itemCount="5"
-            tools:listitem="@layout/adapter_group" />
+        <include
+            android:id="@+id/tabs"
+            layout="@layout/mq_live_tabs" />
 
-        <com.fongmi.android.tv.ui.custom.CustomLiveListView
-            android:id="@+id/channel"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:clipChildren="false"
-            android:translationX="-12dp"
-            android:clipToPadding="false"
-            android:padding="12dp"
-            tools:itemCount="5"
-            tools:listitem="@layout/adapter_channel" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
 
-        <com.fongmi.android.tv.ui.custom.CustomLiveListView
-            android:id="@+id/epgData"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:padding="12dp"
-            tools:itemCount="5"
-            tools:listitem="@layout/adapter_epg_data" />
+            <com.fongmi.android.tv.ui.custom.CustomLiveListView
+                android:id="@+id/group"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:padding="6dp"
+                tools:itemCount="5"
+                tools:listitem="@layout/adapter_group" />
 
+            <com.fongmi.android.tv.ui.custom.CustomLiveListView
+                android:id="@+id/channel"
+                android:layout_width="0dp"
+                android:layout_weight="2"
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:padding="6dp"
+                tools:itemCount="5"
+                tools:listitem="@layout/adapter_channel" />
+
+            <com.fongmi.android.tv.ui.custom.CustomLiveListView
+                android:id="@+id/epgData"
+                android:layout_width="match_parent"
+                android:visibility="gone"
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:padding="6dp"
+                tools:itemCount="5"
+                tools:listitem="@layout/adapter_epg_data" />
+        </LinearLayout>
     </androidx.appcompat.widget.LinearLayoutCompat>
 </FrameLayout>
 

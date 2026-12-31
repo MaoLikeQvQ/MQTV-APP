@@ -8,8 +8,6 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
-import android.view.MotionEvent;
-import androidx.viewpager.widget.ViewPager;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
@@ -19,7 +17,6 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.impl.Callback;
-import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 
@@ -44,7 +41,7 @@ final class PlaybackUiProbe {
         Bundle result = new Bundle();
         try {
             new PlaybackUiProbe(test).check(args.getString("uiConfig"));
-            result.putString("uiResult", "PASS: direct entry, simple switch, persistent back/fullscreen, cross-source ID, episode selection, rotate, settings and floating buttons after scroll/category switch");
+            result.putString("uiResult", "PASS: direct entry, simple switch, persistent back/fullscreen, cross-source ID, episode selection and playback rotation");
         } catch (Throwable e) {
             result.putString("uiResult", "FAIL: " + e.getClass().getSimpleName() + ": " + e.getMessage());
         }
@@ -81,28 +78,6 @@ final class PlaybackUiProbe {
         if (view instanceof ViewGroup group) for (int i = 0; i < group.getChildCount(); i++) anonymous(group.getChildAt(i));
     }
 
-    private void homeButtonsHidden(Activity home) {
-        for (int id : new int[]{R.id.link, R.id.filter, R.id.top}) {
-            require(!home.findViewById(id).isShown(), "Floating button visible: " + id);
-        }
-    }
-
-    private void swipeHome(Activity home) {
-        int[] size = new int[2];
-        test.runOnMainSync(() -> {
-            size[0] = home.getWindow().getDecorView().getWidth();
-            size[1] = home.getWindow().getDecorView().getHeight();
-        });
-        long start = SystemClock.uptimeMillis();
-        for (int step = 0; step <= 12; step++) {
-            int action = step == 0 ? MotionEvent.ACTION_DOWN : step == 12 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
-            MotionEvent event = MotionEvent.obtain(start, start + step * 20, action, size[0] / 2f, size[1] * (0.75f - step * 0.04f), 0);
-            test.getUiAutomation().injectInputEvent(event, true);
-            event.recycle();
-        }
-        SystemClock.sleep(300);
-    }
-
     private void screenshot(String name) throws Exception {
         test.waitForIdleSync();
         SystemClock.sleep(250);
@@ -133,7 +108,6 @@ final class PlaybackUiProbe {
                     && progress != null && !progress.isShown() && recycler.findViewHolderForAdapterPosition(0) != null;
         });
         test.runOnMainSync(() -> {
-            require(!search.findViewById(R.id.sources).isShown(), "Search source entry visible");
             require(search.findViewById(R.id.home).isShown() && search.findViewById(R.id.home).getLeft() < search.findViewById(R.id.submit).getLeft(), "Search home button must be top-left");
             anonymous(search.getWindow().getDecorView());
         });
@@ -142,19 +116,24 @@ final class PlaybackUiProbe {
         test.runOnMainSync(() -> ((RecyclerView) search.findViewById(R.id.recycler)).findViewHolderForAdapterPosition(0).itemView.performClick());
         VideoActivity video = (VideoActivity) monitor.waitForActivityWithTimeout(10000);
         require(video != null, "Search click did not enter playback directly");
-        waitFor("initial playback lines", () -> text(video, R.id.source_count).equals("2 条线路")
+        waitFor("initial playback lines", () -> ((RecyclerView) video.findViewById(R.id.quick)).getAdapter().getItemCount() == 2
+                && video.findViewById(R.id.switchPlay).isShown()
                 && !text(video, R.id.episode_count).equals("选集 · 0"));
         test.runOnMainSync(() -> anonymous(video.getWindow().getDecorView()));
         screenshot("portrait");
-        String[] initial = {""};
-        test.runOnMainSync(() -> initial[0] = text(video, R.id.episode_count));
+        String[] initial = new String[3];
+        test.runOnMainSync(() -> {
+            initial[0] = text(video, R.id.episode_count);
+            initial[1] = video.getVodKey();
+            initial[2] = video.getVodId();
+        });
         test.runOnMainSync(() -> {
             require(video.findViewById(R.id.playbackBack).isShown(), "Persistent back button hidden");
-            require(!video.findViewById(R.id.quick).isShown(), "Source choices visible");
+            require(video.findViewById(R.id.quick).isShown(), "Missing available playback routes");
             require(!video.findViewById(R.id.flag).isShown(), "Group choices visible");
             video.findViewById(R.id.switchPlay).performClick();
         });
-        waitFor("cross-source detail", () -> text(video, R.id.current_line).equals("当前：线路 2")
+        waitFor("cross-source detail", () -> !video.getVodKey().equals(initial[1]) && !video.getVodId().equals(initial[2])
                 && !text(video, R.id.episode_count).equals(initial[0]) && !text(video, R.id.episode_count).equals("选集 · 0"));
         test.runOnMainSync(() -> anonymous(video.getWindow().getDecorView()));
         screenshot("line-two");
@@ -184,28 +163,5 @@ final class PlaybackUiProbe {
         test.runOnMainSync(() -> video.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
         waitFor("portrait restored", () -> video.findViewById(R.id.swipeLayout).getTop() >= video.findViewById(R.id.video).getBottom());
         test.runOnMainSync(video::finish);
-        HomeActivity home = (HomeActivity) test.startActivitySync(new Intent(test.getTargetContext(), HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        waitFor("homepage", () -> home.findViewById(R.id.link) != null);
-        test.runOnMainSync(() -> homeButtonsHidden(home));
-        swipeHome(home);
-        test.runOnMainSync(() -> homeButtonsHidden(home));
-        waitFor("homepage categories", () -> ((ViewPager) home.findViewById(R.id.pager)).getAdapter().getCount() >= 2);
-        test.runOnMainSync(() -> ((ViewPager) home.findViewById(R.id.pager)).setCurrentItem(1, false));
-        test.waitForIdleSync();
-        swipeHome(home);
-        test.runOnMainSync(() -> {
-            homeButtonsHidden(home);
-            anonymous(home.getWindow().getDecorView());
-        });
-        screenshot("home");
-        test.runOnMainSync(() -> home.change(6));
-        waitFor("settings", () -> home.findViewById(R.id.doh) != null);
-        test.runOnMainSync(() -> {
-            for (int id : new int[]{R.id.vod, R.id.vodHome, R.id.vodHistory, R.id.live, R.id.liveHome, R.id.liveHistory, R.id.wall, R.id.doh}) {
-                require(!home.findViewById(id).isShown(), "Hidden setting still visible: " + id);
-            }
-            anonymous(home.getWindow().getDecorView());
-        });
-        screenshot("settings");
     }
 }

@@ -15,6 +15,7 @@ public class CustomKeyDownVod extends GestureDetector.SimpleOnGestureListener {
 
     private final GestureDetector detector;
     private final Listener listener;
+    private final Runnable commitSeek;
     private boolean changeSpeed;
     private boolean full;
     private long holdTime;
@@ -26,6 +27,7 @@ public class CustomKeyDownVod extends GestureDetector.SimpleOnGestureListener {
     private CustomKeyDownVod(Activity activity) {
         this.detector = new GestureDetector(activity, this);
         this.listener = (Listener) activity;
+        this.commitSeek = () -> listener.onSeekEnd(holdTime);
     }
 
     public boolean onTouchEvent(MotionEvent e) {
@@ -35,6 +37,7 @@ public class CustomKeyDownVod extends GestureDetector.SimpleOnGestureListener {
 
     public void setFull(boolean full) {
         this.full = full;
+        if (!full) cancel();
     }
 
     public boolean hasEvent(KeyEvent event) {
@@ -47,20 +50,20 @@ public class CustomKeyDownVod extends GestureDetector.SimpleOnGestureListener {
     }
 
     private void check(KeyEvent event) {
-        if (KeyUtil.isActionDown(event) && KeyUtil.isLeftKey(event)) {
-            listener.onSeeking(subTime());
-        } else if (KeyUtil.isActionDown(event) && KeyUtil.isRightKey(event)) {
-            listener.onSeeking(addTime());
-        } else if (KeyUtil.isActionUp(event) && (KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event))) {
-            App.post(() -> listener.onSeekEnd(holdTime), 250);
+        if (KeyUtil.isLeftKey(event) || KeyUtil.isRightKey(event)) {
+            if (KeyUtil.isActionDown(event)) {
+                App.removeCallbacks(commitSeek);
+                listener.onSeeking(KeyUtil.isRightKey(event) ? addTime() : subTime());
+            } else if (event.isCanceled()) reset();
+            else if (KeyUtil.isActionUp(event)) App.post(commitSeek, 250);
         } else if (KeyUtil.isActionUp(event) && KeyUtil.isUpKey(event)) {
             if (changeSpeed) listener.onSpeedEnd();
-            else listener.onKeyUp();
+            else if (!event.isCanceled()) listener.onKeyUp();
             changeSpeed = false;
         } else if (KeyUtil.isActionUp(event) && KeyUtil.isDownKey(event)) {
-            listener.onKeyDown();
+            if (!event.isCanceled()) listener.onKeyDown();
         } else if (KeyUtil.isActionUp(event) && KeyUtil.isEnterKey(event)) {
-            listener.onKeyCenter();
+            if (!event.isCanceled()) listener.onKeyCenter();
         } else if (event.isLongPress() && KeyUtil.isUpKey(event)) {
             listener.onSpeedUp();
             changeSpeed = true;
@@ -88,7 +91,14 @@ public class CustomKeyDownVod extends GestureDetector.SimpleOnGestureListener {
     }
 
     public void reset() {
+        App.removeCallbacks(commitSeek);
         holdTime = 0;
+    }
+
+    public void cancel() {
+        reset();
+        if (changeSpeed) listener.onSpeedEnd();
+        changeSpeed = false;
     }
 
     public interface Listener {

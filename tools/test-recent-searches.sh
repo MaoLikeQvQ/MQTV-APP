@@ -9,6 +9,6 @@ JAVAC=${JAVA_HOME:+$JAVA_HOME/bin/}javac
 JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 "$JAVAC" -encoding UTF-8 -cp "$JSON_JAR" -d "$TEST_OUTPUT" \
  "$PROJECT_ROOT/tools/recent-search-fixtures/com/fongmi/android/tv/setting/Setting.java" \
- "$PROJECT_ROOT/app/src/main/java/com/fongmi/android/tv/search/RecentSearches.java" \
+ "$PROJECT_ROOT/core/tv-core/src/main/java/com/fongmi/android/tv/search/RecentSearches.java" \
  "$PROJECT_ROOT/tools/tests/RecentSearchesTest.java"
 "$JAVA" -cp "$TEST_OUTPUT:$JSON_JAR" RecentSearchesTest

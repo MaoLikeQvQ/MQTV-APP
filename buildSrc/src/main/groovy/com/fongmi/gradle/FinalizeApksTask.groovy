@@ -51,17 +51,23 @@ abstract class FinalizeApkWorkAction implements WorkAction<FinalizeApkParameters
     @Override
     void execute() {
         def abi = parameters.abi.get()
-        def removeAbi = AbiApkPackaging.otherAbi(abi)
-        if (!removeAbi) throw new GradleException("Unsupported ABI ${abi}")
         def inputApk = parameters.inputApk.get().asFile
         def outputApk = parameters.outputApk.get().asFile
+        // AGP signs and aligns the universal APK. Keep both Chaquopy runtimes intact.
+        if (abi == 'universal') {
+            outputApk.parentFile.mkdirs()
+            Files.copy(inputApk.toPath(), outputApk.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            return
+        }
+        def removeAbi = AbiApkPackaging.otherAbi(abi)
+        if (!removeAbi) throw new GradleException("Unsupported ABI ${abi}")
         def filtered = new File(outputApk.parentFile, "${outputApk.name}.filtered")
         def aligned = new File(outputApk.parentFile, "${outputApk.name}.aligned")
         def signed = new File(outputApk.parentFile, "${outputApk.name}.signed")
         try {
             outputApk.parentFile.mkdirs()
             Files.deleteIfExists(outputApk.toPath())
-            filterChaquopyAssets(inputApk, filtered, abi, removeAbi)
+            filterAbiAssets(inputApk, filtered, abi, removeAbi)
             align(filtered, aligned)
             sign(aligned, signed)
             Files.move(signed.toPath(), outputApk.toPath(), StandardCopyOption.REPLACE_EXISTING)
@@ -72,7 +78,7 @@ abstract class FinalizeApkWorkAction implements WorkAction<FinalizeApkParameters
         }
     }
 
-    private static void filterChaquopyAssets(File inputApk, File filtered, String abi, String removeAbi) {
+    private static void filterAbiAssets(File inputApk, File filtered, String abi, String removeAbi) {
         def removedRequirements = false
         def removedStdlib = false
         def removedNative = 0
@@ -86,6 +92,8 @@ abstract class FinalizeApkWorkAction implements WorkAction<FinalizeApkParameters
                 def entries = inputZip.entries
                 while (entries.hasMoreElements()) {
                     def entry = entries.nextElement()
+                    // Forcetech bundles a duplicate ELF32 library outside Android's ABI directories.
+                    if (abi == 'arm64-v8a' && entry.name == 'assets/libmitv.so') continue
                     if (entry.name == "assets/chaquopy/requirements-${removeAbi}.imy") {
                         removedRequirements = true
                         continue
@@ -187,7 +195,7 @@ abstract class FinalizeApksTask extends DefaultTask {
     @TaskAction
     void finalizeApks() {
         transformationRequest.get().submit(this, workerExecutor.noIsolation(), FinalizeApkWorkAction) { artifact, outputLocation, params ->
-            def abi = artifact.filters.find { it.filterType.name() == 'ABI' }?.identifier
+            def abi = artifact.filters.empty ? 'universal' : artifact.filters.find { it.filterType.name() == 'ABI' }?.identifier
             if (!abi) throw new GradleException("No ABI filter for ${artifact.outputFile}")
             def inputFile = new File(artifact.outputFile)
             params.inputApk.set(inputFile)

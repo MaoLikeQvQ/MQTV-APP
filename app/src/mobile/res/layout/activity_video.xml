@@ -1,34 +1,151 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/player_background" android:tag="port">
-    <View android:id="@+id/statusBar" android:layout_width="match_parent" android:layout_height="0dp" android:background="@color/player_background" />
-    <LinearLayout android:id="@+id/playbackToolbar" android:layout_width="match_parent" android:layout_height="48dp" android:layout_below="@id/statusBar" android:orientation="horizontal" android:gravity="center_vertical" android:background="@color/player_background">
-        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/playbackBack" android:layout_width="48dp" android:layout_height="48dp" android:padding="14dp" android:src="@drawable/abc_ic_ab_back_material" android:tint="@color/night_text" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/phone_playback_back" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/phone_playback_title" android:textColor="@color/night_text" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
-    </LinearLayout>
-    <FrameLayout android:id="@+id/video" android:layout_width="match_parent" android:layout_height="220dp" android:layout_below="@id/playbackToolbar" android:background="@color/black" android:clickable="true" android:focusable="true" android:elevation="4dp" android:theme="@style/Theme.PlaybackOverlay">
-        <androidx.media3.ui.PlayerView android:id="@+id/player" style="@style/Player.Vod" android:layout_width="match_parent" android:layout_height="match_parent" app:surface_type="none" />
-        <View android:id="@+id/playbackTouch" android:layout_width="match_parent" android:layout_height="match_parent" android:clickable="true" android:focusable="false" />
-        <include android:id="@+id/widget" layout="@layout/view_widget_vod" android:layout_width="match_parent" android:layout_height="match_parent" />
-        <include android:id="@+id/control" layout="@layout/view_control_vod" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
-        <include android:id="@+id/progress" layout="@layout/view_progress" android:layout_width="match_parent" android:layout_height="match_parent" />
+<LinearLayout android:orientation="vertical" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="?attr/mqPaper" android:tag="port">
+    <View android:id="@+id/statusBar" android:layout_width="match_parent" android:layout_height="0dp" android:background="?attr/mqPaper" />
+    <FrameLayout
+        android:id="@+id/playbackStage"
+        android:layout_width="match_parent"
+        android:layout_height="220dp">
+        <androidx.drawerlayout.widget.DrawerLayout
+            android:id="@+id/playbackFrame"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <FrameLayout android:id="@+id/video" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/black" android:clickable="true" android:focusable="true" android:theme="@style/Theme.PlaybackOverlay">
+                <androidx.media3.ui.PlayerView android:id="@+id/player" style="@style/Player.Vod" android:layout_width="match_parent" android:layout_height="match_parent" app:surface_type="none" />
+                <View android:id="@+id/playbackTouch" android:layout_width="match_parent" android:layout_height="match_parent" android:clickable="true" android:focusable="false" />
+                <include android:id="@+id/widget" layout="@layout/view_widget_vod" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <include android:id="@+id/control" layout="@layout/view_control_vod" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+                <include android:id="@+id/progress" layout="@layout/view_playback_progress" android:layout_width="match_parent" android:layout_height="match_parent" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/sidebar"
+                android:layout_width="360dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:background="?attr/mqPaper"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="6dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/mq_vod_sidebar"
+                        android:textColor="?attr/mqFaint"
+                        android:textSize="14sp" />
+
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/closeDrawer"
+                        style="@style/MqVodIcon"
+                        android:contentDescription="@string/mq_vod_close_sidebar"
+                        android:src="@drawable/qy_close"
+                        app:tint="?attr/mqInk" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.drawerlayout.widget.DrawerLayout>
+
+        <!-- Keep the toggle above the drawer scrim and outside the auto-hiding controls. -->
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/sidebarToggle"
+            android:layout_width="@dimen/mq_vod_toggle_width"
+            android:layout_height="56dp"
+            android:layout_gravity="end|center_vertical"
+            android:background="@drawable/mq_vod_toggle_background"
+            android:contentDescription="@string/mq_vod_open_sidebar"
+            android:scaleType="center"
+            android:paddingLeft="26dp"
+            android:paddingRight="0dp"
+            android:src="@drawable/mq_vod_chevron"
+            android:visibility="gone" />
     </FrameLayout>
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/swipeLayout" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/video">
+    <LinearLayout
+        android:id="@+id/windowInfo"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/windowTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/mqInk"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/windowEpisode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:maxWidth="120dp"
+            android:textColor="?attr/mqFaint"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/swipeLayout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <com.fongmi.android.tv.ui.custom.ProgressLayout android:id="@+id/progressLayout" android:layout_width="match_parent" android:layout_height="match_parent">
             <androidx.core.widget.NestedScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="false" android:paddingBottom="20dp">
                 <androidx.appcompat.widget.LinearLayoutCompat android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <com.google.android.material.textview.MaterialTextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="20sp" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium" android:maxLines="3" />
+                    <com.google.android.material.textview.MaterialTextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="24sp" android:textColor="?attr/colorOnSurface" android:maxLines="3" />
+                    <TextView
+                        android:id="@+id/currentEpisode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="15sp"
+                        android:visibility="gone" />
                     <com.google.android.material.textview.MaterialTextView android:id="@+id/remark" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" android:maxLines="1" android:ellipsize="end" />
                     <com.google.android.material.textview.MaterialTextView android:id="@+id/site" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="?attr/colorOnSurface" android:layout_marginTop="6dp" android:visibility="gone" />
                     <com.google.android.material.textview.MaterialTextView android:id="@+id/other" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="?attr/colorOnSurface" android:layout_marginTop="6dp" android:visibility="gone" android:maxLines="1" android:ellipsize="end" />
                     <com.google.android.material.textview.MaterialTextView android:id="@+id/director" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="?attr/colorOnSurface" android:layout_marginTop="6dp" android:visibility="gone" android:maxLines="1" android:ellipsize="end" />
                     <com.google.android.material.textview.MaterialTextView android:id="@+id/actor" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="?attr/colorOnSurface" android:layout_marginTop="6dp" android:visibility="gone" android:maxLines="1" android:ellipsize="end" />
-                    <LinearLayout android:id="@+id/content_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/content_toggle" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:paddingStart="0dp" android:paddingEnd="0dp" android:gravity="start|center_vertical" android:text="@string/phone_playback_expand_description" android:textSize="13sp" android:textColor="?attr/colorOnSurfaceVariant" android:insetLeft="0dp" android:insetRight="0dp"  app:cornerRadius="4dp" />
-                        <com.google.android.material.textview.MaterialTextView android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:textSize="14sp" android:lineSpacingExtra="5dp" android:textColor="?attr/colorOnSurfaceVariant" android:visibility="gone" />
-                    </LinearLayout>
-                    <LinearLayout android:id="@+id/source_header" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="16dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
-                        <TextView android:id="@+id/source_title" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="@string/phone_playback_sources" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:textColor="?attr/colorOnSurface" />
-                        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/source_more" android:layout_width="36dp" android:layout_height="36dp" android:padding="8dp" android:src="@drawable/ic_action_more" app:tint="?attr/colorOnSurface" android:background="?attr/selectableItemBackground" android:contentDescription="@string/phone_choose_source" />
+                    <LinearLayout
+                        android:id="@+id/source_header"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/source_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/phone_playback_sources"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="16sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/switchPlay"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="48dp"
+                            android:text="@string/phone_playback_switch"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/source_more"
+                            style="@style/MqVodPanelAction"
+                            android:text="@string/mq_vod_sources" />
                     </LinearLayout>
                     <androidx.recyclerview.widget.RecyclerView android:id="@+id/quick" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:clipToPadding="false" android:overScrollMode="never" app:layoutManager="com.google.android.flexbox.FlexboxLayoutManager" android:nestedScrollingEnabled="false" android:visibility="gone" />
                     <com.google.android.material.textview.MaterialTextView android:id="@+id/flag_title" android:text="@string/phone_playback_lines" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="?attr/colorOnSurface" android:layout_marginTop="20dp"  android:visibility="gone" />
@@ -36,14 +153,25 @@
                     <com.google.android.material.textview.MaterialTextView android:id="@+id/quality_text" android:text="@string/detail_quality" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="?attr/colorOnSurface" android:layout_marginTop="16dp" android:visibility="gone" />
                     <androidx.recyclerview.widget.RecyclerView android:id="@+id/quality" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:clipToPadding="false" android:overScrollMode="never" app:layoutManager="androidx.recyclerview.widget.GridLayoutManager" app:spanCount="2" android:visibility="gone" android:nestedScrollingEnabled="false" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:orientation="horizontal" android:layout_marginTop="12dp">
-                        <TextView android:id="@+id/episode_count" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/detail_episode" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:textColor="?attr/colorOnSurface" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/switchPlay" android:layout_width="wrap_content" android:layout_height="48dp" android:text="@string/phone_playback_switch" android:textSize="13sp" android:minWidth="88dp" style="@style/Widget.Material3.Button.TextButton"  app:cornerRadius="4dp" />
-                        <androidx.appcompat.widget.AppCompatImageView android:id="@+id/reverse" android:layout_width="48dp" android:layout_height="48dp" android:padding="14dp" android:src="@drawable/ic_action_reverse" android:tint="@color/player_muted" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/play_reverse" android:visibility="gone" />
-                        <androidx.appcompat.widget.AppCompatImageView android:id="@+id/more" android:layout_width="48dp" android:layout_height="48dp" android:padding="14dp" android:src="@drawable/ic_action_more" android:tint="@color/player_muted" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/detail_episode" android:visibility="gone" />
+                        <TextView android:id="@+id/episode_count" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/detail_episode" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                        <TextView
+                            android:id="@+id/reverse"
+                            style="@style/MqVodPanelAction"
+                            android:text="@string/mq_vod_reverse"
+                            android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/more"
+                            style="@style/MqVodPanelAction"
+                            android:text="@string/mq_vod_episodes"
+                            android:visibility="gone" />
                     </LinearLayout>
                     <androidx.recyclerview.widget.RecyclerView android:id="@+id/episode" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:clipToPadding="false" android:overScrollMode="never" app:layoutManager="androidx.recyclerview.widget.GridLayoutManager" app:spanCount="2" android:nestedScrollingEnabled="true" />
+                    <LinearLayout android:id="@+id/content_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                        <com.google.android.material.button.MaterialButton android:id="@+id/content_toggle" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:paddingStart="0dp" android:paddingEnd="0dp" android:gravity="start|center_vertical" android:text="@string/phone_playback_expand_description" android:textSize="13sp" android:textColor="?attr/colorOnSurfaceVariant" android:insetLeft="0dp" android:insetRight="0dp"  app:cornerRadius="4dp" />
+                        <com.google.android.material.textview.MaterialTextView android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:textSize="14sp" android:lineSpacingExtra="5dp" android:textColor="?attr/colorOnSurfaceVariant" android:visibility="gone" />
+                    </LinearLayout>
                 </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.core.widget.NestedScrollView>
         </com.fongmi.android.tv.ui.custom.ProgressLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-</RelativeLayout>
+</LinearLayout>

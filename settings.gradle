@@ -15,13 +15,21 @@ dependencyResolutionManagement {
     repositories {
         mavenCentral()
         google()
-        flatDir { dirs "$rootDir/app/libs" }
         maven { url = "https://jitpack.io" }
     }
 }
 
-include ':app'
-include ':catvod'
-include ':chaquo'
-include ':quickjs'
-rootProject.name = "晴雨影视"
+def coreOnly = providers.gradleProperty('tvCoreOnly').map { it.toBoolean() }.getOrElse(false)
+if (coreOnly && providers.gradleProperty('tvCoreSdk').isPresent()) {
+    throw new GradleException('Choose either SDK generation or binary integration.')
+}
+if (!coreOnly) include ':app'
+// Binary integration deliberately omits all four source projects.
+if (!providers.gradleProperty('tvCoreSdk').isPresent()) {
+    // Keep the public task paths stable while grouping module sources under core/.
+    ['tv-core', 'catvod', 'chaquo', 'quickjs'].each { name ->
+        include ":${name}"
+        project(":${name}").projectDir = file("core/${name}")
+    }
+}
+rootProject.name = "MQTV"

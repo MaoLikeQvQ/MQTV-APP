@@ -1,0 +1,9 @@
+<resources>
+    <string name="detail_episode">選集</string>
+    <string name="detail_flag">線路</string>
+    <string name="mq_vod_mute">靜音</string>
+    <string name="mq_vod_unmute">取消靜音</string>
+    <string name="mq_vod_end_cast">結束投屏</string>
+    <string name="mq_vod_casting">正在投屏</string>
+    <string name="mq_vod_cast_video">投屏影片</string>
+</resources>

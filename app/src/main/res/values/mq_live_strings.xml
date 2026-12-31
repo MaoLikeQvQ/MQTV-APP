@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mq_live_now">Live</string>
+    <string name="mq_live_channels">Channels</string>
+    <string name="mq_live_guide">Guide</string>
+    <string name="mq_live_replay">Replay</string>
+    <string name="mq_live_return">Back to live</string>
+</resources>

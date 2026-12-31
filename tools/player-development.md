@@ -55,9 +55,9 @@ python3 tools/prepare-player.py \
 
 也可通过 `--archive /path/to/source.tar.gz` 复用已下载的固定源码归档。
 脚本验证归档 SHA256，将源码放到忽略的 `.player-build/`，逐模块构建 22 个 AAR，
-验证必要的双 ARM ABI 原生库，再复制到 `app/libs/`。
+验证必要的双 ARM ABI 原生库，再复制到 `vendor/player/`。
 不会执行上游仅适用于 Windows 的 `assembleLibs` / `move.bat`。
-`app/libs/player-build-manifest.json` 记录来源、提交、每个 AAR 的哈希和原生库清单。
+`vendor/player/player-build-manifest.json` 记录来源、提交、每个 AAR 的哈希和原生库清单。
 
 需要代理时，通过命令参数显式传入，不修改全局 Git/Gradle 配置：
 

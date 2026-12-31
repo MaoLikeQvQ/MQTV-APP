@@ -22,6 +22,10 @@ public final class WoggSpiderRegressionTest {
     private static boolean mixed;
     private record Event(int count, boolean complete, String error) { }
     public static void main(String[] args) throws Exception {
+        boolean tv = "leanback".equals(System.getProperty("fixture.flavor", "mobile"));
+        if (!WoggSpider.supports("csp_Wogg") || !WoggSpider.supports("csp_WoGGGuard")
+                || !WoggSpider.supports("csp_WoggGuard") || WoggSpider.supports("csp_Custom"))
+            throw new AssertionError("Incorrect WoGG routing");
         boolean uc = args.length > 1 && args[1].startsWith("uc");
         mixed = args.length > 1 && args[1].endsWith("mixed");
         if (uc) { UcAuthorization.use(Path.of(args[0])); SHARE = "https://drive.uc.cn/s/woggfixture"; }
@@ -45,18 +49,24 @@ public final class WoggSpiderRegressionTest {
                 if (page == 2) { pageTwoRequested.countDown(); await(releasePageTwo); }
                 return QuarkDriveRegressionTest.response(request, listing(page == 1 ? videos(1, 100) : videos(101, 1), 101));
             };
-            String partial = spider.detailContent(List.of(DETAIL));
-            assertCount(partial, 100);
+            var selection = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                try { return spider.detailContent(List.of(DETAIL)); }
+                catch (Exception error) { throw new java.util.concurrent.CompletionException(error); }
+            });
+            if (!tv) assertCount(selection.get(3, TimeUnit.SECONDS), 100);
             if (!pageTwoRequested.await(3, TimeUnit.SECONDS)) throw new AssertionError("Background page 2 never started");
             if (!WoggSpider.isScanning("fixture-site", DETAIL)) throw new AssertionError("First-page result incorrectly marks scanning complete");
             if (events.stream().anyMatch(Event::complete)) throw new AssertionError("Terminal event emitted before remaining pages finish");
+            if (tv && selection.isDone()) throw new AssertionError("TV received an incomplete directory");
             releasePageTwo.countDown();
+            if (tv) assertCount(selection.get(3, TimeUnit.SECONDS), 101);
             if (!firstComplete.await(3, TimeUnit.SECONDS)) throw new AssertionError("Scan completion event missing");
             Event terminal = events.get(events.size() - 1);
             if (terminal.count != 101 || !terminal.complete || !terminal.error.isEmpty()) throw new AssertionError("Incorrect completed detail event: " + terminal);
             if (WoggSpider.isScanning("fixture-site", DETAIL)) throw new AssertionError("Completed scan remains registered");
         } finally { shutdown(); }
-        System.out.println("PASS WoGG returns page 1 while remaining pages scan, publishes stable detail identity and terminal state");
+        System.out.println(tv ? "PASS TV WoGG waits for all 101 episodes including page 2"
+                : "PASS WoGG returns page 1 while remaining pages scan, publishes stable detail identity and terminal state");
     }
     private static Response html(okhttp3.Request request) {
         return new Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("offline fixture")

@@ -1,2 +1,0 @@
-// Compatibility entry point. React assets are now wired into every app variant
-// by app/build.gradle through ReactUiAssets; no opt-in script is required.

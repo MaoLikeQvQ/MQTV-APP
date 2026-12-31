@@ -1,20 +1,12 @@
 package com.fongmi.android.tv.webui;
 
-import android.annotation.SuppressLint;
 import android.app.SearchManager;
 import android.content.Intent;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.View;
-import android.webkit.RenderProcessGoneDetail;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -22,177 +14,114 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.webkit.WebViewCompat;
-import androidx.webkit.WebViewFeature;
+import androidx.core.view.WindowInsetsControllerCompat;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.model.GlideUrl;
-import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.event.RefreshEvent;
+import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.ui.AppPalette;
+import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.webui.environment.DeviceEnvironment;
 import com.fongmi.android.tv.webui.service.NativeAppService;
 
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONObject;
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.net.URLConnection;
-import java.util.Map;
 import java.util.Set;
+import java.util.LinkedHashMap;
+import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Future;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /** Local React application host, shared by phone, tablet and television builds. */
-public final class NativeAppActivity extends AppCompatActivity {
+public final class NativeAppActivity extends NativePlaybackHost {
     private final ThreadPoolExecutor worker = new ThreadPoolExecutor(4, 4, 30, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(32));
     private final Set<String> pending = ConcurrentHashMap.newKeySet();
     private NativeAppService service;
     private DeviceEnvironment environment;
-    private WebView web;
-    private volatile String navigation;
+    private SubscriptionReceiver subscriptionReceiver;
+    private boolean foreground;
+    private NextRenderer renderer;
+    private FrameLayout content;
+    // Only remember files explicitly picked in this Activity. Never send a URI to JS.
+    private final LinkedHashMap<String, Uri> pickedFiles = new LinkedHashMap<>();
     private boolean ready;
     private volatile boolean closed;
     private volatile long generation;
+    // Only the main thread owns the current launch. A slow source may ignore interrupts.
+    private String openingId;
+    private Future<?> openingTask;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
+        AppPalette.apply(this);
         super.onCreate(savedInstanceState);
         environment = new DeviceEnvironment(this);
-        navigation = savedInstanceState == null ? null : savedInstanceState.getString("reactNavigation");
         service = new NativeAppService(this, this::event);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
+                if (handleInlineBack()) return;
+                cancelPlayback();
                 if (ready) dispatch("native-app-back", new JSONObject());
                 else finish();
             }
         });
         try { NativePlatformLifecycle.start(this); }
         catch (RuntimeException error) { android.util.Log.w("NativeApp", "Renderer startup failed", error); }
-        loadPage();
-    }
-
-    @SuppressLint("SetJavaScriptEnabled")
-    private void loadPage() {
-        ready = false;
-        generation++;
-        if (web != null) { web.stopLoading(); web.destroy(); }
         try {
-            // Failure is explicit: an old WebView must not silently enter the legacy application.
-            var provider = WebViewCompat.getCurrentWebViewPackage(this);
-            if (provider == null || Integer.parseInt(provider.versionName.split("\\.")[0]) < 109)
-                throw new IllegalStateException("当前系统 WebView 版本过旧，请更新至 109 或更高版本后重试。");
-            web = new WebView(this);
-            web.setTag("native-react-app");
-            web.setBackgroundColor(Color.rgb(252, 252, 251));
-            web.getSettings().setJavaScriptEnabled(true);
-            web.getSettings().setAllowFileAccess(false);
-            web.getSettings().setAllowContentAccess(false);
-            web.getSettings().setDomStorageEnabled(false);
-            web.getSettings().setSupportMultipleWindows(false);
-            web.getSettings().setMediaPlaybackRequiresUserGesture(true);
-            if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
-                throw new IllegalStateException("当前 WebView 不支持安全通信，请更新系统 WebView。");
-            WebViewCompat.addWebMessageListener(web, "NativeApp", Set.of(NativePagePolicy.ORIGIN),
-                    (view, message, sourceOrigin, isMainFrame, reply) -> {
-                        if (!isMainFrame || !NativePagePolicy.ORIGIN.equals(sourceOrigin.toString())
-                                || !NativePagePolicy.PAGE.equals(view.getUrl())) return;
-                        receive(message.getData());
-                    });
-            web.setWebViewClient(new WebViewClient() {
-                @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                    ready = false;
-                    long current = ++generation;
-                    view.postDelayed(() -> {
-                        if (active(current) && !ready) showFailure("应用初始化超时，请重试。");
-                    }, 180000);
-                }
-                @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    return true;
-                }
-                @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                    Uri uri = request.getUrl();
-                    if (!"GET".equals(request.getMethod()) || !"https".equals(uri.getScheme())
-                            || !"appassets.androidplatform.net".equals(uri.getHost()) || uri.getPort() != -1
-                            || uri.getUserInfo() != null) return blocked();
-                    String path = uri.getPath();
-                    if (path != null && path.startsWith("/native-image/")) return image(path.substring(14));
-                    if (!NativePagePolicy.isLocal(uri.toString())) return blocked();
-                    try {
-                        String mime = URLConnection.guessContentTypeFromName(path);
-                        if (path.endsWith(".js")) mime = "text/javascript";
-                        if (path.endsWith(".svg")) mime = "image/svg+xml";
-                        return new WebResourceResponse(mime == null ? "application/octet-stream" : mime, "UTF-8", 200, "OK", Map.of(
-                                "Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'"),
-                                getAssets().open(path.substring(1)));
-                    } catch (Exception missing) { return blocked(); }
-                }
-                @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
-                    if (request.isForMainFrame()) showFailure("应用页面加载失败，请重试。");
-                }
-                @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                    web = null;
-                    view.destroy();
-                    showFailure("界面进程已退出，请重新加载。");
-                    return true;
-                }
-            });
-            // WebView padding does not constrain the page viewport. Inset its parent so
-            // sticky headers and fixed navigation remain inside the usable window.
-            FrameLayout content = new FrameLayout(this);
-            content.setBackgroundColor(Color.rgb(252, 252, 251));
-            content.addView(web, new FrameLayout.LayoutParams(-1, -1));
-            ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
-                var bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return insets;
-            });
-            setContentView(content);
-            ViewCompat.requestApplyInsets(content);
-            web.loadUrl(NativePagePolicy.PAGE);
-
-        } catch (Exception error) {
-            showFailure(error.getMessage() == null ? "无法启动应用界面。" : error.getMessage());
+            renderer = NextRenderer.create(this);
+            mount(renderer.view());
+            renderer.start();
+        } catch (RuntimeException error) {
+            android.util.Log.e("NativeApp", "Cannot start React Native", error);
+            showFailure("无法启动应用界面，请重试。");
         }
     }
 
-    private WebResourceResponse image(String token) {
-        try {
-            var image = service.image(token);
-            if (image == null) return blocked();
-            // Glide owns image headers, disk cache and network work; the page receives only an opaque token.
-            var target = Glide.with(getApplicationContext()).downloadOnly()
-                    .load(image.url().startsWith("data:image/") ? image.url() : new GlideUrl(image.url(), () -> image.headers())).submit();
-            File file;
-            try { file = target.get(30, TimeUnit.SECONDS); }
-            finally { Glide.with(getApplicationContext()).clear(target); }
-            String mime;
-            try (var input = new java.io.BufferedInputStream(new FileInputStream(file))) {
-                mime = URLConnection.guessContentTypeFromStream(input);
-            }
-            return new WebResourceResponse(mime == null ? "application/octet-stream" : mime, null, new FileInputStream(file));
-        } catch (Exception failure) { return blocked(); }
+    NativeAppService.ImageRequest poster(String token) {
+        return closed || !token.matches("[a-fA-F0-9-]{36}") ? null : service.image(token);
     }
 
-    private static WebResourceResponse blocked() {
-        return new WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", Map.of(), new ByteArrayInputStream(new byte[0]));
+    private void mount(View view) {
+        content = new FrameLayout(this);
+        content.setBackgroundColor(AppPalette.color(this, R.attr.mqPaper));
+        content.addView(view, new FrameLayout.LayoutParams(-1, -1));
+        ViewCompat.setOnApplyWindowInsetsListener(content, (parent, insets) -> {
+            var bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                    | WindowInsetsCompat.Type.ime());
+            parent.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+        setContentView(content);
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), content);
+        bars.setAppearanceLightStatusBars(false);
+        bars.setAppearanceLightNavigationBars(false);
+        if (environment.isTelevision()) {
+            bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsetsCompat.Type.systemBars());
+        }
+        ViewCompat.requestApplyInsets(content);
     }
 
-    private void receive(String json) {
+    void receive(String json) {
         if (closed || json == null || json.length() > 65536) return;
         String requestId = "";
         try {
             JSONObject request = new JSONObject(json);
             requestId = request.getString("requestId");
             String action = request.getString("action");
-            if (!NativePagePolicy.validRequest(requestId, action, request.getInt("protocolVersion")))
+            if (!NativeRequestPolicy.validRequest(requestId, action, request.getInt("protocolVersion")))
                 throw new IllegalArgumentException("不支持的请求或协议版本");
             JSONObject params = request.optJSONObject("params");
             if (request.has("params") && params == null) throw new IllegalArgumentException("请求参数必须为对象");
@@ -200,23 +129,51 @@ public final class NativeAppActivity extends AppCompatActivity {
             if (!pending.add(requestId)) return;
             String id = requestId;
             long current = generation;
+            if ("playback.close".equals(action) || "playback.select".equals(action)) {
+                boolean handled = inlineAction(action, args);
+                pending.remove(id);
+                respond(id, new JSONObject().put("handled", handled), null);
+                return;
+            }
+            if ("playback.cancel".equals(action)) {
+                boolean matched = args.optString("openingId").equals(openingId);
+                if (matched) cancelPlayback();
+                pending.remove(id);
+                respond(id, new JSONObject().put("cancelled", matched), null);
+                return;
+            }
+            if ("playback.open".equals(action) || "playback.live.open".equals(action)) {
+                cancelPlayback();
+                openingTask = worker.submit(() -> {
+                    try {
+                        Intent intent = playbackIntent(action, args);
+                        runOnUiThread(() -> finishOpening(id, current, intent, null));
+                    } catch (Exception failure) {
+                        runOnUiThread(() -> finishOpening(id, current, null, failure));
+                    }
+                });
+                openingId = id;
+                return;
+            }
             worker.execute(() -> {
                 try {
                     if (closed || current != generation) return;
                     JSONObject result = execute(action, args, current);
                     runOnUiThread(() -> {
                         if (closed || current != generation) return;
+                        if ("settings.set".equals(action)) refreshInlinePreference(args.optString("key"));
+                        if ("favorites.set".equals(action)) refreshInlinePreference("favorite");
                         respond(id, result, null);
                         if ("bootstrap".equals(action)) {
                             boolean firstReady = !ready;
                             ready = true;
                             if (firstReady) {
                                 com.fongmi.android.tv.utils.PermissionUtil.requestNotify(this);
-                                com.fongmi.android.tv.Updater.create().start(this);
-                            }
-                            if (navigation != null) {
-                                try { event("navigation.restore", new JSONObject(navigation)); }
-                                catch (Exception invalid) { navigation = null; }
+                                var updater = com.fongmi.android.tv.Updater.create();
+                                updater.state().observe(this, state -> event("update.state", new JSONObject(java.util.Map.of(
+                                        "version", state.version(), "checking", state.checking(),
+                                        "downloading", state.downloading(), "progress", state.progress(), "ready", state.ready()))));
+                                updater.start(this);
                             }
                             handleIntent(getIntent());
                         }
@@ -233,40 +190,136 @@ public final class NativeAppActivity extends AppCompatActivity {
 
     private JSONObject execute(String action, JSONObject params, long current) throws Exception {
         switch (action) {
+            case "subscription.qr.create": {
+                if (!environment.isTelevision()) throw new IllegalArgumentException("仅支持电视端扫码输入");
+                var receiver = SubscriptionReceiver.open();
+                try {
+                    JSONObject code = receiver.code();
+                    synchronized (this) {
+                        if (!foreground || !active(current)) throw new IllegalStateException();
+                        closeReceiver();
+                        subscriptionReceiver = receiver;
+                    }
+                    return code;
+                } catch (Exception error) {
+                    receiver.close();
+                    throw error;
+                }
+            }
+            case "subscription.qr.poll":
+            case "subscription.qr.cancel": {
+                synchronized (this) {
+                    boolean matches = subscriptionReceiver != null && subscriptionReceiver.matches(params.getString("id"));
+                    if ("subscription.qr.cancel".equals(action)) {
+                        if (matches) closeReceiver();
+                        return new JSONObject().put("cancelled", matches);
+                    }
+                    return matches ? subscriptionReceiver.poll() : new JSONObject().put("state", "expired");
+                }
+            }
             case "environment.get": return snapshot(params);
+            case "theme.set": {
+                String id = params.getString("id");
+                AppPalette.save(this, id);
+                runOnUiThread(() -> {
+                    if (!active(current)) return;
+                    AppPalette.apply(this);
+                    content.setBackgroundColor(AppPalette.color(this, R.attr.mqPaper));
+                });
+                return new JSONObject().put("id", id);
+            }
             case "bootstrap": {
                 JSONObject result = service.execute(action, params);
                 result.put("environment", snapshot(params));
                 return result;
             }
-            case "navigation.get": return navigation == null ? new JSONObject() : new JSONObject(navigation);
-            case "navigation.save": navigation = params.toString(); return new JSONObject().put("saved", true);
             case "app.exit": runOnUiThread(() -> { if (active(current)) finish(); }); return new JSONObject().put("handled", true);
+            case "local.list": {
+                var items = new org.json.JSONArray();
+                LinkedHashMap<String, Uri> snapshot;
+                synchronized (pickedFiles) { snapshot = new LinkedHashMap<>(pickedFiles); }
+                if (!Setting.isIncognito()) for (var entry : snapshot.entrySet()) {
+                    items.put(new JSONObject().put("id", entry.getKey())
+                            .put("name", FileUtil.getDisplayName(entry.getValue(), "本地视频")));
+                }
+                return new JSONObject().put("items", items);
+            }
+            case "local.play": {
+                Uri uri;
+                synchronized (pickedFiles) { uri = pickedFiles.get(params.getString("id")); }
+                if (uri == null || Setting.isIncognito()) throw new IllegalArgumentException("请重新选择文件");
+                runOnUiThread(() -> { if (active(current)) openFile(uri); });
+                return new JSONObject().put("handled", true);
+            }
+            case "offline.play": {
+                Uri file = service.offlineFile(params);
+                runOnUiThread(() -> { if (active(current)) openFile(file); });
+                return new JSONObject().put("handled", true);
+            }
+            default:
+                if ("update.check".equals(action) || "platform.open".equals(action) || "authorization.qr.open".equals(action)) {
+                    var result = new java.util.concurrent.CompletableFuture<JSONObject>();
+                    runOnUiThread(() -> {
+                        try {
+                            if (!active(current)) throw new IllegalStateException("Application page closed");
+                            result.complete("authorization.qr.open".equals(action)
+                                    ? service.openAuthorization(this, params)
+                                    : NativePlatformActions.execute(this, action, params));
+                        }
+                        catch (Exception error) { result.completeExceptionally(error); }
+                    });
+                    return result.get(30, TimeUnit.SECONDS);
+                }
+                return service.execute(action, params);
+        }
+    }
+
+    private void cancelPlayback() {
+        if (openingTask == null) return;
+        openingTask.cancel(true);
+        finishOpening(openingId, generation, null, null);
+    }
+
+    private void finishOpening(String id, long current, Intent intent, Exception failure) {
+        if (!id.equals(openingId)) return;
+        openingTask = null;
+        openingId = null;
+        pending.remove(id);
+        if (!active(current)) return;
+        try {
+            boolean inline = intent != null && openInline(content, intent);
+            if (intent != null && !inline) startActivity(intent);
+            respond(id, new JSONObject().put("handled", intent != null).put("inline", inline), failure);
+        } catch (Exception error) {
+            respond(id, null, error);
+        }
+    }
+
+    private Intent playbackIntent(String action, JSONObject params) throws Exception {
+        switch (action) {
             case "playback.live.open": {
                 var channel = service.liveChannel(params.optString("channelId"));
                 if (channel == null) throw new IllegalArgumentException("频道已变化，请刷新直播列表。");
                 var config = com.fongmi.android.tv.api.config.LiveConfig.get();
-                int groupIndex = config.getHome().getGroups().indexOf(channel.getGroup());
-                int channelIndex = channel.getGroup().getChannel().indexOf(channel);
+                int groupIndex = identityIndex(config.getHome().getGroups(), channel.getGroup());
+                int channelIndex = identityIndex(channel.getGroup().getChannel(), channel);
                 if (groupIndex < 0 || channelIndex < 0) throw new IllegalArgumentException("频道已变化，请刷新直播列表。");
                 Intent intent = new Intent(this, com.fongmi.android.tv.ui.activity.LiveActivity.class)
                         .putExtra("reactPlayback", true).putExtra("empty", false)
                         .putExtra("reactLiveGroupIndex", groupIndex).putExtra("reactLiveChannelIndex", channelIndex)
                         .putExtra("reactLiveConfigId", config.getConfig().getId());
-                runOnUiThread(() -> { if (active(current)) startActivity(intent); });
-                return new JSONObject().put("handled", true);
+                return intent;
             }
             case "playback.open": {
-                // detail.load validates the entity and ensures stale/deleted identities cannot be played.
-                JSONObject detail = playbackDetail(params);
-                JSONObject video = detail.getJSONObject("video");
-                JSONObject environment = snapshot(new JSONObject());
-                String override = environment.optString("displayOverride", "auto");
-                String profile = "auto".equals(override) ? environment.getString("deviceProfile") : override;
+                boolean resume = params.optBoolean("resume") && params.optString("sourceId").isEmpty()
+                        && params.optString("episodeId").isEmpty();
+                JSONObject video = resume ? service.resumeVideo(params) : null;
+                if (video == null) video = playbackDetail(params).getJSONObject("video");
                 Intent intent = new Intent(this, VideoActivity.class)
                         .putExtra("key", video.getString("siteKey")).putExtra("id", video.getString("vodId"))
                         .putExtra("name", video.getString("title")).putExtra("pic", service.originalPicture(video.optString("pic")))
-                        .putExtra("reactPlayback", true).putExtra("reactEmbeddedDetail", !"tv".equals(profile)).putExtra("reactDeviceProfile", profile)
+                        .putExtra("reactPlayback", true)
+                        .putExtra("inlineSlot", params.optString("inlineSlot"))
                         .putExtra("reactSourceId", params.optString("sourceId"))
                         .putExtra("reactEpisodeId", params.optString("episodeId"));
                 org.json.JSONArray candidates = params.optJSONArray("searchSources");
@@ -285,38 +338,21 @@ public final class NativeAppActivity extends AppCompatActivity {
                     }
                     intent.putParcelableArrayListExtra("playbackChoices", choices);
                 }
-                if (params.optString("sourceId").isEmpty()) {
-                    org.json.JSONArray sources = detail.getJSONArray("sources");
-                    for (int i = 0; i < sources.length(); i++) {
-                        if (sources.getJSONObject(i).optBoolean("netdisk")) {
-                            intent.putExtra("reactSourceId", sources.getJSONObject(i).getString("id"));
-                            break;
-                        }
-                    }
-                }
-                runOnUiThread(() -> { if (active(current)) startActivity(intent); });
-                return new JSONObject().put("handled", true);
+                return intent;
             }
-            default:
-                if (action.startsWith("update.") || "platform.open".equals(action)) {
-                    var result = new java.util.concurrent.CompletableFuture<JSONObject>();
-                    runOnUiThread(() -> {
-                        try {
-                            if (!active(current)) throw new IllegalStateException("Application page closed");
-                            result.complete(NativePlatformActions.execute(this, action, params));
-                        }
-                        catch (Exception error) { result.completeExceptionally(error); }
-                    });
-                    return result.get(30, TimeUnit.SECONDS);
-                }
-                return service.execute(action, params);
+            default: throw new IllegalArgumentException("不支持的播放请求");
         }
+    }
+
+    private static int identityIndex(java.util.List<?> list, Object selected) {
+        for (int i = 0; i < list.size(); i++) if (list.get(i) == selected) return i;
+        return -1;
     }
 
     private boolean active(long current) { return !closed && current == generation && !isFinishing() && !isDestroyed(); }
 
     private JSONObject snapshot(JSONObject params) throws Exception {
-        // Android owns physical device identity; React reports CSS dimensions after layout.
+        // Use logical dimensions while keeping the existing bridge parameter names.
         double density = getResources().getDisplayMetrics().density;
         double width = params.optDouble("contentWidthCssPx", getResources().getDisplayMetrics().widthPixels / density);
         double height = params.optDouble("contentHeightCssPx", getResources().getDisplayMetrics().heightPixels / density);
@@ -368,15 +404,14 @@ public final class NativeAppActivity extends AppCompatActivity {
             dispatch("native-app-response", payload);
         } catch (Exception invalid) { showFailure("应用通信失败，请重试。"); }
     }
-    private void event(String type, JSONObject value) {
+    @Override void event(String type, JSONObject value) {
         runOnUiThread(() -> {
             try { dispatch("native-app-event", new JSONObject().put("type", type).put("payload", value)); }
             catch (Exception ignored) { android.util.Log.w("NativeApp", "Cannot publish event " + type); }
         });
     }
     private void dispatch(String name, JSONObject detail) {
-        if (!closed && web != null && NativePagePolicy.PAGE.equals(web.getUrl()))
-            web.evaluateJavascript("window.dispatchEvent(new CustomEvent(" + JSONObject.quote(name) + ",{detail:" + detail + "}))", null);
+        if (!closed && renderer != null) renderer.send(name, detail.toString());
     }
     private void handleIntent(Intent intent) {
         if (intent == null) return;
@@ -422,6 +457,7 @@ public final class NativeAppActivity extends AppCompatActivity {
     }
     private void showFailure(String message) {
         if (closed || isFinishing()) return;
+        closeReceiver();
         generation++;
         ready = false;
         LinearLayout layout = new LinearLayout(this);
@@ -432,15 +468,8 @@ public final class NativeAppActivity extends AppCompatActivity {
         layout.addView(text);
         Button retry = new Button(this);
         retry.setText("重新加载");
-        retry.setOnClickListener(view -> loadPage());
+        retry.setOnClickListener(view -> recreate());
         layout.addView(retry);
-        Button settings = new Button(this);
-        settings.setText("系统 WebView 设置");
-        settings.setOnClickListener(view -> {
-            var provider = WebViewCompat.getCurrentWebViewPackage(this);
-            if (provider != null) startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + provider.packageName)));
-        });
-        layout.addView(settings);
         setContentView(layout);
     }
     private static JSONObject errorMessage(String message) {
@@ -459,6 +488,11 @@ public final class NativeAppActivity extends AppCompatActivity {
         if (requestCode == 614 && resultCode == RESULT_OK) {
             com.fongmi.android.tv.utils.FileChooser.getUri(data, uri -> {
                 if (closed || isFinishing()) return;
+                if (!Setting.isIncognito()) synchronized (pickedFiles) {
+                    pickedFiles.values().remove(uri);
+                    if (pickedFiles.size() >= 20) pickedFiles.remove(pickedFiles.keySet().iterator().next());
+                    pickedFiles.put(UUID.randomUUID().toString(), uri);
+                }
                 openFile(uri);
             });
         }
@@ -478,31 +512,43 @@ public final class NativeAppActivity extends AppCompatActivity {
     }
     @Override public void onConfigurationChanged(@NonNull Configuration configuration) {
         super.onConfigurationChanged(configuration);
+        if (renderer != null) renderer.changed();
         if (ready) try { event("environment.changed", snapshot(new JSONObject())); }
         catch (Exception invalid) { android.util.Log.w("NativeApp", "Cannot publish environment"); }
     }
     @Override protected void onResume() {
         super.onResume();
-        if ("mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) NativePlatformLifecycle.start(this);
-        if (web != null) web.onResume();
+        synchronized (this) { foreground = true; }
+        if (!inlineFullscreen() && "mobile".equals(com.fongmi.android.tv.BuildConfig.FLAVOR)) NativePlatformLifecycle.start(this);
+        if (renderer != null) renderer.resume();
+        EventBus.getDefault().register(this);
         if (ready) event("app.resume", new JSONObject());
     }
-    @Override protected void onPause() {
-        if (web != null) web.onPause();
-        super.onPause();
+    // The player's final history write may finish after the activity has resumed.
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onLibraryRefresh(RefreshEvent refresh) {
+        if (ready && refresh.getType() == RefreshEvent.Type.HISTORY) event("history.changed", new JSONObject());
     }
-    @Override protected void onSaveInstanceState(@NonNull Bundle state) {
-        if (navigation != null) state.putString("reactNavigation", navigation);
-        super.onSaveInstanceState(state);
+    private synchronized void closeReceiver() {
+        if (subscriptionReceiver != null) subscriptionReceiver.close();
+        subscriptionReceiver = null;
+    }
+    @Override protected void onPause() {
+        synchronized (this) {
+            foreground = false;
+            closeReceiver();
+        }
+        cancelPlayback();
+        EventBus.getDefault().unregister(this);
+        if (renderer != null) renderer.pause();
+        super.onPause();
     }
     @Override protected void onDestroy() {
         closed = true;
+        closeInline();
         worker.shutdownNow();
+        if (renderer != null) renderer.close();
         if (service != null) service.close();
-        if (web != null) {
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) WebViewCompat.removeWebMessageListener(web, "NativeApp");
-            web.stopLoading(); web.destroy(); web = null;
-        }
         super.onDestroy();
     }
 }

@@ -20,12 +20,14 @@ import com.fongmi.android.tv.server.impl.Process;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.SubtitleFile;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Path;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 import fi.iki.elonen.NanoHTTPD.IHTTPSession;
 import fi.iki.elonen.NanoHTTPD.Response;
@@ -64,7 +66,7 @@ public class Action implements Process {
         String path = params.get("path");
         if (TextUtils.isEmpty(path)) return;
         if (path.endsWith(".apk")) FileUtil.openFile(Path.local(path));
-        else if (path.endsWith(".srt") || path.endsWith(".ssa") || path.endsWith(".ass")) RefreshEvent.subtitle(path);
+        else if (SubtitleFile.isSidecar(path)) RefreshEvent.subtitle(path);
         else ServerEvent.setting(path);
     }
 
@@ -105,24 +107,33 @@ public class Action implements Process {
 
     private void onControl(Map<String, String> params) {
         String type = params.get("type");
-        PlaybackService service = Server.get().getService();
-        if (service == null || TextUtils.isEmpty(type)) return;
+        if (TextUtils.isEmpty(type)) return;
         switch (type) {
-            case "play" -> App.post(() -> service.player().play());
-            case "pause" -> App.post(() -> service.player().pause());
-            case "stop" -> App.post(service::dispatchStop);
-            case "prev" -> App.post(service::dispatchPrev);
-            case "next" -> App.post(service::dispatchNext);
-            case "repeat" -> App.post(service::dispatchRepeat);
-            case "replay" -> App.post(service::dispatchReplay);
+            case "play" -> postControl(service -> service.player().play());
+            case "pause" -> postControl(service -> service.player().pause());
+            case "stop" -> postControl(PlaybackService::dispatchStop);
+            case "prev" -> postControl(PlaybackService::dispatchPrev);
+            case "next" -> postControl(PlaybackService::dispatchNext);
+            case "repeat" -> postControl(PlaybackService::dispatchRepeat);
+            case "replay" -> postControl(PlaybackService::dispatchReplay);
         }
     }
 
     private void onDanmaku(Map<String, String> params) {
         String text = params.get("text");
+        if (!TextUtils.isEmpty(text)) postControl(service -> service.player().sendDanmaku(text));
+    }
+
+    private void postControl(Consumer<PlaybackService> command) {
         PlaybackService service = Server.get().getService();
-        if (service == null || TextUtils.isEmpty(text)) return;
-        App.post(() -> service.player().sendDanmaku(text));
+        if (service == null) return;
+        long id = service.player().getPlaybackId();
+        if (id == 0) return;
+        App.post(() -> {
+            if (Server.get().getService() == service && service.player().getPlaybackId() == id) {
+                command.accept(service);
+            }
+        });
     }
 
     private void onCast(Map<String, String> params) {

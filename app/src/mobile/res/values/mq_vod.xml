@@ -1,0 +1,53 @@
+<resources>
+    <dimen name="mq_vod_inset">4dp</dimen>
+    <dimen name="mq_vod_title">29sp</dimen>
+    <dimen name="mq_vod_label">14sp</dimen>
+    <string name="mq_vod_brand" translatable="false">MQ<font fgcolor="#90F3D4">TV</font></string>
+    <dimen name="mq_vod_toggle_width">48dp</dimen>
+    <string name="mq_vod_sources">换源</string>
+    <string name="mq_vod_reverse">倒序</string>
+    <string name="mq_vod_forward">正序</string>
+    <string name="mq_vod_episodes">全部</string>
+    <style name="MqVodPanelAction">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/mqAccent</item>
+    </style>
+    <string name="mq_vod_open_sidebar">展开选集与线路</string>
+    <string name="mq_vod_sidebar">选集与线路</string>
+    <string name="mq_vod_close_sidebar">收起侧栏</string>
+    <string name="mq_lock_controls">锁定播放控件</string>
+    <string name="mq_unlock_controls">解锁播放控件</string>
+    <string name="mq_rotate_screen">旋转画面</string>
+    <string name="mq_vod_info">播放信息</string>
+    <string name="mq_vod_cast">投屏</string>
+    <style name="MqVodSheet" parent="ThemeOverlay.Material3.Dark">
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorPrimary">@color/mq_playback_accent</item>
+        <item name="mqAccent">@color/mq_playback_accent</item>
+        <item name="mqSoft">#2490F3D4</item>
+        <item name="mqSurface">#12FFFFFF</item>
+    </style>
+    <style name="MqVodIcon">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/mq_playback_focus</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:padding">12dp</item>
+        <item name="tint">@color/white</item>
+    </style>
+    <style name="MqVodAction" parent="Control">
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:background">@drawable/mq_playback_focus</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/mq_vod_label</item>
+        <item name="android:maxLines">1</item>
+    </style>
+</resources>

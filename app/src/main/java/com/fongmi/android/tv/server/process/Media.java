@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.server.process;
 
 import android.net.Uri;
+import android.os.Looper;
 
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
@@ -15,7 +16,10 @@ import com.fongmi.android.tv.service.PlaybackService;
 import com.google.gson.JsonObject;
 
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import fi.iki.elonen.NanoHTTPD.IHTTPSession;
 import fi.iki.elonen.NanoHTTPD.Response;
@@ -31,17 +35,29 @@ public class Media implements Process {
     public Response doResponse(IHTTPSession session, String url, Map<String, String> files) {
         PlaybackService service = Server.get().getService();
         if (service == null) return Nano.ok("{}");
-        CompletableFuture<String> future = new CompletableFuture<>();
-        App.post(() -> future.complete(build(service.player()).toString()));
+        long id = service.player().getPlaybackId();
+        if (id == 0) return Nano.ok("{}");
+        FutureTask<String> snapshot = new FutureTask<>(() -> {
+            if (Server.get().getService() != service || service.player().getPlaybackId() != id) return "{}";
+            return build(service.player()).toString();
+        });
+        if (Looper.myLooper() == Looper.getMainLooper()) snapshot.run();
+        else App.post(snapshot);
         try {
-            return Nano.ok(future.get());
-        } catch (Exception ignored) {
+            return Nano.ok(snapshot.get(1, TimeUnit.SECONDS));
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
             return Nano.ok("{}");
+        } catch (ExecutionException | TimeoutException unavailable) {
+            return Nano.ok("{}");
+        } finally {
+            snapshot.cancel(false);
+            App.removeCallbacks(snapshot);
         }
     }
 
     private JsonObject build(PlayerManager player) {
-        if (player.isReleased()) return new JsonObject();
+        if (player.isReleased() || player.isEmpty()) return new JsonObject();
         MediaItem item = player.getCurrentMediaItem();
         MediaMetadata meta = item != null ? item.mediaMetadata : MediaMetadata.EMPTY;
         JsonObject result = new JsonObject();

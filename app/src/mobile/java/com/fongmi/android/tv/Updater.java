@@ -19,21 +19,16 @@ import androidx.core.app.NotificationCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
+
 
 import com.fongmi.android.tv.impl.UpdateListener;
-import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.ui.activity.HomeActivity;
-import com.fongmi.android.tv.ui.dialog.ReactUpdateDialog;
+import com.fongmi.android.tv.update.UpdateStatus;
 import com.fongmi.android.tv.ui.dialog.UpdateDialog;
-import com.fongmi.android.tv.ui.dialog.UpdateProgressPresenter;
 import com.fongmi.android.tv.update.UpdatePackageVerifier;
 import com.fongmi.android.tv.utils.FileUtil;
-import com.fongmi.android.tv.utils.Github;
+import com.fongmi.android.tv.update.UpdateService;
+import com.fongmi.android.tv.webui.NativeAppActivity;
 import com.fongmi.android.tv.utils.Notify;
-import com.github.catvod.net.OkHttp;
-
-import org.json.JSONObject;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -41,7 +36,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Mobile updates belong to the system download service, never to the lifetime of a dialog. */
 public final class Updater implements UpdateListener {
-    public record State(boolean downloading, int progress, boolean ready) {}
     private static final String CHANNEL = "app-updates";
     private static final int NOTIFICATION_ID = 9528;
     private static final class Holder { private static final Updater INSTANCE = new Updater(); }
@@ -54,10 +48,9 @@ public final class Updater implements UpdateListener {
         boolean ready, nextLaunch;
     }
 
-    private final MutableLiveData<State> state = new MutableLiveData<>(new State(false, 0, false));
+    private final UpdateStatus state = new UpdateStatus();
     private final AtomicBoolean polling = new AtomicBoolean();
     private final AtomicBoolean verifying = new AtomicBoolean();
-    private final AtomicBoolean checking = new AtomicBoolean();
     private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
     private final Runnable poll = () -> refresh(null);
     private volatile PackageUpdate pending;
@@ -65,7 +58,6 @@ public final class Updater implements UpdateListener {
     private androidx.appcompat.app.AlertDialog installDialog;
     private boolean manual, launchHandled, permissionPending, offeredReady;
     private boolean installOnReturn, installUiVisible;
-    private boolean nativeFallbackPending;
     private final AtomicBoolean startingDownload = new AtomicBoolean();
     private final Runnable markBackground = () -> {
         if (App.activity() == null && pending != null && pending.ready && pending.nextLaunch && !installUiVisible)
@@ -76,10 +68,14 @@ public final class Updater implements UpdateListener {
         try { pending = App.gson().fromJson(preferences().getString("pending", ""), PackageUpdate.class); }
         catch (Exception e) { android.util.Log.w("Updater", "Cannot restore pending update", e); }
         if (pending != null && pending.code > 0 && pending.code <= BuildConfig.VERSION_CODE) clear();
-        if (pending != null) state.setValue(new State(!pending.ready && pending.downloadId >= 0, 0, pending.ready));
+        if (pending != null) {
+            state.available(pending.version);
+            if (pending.ready) state.ready();
+            else if (pending.downloadId >= 0) state.downloading(0);
+        }
     }
 
-    public LiveData<State> state() { return state; }
+    public LiveData<UpdateStatus.State> state() { return state; }
     private SharedPreferences preferences() { return App.get().getSharedPreferences("mobile-app-update", Context.MODE_PRIVATE); }
     private DownloadManager manager() { return App.get().getSystemService(DownloadManager.class); }
     private File file(PackageUpdate item) {
@@ -94,12 +90,15 @@ public final class Updater implements UpdateListener {
         preferences().edit().remove("pending").commit();
         if (old != null && old.downloadId >= 0) manager().remove(old.downloadId);
         if (old != null) file(old).delete();
-        state.postValue(new State(false, 0, false));
+        state.reset();
     }
 
     public Updater force() {
+        if (!UpdateService.enabled()) {
+            Notify.show(UpdateService.DISABLED);
+            return this;
+        }
         manual = true;
-        Setting.putUpdate(true);
         return this;
     }
 
@@ -120,57 +119,23 @@ public final class Updater implements UpdateListener {
             return;
         }
         launchHandled = true;
-        if (!Setting.getUpdate() || !checking.compareAndSet(false, true)) return;
-        if (requested) Notify.show(R.string.update_check);
-        worker.execute(() -> {
-            try {
-                PackageUpdate candidate = check();
-                App.post(() -> {
-                    if (candidate == null) {
-                        if (requested) Notify.show("当前已是兼容的最新版本");
-                    } else if (pending == null || pending.downloadId < 0) {
-                        pending = candidate;
-                        if (canShow(activity)) show(activity);
-                    }
-                });
-            } catch (Exception e) {
-                android.util.Log.w("Updater", "Update check failed", e);
-                if (requested) App.post(() -> Notify.show("检查更新失败，请稍后重试"));
-            } finally { checking.set(false); }
-        });
+        if (pending != null) {
+            if (requested) show(activity);
+            return;
+        }
+        state.check(activity, requested, this::offer);
     }
 
-    private PackageUpdate check() throws Exception {
+    private void offer(FragmentActivity activity, UpdateService.Offer offer) {
         PackageUpdate item = new PackageUpdate();
-        if (!BuildConfig.APP_UPDATE_URL.isEmpty()) {
-            Uri endpoint = Uri.parse(BuildConfig.APP_UPDATE_URL).buildUpon()
-                    .appendQueryParameter("packageName", BuildConfig.APPLICATION_ID)
-                    .appendQueryParameter("versionCode", String.valueOf(BuildConfig.VERSION_CODE))
-                    .appendQueryParameter("flavor", BuildConfig.FLAVOR)
-                    .appendQueryParameter("sdk", String.valueOf(Build.VERSION.SDK_INT))
-                    .appendQueryParameter("abis", android.text.TextUtils.join(",", Build.SUPPORTED_ABIS)).build();
-            JSONObject json = new JSONObject(OkHttp.string(endpoint.toString()));
-            if (json.has("error")) throw new Exception(json.optString("error"));
-            if (!json.optBoolean("updateAvailable")) return null;
-            item.url = new java.net.URL(new java.net.URL(BuildConfig.APP_UPDATE_URL), json.getString("downloadUrl")).toString();
-            item.hash = json.getString("sha256");
-            item.size = json.getLong("size");
-            item.code = json.getLong("versionCode");
-            item.version = json.getString("versionName");
-            item.notes = json.optString("notes");
-            if (!item.hash.matches("(?i)[0-9a-f]{64}") || item.size <= 0 || item.size > 500L * 1024 * 1024)
-                throw new Exception("更新包信息无效");
-        } else {
-            JSONObject json = new JSONObject(OkHttp.string(Github.getJson(BuildConfig.FLAVOR)));
-            item.code = json.getLong("code");
-            item.version = json.optString("name");
-            item.notes = json.optString("desc");
-            item.url = Github.getApk(BuildConfig.FLAVOR + "-" + (android.os.Process.is64Bit() ? "arm64_v8a" : "armeabi_v7a"));
-        }
-        if (item.code <= BuildConfig.VERSION_CODE) return null;
-        Uri uri = Uri.parse(item.url);
-        if (!"https".equalsIgnoreCase(uri.getScheme()) && !"http".equalsIgnoreCase(uri.getScheme())) throw new Exception("更新地址无效");
-        return item;
+        item.url = offer.url();
+        item.hash = offer.hash();
+        item.size = offer.size();
+        item.code = offer.code();
+        item.version = offer.version();
+        item.notes = offer.notes();
+        pending = item;
+        show(activity);
     }
 
     private boolean canShow(FragmentActivity activity) {
@@ -182,55 +147,7 @@ public final class Updater implements UpdateListener {
         if (pending == null || !canShow(activity)) return;
         DialogFragment current = dialog.get();
         if (current != null && current.isAdded()) return;
-        State progress = state.getValue();
-        if (!ReactUpdateDialog.hasBundle(activity)) {
-            showNativeFallback(activity);
-            return;
-        }
-        FragmentActivity hostActivity = activity;
-        try {
-            ReactUpdateDialog react = ReactUpdateDialog.create()
-                    .versions(BuildConfig.VERSION_NAME, pending.version)
-                    .notes(pending.notes)
-                    .initialState(progress)
-                    .listener(this)
-                    .fallback(() -> {
-                        Activity currentActivity = App.activity();
-                        if (currentActivity instanceof FragmentActivity fragment && canShow(fragment)) showNativeFallback(fragment);
-                        else showNativeFallback(hostActivity);
-                    })
-                    .show(activity);
-            dialog = new WeakReference<>(react);
-            if (progress != null && progress.downloading()) react.setProgress(progress.progress());
-        } catch (RuntimeException error) {
-            android.util.Log.w("Updater", "Cannot create React update prompt; using native fallback", error);
-            showNativeFallback(activity);
-        }
-    }
-
-    public void showNativeFallback(FragmentActivity activity) {
-        if (pending == null) return;
-        if (!canShow(activity)) {
-            nativeFallbackPending = true;
-            return;
-        }
-        nativeFallbackPending = false;
-        DialogFragment current = dialog.get();
-        if (current instanceof UpdateDialog && current.isAdded()) return;
-        if (current != null && current.isAdded()) {
-            try {
-                if (!activity.getSupportFragmentManager().isStateSaved()) current.dismissNow();
-                else current.dismissAllowingStateLoss();
-            } catch (IllegalStateException ignored) {
-                current.dismissAllowingStateLoss();
-            }
-        }
-        UpdateDialog nativeDialog = UpdateDialog.create()
-                .title(App.get().getString(R.string.update_version, pending.version))
-                .desc(pending.notes).listener(this).show(activity);
-        dialog = new WeakReference<>(nativeDialog);
-        State progress = state.getValue();
-        if (progress != null && progress.downloading()) nativeDialog.setProgress(progress.progress());
+        registerDialog(UpdateDialog.show(activity, pending.version, pending.notes));
     }
 
     public void registerDialog(DialogFragment active) {
@@ -239,19 +156,24 @@ public final class Updater implements UpdateListener {
 
     @Override public void onConfirm(View view) {
         PackageUpdate item = pending;
-        if (item == null || item.downloadId >= 0 || !startingDownload.compareAndSet(false, true)) return;
+        if (item == null) {
+            dismissDownload();
+            Notify.show(R.string.update_recheck);
+            return;
+        }
+        if (item.downloadId >= 0 || !startingDownload.compareAndSet(false, true)) return;
         try {
             if (pending != item || item.downloadId >= 0) return;
             file(item).delete();
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(item.url))
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(UpdateDialog.downloadUrl(dialog.get(), item.url)))
                     .setTitle(App.get().getString(R.string.app_name) + " " + item.version)
-                    .setDescription("正在下载更新，关闭弹窗后仍会继续")
+                    .setDescription(App.get().getString(R.string.update_in_background))
                     .setMimeType("application/vnd.android.package-archive")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
                     .setAllowedOverMetered(true).setDestinationUri(Uri.fromFile(file(item)));
             item.downloadId = manager().enqueue(request);
             save();
-            publish(new State(true, 0, false));
+            state.downloading(0);
             refresh(null);
         } catch (Exception e) { fail("无法开始下载，请稍后重试"); }
         finally { startingDownload.set(false); }
@@ -259,16 +181,8 @@ public final class Updater implements UpdateListener {
 
     @Override public void onCancel(View view) {
         // Dismissing UI must never cancel a task the user has already started.
-        if (pending != null && pending.downloadId < 0) Setting.putUpdate(false);
         DialogFragment current = dialog.get();
         if (current != null) current.dismiss();
-    }
-
-    private void publish(State value) {
-        state.setValue(value);
-        DialogFragment current = dialog.get();
-        if (current instanceof UpdateProgressPresenter presenter && current.isAdded() && value.downloading())
-            presenter.setProgress(value.progress());
     }
 
     /** Activity resumes and DownloadManager completion broadcasts both reconcile the persisted task. */
@@ -294,7 +208,7 @@ public final class Updater implements UpdateListener {
                 int progress = total > 0 ? (int) Math.min(99, bytes * 100 / total) : -1;
                 App.post(() -> {
                     if (pending != item) return;
-                    publish(new State(true, progress, false));
+                    state.downloading(progress);
                     if (App.activity() != null) App.post(poll, 500);
                 });
             } catch (Exception e) { App.post(() -> fail(e.getMessage())); }
@@ -307,14 +221,14 @@ public final class Updater implements UpdateListener {
 
     private void verify(PackageUpdate item, Runnable completion) {
         if (!verifying.compareAndSet(false, true)) { if (completion != null) completion.run(); return; }
-        App.post(() -> publish(new State(true, 100, false)));
+        App.post(() -> state.downloading(100));
         try {
             UpdatePackageVerifier.verify(file(item), item.hash, item.size, item.code);
             App.post(() -> {
                 if (pending != item) return;
                 item.ready = true;
                 save();
-                publish(new State(false, 100, true));
+                state.ready();
                 dismissDownload();
                 Activity activity = App.activity();
                 if (activity instanceof FragmentActivity fragment && canShow(fragment)) offerInstall(fragment);
@@ -360,7 +274,6 @@ public final class Updater implements UpdateListener {
                 && wrapper.getBaseContext() instanceof Activity old && (old.isFinishing() || old.isDestroyed())) installDialog = null;
         if (pending != null && !pending.ready) refresh(null);
         else if (pending != null && pending.ready && !pending.nextLaunch && !offeredReady) offerInstall(activity);
-        if (nativeFallbackPending && pending != null && !pending.ready) showNativeFallback(activity);
     }
 
     private void offerInstall(FragmentActivity activity) {
@@ -411,7 +324,7 @@ public final class Updater implements UpdateListener {
     private void notifyReady(boolean installed) {
         NotificationManager notifications = App.get().getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 26) notifications.createNotificationChannel(new NotificationChannel(CHANNEL, "应用更新", NotificationManager.IMPORTANCE_DEFAULT));
-        Intent launch = new Intent(App.get(), HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent launch = new Intent(App.get(), NativeAppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent content = PendingIntent.getActivity(App.get(), NOTIFICATION_ID, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         var notification = new NotificationCompat.Builder(App.get(), CHANNEL).setSmallIcon(R.drawable.ic_sync_download)
                 .setContentTitle(installed ? "更新安装完成" : "更新已下载")
@@ -427,7 +340,7 @@ public final class Updater implements UpdateListener {
         preferences().edit().remove("returnAfterInstallVersion").apply();
         if (requested != BuildConfig.VERSION_CODE) return;
         notifyReady(true);
-        try { App.get().startActivity(new Intent(App.get(), HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)); }
+        try { App.get().startActivity(new Intent(App.get(), NativeAppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)); }
         catch (Exception e) { android.util.Log.i("Updater", "System requires tapping the completion notification"); }
     }
 

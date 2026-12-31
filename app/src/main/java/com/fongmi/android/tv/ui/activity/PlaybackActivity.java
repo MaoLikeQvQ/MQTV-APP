@@ -4,12 +4,17 @@ import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -39,6 +44,8 @@ import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.SubtitleSetting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.utils.KeyUtil;
+import com.fongmi.android.tv.utils.PlaybackKeyEvents;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.net.OkHttp;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -52,12 +59,15 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     private final List<ServiceReadyObserver<?>> serviceReadyObservers = new ArrayList<>();
     private final List<Runnable> foreverObserverRemovers = new ArrayList<>();
+    private final PlaybackKeyEvents playbackKeys = new PlaybackKeyEvents();
     private ListenableFuture<MediaController> mControllerFuture;
     private MediaController mController;
     private PlaybackService mService;
     private boolean initialized;
     private boolean audioOnly;
     private boolean scrubbing;
+    private boolean barTouch;
+    private boolean barKey;
     private boolean redirect;
     private boolean bound;
     private boolean stop;
@@ -131,6 +141,50 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     protected boolean isBindingOwner() {
         return mService != null && mService.ownsBinding(getNavigationCallback());
+    }
+
+    protected boolean acceptPlaybackKey(KeyEvent event) {
+        if (!KeyUtil.isEnterKey(event) && !KeyUtil.isLeftKey(event) && !KeyUtil.isRightKey(event)
+                && !KeyUtil.isUpKey(event) && !KeyUtil.isDownKey(event)) return true;
+        if (KeyUtil.isActionDown(event)) {
+            return playbackKeys.down(event.getKeyCode(), event.getDeviceId(), event.getDownTime(), event.getRepeatCount());
+        }
+        return KeyUtil.isActionUp(event) && playbackKeys.up(event.getKeyCode(), event.getDeviceId(), event.getDownTime());
+    }
+
+    protected final boolean isBarHeld() {
+        return barTouch || barKey;
+    }
+
+    protected void onBarInteractionChanged(boolean held) {
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            barTouch = action == MotionEvent.ACTION_DOWN;
+            onBarInteractionChanged(isBarHeld());
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    // TV screens handle some remote events before delegating to the focused view.
+    protected final void trackBarKey(KeyEvent event) {
+        barKey = event.getAction() == KeyEvent.ACTION_DOWN;
+        onBarInteractionChanged(isBarHeld());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            playbackKeys.reset();
+            if (isBarHeld()) {
+                barTouch = barKey = false;
+                onBarInteractionChanged(false);
+            }
+        }
     }
 
     protected boolean hasPlaybackSource() {
@@ -235,8 +289,8 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         long targetMs = Math.max(0, player.getPosition() + deltaMs);
         long durationMs = player.getDuration();
         boolean seekToEnd = durationMs > 0 && targetMs >= durationMs;
+        // Seeking preserves playWhenReady, including when playback is buffering.
         mController.seekTo(seekToEnd ? durationMs : targetMs);
-        if (!seekToEnd) mController.play();
         return seekToEnd;
     }
 
@@ -280,7 +334,10 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     private void buildControllerAsync() {
         SessionToken token = new SessionToken(this, new ComponentName(this, PlaybackService.class));
         mControllerFuture = new MediaController.Builder(this, token).setListener(this).buildAsync();
-        mControllerFuture.addListener(this::onControllerConnected, ContextCompat.getMainExecutor(this));
+        var pending = mControllerFuture;
+        pending.addListener(() -> {
+            if (pending == mControllerFuture) onControllerConnected();
+        }, ContextCompat.getMainExecutor(this));
     }
 
     private void onControllerConnected() {
@@ -307,18 +364,13 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
             @Override
             public void onScrubStop(@NonNull TimeBar timeBar, long position, boolean canceled) {
-                PlaybackActivity.this.onScrubStop(canceled);
+                PlaybackActivity.this.setScrubbing(false);
             }
         });
     }
 
     protected boolean isScrubbing() {
         return scrubbing;
-    }
-
-    protected void onScrubStop(boolean canceled) {
-        if (!canceled && mController != null && mController.isCommandAvailable(Player.COMMAND_PLAY_PAUSE)) mController.play();
-        setScrubbing(false);
     }
 
     private void setScrubbing(boolean scrubbing) {
@@ -328,6 +380,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     }
 
     protected void onScrubbingChanged(boolean scrubbing) {
+        onBarInteractionChanged(scrubbing || isBarHeld());
     }
 
     private void updateKeyIncrement() {
@@ -372,7 +425,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     private void claimBinding() {
         if (mService == null) return;
-        mService.claimBinding(getNavigationCallback(), this::closePiP);
+        mService.claimBinding(getNavigationCallback(), this::onPlaybackReplaced, this::isAudioOnly);
         mService.setSessionActivity(buildSessionIntent());
     }
 
@@ -398,11 +451,14 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         onServiceConnected();
     }
 
-    private void closePiP() {
-        if (!isInPictureInPictureMode()) return;
+    private void onPlaybackReplaced() {
+        if (!isAudioOnly() && !isInPictureInPictureMode()) return;
+        detachPlayerView();
         detach();
-        finish();
+        if (!isFinishing()) finishPlayback();
     }
+
+    protected void finishPlayback() { finish(); }
 
     private void attachPlayerView() {
         if (mService != null) syncPlayerView(player().getPlayer());
@@ -425,6 +481,15 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     private void configurePlayerView() {
         PlayerView playerView = getPlayerView();
+        ImageView artwork = playerView.findViewById(androidx.media3.ui.R.id.exo_artwork);
+        if (artwork != null) {
+            ColorMatrix posterTone = new ColorMatrix();
+            posterTone.setSaturation(0.25f);
+            ColorMatrix dim = new ColorMatrix();
+            dim.setScale(0.50f, 0.50f, 0.50f, 1f);
+            posterTone.postConcat(dim);
+            artwork.setColorFilter(new ColorMatrixColorFilter(posterTone));
+        }
         playerView.setRender(PlayerSetting.getRender());
         playerView.setDanmakuOkHttpClient(OkHttp.player());
         playerView.setDanmakuEnabled(DanmakuSetting.isShow());
@@ -602,7 +667,9 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     @Override
     protected void onResume() {
         super.onResume();
+        if (isFinishing()) return;
         claimBinding();
+        setAudioOnly(false);
         setRedirect(false);
         dispatchPendingObservers();
         resumePlayback();
@@ -617,17 +684,25 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     @Override
     protected void onStop() {
         super.onStop();
-        if (isOwner() && (isFinishing() || PlayerSetting.isBackgroundOff())) pausePlayback();
-        if (!isInPictureInPictureMode()) detachPlayerView();
+        if (isBindingOwner() && isOwner() && (isFinishing() || PlayerSetting.isBackgroundOff())) pausePlayback();
+        if (bound && !isInPictureInPictureMode()) detachPlayerView();
+    }
+
+    protected final void releasePlayback() {
+        if (!bound) return;
+        clearObservers();
+        detachPlayerView();
+        getPlayerView().getDanmakuController().release();
+        releasePlaybackService();
+        initialized = audioOnly = scrubbing = barTouch = barKey = redirect = stop = lock = false;
+        playbackKeys.reset();
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     @Override
     protected void onDestroy() {
-        clearObservers();
-        detachPlayerView();
-        getPlayerView().getDanmakuController().release();
+        releasePlayback();
         super.onDestroy();
-        releasePlaybackService();
     }
 
     private final class ServiceReadyObserver<T> implements Observer<T> {

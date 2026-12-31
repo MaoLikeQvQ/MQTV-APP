@@ -30,7 +30,9 @@ import com.fongmi.android.tv.player.media.MediaItemFactory;
 import com.fongmi.android.tv.service.DLNARendererService;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.setting.PlayerSetting;
+import com.fongmi.android.tv.setting.SpeedSetting;
 import com.fongmi.android.tv.ui.custom.CustomKeyDownVod;
+import com.fongmi.android.tv.ui.custom.TvPlaybackControls;
 import com.fongmi.android.tv.ui.dialog.PlayerEngineDialog;
 import com.fongmi.android.tv.ui.dialog.SpeedSettingDialog;
 import com.fongmi.android.tv.ui.dialog.TrackDialog;
@@ -38,6 +40,7 @@ import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Traffic;
+import com.fongmi.android.tv.utils.Util;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -48,6 +51,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     private final Object mDlnaOwner = new Object();
     private ActivityCastBinding mBinding;
     private DLNARendererService mRenderer;
+    private TvPlaybackControls mControls;
     private CustomKeyDownVod mKeyDown;
     private String mPlaybackKey;
     private CastAction mAction;
@@ -56,58 +60,8 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     private Clock mClock;
     private boolean bound;
     private long position;
+    private Float speedBeforePress;
     private int scale;
-    private com.fongmi.android.tv.webui.NativePlayerControls mReactControls;
-    private String mReactError = "";
-    private boolean reactActive() { return mReactControls != null && mReactControls.active(); }
-    private void attachReactControls() {
-        getIntent().putExtra("reactPlayback", true);
-        com.fongmi.android.tv.webui.NativePlayerControls.prepare(this, () -> {
-            if (isFinishing() || isDestroyed() || mReactControls != null) return;
-            mReactControls = com.fongmi.android.tv.webui.NativePlayerControls.attach(this, mBinding.video,
-                    new com.fongmi.android.tv.webui.NativePlayerControls.Host() {
-                public org.json.JSONObject state() throws org.json.JSONException { return reactState(); }
-                public void command(org.json.JSONObject command) throws org.json.JSONException { reactCommand(command); }
-                public void ready() {
-                    mBinding.control.getRoot().setVisibility(View.GONE);
-                    mBinding.widget.getRoot().setVisibility(View.GONE);
-                    mBinding.progress.getRoot().setVisibility(View.GONE);
-                }
-                public void unavailable() { com.fongmi.android.tv.utils.Notify.show("投屏界面加载失败，请更新系统 WebView 后重试"); finish(); }
-            });
-            if (mReactControls != null) mReactControls.start();
-        });
-    }
-    private org.json.JSONObject reactState() throws org.json.JSONException {
-        boolean connected = service() != null && controller() != null && isOwner();
-        long duration = connected ? Math.max(0, player().getDuration()) : 0;
-        return new org.json.JSONObject().put("externalPlayback", true).put("revision", 0)
-                .put("title", mAction == null ? "投屏视频" : getName()).put("episodeTitle", "")
-                .put("playing", connected && player().isPlaying()).put("playWhenReady", connected && controller().getPlayWhenReady())
-                .put("positionMs", connected ? Math.max(0, player().getPosition()) : 0).put("durationMs", duration)
-                .put("speed", connected ? player().getSpeed() : 1).put("fullscreen", true).put("buffering", connected && isBuffering())
-                .put("error", mReactError).put("canSeek", connected && !player().isLive() && duration > 0)
-                .put("canPrevious", false).put("canNext", false).put("episodes", new org.json.JSONArray()).put("sources", new org.json.JSONArray())
-                .put("scaleName", ResUtil.getStringArray(R.array.select_scale)[scale])
-                .put("tracks", connected ? com.fongmi.android.tv.webui.ReactPlayerTracks.snapshot(player()) : new org.json.JSONArray())
-                .put("options", connected ? new org.json.JSONObject().put("engine", PlaybackAction.getEngine(player())) : new org.json.JSONObject());
-    }
-    private void reactCommand(org.json.JSONObject command) throws org.json.JSONException {
-        if (controller() == null || !isOwner()) return;
-        switch (command.getString("action")) {
-            case "play" -> onPlay();
-            case "pause" -> onPaused();
-            case "exitFullscreen" -> finish();
-            case "seek" -> { if (!player().isLive()) controller().seekTo(Math.max(0, Math.min(command.getLong("value"), player().getDuration()))); }
-            case "speed" -> { float value = (float) command.getDouble("value"); if (Float.isFinite(value) && value >= .25f && value <= 3) player().setSpeed(value); }
-            case "scale" -> onScale();
-            case "track" -> com.fongmi.android.tv.webui.ReactPlayerTracks.select(player(), command.getString("id"));
-            case "engine" -> { int value = command.getInt("value"); if (value == 0 || value == 1) player().setEngine(value); }
-            case "decode" -> onDecode();
-            case "replay", "refresh" -> { if (mAction != null) onReset(); }
-        }
-    }
-
 
     @Override
     protected boolean customWall() {
@@ -158,59 +112,75 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         bound = bindService(new Intent(this, DLNARendererService.class), mRendererConnection, Context.BIND_AUTO_CREATE);
-        mClock = Clock.create(mBinding.widget.clock);
+        mClock = Clock.create(mBinding.control.clock).format("HH:mm");
+        mControls = new TvPlaybackControls(mBinding.control);
         mKeyDown = CustomKeyDownVod.create(this);
         mKeyDown.setFull(true);
         mR1 = this::hideControl;
         mR2 = this::setTraffic;
         setVideoView();
-        attachReactControls();
     }
 
     @Override
     @SuppressLint("ClickableViewAccessibility")
     protected void initEvent() {
-        mBinding.control.action.text.setOnClickListener(this::onTrack);
+        mBinding.control.options.setOnClickListener(view -> {
+            App.removeCallbacks(mR1);
+            mControls.showOptions(mBinding.control.action.scale);
+        });
+        mBinding.control.sound.setOnClickListener(view -> {
+            if (isBindingOwner()) mControls.toggleMute(player().getPlayer());
+        });
+        mBinding.control.play.setOnClickListener(view -> onKeyCenter());
+        mBinding.control.disconnect.setOnClickListener(view -> finish());
+        mBinding.control.text.setOnClickListener(this::onTrack);
         mBinding.control.action.audio.setOnClickListener(this::onTrack);
         mBinding.control.action.video.setOnClickListener(this::onTrack);
         mBinding.control.action.scale.setOnClickListener(view -> onScale());
-        mBinding.control.action.speed.setOnClickListener(view -> onSpeed());
+        mBinding.control.speed.setOnClickListener(view -> onSpeed());
         mBinding.control.action.reset.setOnClickListener(view -> onReset());
         mBinding.control.action.player.setOnClickListener(view -> onPlayer());
         mBinding.control.action.decode.setOnClickListener(view -> onDecode());
-        mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
+        mBinding.control.speed.setOnLongClickListener(view -> onSpeedLong());
         mBinding.video.setOnTouchListener((view, event) -> mKeyDown.onTouchEvent(event));
     }
 
     private void setVideoView() {
-        setSeekNextFocusDown(R.id.reset);
+        setSeekNextFocusDown(R.id.play);
         setScale(scale = PlayerSetting.getScale());
-        setActionFocusBoundary(mBinding.control.action.getRoot());
+        setActionFocusBoundary(mBinding.control.transport);
+        mBinding.control.disconnect.setVisibility(View.VISIBLE);
+        mBinding.control.action.player.setVisibility(View.VISIBLE);
+        mBinding.control.action.decode.setVisibility(View.VISIBLE);
+        mBinding.control.subtitle.setText(getString(R.string.mq_vod_casting) + " · " + Util.getDeviceName());
         PlayerEngineDialog.setText(mBinding.control.action.player);
     }
 
     private String getName() {
         try {
-            return new DIDLParser().parse(mAction.getCurrentURIMetaData()).getItems().get(0).getTitle();
+            String title = new DIDLParser().parse(mAction.getCurrentURIMetaData()).getItems().get(0).getTitle();
+            return title == null || title.trim().isEmpty() ? getString(R.string.mq_vod_cast_video) : title;
         } catch (Exception e) {
-            return "投屏视频";
+            return getString(R.string.mq_vod_cast_video);
         }
     }
 
     private void setAction(Intent intent) {
         mAction = intent.getParcelableExtra(CastAction.KEY_EXTRA);
         if (mAction == null) return;
-        mBinding.widget.title.setText(getName());
-        mBinding.widget.title.setSelected(true);
-        resetMedia();
-        start();
+        startCast();
     }
 
-    private void resetMedia() {
+    private void startCast() {
+        speedBeforePress = null;
+        mKeyDown.cancel();
+        mBinding.control.title.setText(getName());
+        mBinding.control.size.setText("");
         hideError();
         hideControl();
         player().setSpeed(1.0f);
         player().setRepeatOne(false);
+        start();
     }
 
     private void start() {
@@ -240,7 +210,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private boolean onSpeedLong() {
-        PlaybackAction.toggleSpeed(player(), mBinding.widget.message);
+        mBinding.control.speed.setText(SpeedSetting.format(PlaybackAction.toggleSpeed(player(), mBinding.widget.message)));
         return true;
     }
 
@@ -272,8 +242,6 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void showProgress() {
-        mReactError = "";
-        if (reactActive()) return;
         mBinding.progress.getRoot().setVisibility(View.VISIBLE);
         App.post(mR2, 0);
         hideCenter();
@@ -287,8 +255,6 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void showError(String text) {
-        mReactError = text;
-        if (reactActive()) return;
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
         mBinding.widget.error.setVisibility(View.VISIBLE);
         mBinding.widget.text.setText(text);
@@ -301,32 +267,32 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void showInfo() {
-        if (reactActive()) return;
-        mBinding.widget.top.setVisibility(View.VISIBLE);
+        if (isVisible(mBinding.control.getRoot())) return;
         mBinding.widget.center.setVisibility(View.VISIBLE);
         mBinding.widget.duration.setText(player().getDurationTime());
         mBinding.widget.position.setText(player().getPositionTime(0));
     }
 
     private void hideInfo() {
-        mBinding.widget.top.setVisibility(View.GONE);
         mBinding.widget.center.setVisibility(View.GONE);
     }
 
     private void showControl() {
-        if (reactActive()) { mReactControls.showControls(); return; }
-        mBinding.control.getRoot().setVisibility(View.VISIBLE);
-        mBinding.control.action.reset.requestFocus();
+        if (service() == null || mAction == null) return;
+        hideCenter();
+        PlaybackBar.show(mBinding.control.getRoot());
+        mControls.show(player().getPlayer(), mBinding.control.play);
         setR1Callback();
     }
 
     private void hideControl() {
-        mBinding.control.getRoot().setVisibility(View.GONE);
+        PlaybackBar.hide(mBinding.control.getRoot());
+        mBinding.video.requestFocus();
         App.removeCallbacks(mR1);
     }
 
     private void hideCenter() {
-        mBinding.widget.action.setImageResource(R.drawable.ic_widget_play);
+        mBinding.widget.action.setImageResource(R.drawable.mq_vod_play);
         hideInfo();
     }
 
@@ -335,8 +301,16 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
         App.post(mR2, 1000);
     }
 
+    @Override
+    protected void onBarInteractionChanged(boolean held) {
+        if (held) App.removeCallbacks(mR1);
+        else if (isVisible(mBinding.control.getRoot())) setR1Callback();
+    }
+
     private void setR1Callback() {
-        App.post(mR1, Constant.INTERVAL_HIDE);
+        App.removeCallbacks(mR1);
+        if (isBarHeld() || isScrubbing() || mControls.inOptions()) return;
+        App.post(mR1, PlaybackBar.IDLE_MS);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -346,13 +320,13 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void setTrackVisible() {
-        mBinding.control.action.text.setVisibility(player().haveTrack(C.TRACK_TYPE_TEXT) || player().isVod() ? View.VISIBLE : View.GONE);
+        mBinding.control.text.setVisibility(player().haveTrack(C.TRACK_TYPE_TEXT) || player().isVod() ? View.VISIBLE : View.GONE);
         mBinding.control.action.audio.setVisibility(player().haveTrack(C.TRACK_TYPE_AUDIO) ? View.VISIBLE : View.GONE);
         mBinding.control.action.video.setVisibility(player().haveTrack(C.TRACK_TYPE_VIDEO) ? View.VISIBLE : View.GONE);
     }
 
     private MediaMetadata buildMetadata() {
-        String title = mBinding.widget.title.getText().toString();
+        String title = mBinding.control.title.getText().toString();
         return MediaItemFactory.buildMetadata(title, "", "", "");
     }
 
@@ -446,19 +420,17 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
         CastAction next = mRenderer != null ? mRenderer.consumeNext() : null;
         if (next == null) return;
         mAction = next;
-        mBinding.widget.title.setText(getName());
-        mBinding.widget.title.setSelected(true);
-        resetMedia();
-        start();
+        startCast();
     }
 
     @Override
     protected void onSizeChanged(VideoSize size) {
-        mBinding.widget.size.setText(player().getSizeText());
+        mBinding.control.size.setText(player().getSizeText());
     }
 
     @Override
     protected void onPlayingChanged(boolean isPlaying) {
+        mControls.setPlaying(isPlaying);
         if (isPlaying) {
             hideCenter();
         } else if (isPaused()) {
@@ -467,11 +439,19 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus && mKeyDown != null) mKeyDown.cancel();
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event.getKeyCode() != KeyEvent.KEYCODE_BACK && reactActive()) return mReactControls.dispatchKeyEvent(event);
+        trackBarKey(event);
         if (KeyUtil.isMenuKey(event)) onToggle();
-        if (isVisible(mBinding.control.getRoot())) setR1Callback();
-        if (isGone(mBinding.control.getRoot()) && mKeyDown.hasEvent(event) && service() != null) return mKeyDown.onKeyDown(event);
+        if (isGone(mBinding.control.getRoot()) && mKeyDown.hasEvent(event) && service() != null) {
+            if (!acceptPlaybackKey(event)) return true;
+            return mKeyDown.onKeyDown(event);
+        }
         return super.dispatchKeyEvent(event);
     }
 
@@ -494,14 +474,16 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
 
     @Override
     public void onSpeedUp() {
-        if (!player().isPlaying()) return;
+        if (!player().isPlaying() || speedBeforePress != null) return;
+        speedBeforePress = player().getSpeed();
         PlaybackAction.startSpeedPress(player(), mBinding.widget.message);
     }
 
     @Override
     public void onSpeedEnd() {
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        player().setSpeed(1.0f);
+        if (speedBeforePress != null && isBindingOwner()) player().setSpeed(speedBeforePress);
+        speedBeforePress = null;
     }
 
     @Override
@@ -516,9 +498,10 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
 
     @Override
     public void onKeyCenter() {
+        if (service() == null || controller() == null) return;
+        hideControl();
         if (player().isPlaying()) onPaused();
         else onPlay();
-        hideControl();
     }
 
     @Override
@@ -534,22 +517,20 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     @Override
     protected void onStart() {
         super.onStart();
-        if (mReactControls != null) mReactControls.start();
         mClock.stop().start();
     }
 
     @Override
     protected void onStop() {
-        if (mReactControls != null) mReactControls.stop();
         super.onStop();
         if (PlayerSetting.isBackgroundOff()) mClock.stop();
     }
 
     @Override
     protected void onBackInvoked() {
-        if (reactActive()) { if (!mReactControls.closePanel()) super.onBackInvoked(); return; }
         if (isVisible(mBinding.control.getRoot())) {
-            hideControl();
+            if (mControls.closeOptions()) setR1Callback();
+            else hideControl();
         } else if (isVisible(mBinding.widget.center)) {
             hideCenter();
         } else {
@@ -566,7 +547,6 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
 
     @Override
     protected void onDestroy() {
-        if (mReactControls != null) mReactControls.close();
         mClock.release();
         releaseRenderer();
         App.removeCallbacks(mR1, mR2);

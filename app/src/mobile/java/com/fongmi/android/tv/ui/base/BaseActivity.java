@@ -19,6 +19,7 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.MobileApp;
+import com.fongmi.android.tv.ui.AppPalette;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.custom.CustomWallView;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -33,6 +34,9 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     protected abstract ViewBinding getBinding();
 
+    // The React host owns its content, back dispatcher and event registration.
+    protected boolean deferredContent() { return false; }
+
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(MobileApp.chineseContext(base));
@@ -40,8 +44,13 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if (deferredContent()) {
+            super.onCreate(savedInstanceState);
+            return;
+        }
         enableEdgeToEdge();
         enableDynamicColor();
+        AppPalette.apply(this);
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= 34) {
             // Override the platform's Activity transition as well as the legacy theme animations.
@@ -60,9 +69,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         super.setContentView(view);
         if (!customWall()) return;
         ((ViewGroup) findViewById(android.R.id.content)).addView(new CustomWallView(this, null), 0, new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
-        // Keep custom wallpaper subtle under the light reading surface.
         View scrim = new View(this);
-        scrim.setBackgroundColor(getColor(R.color.night_wall_scrim));
+        scrim.setBackgroundColor(AppPalette.color(this, R.attr.mqPaper) & 0xFDFFFFFF);
         ((ViewGroup) findViewById(android.R.id.content)).addView(scrim, 1, new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
     }
 
@@ -75,7 +83,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     protected boolean lightSystemBars() {
-        return customWall();
+        return false;
     }
 
     protected void initView(Bundle savedInstanceState) {
@@ -145,7 +153,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        EventBus.getDefault().unregister(this);
+        if (!deferredContent()) EventBus.getDefault().unregister(this);
         super.onDestroy();
     }
 }

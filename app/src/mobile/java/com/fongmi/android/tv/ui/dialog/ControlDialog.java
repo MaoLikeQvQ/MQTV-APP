@@ -75,7 +75,6 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
 
     @Override
     protected void initView() {
-        binding.decode.setText(parent.control.action.decode.getText());
         setSkipText(binding.ending, parent.control.action.ending);
         setSkipText(binding.opening, parent.control.action.opening);
         binding.repeat.setSelected(parent.control.action.repeat.isSelected());
@@ -96,15 +95,13 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         binding.text.setOnClickListener(v -> dismiss(parent.control.action.text));
         binding.audio.setOnClickListener(v -> dismiss(parent.control.action.audio));
         binding.video.setOnClickListener(v -> dismiss(parent.control.action.video));
-        binding.player.setOnClickListener(v -> dismiss(parent.control.action.player));
+        binding.autoNext.setOnClickListener(v -> click(binding.autoNext, parent.control.action.autoNext));
         binding.danmaku.setOnClickListener(v -> dismiss(parent.control.action.danmaku));
         binding.edition.setOnClickListener(v -> dismiss(parent.control.action.edition));
         binding.chapter.setOnClickListener(v -> dismiss(parent.control.action.chapter));
         binding.repeat.setOnClickListener(v -> active(binding.repeat, parent.control.action.repeat));
-        binding.decode.setOnClickListener(v -> click(binding.decode, parent.control.action.decode));
         binding.ending.setOnClickListener(v -> click(binding.ending, parent.control.action.ending));
         binding.opening.setOnClickListener(v -> click(binding.opening, parent.control.action.opening));
-        binding.player.setOnLongClickListener(v -> longClick(binding.player, parent.control.action.player));
         binding.ending.setOnLongClickListener(v -> longClick(binding.ending, parent.control.action.ending));
         binding.opening.setOnLongClickListener(v -> longClick(binding.opening, parent.control.action.opening));
     }
@@ -172,9 +169,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
 
     public void setPlayer() {
         SliderUtil.setValue(binding.speed, player.getSpeed());
-        binding.player.setText(parent.control.action.player.getText());
-        binding.player.setVisibility(parent.control.action.player.getVisibility());
-        binding.decode.setVisibility(parent.control.action.decode.getVisibility());
+        binding.autoNext.setText(parent.control.action.autoNext.getText());
         binding.danmaku.setVisibility(parent.control.action.danmaku.getVisibility());
     }
 

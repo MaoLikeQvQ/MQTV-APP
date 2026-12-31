@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MQTV · 发送订阅</title>
+  <style>
+    :root { color-scheme:dark; --mint:#72efd5; --muted:#a3b4b7 }
+    * { box-sizing:border-box }
+    body { margin:0; background:#0b1012; color:#f5f8f8; font:16px/1.55 system-ui,sans-serif }
+    main { max-width:480px; margin:auto; padding:clamp(32px,8vh,76px) 24px }
+    strong { font-size:24px; font-weight:900; letter-spacing:-1px; font-style:italic; color:var(--mint) }
+    h1 { margin:32px 0 6px; font-size:26px }
+    p, small { color:var(--muted); font-size:14px; margin:0 }
+    form { margin-top:32px }
+    label { display:block; margin:20px 0 8px; font-weight:600 }
+    small { margin-left:8px; font-weight:400 }
+    textarea, input, button { display:block; width:100%; border:0; font:inherit; border-radius:10px; padding:14px; color:inherit; background:#192225; caret-color:var(--mint) }
+    textarea { resize:vertical; overflow-wrap:anywhere }
+    textarea:focus, input:focus { outline:none }
+    button { margin:28px 0 12px; background:var(--mint); color:#06251f; font-weight:700; cursor:pointer }
+    button:disabled { opacity:.6 }
+    #error { color:#ffab9f }
+  </style>
+</head>
+<body>
+<main>
+  <strong>MQTV</strong>
+  <section aria-live="polite">
+    <h1>发送订阅到电视</h1>
+    <p>请保持二维码打开，发送后在电视上确认保存。</p>
+  </section>
+  <form autocomplete="off" hidden>
+    <label for="url">订阅地址</label>
+    <textarea id="url" rows="4" inputmode="url" maxlength="4096" required autocapitalize="none" spellcheck="false" placeholder="粘贴完整的 HTTP 或 HTTPS 链接"></textarea>
+    <label for="name">订阅名称<small>选填</small></label>
+    <input id="name" maxlength="100" placeholder="可留空">
+    <button>发送到电视</button>
+    <p id="error" role="alert"></p>
+    <p>通过局域网明文传输，请仅在可信网络中使用。</p>
+  </form>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const button = form.querySelector('button');
+  const error = document.getElementById('error');
+  const token = location.hash.slice(1);
+  function finish(title, message) {
+    form.reset();
+    form.hidden = true;
+    document.querySelector('h1').textContent = title;
+    document.querySelector('section p').textContent = message;
+  }
+  function expired() {
+    finish('二维码已失效', '请在电视上重新生成二维码后再扫码。');
+  }
+  if (/^[a-f0-9-]{36}$/.test(token)) {
+    history.replaceState(null, '', '/');
+    form.hidden = false;
+  } else expired();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const url = document.getElementById('url').value.trim();
+    const name = document.getElementById('name').value.trim();
+    error.textContent = '';
+    if (!/^https?:\/\/\S+$/i.test(url)) {
+      error.textContent = '请粘贴完整的 HTTP 或 HTTPS 订阅地址。';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = '正在发送…';
+    try {
+      const response = await fetch('/', {
+        method:'POST', headers:{'Content-Type':'application/json', 'X-MQTV-Pair':token},
+        body:JSON.stringify({url, name})
+      });
+      if (response.ok) finish('已发送到电视', '请核对电视上的订阅信息，选择「保存并使用」。');
+      else if (response.status === 400) error.textContent = '请检查订阅地址和名称后重新发送。';
+      else expired();
+    } catch {
+      error.textContent = '无法连接电视，请检查局域网连接或重新扫码。';
+    } finally {
+      button.disabled = false;
+      button.textContent = '发送到电视';
+    }
+  };
+</script>
+</body>
+</html>

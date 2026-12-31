@@ -1,0 +1,21 @@
+{
+  "name": "qingyu-tv-next",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "bundle": "react-native bundle --platform android --entry-file index.js --dev false --minify true --max-workers 2"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-native": "npm:react-native-tvos@0.83.10-1"
+  },
+  "devDependencies": {
+    "@react-native-community/cli": "20.0.2",
+    "@react-native-community/cli-platform-android": "20.0.2",
+    "@react-native/babel-preset": "0.83.10",
+    "@react-native/metro-config": "0.83.10",
+    "@types/react": "^19.2.0",
+    "typescript": "5.9.3"
+  }
+}

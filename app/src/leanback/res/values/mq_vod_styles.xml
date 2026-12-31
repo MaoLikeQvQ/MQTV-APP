@@ -1,0 +1,44 @@
+<resources>
+    <style name="MqVodAction" parent="Control">
+        <item name="android:background">@drawable/mq_playback_focus</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:minWidth">46dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="MqVodIcon" parent="MqVodAction">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:padding">9dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/white</item>
+    </style>
+
+    <style name="MqVodOption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:background">@drawable/mq_playback_focus</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:textColor">@color/mq_vod_option</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="MqVodDrawerMotion">
+        <item name="android:windowEnterAnimation">@anim/mq_vod_drawer_enter</item>
+        <item name="android:windowExitAnimation">@anim/mq_vod_drawer_exit</item>
+    </style>
+</resources>

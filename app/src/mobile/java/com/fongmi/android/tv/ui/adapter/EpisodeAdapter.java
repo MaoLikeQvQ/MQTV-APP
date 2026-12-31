@@ -13,6 +13,7 @@ import com.fongmi.android.tv.ui.base.BaseEpisodeHolder;
 import com.fongmi.android.tv.ui.base.ViewType;
 import com.fongmi.android.tv.ui.holder.EpisodeGridHolder;
 import com.fongmi.android.tv.ui.holder.EpisodeHoriHolder;
+import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,15 @@ public class EpisodeAdapter extends RecyclerView.Adapter<BaseEpisodeHolder> {
         this.listener = listener;
         this.viewType = viewType;
         this.mItems = items;
+    }
+
+    public static int columns(List<Episode> items, int availableWidth) {
+        int length = 0;
+        for (int i = 0; i < Math.min(items.size(), 10); i++) {
+            length = Math.max(length, items.get(i).getName().length());
+        }
+        int cellWidth = ResUtil.dp2px(length > 8 ? 152 : length > 4 ? 104 : 60);
+        return Math.max(1, Math.min(8, availableWidth / cellWidth));
     }
 
     public interface OnClickListener {

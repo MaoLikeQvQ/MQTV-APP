@@ -1,9 +1,14 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">晴雨影视</string>
+    <string name="app_name">MQTV</string>
 
     <!-- Live -->
+    <string name="epg_today">今天</string>
+    <string name="epg_tomorrow">明天</string>
+    <string name="epg_yesterday">昨天</string>
+    <string name="epg_day_before_yesterday">前天</string>
+    <string name="epg_expired">%1$s · 已超出回看范围</string>
     <string name="live_pass">密码</string>
     <string name="live_refresh">刷新</string>
     <string name="live_line">线路 <xliff:g name="name">%s</xliff:g></string>
@@ -39,6 +44,7 @@
     <string name="play_forward">→</string>
     <string name="play_backward">←</string>
     <string name="play_speed">倍速</string>
+    <string name="playback_loading">正在加载视频</string>
     <string name="play_speed_hint">倍速 <xliff:g name="speed">%1$s</xliff:g></string>
     <string name="play_reset">刷新</string>
     <string name="play_replay">重播</string>
@@ -261,11 +267,8 @@
     <string name="setting_live">直播</string>
     <string name="setting_wall">壁纸</string>
     <string name="setting_player">播放设置</string>
-    <string name="setting_danmaku">弹幕设置</string>
     <string name="setting_incognito">无痕模式</string>
     <string name="setting_theme_color">主题色彩</string>
-    <string name="setting_auto">自动</string>
-    <string name="setting_custom">自定义</string>
     <string name="setting_size">图片尺寸</string>
     <string name="setting_doh">DoH</string>
     <string name="setting_proxy">代理</string>
@@ -273,56 +276,22 @@
     <string name="setting_backup">备份</string>
     <string name="setting_restore">恢复</string>
     <string name="setting_version">版本</string>
-    <string name="setting_choose">选择</string>
     <string name="setting_off">关</string>
     <string name="setting_on">开</string>
 
     <!-- Backup & Restore -->
-    <string name="restore_select">选择备份</string>
-    <string name="restore_success">恢复成功</string>
-    <string name="restore_fail">恢复失败</string>
-    <string name="backup_success">备份成功</string>
-    <string name="backup_fail">备份失败</string>
 
     <!-- Player -->
     <string name="player">播放核心</string>
     <string name="player_engine">播放引擎</string>
     <string name="player_debug">调试</string>
-    <string name="player_render">视频输出</string>
-    <string name="player_scale">缩放比例</string>
     <string name="player_libass">字幕特效</string>
     <string name="player_background">后台播放</string>
-    <string name="player_audio_pass_through">音频直通</string>
-    <string name="player_audio_decode">音频软解</string>
-    <string name="player_video_decode">视频软解</string>
-    <string name="player_dolby_vision_output">杜比视界</string>
-    <string name="player_aac_track">AAC优先</string>
-    <string name="player_adblock">智能去广</string>
-    <string name="player_tunnel">隧道模式</string>
-    <string name="player_buffer">缓冲时间</string>
-    <string name="player_decode_setting">解码设置</string>
-    <string name="player_preload_setting">预载设置</string>
-    <string name="player_preload">预载</string>
-    <string name="player_preload_next">预载下集</string>
-    <string name="player_preload_threads">预载线程</string>
-    <string name="player_preload_threads_value">%1$d 条</string>
-    <string name="player_preload_size">预载容量</string>
-    <string name="player_preload_time">预载时间</string>
-    <string name="player_preload_time_value">%1$d 秒</string>
-    <string name="player_mpv_conf">mpv.conf</string>
-    <string name="player_mpv_gpu_next">gpu-next</string>
-    <string name="player_mpv_vulkan">vulkan</string>
-    <string name="player_mpv_conf_priority_hint">界面设置优先，重进播放页生效。</string>
-    <string name="player_mpv_conf_conflict_hint">界面设置将覆盖：%1$s</string>
-    <string name="player_mpv_conf_import_success">已导入 mpv.conf</string>
-    <string name="player_mpv_conf_import_failed">无法导入 mpv.conf</string>
-    <string name="player_mpv_conf_save_failed">无法保存 mpv.conf</string>
     <string name="player_ua">用户代理</string>
 
     <!-- Danmaku -->
     <string name="danmaku_load">弹幕加载</string>
     <string name="danmaku_api">搜索接口</string>
-    <string name="danmaku_auto_load">自动搜索</string>
     <string name="danmaku_spider_first">爬虫优先</string>
 
     <!-- Search -->
@@ -332,22 +301,17 @@
     <string name="search_hot">热搜</string>
 
     <!-- Dialog -->
-    <string name="dialog_edit">修改</string>
-    <string name="dialog_import">导入</string>
     <string name="dialog_positive">确定</string>
     <string name="dialog_negative">取消</string>
     <string name="dialog_select_edition">选择标题</string>
     <string name="dialog_select_chapter">选择章节</string>
-    <string name="dialog_config_hint">请输入配置…</string>
-    <string name="dialog_config_name">请输入名称…</string>
-    <string name="dialog_config_url">请输入地址…</string>
 
     <!-- Error -->
     <string name="error_config_get">配置取得失败</string>
     <string name="error_file_open">无法打开文件</string>
     <string name="error_play_next">已经是最后一集了！</string>
     <string name="error_play_prev">已经是第一集了！</string>
-    <string name="error_play_parse">播放地址解析失败</string>
+    <string name="error_play_parse">播放地址解析失败，请切换线路重试</string>
     <string name="error_play_drm">此设备不支持所需的数字版权保护方案</string>
     <string name="error_play_url">播放地址加载失败</string>
     <string name="error_play_flag">暂无线路数据</string>
@@ -392,18 +356,7 @@
         <item>硬解</item>
     </string-array>
 
-    <string-array name="select_dolby_vision_output">
-        <item>自动</item>
-        <item>开</item>
-        <item>关</item>
-    </string-array>
 
-    <string-array name="select_size">
-        <item>小</item>
-        <item>中</item>
-        <item>大</item>
-        <item>特大</item>
-    </string-array>
 
     <string-array name="select_scale">
         <item>原始</item>
@@ -428,6 +381,7 @@
         <item>选择字幕</item>
     </string-array>
 
+    <string name="error_force_unsupported">此播放协议仅支持 32 位播放器，请更换线路</string>
     <string name="error_thunder_unsupported">已停止支持迅雷、磁力、电驴和种子播放</string>
     <string name="phone_search_partial_sources">部分资源暂时无法连接，已继续搜索其他来源</string>
 </resources>

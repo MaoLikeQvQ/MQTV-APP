@@ -2,6 +2,7 @@ package com.fongmi.android.tv.ui.base;
 
 import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 
+import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
@@ -15,7 +16,9 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
+import com.fongmi.android.tv.TvApplication;
 import com.fongmi.android.tv.ui.custom.CustomWallView;
+import com.fongmi.android.tv.ui.AppPalette;
 import com.fongmi.android.tv.utils.Util;
 
 import org.greenrobot.eventbus.EventBus;
@@ -29,7 +32,13 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected abstract ViewBinding getBinding();
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(TvApplication.chineseContext(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
+        AppPalette.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(getBinding().getRoot());
         EventBus.getDefault().register(this);

@@ -6,9 +6,7 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -56,6 +54,7 @@ import com.fongmi.android.tv.ui.adapter.ChannelAdapter;
 import com.fongmi.android.tv.ui.adapter.EpgDataAdapter;
 import com.fongmi.android.tv.ui.adapter.GroupAdapter;
 import com.fongmi.android.tv.ui.custom.CustomKeyDown;
+import com.fongmi.android.tv.ui.custom.PlaybackGestureFeedback;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.InfoDialog;
@@ -71,10 +70,12 @@ import com.fongmi.android.tv.utils.PiP;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Traffic;
 import com.fongmi.android.tv.utils.Util;
+import com.fongmi.android.tv.webui.NativeAppActivity;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -83,12 +84,14 @@ import java.util.List;
 public class LiveActivity extends PlaybackActivity implements CustomKeyDown.Listener, Biometric.Callback, PassListener, ConfigListener, LiveListener, GroupAdapter.OnClickListener, ChannelAdapter.OnClickListener, EpgDataAdapter.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LivePlaybackHost {
 
     private ActivityLiveBinding mBinding;
+    private LiveOverlay mOverlay;
     private LiveViewModel mViewModel;
     private LivePlaybackController mLive;
     private GroupAdapter mGroupAdapter;
     private ChannelAdapter mChannelAdapter;
     private EpgDataAdapter mEpgDataAdapter;
     private CustomKeyDown mKeyDown;
+    private PlaybackGestureFeedback mFeedback;
     private PiP mPiP;
     private Runnable mR1;
     private Runnable mR2;
@@ -99,174 +102,6 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private String mPlaybackKey;
     private boolean rotate;
     private int count;
-    private com.fongmi.android.tv.webui.NativePlayerControls mReactControls;
-    private String mReactIdentity = "";
-    private long mReactRevision;
-    private String mReactError = "";
-    private String mReactGestureKind = "";
-    private float mReactGestureInitial;
-    private String mReactGestureFeedback = "";
-    private boolean mReactGestureSpeed;
-    private float mReactSavedSpeed = 1;
-    private boolean mReactCastStarted;
-    private String mReactCastStatus = "";
-    private org.json.JSONArray reactCastDevices() throws org.json.JSONException {
-        org.json.JSONArray result = new org.json.JSONArray();
-        if (mReactCastStarted) for (var item : com.fongmi.android.tv.dlna.DLNACastManager.get().getRegistered())
-            result.put(new org.json.JSONObject().put("id", item.getUuid()).put("name", item.getName()).put("selected", false).put("enabled", true));
-        return result;
-    }
-
-    private boolean reactPlayback() { return getIntent().getBooleanExtra("reactPlayback", false); }
-    private boolean reactActive() { return mReactControls != null && mReactControls.active(); }
-    private void attachReactControls() {
-        if (!reactPlayback()) return;
-        com.fongmi.android.tv.webui.NativePlayerControls.prepare(this, () -> {
-            if (isFinishing() || isDestroyed() || mReactControls != null) return;
-            mReactControls = com.fongmi.android.tv.webui.NativePlayerControls.attach(this, mBinding.video,
-                    new com.fongmi.android.tv.webui.NativePlayerControls.Host() {
-                public org.json.JSONObject state() throws org.json.JSONException { return reactState(); }
-                public void command(org.json.JSONObject command) throws org.json.JSONException { reactCommand(command); }
-                public void ready() {
-                    mBinding.control.getRoot().setVisibility(View.GONE);
-                    mBinding.widget.getRoot().setVisibility(View.GONE);
-                    mBinding.progress.getRoot().setVisibility(View.GONE);
-                    mBinding.recycler.setVisibility(View.GONE);
-                }
-                public void unavailable() { mReactError = "播放界面加载失败，请更新系统 WebView 后重试"; finish(); }
-            });
-            if (mReactControls != null) mReactControls.start();
-        });
-    }
-    private org.json.JSONObject reactState() throws org.json.JSONException {
-        boolean connected = service() != null && controller() != null && isOwner();
-        org.json.JSONArray channels = new org.json.JSONArray(), lines = new org.json.JSONArray(), epg = new org.json.JSONArray(), groups = new org.json.JSONArray();
-        for (int i = 0; i < mGroupAdapter.getItemCount(); i++) {
-            Group group = mGroupAdapter.get(i);
-            groups.put(new org.json.JSONObject().put("id", "group:" + i).put("name", group.getName()).put("selected", group.equals(mGroup)).put("enabled", !group.isEmpty()));
-        }
-        if (mGroup != null) for (int i = 0; i < mGroup.getChannel().size(); i++) {
-            Channel item = mGroup.getChannel().get(i);
-            channels.put(new org.json.JSONObject().put("id", "channel:" + i).put("name", item.getNumber() + " " + item.getName()).put("selected", item.equals(mChannel)));
-        }
-        if (mChannel != null) {
-            for (int i = 0; i < mChannel.getUrls().size(); i++) lines.put(new org.json.JSONObject()
-                    .put("id", "line:" + i).put("name", "线路 " + (i + 1)).put("enabled", true).put("selected", i == mChannel.getIndex()));
-            java.util.List<EpgData> entries = mChannel.getData(mViewModel.getZoneId()).getList();
-            for (int i = 0; i < entries.size(); i++) {
-                EpgData entry = entries.get(i);
-                epg.put(new org.json.JSONObject().put("id", "epg:" + i).put("name", entry.format()).put("selected", entry.isSelected()).put("enabled", mChannel.hasCatchup() || mChannel.isRtsp()));
-            }
-        }
-        String identity = (mGroup == null ? "" : mGroup.getName()) + groups + channels + lines + epg;
-        if (!identity.equals(mReactIdentity)) { mReactIdentity = identity; mReactRevision++; }
-        long duration = connected ? Math.max(0, player().getDuration()) : 0;
-        return new org.json.JSONObject().put("live", true).put("revision", mReactRevision)
-                .put("title", mChannel == null ? "直播" : mChannel.getShow()).put("episodeTitle", mChannel == null ? "" : mChannel.getLine())
-                .put("playing", connected && player().isPlaying()).put("playWhenReady", connected && controller().getPlayWhenReady())
-                .put("positionMs", connected ? Math.max(0, player().getPosition()) : 0).put("durationMs", duration)
-                .put("speed", connected ? player().getSpeed() : 1).put("fullscreen", true).put("buffering", connected && isBuffering())
-                .put("error", mReactError).put("canSeek", connected && !player().isLive() && duration > 0)
-                .put("canPrevious", mGroup != null && mGroup.getChannel().size() > 1).put("canNext", mGroup != null && mGroup.getChannel().size() > 1)
-                .put("episodes", channels).put("sources", lines).put("epg", epg).put("liveGroups", groups).put("rotateSupported", true).put("gestureFeedback", mReactGestureFeedback).put("gestureSpeedActive", mReactGestureSpeed).put("castSupported", true).put("castDevices", reactCastDevices()).put("castStatus", mReactCastStatus)
-                .put("favorite", mChannel != null && Keep.exist(mChannel.getName()))
-                .put("invert", LiveSetting.isInvert()).put("across", LiveSetting.isAcross()).put("autoChange", LiveSetting.isChange())
-                .put("scaleName", ResUtil.getStringArray(R.array.select_scale)[LiveSetting.getScale()])
-                .put("tracks", connected ? com.fongmi.android.tv.webui.ReactPlayerTracks.snapshot(player()) : new org.json.JSONArray())
-                .put("options", connected ? new org.json.JSONObject().put("engine", com.fongmi.android.tv.playback.PlaybackAction.getEngine(player())) : new org.json.JSONObject());
-    }
-    private void reactCommand(org.json.JSONObject command) throws org.json.JSONException {
-        if (controller() == null || !isOwner()) return;
-        switch (command.getString("action")) {
-            case "play" -> controller().play();
-            case "pause" -> controller().pause();
-            case "previous" -> mLive.prevChannel();
-            case "next" -> mLive.nextChannel();
-            case "exitFullscreen" -> finish();
-            case "seek" -> { if (!player().isLive()) controller().seekTo(Math.max(0, Math.min(command.getLong("value"), player().getDuration()))); }
-            case "speed" -> { float value = (float) command.getDouble("value"); if (Float.isFinite(value) && value >= .25f && value <= 3) player().setSpeed(value); }
-            case "scale" -> onScale();
-            case "track" -> com.fongmi.android.tv.webui.ReactPlayerTracks.select(player(), command.getString("id"));
-            case "engine" -> { int value = command.getInt("value"); if (value == 0 || value == 1) player().setEngine(value); }
-            case "decode" -> player().toggleDecode();
-            case "replay", "refresh" -> mLive.refresh();
-            case "rotate" -> onRotate();
-            case "gestureSpeedStart" -> {
-                if (!player().isLive() && player().isPlaying() && !mReactGestureSpeed) {
-                    mReactSavedSpeed = player().getSpeed(); mReactGestureSpeed = true;
-                    player().setSpeed(2); mReactGestureFeedback = "2×";
-                }
-            }
-            case "gestureAdjust" -> {
-                String kind = command.getString("kind"); double delta = command.getDouble("delta");
-                if (!Double.isFinite(delta) || Math.abs(delta) > 2 || !(kind.equals("volume") || kind.equals("brightness"))) return;
-                android.media.AudioManager audio = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
-                if (!kind.equals(mReactGestureKind)) {
-                    mReactGestureKind = kind;
-                    mReactGestureInitial = kind.equals("volume") ? (float) audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) / audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC) : Util.getBrightness(this);
-                }
-                float value = Math.max(0, Math.min(1, mReactGestureInitial + (float) delta));
-                if (kind.equals("volume")) audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Math.round(value * audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)), 0);
-                else { var attributes = getWindow().getAttributes(); attributes.screenBrightness = value; getWindow().setAttributes(attributes); }
-                mReactGestureFeedback = (kind.equals("volume") ? "音量 " : "亮度 ") + Math.round(value * 100) + "%";
-            }
-            case "gestureEnd" -> endReactGesture();
-            case "castDiscover" -> {
-                mReactCastStarted = true; mReactCastStatus = "正在发现局域网投屏设备";
-                com.fongmi.android.tv.dlna.DLNACastManager.get().init(this);
-                com.fongmi.android.tv.dlna.DLNACastManager.get().search();
-            }
-            case "cast" -> {
-                if (!mReactCastStarted) return;
-                String identity = command.getString("id");
-                var target = com.fongmi.android.tv.dlna.DLNACastManager.get().getRegistered().stream().filter(item -> identity.equals(item.getUuid())).findFirst().orElse(null);
-                if (target == null) { mReactCastStatus = "设备已离线，请重新发现"; return; }
-                mReactCastStatus = "正在连接 " + target.getName();
-                new com.fongmi.android.tv.dlna.DLNACast(com.fongmi.android.tv.bean.CastVideo.create(player(), player().getPosition()),
-                        () -> { mReactCastStatus = "投屏已开始"; onCasted(); }, error -> mReactCastStatus = "投屏失败：" + error).cast(target);
-            }
-            case "liveFavorite" -> { if (mChannel != null && !mGroup.isHidden()) { if (Keep.exist(mChannel.getName())) delKeep(mChannel); else addKeep(mChannel); } }
-            case "liveInvert" -> LiveSetting.putInvert(!LiveSetting.isInvert());
-            case "liveAcross" -> LiveSetting.putAcross(!LiveSetting.isAcross());
-            case "liveAutoChange" -> LiveSetting.putChange(!LiveSetting.isChange());
-            case "source", "episode", "liveEpg", "liveGroup" -> {
-                reactState();
-                if (command.getLong("revision") != mReactRevision || mChannel == null || mGroup == null) return;
-                String action = command.getString("action"), id = command.getString("id");
-                String prefix = action.equals("source") ? "line:" : action.equals("episode") ? "channel:" : action.equals("liveGroup") ? "group:" : "epg:";
-                if (!id.startsWith(prefix)) return;
-                int index;
-                try { index = Integer.parseInt(id.substring(prefix.length())); } catch (NumberFormatException invalid) { return; }
-                if (index < 0) return;
-                if (action.equals("liveGroup") && index < mGroupAdapter.getItemCount()) {
-                    Group target = mGroupAdapter.get(index);
-                    if (!target.isEmpty()) { mGroup = target; mLive.selectGroup(target); mLive.selectChannel(target.current()); }
-                }
-                if (action.equals("source") && index < mChannel.getUrls().size()) { mChannel.setIndex(index); mLive.refresh(); }
-                if (action.equals("episode") && index < mGroup.getChannel().size()) mLive.selectChannel(mGroup.getChannel().get(index).group(mGroup));
-                if (action.equals("liveEpg") && index < mChannel.getData(mViewModel.getZoneId()).getList().size()) mLive.selectEpg(mChannel.getData(mViewModel.getZoneId()).getList().get(index), player().getPosition());
-            }
-        }
-    }
-    private void endReactGesture() {
-        if (mReactGestureSpeed && service() != null && isOwner()) player().setSpeed(mReactSavedSpeed);
-        mReactGestureSpeed = false; mReactGestureKind = ""; mReactGestureFeedback = "";
-    }
-    private boolean selectReactChannel(Live live) {
-        if (!reactPlayback() || !getIntent().hasExtra("reactLiveGroupIndex")) return false;
-        int groupIndex = getIntent().getIntExtra("reactLiveGroupIndex", -1), channelIndex = getIntent().getIntExtra("reactLiveChannelIndex", -1);
-        if (getIntent().getIntExtra("reactLiveConfigId", -1) != LiveConfig.get().getConfig().getId()
-                || groupIndex < 0 || groupIndex >= live.getGroups().size()) { finish(); return true; }
-        Group group = live.getGroups().get(groupIndex);
-        if (channelIndex < 0 || channelIndex >= group.getChannel().size()) { finish(); return true; }
-        if (mGroupAdapter.indexOf(group) < 0) mGroupAdapter.add(group);
-        mGroup = group;
-        mLive.selectGroup(group);
-        mLive.selectChannel(group.getChannel().get(channelIndex).group(group));
-        getIntent().removeExtra("reactLiveGroupIndex");
-        return true;
-    }
-
 
     public static void start(Context context) {
         context.startActivity(new Intent(context, LiveActivity.class).putExtra("empty", LiveConfig.isEmpty()));
@@ -311,7 +146,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected PlayerSeekView getSeekView() {
-        return mBinding.control.seek;
+        return mBinding.control.bar.seek;
     }
 
     @Override
@@ -327,8 +162,10 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        mOverlay = new LiveOverlay(mBinding);
         super.initView(savedInstanceState);
         mKeyDown = CustomKeyDown.create(this, mBinding.player);
+        mFeedback = new PlaybackGestureFeedback(mBinding.widget.gesture);
         setPadding(mBinding.control.getRoot());
         setPadding(mBinding.recycler, true);
         mHides = new ArrayList<>();
@@ -340,18 +177,24 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         setVideoView();
         setViewModel();
         checkLive();
-        attachReactControls();
     }
 
     @Override
     @SuppressLint("ClickableViewAccessibility")
     protected void initEvent() {
+        mBinding.control.bar.play.setOnClickListener(view -> checkPlay());
+        mBinding.control.bar.prev.setOnClickListener(view -> prevChannel());
+        mBinding.control.bar.next.setOnClickListener(view -> nextChannel());
+        mBinding.control.bar.channels.setOnClickListener(view -> showUI());
+        mBinding.control.bar.guide.setOnClickListener(view -> openGuide());
+        mBinding.control.bar.settings.setOnClickListener(view -> toggleSettings());
+        mBinding.control.bar.returnLive.setOnClickListener(view -> returnToLive());
+        mBinding.tabs.channels.setOnClickListener(view -> hideEpg());
+        mBinding.tabs.guide.setOnClickListener(view -> openGuide());
+        mBinding.tabs.close.setOnClickListener(view -> hideUI());
         mBinding.control.back.setOnClickListener(view -> onBack());
         mBinding.control.cast.setOnClickListener(view -> onCast());
         mBinding.control.info.setOnClickListener(view -> onInfo());
-        mBinding.control.play.setOnClickListener(view -> checkPlay());
-        mBinding.control.next.setOnClickListener(view -> nextChannel());
-        mBinding.control.prev.setOnClickListener(view -> prevChannel());
         mBinding.control.right.lock.setOnClickListener(view -> onLock());
         mBinding.control.right.rotate.setOnClickListener(view -> onRotate());
         mBinding.control.action.text.setOnClickListener(this::onTrack);
@@ -368,7 +211,6 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.action.player.setOnClickListener(view -> onPlayer());
         mBinding.control.action.decode.setOnClickListener(view -> onDecode());
         mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
-        mBinding.control.action.getRoot().setOnTouchListener(this::onActionTouch);
         mBinding.video.setOnTouchListener((view, event) -> mKeyDown.onTouchEvent(event));
     }
 
@@ -413,7 +255,6 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void onLiveParsed(Live live) {
         mViewModel.parseXml(live);
         setGroup(live);
-        setWidth(live);
     }
 
     private void onPlaybackObserved(PlaybackResult<LivePlayRequest> result) {
@@ -454,45 +295,39 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void setGroup(Live live) {
+        Intent request = getIntent();
+        Group requested = null;
+        if (request.getBooleanExtra("reactPlayback", false) && request.hasExtra("reactLiveGroupIndex")) {
+            int groupIndex = request.getIntExtra("reactLiveGroupIndex", -1);
+            int channelIndex = request.getIntExtra("reactLiveChannelIndex", -1);
+            if (live != getHome() || request.getIntExtra("reactLiveConfigId", -1) != LiveConfig.get().getConfig().getId()
+                    || groupIndex < 0 || groupIndex >= live.getGroups().size()) {
+                finish();
+                return;
+            }
+            requested = live.getGroups().get(groupIndex);
+            if (channelIndex < 0 || channelIndex >= requested.getChannel().size()) {
+                finish();
+                return;
+            }
+            requested.setPosition(channelIndex);
+            request.removeExtra("reactLiveGroupIndex");
+        }
+
+        // Only the requested group has already been unlocked by the native channel service.
         List<Group> items = new ArrayList<>();
-        for (Group group : live.getGroups()) (group.isHidden() ? mHides : items).add(group);
+        mHides.clear();
+        for (Group group : live.getGroups()) {
+            if (group.isHidden() && group != requested) mHides.add(group);
+            else items.add(group);
+        }
         mGroupAdapter.addAll(items);
-        if (!selectReactChannel(live)) setPosition(LiveConfig.get().findKeepPosition(items));
-    }
-
-    private void setWidth(Live live) {
-        int padding = ResUtil.dp2px(48);
-        if (live.getWidth() == 0) for (Group item : live.getGroups()) live.setWidth(Math.max(live.getWidth(), ResUtil.getTextWidth(item.getName(), 14)));
-        int width = live.getWidth() == 0 ? 0 : Math.min(live.getWidth() + padding, ResUtil.getScreenWidth() / 4);
-        setWidth(mBinding.group, width);
-    }
-
-    @Override
-    public void setWidth(Group group) {
-        int logo = ResUtil.dp2px(56);
-        int padding = ResUtil.dp2px(60);
-        if (group.isKeep()) group.setWidth(0);
-        if (group.getWidth() == 0) for (Channel item : group.getChannel()) group.setWidth(Math.max(group.getWidth(), (item.getLogo().isEmpty() ? 0 : logo) + ResUtil.getTextWidth(item.getNumber() + item.getName(), 14)));
-        int width = group.getWidth() == 0 ? 0 : Math.min(group.getWidth() + padding, ResUtil.getScreenWidth() / 2);
-        setWidth(mBinding.channel, width);
-    }
-
-    private void setWidth(Epg epg) {
-        int padding = ResUtil.dp2px(48);
-        if (epg.getList().isEmpty()) return;
-        int minWidth = ResUtil.getTextWidth(epg.getList().get(0).getTime(), 12);
-        if (epg.getWidth() == 0) for (EpgData item : epg.getList()) epg.setWidth(Math.max(epg.getWidth(), ResUtil.getTextWidth(item.getTitle(), 14)));
-        int maxWidth = ResUtil.getScreenWidth() / 2;
-        int minContentWidth = Math.min(minWidth + padding, maxWidth);
-        int width = epg.getWidth() == 0 ? 0 : Math.clamp(epg.getWidth() + padding, minContentWidth, maxWidth);
-        setWidth(mBinding.epgData, width);
-    }
-
-    private void setWidth(View view, int width) {
-        ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (params.width == width) return;
-        params.width = width;
-        view.setLayoutParams(params);
+        if (requested == null) {
+            setPosition(LiveConfig.get().findKeepPosition(items));
+        } else {
+            mLive.selectGroup(requested);
+            mLive.selectChannel(requested.current());
+        }
     }
 
     private void setPosition(int[] position) {
@@ -530,6 +365,8 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void onLock() {
+        hideUI();
+        mOverlay.showSettings(false);
         setLock(!isLock());
         setRequestedOrientation(getLockOrient());
         mKeyDown.setLock(isLock());
@@ -543,7 +380,33 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         setRequestedOrientation(PlaybackOrientation.getRotateOrientation(this));
     }
 
+    private void updateProgramme() {
+        Epg guide = mViewModel.epg().getValue();
+        if (mChannel == null || guide != null && !mChannel.getTvgId().equals(guide.getKey())) guide = null;
+        mOverlay.setProgramme(mChannel, guide, mLive.getGuideSelection(null), getZoneId(), service() != null && player().isLive());
+    }
+
+    private void openGuide() {
+        if (mChannel == null) return;
+        showUI();
+        setPosition();
+        showEpg(mChannel);
+    }
+
+    private void returnToLive() {
+        if (mChannel == null || service() == null) return;
+        EpgData current = mChannel.getGuide(getZoneId()).getCurrent();
+        if (current != null) onItemClick(current);
+    }
+
+    private void toggleSettings() {
+        if (isVisible(mBinding.recycler)) hideUI();
+        mOverlay.showSettings(!mOverlay.settingsVisible());
+        showControl();
+    }
+
     private void checkPlay() {
+        if (controller() == null || service() == null) return;
         if (player().isPlaying()) onPaused();
         else onPlay();
     }
@@ -615,48 +478,45 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         hideControl();
     }
 
-    private boolean onActionTouch(View v, MotionEvent e) {
-        if (e.getAction() == MotionEvent.ACTION_UP) setR1Callback();
-        return false;
-    }
-
     private int getLockOrient() {
         return PlaybackOrientation.getLockOrientation(this, isLock(), isRotate());
     }
 
     private void hideUI() {
         if (isGone(mBinding.recycler)) return;
-        mBinding.recycler.setVisibility(View.GONE);
+        mOverlay.showDrawer(false);
+        hideControl();
         setPosition();
     }
 
     private void showUI() {
-        if (reactActive()) { mReactControls.showControls(); return; }
-        if (isVisible(mBinding.recycler) || mGroupAdapter.getItemCount() == 0) return;
-        mBinding.recycler.setVisibility(View.VISIBLE);
-        mBinding.channel.requestFocus();
+        if (isLock() || isVisible(mBinding.recycler) || mGroupAdapter.getItemCount() == 0) return;
+        hideInfo();
+        mOverlay.showSettings(false);
+        updateProgramme();
+        App.removeCallbacks(mR1);
+        mOverlay.showDrawer(true);
         setPosition();
         hideEpg();
     }
 
     private void showEpg(Channel item) {
-        if (mChannel == null || mChannel.getData(mViewModel.getZoneId()).getList().isEmpty() || mEpgDataAdapter.getItemCount() == 0 || !mChannel.equals(item) || !mChannel.getGroup().equals(mGroup)) return;
-        scrollToPosition(mBinding.epgData, item.getData(mViewModel.getZoneId()).getSelected());
-        mBinding.epgData.setVisibility(View.VISIBLE);
-        mBinding.channel.setVisibility(View.GONE);
-        mBinding.group.setVisibility(View.GONE);
+        if (mChannel == null || !mChannel.equals(item) || !mChannel.getGroup().equals(mGroup)) return;
+        Epg guide = mChannel.getGuide(getZoneId());
+        if (guide.getList().isEmpty()) return;
+        EpgData selected = mLive.getGuideSelection(guide.getCurrent());
+        setEpg(guide, selected);
+        int position = guide.getList().indexOf(selected);
+        if (position >= 0) scrollToPosition(mBinding.epgData, position);
+        mOverlay.selectTab(true);
     }
 
     private void hideEpg() {
-        mBinding.channel.setVisibility(View.VISIBLE);
-        mBinding.group.setVisibility(View.VISIBLE);
-        mBinding.epgData.setVisibility(View.GONE);
+        mOverlay.selectTab(false);
     }
 
     @Override
     public void showProgress() {
-        mReactError = "";
-        if (reactActive()) return;
         mBinding.progress.getRoot().setVisibility(View.VISIBLE);
         App.post(mR2, 0);
         hideError();
@@ -664,13 +524,12 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     private void hideProgress() {
         mBinding.progress.getRoot().setVisibility(View.GONE);
+        updateTransport();
         App.removeCallbacks(mR2);
         Traffic.reset();
     }
 
     private void showError(String text) {
-        mReactError = text;
-        if (reactActive()) return;
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
         mBinding.widget.error.setVisibility(View.VISIBLE);
         mBinding.widget.error.setText(text);
@@ -680,32 +539,38 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void hideError() {
         mBinding.widget.error.setVisibility(View.GONE);
         mBinding.widget.error.setText("");
+        updateTransport();
+    }
+
+    private void updateTransport() {
+        boolean obscured = isLock() || isVisible(mBinding.progress.getRoot()) || isVisible(mBinding.widget.error);
+        mBinding.control.bar.transport.setVisibility(obscured ? View.GONE : View.VISIBLE);
     }
 
     private void showControl() {
-        if (reactActive()) { mReactControls.showControls(); return; }
         if (service() == null || isInPictureInPictureMode()) return;
         mBinding.control.info.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.cast.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.right.rotate.setVisibility(isLock() ? View.GONE : View.VISIBLE);
-        mBinding.control.center.setVisibility(isLock() ? View.GONE : View.VISIBLE);
+        updateTransport();
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.back.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.top.setVisibility(isLock() ? View.GONE : View.VISIBLE);
-        mBinding.control.getRoot().setVisibility(View.VISIBLE);
+        updateProgramme();
+        PlaybackBar.show(mBinding.control.getRoot());
         setR1Callback();
         hideInfo();
     }
 
     private void hideControl() {
-        mBinding.control.getRoot().setVisibility(View.GONE);
+        mOverlay.showSettings(false);
+        PlaybackBar.hide(mBinding.control.getRoot());
         App.removeCallbacks(mR1);
     }
 
     private void showInfo() {
-        if (reactActive()) { setInfo(); return; }
         mBinding.widget.infoPip.setVisibility(isInPictureInPictureMode() ? View.VISIBLE : View.GONE);
-        mBinding.widget.info.setVisibility(isInPictureInPictureMode() ? View.GONE : View.VISIBLE);
+        mBinding.widget.station.getRoot().setVisibility(isInPictureInPictureMode() ? View.GONE : View.VISIBLE);
         setR3Callback();
         hideControl();
         setInfo();
@@ -713,7 +578,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     private void hideInfo() {
         mBinding.widget.infoPip.setVisibility(View.GONE);
-        mBinding.widget.info.setVisibility(View.GONE);
+        mBinding.widget.station.getRoot().setVisibility(View.GONE);
         App.removeCallbacks(mR3);
     }
 
@@ -722,8 +587,16 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         App.post(mR2, 1000);
     }
 
+    @Override
+    protected void onBarInteractionChanged(boolean held) {
+        if (held) App.removeCallbacks(mR1);
+        else if (isVisible(mBinding.control.getRoot())) setR1Callback();
+    }
+
     private void setR1Callback() {
-        App.post(mR1, Constant.INTERVAL_HIDE);
+        App.removeCallbacks(mR1);
+        if (isBarHeld() || isScrubbing() || mOverlay.settingsVisible() || isVisible(mBinding.recycler)) return;
+        App.post(mR1, PlaybackBar.IDLE_MS);
     }
 
     private void setR3Callback() {
@@ -731,9 +604,9 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void onToggle() {
-        if (isVisible(mBinding.control.getRoot())) hideControl();
-        else if (isVisible(mBinding.recycler)) hideUI();
-        else showUI();
+        if (isVisible(mBinding.recycler)) hideUI();
+        else if (isVisible(mBinding.control.getRoot())) hideControl();
+        else showControl();
         hideInfo();
     }
 
@@ -767,7 +640,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     public void onItemClick(Channel item) {
-        if (!item.getData(mViewModel.getZoneId()).getList().isEmpty() && item.isSelected() && mChannel != null && mChannel.equals(item) && mChannel.getGroup().equals(mGroup)) {
+        if (mEpgDataAdapter.getItemCount() > 0 && item.isSelected() && mChannel != null && mChannel.equals(item) && mChannel.getGroup().equals(mGroup)) {
             showEpg(item);
         } else if (mGroup != null) {
             mLive.selectChannel(item.group(mGroup));
@@ -804,29 +677,36 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void setInfo() {
-        mViewModel.getEpg(mChannel);
-        mBinding.widget.play.setText("");
-        mBinding.widget.name.setMaxEms(48);
-        mChannel.loadLogo(mBinding.widget.logo);
-        mBinding.widget.line.setText(mChannel.getLine());
-        mBinding.widget.name.setText(mChannel.getShow());
+        mBinding.widget.station.play.setText("");
+        mBinding.widget.station.play.setVisibility(View.GONE);
+        mChannel.loadLogo(mBinding.widget.station.logo);
+        mBinding.widget.station.line.setText(mChannel.getLine());
+        mBinding.widget.station.name.setText(mChannel.getShow());
         mBinding.widget.namePip.setText(mChannel.getShow());
-        mBinding.widget.number.setText(mChannel.getNumber());
+        mBinding.widget.station.number.setText(mChannel.getNumber());
         mBinding.widget.numberPip.setText(mChannel.getNumber());
-        mBinding.widget.line.setVisibility(mChannel.getLineVisible());
-        mBinding.control.action.line.setText(mBinding.widget.line.getText());
-        mBinding.control.action.line.setVisibility(mBinding.widget.line.getVisibility());
+        mBinding.widget.station.line.setVisibility(mChannel.getLineVisible());
+        mBinding.control.action.line.setText(mBinding.widget.station.line.getText());
+        mBinding.control.action.line.setVisibility(mBinding.widget.station.line.getVisibility());
+        mViewModel.getEpg(mChannel);
     }
 
     private void onEpgLoaded(Epg epg) {
         if (mChannel == null || !mChannel.getTvgId().equals(epg.getKey())) return;
-        EpgData data = epg.getEpgData();
-        boolean hasTitle = !data.getTitle().isEmpty();
-        mEpgDataAdapter.addAll(epg.getList());
-        mBinding.widget.name.setMaxEms(hasTitle ? 12 : 48);
-        mBinding.widget.play.setText(data.format());
-        mLive.onEpgChanged(data);
-        setWidth(epg);
+        EpgData current = epg.getCurrent();
+        EpgData selected = mLive.getGuideSelection(current);
+        setEpg(epg, selected);
+        boolean hasTitle = selected != null && !selected.getTitle().isEmpty();
+        mBinding.widget.station.play.setVisibility(hasTitle ? View.VISIBLE : View.GONE);
+        mBinding.widget.station.play.setText(hasTitle ? selected.format() : "");
+        mLive.onEpgChanged(current);
+    }
+
+    private void setEpg(Epg epg, EpgData selected) {
+        LocalDate today = LocalDate.now(getZoneId());
+        long start = mChannel.getCatchupStart(today, getZoneId());
+        mEpgDataAdapter.setEpg(epg, today, start, selected);
+        updateProgramme();
     }
 
     private void onXmlParsed(boolean success) {
@@ -941,7 +821,8 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     @Override
     public void renderPlaybackMetadata(MediaMetadata metadata) {
         if (service() != null && isOwner()) player().setMetadata(metadata);
-        mBinding.control.title.setText(metadata.displayTitle);
+        updateProgramme();
+        mBinding.control.title.setText(mChannel == null ? metadata.title : mChannel.getLine());
         mBinding.control.title.setSelected(true);
     }
 
@@ -951,16 +832,18 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void checkControl() {
-        if (isVisible(mBinding.control.getRoot())) showControl();
+        if (isVisible(mBinding.control.getRoot()) && isGone(mBinding.recycler)) showControl();
     }
 
     private void checkLockImg() {
+        mBinding.control.right.lock.setContentDescription(getString(isLock() ? R.string.mq_unlock_controls : R.string.mq_lock_controls));
         mBinding.control.right.lock.setImageResource(isLock() ? R.drawable.ic_control_lock_on : R.drawable.ic_control_lock_off);
     }
 
     private void resetAdapter() {
         mBinding.control.action.line.setVisibility(View.GONE);
         mBinding.control.title.setText("");
+        mViewModel.cancelEpg();
         mEpgDataAdapter.clear();
         mChannelAdapter.clear();
         mGroupAdapter.clear();
@@ -987,8 +870,8 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
         @Override
         public void onAudio() {
-            Util.moveToBackground(LiveActivity.this);
             setAudioOnly(true);
+            Util.moveToBackground(LiveActivity.this);
         }
     };
 
@@ -1042,7 +925,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void updatePlayControl(boolean isPlaying) {
-        mBinding.control.play.setImageResource(isPlaying ? androidx.media3.ui.R.drawable.exo_icon_pause : androidx.media3.ui.R.drawable.exo_icon_play);
+        mOverlay.setPlaying(isPlaying);
         mPiP.update(this, isPlaying);
     }
 
@@ -1167,33 +1050,24 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     public void onSpeedUp() {
-        if (player().isLive()) return;
-        if (!player().isPlaying()) return;
-        PlaybackAction.startSpeedPress(player(), mBinding.widget.message);
+        if (!isBindingOwner() || mLive.getGuideSelection(null) == null) return;
+        PlaybackAction.hideSpeedHint(mBinding.widget.message);
+        mFeedback.startSpeed(player());
     }
 
     @Override
     public void onSpeedEnd() {
-        PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        player().setSpeed(1.0f);
+        mFeedback.restoreSpeed(isBindingOwner() ? player() : null);
     }
 
     @Override
     public void onBright(int progress) {
-        mBinding.widget.bright.setVisibility(View.VISIBLE);
-        mBinding.widget.brightProgress.setProgress(progress);
-        if (progress < 35) mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_low);
-        else if (progress < 70) mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_medium);
-        else mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_high);
+        mFeedback.brightness(progress);
     }
 
     @Override
     public void onVolume(int progress) {
-        mBinding.widget.volume.setVisibility(View.VISIBLE);
-        mBinding.widget.volumeProgress.setProgress(progress);
-        if (progress < 35) mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_low);
-        else if (progress < 70) mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_medium);
-        else mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_high);
+        mFeedback.volume(progress);
     }
 
     @Override
@@ -1210,15 +1084,15 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     public void onSeeking(long time) {
+        if (!isBindingOwner()) return;
         if (player().isLive()) return;
-        mBinding.widget.action.setImageResource(time > 0 ? R.drawable.ic_widget_forward : R.drawable.ic_widget_rewind);
-        mBinding.widget.time.setText(player().getPositionTime(time));
-        mBinding.widget.seek.setVisibility(View.VISIBLE);
+        mFeedback.seek(time, player().getPositionTime(time));
         hideProgress();
     }
 
     @Override
     public void onSeekEnd(long time) {
+        if (!isBindingOwner() || controller() == null) return;
         if (player().isLive()) return;
         seekTo(time);
     }
@@ -1230,17 +1104,21 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     public void onDoubleTap() {
+        if (isLock()) return;
         if (isVisible(mBinding.recycler)) hideUI();
-        if (isVisible(mBinding.control.getRoot())) hideControl();
-        else showControl();
+        checkPlay();
+        showControl();
     }
 
     @Override
     public void onTouchEnd() {
-        mBinding.widget.seek.setVisibility(View.GONE);
-        mBinding.widget.bright.setVisibility(View.GONE);
-        mBinding.widget.volume.setVisibility(View.GONE);
-        PlaybackAction.hideSpeedHint(mBinding.widget.message);
+        mFeedback.hide();
+    }
+
+    @Override
+    protected void onPause() {
+        if (mKeyDown != null) mKeyDown.cancelGesture();
+        super.onPause();
     }
 
     @Override
@@ -1255,6 +1133,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, @NonNull Configuration newConfig) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
         if (isInPictureInPictureMode) {
+            setAudioOnly(false);
             hideControl();
             hideInfo();
             hideUI();
@@ -1279,44 +1158,35 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     @Override
     protected void onStart() {
         super.onStart();
-        if (mReactControls != null) mReactControls.start();
-        setAudioOnly(false);
         setStop(false);
     }
 
     @Override
     protected void onStop() {
-        endReactGesture();
-        if (mReactControls != null) mReactControls.stop();
         super.onStop();
         if (!isAudioOnly()) setStop(true);
     }
 
-    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
-        if (event.getKeyCode() != android.view.KeyEvent.KEYCODE_BACK && reactActive()) return mReactControls.dispatchKeyEvent(event);
-        return super.dispatchKeyEvent(event);
-    }
-
     @Override
     protected void onBackInvoked() {
-        if (reactActive()) { if (!mReactControls.closePanel()) finish(); return; }
-        if (isVisible(mBinding.control.getRoot())) {
+        if (isVisible(mBinding.recycler)) {
+            if (isVisible(mBinding.epgData)) hideEpg();
+            else hideUI();
+        } else if (mOverlay.settingsVisible()) {
+            toggleSettings();
+        } else if (isVisible(mBinding.control.getRoot())) {
             hideControl();
-        } else if (isVisible(mBinding.widget.info)) {
+        } else if (isVisible(mBinding.widget.station.getRoot())) {
             hideInfo();
-        } else if (isVisible(mBinding.recycler)) {
-            hideUI();
         } else if (!isLock()) {
-            if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            if (isTaskRoot()) startActivity(new Intent(this, NativeAppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             super.onBackInvoked();
         }
     }
 
     @Override
     protected void onDestroy() {
-        if (mReactControls != null) mReactControls.close();
-        if (mReactCastStarted) com.fongmi.android.tv.dlna.DLNACastManager.get().release(this);
-        Source.get().exit();
+        if (isBindingOwner()) Source.get().exit();
         App.removeCallbacks(mR1, mR2, mR3);
         super.onDestroy();
     }

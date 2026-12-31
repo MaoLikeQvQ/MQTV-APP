@@ -1,6 +1,10 @@
 # Android / ARM64 compatibility
 
-## Current acceptance status
+## TV Next build checks
+
+For the current branch see [TV Next](tv-next/README.md). The ARM64 builds filter the ARM32-only Forcetech asset. Both ARM64 debug APKs passed the static library checks with RELRO warnings. The earlier 16 KB device results below apply to the older builds only.
+
+## Earlier acceptance status
 
 The mobile app uses compileSdk / targetSdk 37 and builds separate ARM64 and ARM32 APKs.
 ARM64 is `arm64-v8a`; naming an APK "64-bit" is not itself compatibility evidence.
@@ -39,10 +43,10 @@ changing APK names, running zipalign, or hiding a compatibility warning cannot f
 ## Thunder support removal
 
 The user explicitly dropped Thunder support after the repair tests below.
-`thunder-release.aar` is excluded from the app dependencies for both mobile and
-leanback; the application extractor no longer references the SDK. The legacy
-vendor module/AAR stays in the checkout as unused source material. Both manifests
-stop advertising thunder/magnet/ed2k schemes, clipboard sniffing excludes them,
+The unused Thunder module and `thunder-release.aar` have been removed from the
+checkout. The app and SDK still exclude that AAR when using an external player
+directory. The unused ZLive module and its JNA dependency have also been removed.
+Both manifests omit thunder/magnet/ed2k schemes, clipboard sniffing excludes them,
 and playback of remaining legacy thunder/magnet/ed2k/torrent URLs reports an
 unsupported-protocol error. No user history or cached files are deleted.
 
@@ -58,7 +62,7 @@ the pre-removal APK and are retained as historical evidence.
 ## 2026-10-22 repair evidence
 
 ARM64 Python XML/XSLT is repaired using local build-100 wheels under
-`chaquo/wheels`. `tools/prepare-python-16k.py` pins source archives and original
+`core/chaquo/wheels`. `tools/prepare-python-16k.py` pins source archives and original
 wheel templates by SHA256, rebuilds with NDK 29 and 16 KB max/common page sizes,
 and regenerates wheel RECORD hashes. Static PIC liblzma preserves XZ input;
 Python 3.10 and the original libxml2 2.9.8 / libxslt 1.1.32 ABI versions remain.

@@ -7,8 +7,15 @@
 *.properties
 lib-*.aar
 /Release
-/docs
+/docs/*
+!/docs/branding/
+!/docs/screenshots/
+!/docs/release-notes/
 /.player-build/
+
+# Local browser and emulator test artifacts
+/.playwright-cli/
+/output/
 
 .DS_Store
 __pycache__/

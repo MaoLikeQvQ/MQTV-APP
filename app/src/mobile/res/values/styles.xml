@@ -1,25 +1,25 @@
 <resources>
 
-    <style name="Theme.Base" parent="Theme.Material3.Light.NoActionBar">
-        <item name="android:windowBackground">@color/night_background</item>
-        <item name="android:colorBackground">@color/night_background</item>
-        <item name="colorSurface">@color/night_surface</item>
-        <item name="colorSurfaceVariant">@color/night_surface_high</item>
-        <item name="colorSurfaceContainer">@color/night_surface</item>
-        <item name="colorSurfaceContainerLow">@color/night_surface</item>
-        <item name="colorSurfaceContainerHigh">@color/night_surface_high</item>
-        <item name="colorSurfaceContainerHighest">@color/night_surface_high</item>
-        <item name="colorOutline">@color/night_muted</item>
-        <item name="colorOutlineVariant">@color/night_outline</item>
-        <item name="colorOnSurface">@color/night_text</item>
-        <item name="colorOnSurfaceVariant">@color/night_muted</item>
-        <item name="colorControlNormal">@color/night_muted</item>
-        <item name="colorPrimary">@color/night_accent</item>
-        <item name="colorPrimaryInverse">@color/night_accent_inverse</item>
-        <item name="colorOnPrimary">@color/night_on_accent</item>
-        <item name="colorSecondary">@color/night_accent</item>
-        <item name="colorSecondaryContainer">@color/night_selected</item>
-        <item name="colorOnSecondaryContainer">@color/night_accent</item>
+    <style name="Theme.Base" parent="Theme.MqBase">
+        <item name="android:windowBackground">?attr/mqPaper</item>
+        <item name="android:colorBackground">?attr/mqPaper</item>
+        <item name="colorSurface">?attr/mqSurface</item>
+        <item name="colorSurfaceVariant">?attr/mqSurface</item>
+        <item name="colorSurfaceContainer">?attr/mqSurface</item>
+        <item name="colorSurfaceContainerLow">?attr/mqSurface</item>
+        <item name="colorSurfaceContainerHigh">?attr/mqSurface</item>
+        <item name="colorSurfaceContainerHighest">?attr/mqSurface</item>
+        <item name="colorOutline">?attr/mqFaint</item>
+        <item name="colorOutlineVariant">?attr/mqLine</item>
+        <item name="colorOnSurface">?attr/mqInk</item>
+        <item name="colorOnSurfaceVariant">?attr/mqFaint</item>
+        <item name="colorControlNormal">?attr/mqFaint</item>
+        <item name="colorPrimary">?attr/mqAccent</item>
+        <item name="colorPrimaryInverse">?attr/mqAccent</item>
+        <item name="colorOnPrimary">?attr/mqOnAccent</item>
+        <item name="colorSecondary">?attr/mqAccent</item>
+        <item name="colorSecondaryContainer">?attr/mqSoft</item>
+        <item name="colorOnSecondaryContainer">?attr/mqAccent</item>
         <item name="android:statusBarColor">@color/transparent</item>
         <item name="android:navigationBarColor">@color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
@@ -33,9 +33,10 @@
         <item name="android:activityCloseExitAnimation">@anim/page_exit_right</item>
     </style>
 
-    <style name="Theme.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.Splash" parent="Theme.SplashScreen.IconBackground">
         <item name="postSplashScreenTheme">@style/Theme.App</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/launcher_icon_background</item>
         <item name="windowSplashScreenBackground">@color/night_background</item>
     </style>
 
@@ -60,7 +61,7 @@
         <item name="colorPrimary">?attr/colorPrimaryInverse</item>
         <item name="colorOnPrimary">@color/night_on_accent</item>
         <item name="colorControlNormal">@color/white</item>
-        <item name="colorSecondaryContainer">@color/playback_selected</item>
+        <item name="colorSecondaryContainer">?attr/mqSoft</item>
         <item name="colorOnSecondaryContainer">?attr/colorPrimaryInverse</item>
     </style>
 
@@ -75,7 +76,6 @@
 
     <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/night_text</item>
         <item name="titleTextColor">@color/night_text</item>
     </style>
@@ -92,7 +92,6 @@
 
     <style name="Cinema.NavigationText" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textSize">12sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
     <style name="Cinema.MyRow" parent="">

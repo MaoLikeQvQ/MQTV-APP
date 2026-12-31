@@ -1,0 +1,60 @@
+plugins {
+    alias libs.plugins.android.library
+}
+
+android {
+    namespace = 'com.fongmi.tv.core'
+    compileSdk libs.versions.compileSdk.get().toInteger()
+    defaultConfig {
+        minSdk libs.versions.minSdk.get().toInteger()
+        consumerProguardFiles 'consumer-rules.pro', 'consumer-media.pro'
+        javaCompileOptions.annotationProcessorOptions.arguments = ["room.schemaLocation": "$projectDir/schemas".toString()]
+    }
+    compileOptions {
+        coreLibraryDesugaringEnabled = true
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+configurations.configureEach {
+    exclude group: 'stax', module: 'stax-api'
+    exclude group: 'xpp3', module: 'xpp3'
+    exclude group: 'com.android.support'
+    resolutionStrategy.force libs.okhttp
+}
+
+// Prebuilt native engines stay separate. Android libraries cannot nest local AARs.
+def engineDir = providers.gradleProperty('tvPlayerLibs').getOrElse('vendor/player')
+ext.playerLibraries = fileTree(dir: rootProject.file(engineDir), include: ['*.aar'], exclude: ['thunder-release.aar'])
+
+dependencies {
+    compileOnly playerLibraries
+    annotationProcessor libs.room.compiler
+    api project(':catvod')
+    api project(':chaquo')
+    api project(':quickjs')
+    api libs.room.runtime
+    api libs.appcompat
+    api libs.lifecycle.service
+    api libs.media
+    api libs.eventbus
+    api libs.bundles.glide
+    api libs.bundles.jupnp
+    api libs.jsoup
+    api libs.materialdesigncolors
+    api libs.nanohttpd
+    api libs.newpipeextractor
+    api libs.rtmp.client
+    api libs.simple.xml
+    api libs.textdrawable
+    api libs.concurrent.futures
+    api libs.coroutines.guava
+    implementation libs.material
+    implementation libs.recyclerview
+    implementation libs.viewpager2
+    coreLibraryDesugaring libs.desugar
+    testImplementation libs.junit
+}
+
+apply from: 'sdk.gradle'

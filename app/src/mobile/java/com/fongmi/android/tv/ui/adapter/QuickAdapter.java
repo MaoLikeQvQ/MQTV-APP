@@ -1,11 +1,10 @@
 package com.fongmi.android.tv.ui.adapter;
 
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
-import androidx.core.content.ContextCompat;
+import com.fongmi.android.tv.ui.AppPalette;
 import com.fongmi.android.tv.R;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -111,13 +110,14 @@ public class QuickAdapter extends RecyclerView.Adapter<QuickAdapter.ViewHolder> 
             try { latency = Long.parseLong(route.status().replace(" ms", "")); }
             catch (NumberFormatException ignored) { }
         }
-        holder.binding.name.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.player_text));
-        holder.binding.name.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(holder.itemView.getContext(), R.color.player_surface)));
-        holder.binding.name.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(holder.itemView.getContext(), R.color.player_outline)));
+        var context = holder.itemView.getContext();
+        holder.binding.name.setTextColor(AppPalette.color(context, selected ? R.attr.mqAccent : R.attr.mqInk));
+        holder.binding.name.setBackgroundTintList(ColorStateList.valueOf(AppPalette.color(context, selected ? R.attr.mqSoft : R.attr.mqSurface)));
+        holder.binding.name.setStrokeColor(ColorStateList.valueOf(AppPalette.color(context, selected ? R.attr.mqAccent : R.attr.mqLine)));
         holder.binding.name.setStrokeWidth(selected ? Math.round(2 * holder.itemView.getResources().getDisplayMetrics().density) : 0);
         SpannableString label = new SpannableString(text);
         if (latency >= 0) {
-            int color = Color.parseColor(latency <= 500 ? "#176B35" : latency <= 1500 ? "#795700" : "#B3261E");
+            int color = AppPalette.color(context, latency <= 500 ? R.attr.mqAccent : latency <= 1500 ? R.attr.mqFaint : R.attr.mqDanger);
             int numberStart = text.length() - route.status().length();
             label.setSpan(new ForegroundColorSpan(color), numberStart, text.length() - 3, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }

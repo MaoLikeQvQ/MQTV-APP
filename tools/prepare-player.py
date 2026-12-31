@@ -93,7 +93,7 @@ def main():
                     if f"jni/{abi}/{library}" not in native:
                         raise SystemExit(f"{name} is missing {abi}/{library}")
         artifacts.append((matches[0], {"file": name, "sha256": sha256(matches[0]), "native_libraries": native}))
-    libs = ROOT / "app/libs"
+    libs = ROOT / "vendor/player"
     for artifact, metadata in artifacts:
         shutil.copy2(artifact, libs / metadata["file"])
     manifest = {

@@ -1,0 +1,6 @@
+gradle.beforeProject { project ->
+    if (project.path == ':app') project.plugins.withId('com.android.application') {
+        project.android.defaultConfig.testInstrumentationRunner = 'com.fongmi.android.tv.probe.SubscriptionProbe'
+        project.android.sourceSets.androidTest.java.srcDir(project.rootProject.file('tools/tv-next/instrumentation'))
+    }
+}

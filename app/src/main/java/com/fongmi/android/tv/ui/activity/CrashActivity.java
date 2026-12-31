@@ -9,6 +9,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.ActivityCrashBinding;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.webui.NativeAppActivity;
 import com.github.catvod.utils.Prefers;
 
 import java.util.Objects;
@@ -47,7 +48,7 @@ public class CrashActivity extends BaseActivity {
         String[] lines = log.split("\n");
         for (int i = lines.length - 1; i >= 0; i--) {
             if (lines[i].isEmpty()) continue;
-            if (lines[i].contains(HomeActivity.class.getSimpleName())) {
+            if (lines[i].contains(NativeAppActivity.class.getSimpleName())) {
                 Prefers.put("crash", true);
                 break;
             }

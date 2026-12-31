@@ -54,6 +54,41 @@ public final class NativeSearchServiceTest {
   service.authorizationChanged();
   check(events.get()==beforeAuthorization+1,"authorization publishes existing search results");
   check(service.snapshot(id(afterReset)).getJSONArray("items").getJSONObject(0).getInt("sourceCount")==3,"authorization success restores existing search choices without another search");
+  var similar=service.start(params("背着善哉跑"),()->{});
+  var listener=AllSourcesSearch.latest.listener;
+  listener.onResult(new Site(),new Result(new Vod("variant","背着善宰跑普通话版",false)));
+  check(service.snapshot(id(similar)).getJSONArray("items").getJSONObject(0).getBoolean("similar"),"mark similar titles");
+  listener.onResult(new Site(),new Result(new Vod("exact","背着善哉跑",false)));
+  var finalItems=service.snapshot(id(similar)).getJSONArray("items");
+  check(finalItems.length()==1 && finalItems.getJSONObject(0).getString("vodId").equals("exact"),"prefer late exact result");
+  var oldTransport = AllSourcesSearch.latest;
+  AllSourcesSearch.saved = java.util.Map.of(new Site(), new Result(
+          new Vod("middle", "小龙餐馆", false), new Vod("prefix", "龙餐馆番外", false),
+          new Vod("first", "龙餐馆续集", false), new Vod("second", "龙餐馆续集", false),
+          new Vod("normal", "龙餐馆", false), new Vod("cloud", "龙餐馆", true)));
+  var hit = service.start(params("龙餐馆"), ()->{});
+  check(hit.getBoolean("completed") && hit.getJSONObject("progress").getInt("finished")==1, "cache response is complete");
+  check(hit.getJSONArray("items").getJSONObject(0).getInt("sourceCount")==2, "group cached choices");
+  var ranked = hit.getJSONArray("items");
+  check(ranked.getJSONObject(0).getString("title").equals("龙餐馆")
+          && ranked.getJSONObject(1).getString("title").equals("龙餐馆续集")
+          && ranked.getJSONObject(2).getString("title").equals("龙餐馆番外")
+          && ranked.getJSONObject(3).getString("title").equals("小龙餐馆"), "title relevance before source count");
+  check(oldTransport.closed && AllSourcesSearch.latest==oldTransport, "partial disk hit starts no background search");
+  NativeVideoMapper.authorized=false;
+  var limited=service.start(params("龙餐馆"),()->{});
+  check(limited.getJSONArray("items").getJSONObject(0).getInt("sourceCount")==1, "cache hit must respect current account");
+  check(AllSourcesSearch.latest==oldTransport, "visible ordinary result is sufficient");
+  int reads=AllSourcesSearch.cacheReads;
+  service.start(params("龙餐馆").put("refresh",true),()->{});
+  var manual=AllSourcesSearch.latest;
+  check(reads==AllSourcesSearch.cacheReads && manual!=oldTransport && manual.refresh,"manual refresh bypasses disk");
+  AllSourcesSearch.saved=java.util.Map.of(new Site(),new Result(new Vod("cloud","龙餐馆",true)));
+  var unavailable=service.start(params("龙餐馆"),()->{});
+  check(!unavailable.getBoolean("completed") && AllSourcesSearch.latest!=manual && AllSourcesSearch.latest.refresh,"no visible cached result starts fresh lookup");
+  AllSourcesSearch.saved=java.util.Map.of(new Site(),new Result(new Vod[]{}));
+  var empty=service.start(params("龙餐馆"),()->{});
+  check(!empty.getBoolean("completed") && AllSourcesSearch.latest.refresh,"empty cached results start fresh lookup");
   service.close();System.out.println("NativeSearchServiceTest passed: ordering, stale cancellation, stale events");
  }
  static JSONObject params(String keyword)throws Exception{return new JSONObject().put("keyword",keyword);}

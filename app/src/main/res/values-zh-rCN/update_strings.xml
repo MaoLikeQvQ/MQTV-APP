@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_current_version">当前版本 %1$s</string>
+    <string name="update_notes">更新说明</string>
+    <string name="update_no_notes">暂无更新说明</string>
+    <string name="update_later">稍后</string>
+    <string name="update_close">关闭</string>
+    <string name="update_in_background">关闭弹窗后仍会继续下载</string>
+    <string name="update_recheck">请重新检查更新</string>
+</resources>

@@ -1,0 +1,74 @@
+<resources>
+    <!-- First entry is the default. Add a named style here to expose it on all three devices. -->
+    <array name="mq_themes">
+        <item>@style/MqMint</item>
+        <item>@style/MqOcean</item>
+    </array>
+
+    <attr name="mqId" format="string"/>
+    <attr name="mqLabel" format="string"/>
+    <attr name="mqPaper" format="color"/>
+    <attr name="mqSurface" format="color"/>
+    <attr name="mqInk" format="color"/>
+    <attr name="mqFaint" format="color"/>
+    <attr name="mqAccent" format="color"/>
+    <attr name="mqOnAccent" format="color"/>
+    <attr name="mqSoft" format="color"/>
+    <attr name="mqLine" format="color"/>
+    <attr name="mqDanger" format="color"/>
+    <attr name="mqFocus" format="color"/>
+    <attr name="mqOnMedia" format="color"/>
+    <attr name="mqShade" format="color"/>
+
+    <color name="mq_background">#0B0F11</color>
+    <color name="mq_foreground">#F6F8F9</color>
+    <color name="mq_surface">#161C1F</color>
+    <color name="mq_subtle">#A0ACB1</color>
+    <color name="mq_primary">#76EED1</color>
+    <color name="mq_selection">#153A35</color>
+    <color name="mq_rule">#21292C</color>
+    <color name="mq_on_primary">#06241F</color>
+
+    <!-- Resource inflation can take place before onCreate (window preview, system dialogs). -->
+    <style name="Theme.MqBase" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="mqPaper">@color/mq_background</item>
+        <item name="mqSurface">@color/mq_surface</item>
+        <item name="mqInk">@color/mq_foreground</item>
+        <item name="mqFaint">@color/mq_subtle</item>
+        <item name="mqAccent">@color/mq_primary</item>
+        <item name="mqOnAccent">@color/mq_on_primary</item>
+        <item name="mqSoft">@color/mq_selection</item>
+        <item name="mqLine">@color/mq_rule</item>
+        <item name="mqFocus">?attr/mqAccent</item>
+    </style>
+
+    <style name="MqMint" parent="">
+        <item name="mqId">mint</item>
+        <item name="mqLabel">薄荷夜色</item>
+        <item name="mqPaper">@color/mq_background</item>
+        <item name="mqSurface">@color/mq_surface</item>
+        <item name="mqInk">@color/mq_foreground</item>
+        <item name="mqFaint">@color/mq_subtle</item>
+        <item name="mqAccent">@color/mq_primary</item>
+        <item name="mqOnAccent">@color/mq_on_primary</item>
+        <item name="mqSoft">@color/mq_selection</item>
+        <item name="mqLine">@color/mq_rule</item>
+        <item name="mqDanger">#FF918F</item>
+        <item name="mqFocus">?attr/mqAccent</item>
+        <item name="mqOnMedia">#FFFFFF</item>
+        <item name="mqShade">#000000</item>
+    </style>
+
+    <style name="MqOcean" parent="MqMint">
+        <item name="mqId">ocean</item>
+        <item name="mqLabel">深海蓝</item>
+        <item name="mqPaper">#0D1322</item>
+        <item name="mqSurface">#192237</item>
+        <item name="mqInk">#F1F6FF</item>
+        <item name="mqFaint">#AAB8CD</item>
+        <item name="mqAccent">#89C8FF</item>
+        <item name="mqOnAccent">#061F3C</item>
+        <item name="mqSoft">#203C5B</item>
+        <item name="mqLine">#253148</item>
+    </style>
+</resources>

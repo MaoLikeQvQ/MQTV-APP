@@ -28,13 +28,13 @@ import com.fongmi.android.tv.search.SearchSession;
 import com.fongmi.android.tv.search.SearchCoordinator;
 import com.fongmi.android.tv.search.TitleGroups;
 import com.fongmi.android.tv.ui.activity.FolderActivity;
-import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.GroupedSearchAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomScroller;
 import com.fongmi.android.tv.utils.SearchKeyword;
 import com.fongmi.android.tv.utils.Util;
+import com.fongmi.android.tv.webui.NativeAppActivity;
 import com.github.catvod.utils.Trans;
 
 import java.util.ArrayList;
@@ -98,7 +98,7 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         mBinding.home.setOnClickListener(v -> {
             stopSearch();
             Util.hideKeyboard(mBinding.keyword);
-            startActivity(new Intent(requireContext(), HomeActivity.class)
+            startActivity(new Intent(requireContext(), NativeAppActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     .putExtra("home_tab", R.id.vod));
             requireActivity().finish();

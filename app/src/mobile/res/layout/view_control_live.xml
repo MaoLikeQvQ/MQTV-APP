@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black_20">
+    android:background="@drawable/mq_playback_scrim">
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/top"
@@ -66,39 +66,6 @@
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:id="@+id/center"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/prev"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/shape_control"
-            android:src="@drawable/exo_icon_previous" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/play"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="40dp"
-            android:layout_marginEnd="40dp"
-            android:background="@drawable/shape_control"
-            android:src="@drawable/exo_icon_play" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/next"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/shape_control"
-            android:src="@drawable/exo_icon_next" />
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
-
     <include
         android:id="@+id/right"
         layout="@layout/view_control_right"
@@ -114,20 +81,20 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="8dp">
 
-        <androidx.media3.ui.PlayerSeekView
-            android:id="@+id/seek"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp" />
+        <include
+            android:id="@+id/bar"
+            layout="@layout/mq_live_transport" />
 
         <include
             android:id="@+id/action"
             layout="@layout/view_control_live_action"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 </RelativeLayout>

@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
-public class CustomWebView extends WebView implements DialogInterface.OnDismissListener {
+public class CustomWebView extends WebView implements DialogInterface.OnDismissListener, com.fongmi.tv.core.TvCore.WebParser {
 
     private static final String TAG = CustomWebView.class.getSimpleName();
 
@@ -47,6 +47,7 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private static final int MAX_URLS = 5;
 
     private final AtomicReference<ParseCallback> callbackRef = new AtomicReference<>();
+    private final List<CustomWebView> children = new ArrayList<>();
     private LinkedHashSet<String> urls;
     private WebResourceResponse empty;
     private WebDialog dialog;
@@ -97,7 +98,11 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
         this.from = from;
         this.key = key;
         this.url = url;
-        start(headers);
+        try {
+            start(headers);
+        } catch (RuntimeException | LinkageError unavailable) {
+            finish(true, false);
+        }
         return this;
     }
 
@@ -129,6 +134,12 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
             }
 
             @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                finish(true, false);
+                return true;
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 if (url.equals(BLANK)) return;
@@ -154,7 +165,7 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     }
 
     private void showDialog() {
-        if (dialog != null || App.activity() == null) return;
+        if (stopped || dialog != null || App.activity() == null) return;
         if (getParent() != null) ((ViewGroup) getParent()).removeView(this);
         dialog = WebDialog.create(this).show();
         App.removeCallbacks(timer);
@@ -171,14 +182,14 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     }
 
     private List<String> getScript(String url) {
-        List<String> script = new ArrayList<>(Sniffer.getScript(Uri.parse(url)));
+        List<String> script = new ArrayList<>(Sniffer.getScript(Uri.parse(url), key));
         if (TextUtils.isEmpty(click) || script.contains(click)) return script;
         script.add(0, click);
         return script;
     }
 
     private void evaluate(List<String> script, int index) {
-        if (index >= script.size()) return;
+        if (stopped || index >= script.size()) return;
         String js = script.get(index);
         if (TextUtils.isEmpty(js)) {
             evaluate(script, index + 1);
@@ -188,7 +199,7 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     }
 
     private boolean isAd(String host) {
-        for (String ad : RuleConfig.get().getAds()) if (Util.containOrMatch(host, ad)) return true;
+        for (String ad : RuleConfig.get().getAds(key)) if (Util.containOrMatch(host, ad)) return true;
         return false;
     }
 
@@ -197,16 +208,30 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
             if (!detect && url.equals(this.url)) return false;
             Spider spider = VodConfig.get().getSite(key).spider();
             if (spider.manualVideoCheck()) return spider.isVideoFormat(url);
-            return Sniffer.isVideoFormat(url);
+            return Sniffer.isVideoFormat(url, key);
         } catch (Exception ignored) {
-            return Sniffer.isVideoFormat(url);
+            return Sniffer.isVideoFormat(url, key);
         }
     }
 
     private void onParseAdd(Map<String, String> headers, String url) {
-        ParseCallback cb = callbackRef.get();
-        if (cb == null) return;
-        post(() -> CustomWebView.create(App.get()).start(key, from, headers, url, click, cb, false));
+        post(() -> {
+            if (stopped || callbackRef.get() == null) return;
+            try {
+                CustomWebView child = CustomWebView.create(App.get());
+                children.add(child);
+                child.start(key, from, headers, url, click, new ParseCallback() {
+                    @Override public void onParseSuccess(Map<String, String> headers, String url, String from) {
+                        CustomWebView.this.onParseSuccess(headers, url);
+                    }
+                    @Override public void onParseError() {
+                        // Other URLs and the original page can still succeed.
+                    }
+                }, false);
+            } catch (RuntimeException | LinkageError unavailable) {
+                // A secondary player page is optional. The parent retains its timeout.
+            }
+        });
     }
 
     private void onParseSuccess(Map<String, String> headers, String url) {
@@ -221,12 +246,23 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     }
 
     public void stop(boolean error) {
+        finish(error, true);
+    }
+
+    private void finish(boolean error, boolean resetPage) {
         if (stopped) return;
         stopped = true;
-        hideDialog();
-        stopLoading();
-        loadUrl(BLANK);
         App.removeCallbacks(timer);
+        hideDialog();
+        for (CustomWebView child : children) {
+            child.stop(false);
+            child.destroy();
+        }
+        children.clear();
+        if (resetPage) {
+            stopLoading();
+            loadUrl(BLANK);
+        }
         if (error) onParseError();
         else callbackRef.set(null);
     }

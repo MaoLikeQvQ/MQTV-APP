@@ -1,28 +1,26 @@
 package com.fongmi.android.tv.ui.activity;
 
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.media.AudioManager;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
-import android.view.MotionEvent;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
-import android.widget.RelativeLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
@@ -42,8 +40,8 @@ import androidx.viewbinding.ViewBinding;
 import com.bumptech.glide.request.transition.Transition;
 import com.google.android.flexbox.FlexboxLayoutManager;
 import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.playback.PlaybackSources;
+import com.fongmi.android.tv.model.VodDetails;
 import com.fongmi.android.tv.search.AllSourcesSearch;
 import com.fongmi.android.tv.search.SearchSession;
 import com.fongmi.android.tv.search.SearchCoordinator;
@@ -88,6 +86,7 @@ import com.fongmi.android.tv.ui.adapter.QualityAdapter;
 import com.fongmi.android.tv.ui.adapter.QuickAdapter;
 import com.fongmi.android.tv.ui.base.ViewType;
 import com.fongmi.android.tv.ui.custom.CustomKeyDown;
+import com.fongmi.android.tv.ui.custom.PlaybackGestureFeedback;
 import com.fongmi.android.tv.ui.custom.CustomMovement;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
@@ -114,10 +113,7 @@ import com.fongmi.android.tv.utils.Timer;
 import com.fongmi.android.tv.utils.Traffic;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
-import com.fongmi.android.tv.webui.NativePlayerControls;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.fongmi.android.tv.webui.NativeAppActivity;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
@@ -131,33 +127,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     protected boolean customWall() { return false; }
 
-    @Override
-    protected boolean lightSystemBars() { return true; }
-
-    private final com.fongmi.android.tv.webui.ReactPlayerSearch mReactSearch = new com.fongmi.android.tv.webui.ReactPlayerSearch(this::player);
-    private final com.fongmi.android.tv.webui.ReactPlayerFiles mReactFiles = new com.fongmi.android.tv.webui.ReactPlayerFiles(this, this::player);
-    private boolean mReactCastStarted;
-    private String mReactCastStatus = "";
-    private Result mReactQuality = Result.empty();
     private ActivityVideoBinding mBinding;
     private boolean mDescriptionExpanded;
     private VideoViewModel mViewModel;
     private VodPlaybackController mVod;
-    private com.fongmi.android.tv.quality.PlaybackQualitySession mQuality;
-    private Site mQualitySite;
-    private boolean mQualityIncognito;
-
-    private long qualityNow() { return android.os.SystemClock.elapsedRealtime(); }
-
-    private void finishQuality(boolean error) {
-        if (mQuality == null) return;
-        if (error) mQuality.error(qualityNow());
-        var sample = mQuality.finish(qualityNow());
-        if (!mQualityIncognito && mQualitySite != null)
-            com.fongmi.android.tv.quality.ResourceQualityReporter.playback(mQualitySite, sample);
-        mQuality = null;
-        mQualitySite = null;
-    }
     private FlagAdapter mFlagAdapter;
     private EpisodeAdapter mEpisodeAdapter;
     private QualityAdapter mQualityAdapter;
@@ -171,20 +144,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private final java.util.Map<String, List<Flag>> mSourceFlags = new LinkedHashMap<>();
     private final java.util.Map<String, String> mSourceStatus = new LinkedHashMap<>();
     private final java.util.Map<String, Vod> mPendingScanDetails = new LinkedHashMap<>();
-    private final java.util.Set<String> mScanningSources = new java.util.HashSet<>();
     private AutoCloseable mWoggDetails;
     private long mScanGeneration;
     private String mScanReadyIdentity = "";
-    private String mScanError = "";
     private record RouteDetail(List<Flag> flags, String status) {}
-    private ViewGroup.LayoutParams mFrameParams;
-    private ValueAnimator mAnimator;
     private CustomKeyDown mKeyDown;
-    private Float mGestureSpeed;
-    private Drawable mSpeedHintBackground;
-    private float mGestureInitial;
-    private String mGestureKind = "";
-    private String mGestureFeedback = "";
+    private PlaybackGestureFeedback mFeedback;
     private Clock mClock;
     private PiP mPiP;
     private Runnable mR1;
@@ -195,56 +160,76 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private boolean fullscreen;
     private boolean useParse;
     private boolean rotate;
-    private NativePlayerControls mWebControls;
-    private NativePlayerControls mDetailControls;
-    private android.widget.FrameLayout mDetailHolder;
-    private JSONObject mReactViewport;
-    private boolean mReactDetailPanel;
-    private boolean embeddedReactDetail() {
-        return getIntent().getBooleanExtra("reactPlayback", false)
-                && getIntent().getBooleanExtra("reactEmbeddedDetail", false) && !SiteApi.PUSH.equals(getKey());
-    }
-    private void attachReactDetail() {
-        if (!embeddedReactDetail() || mDetailControls != null || isFinishing() || isDestroyed()) return;
-        mBinding.playbackToolbar.setVisibility(View.GONE);
-        mBinding.swipeLayout.setVisibility(View.GONE);
-        mBinding.statusBar.setVisibility(View.GONE);
-        mBinding.video.setVisibility(View.INVISIBLE);
-        mDetailHolder = new android.widget.FrameLayout(this);
-        mDetailHolder.setBackgroundColor(android.graphics.Color.rgb(252, 252, 251));
-        mBinding.getRoot().addView(mDetailHolder, new RelativeLayout.LayoutParams(-1, -1));
-        mBinding.video.bringToFront();
-        mDetailControls = NativePlayerControls.attachDetail(this, mDetailHolder, new NativePlayerControls.Host() {
-            public JSONObject state() throws JSONException { return webPlayerState(); }
-            public void command(JSONObject command) throws JSONException { webPlayerCommand(command); }
-            public void ready() { ViewCompat.requestApplyInsets(mBinding.getRoot()); }
-            public void unavailable() { Notify.show("影片详情加载失败，请更新系统 WebView 后重试"); finish(); }
-        });
-        if (mDetailControls != null) mDetailControls.start();
-    }
-    private void updateReactViewport(JSONObject viewport) throws JSONException {
-        if (isFinishing() || isDestroyed()) return;
-        mReactViewport = viewport;
-        if (!embeddedReactDetail() || isFullscreen() || isInPictureInPictureMode() || mDetailHolder == null) return;
-        int hostWidth = mDetailHolder.getWidth(), hostHeight = mDetailHolder.getHeight();
-        if (hostWidth <= 0 || hostHeight <= 0) { mDetailHolder.post(() -> { try { updateReactViewport(viewport); } catch (JSONException | IllegalArgumentException ignored) {} }); return; }
-        var box = com.fongmi.android.tv.webui.ReactVideoViewport.resolve(viewport.getDouble("x"), viewport.getDouble("y"),
-                viewport.getDouble("width"), viewport.getDouble("height"), viewport.getDouble("viewportWidth"), viewport.getDouble("viewportHeight"), hostWidth, hostHeight);
-        RelativeLayout.LayoutParams layout = new RelativeLayout.LayoutParams(box.width(), box.height());
-        layout.leftMargin = box.x(); layout.topMargin = box.y();
-        mBinding.video.setLayoutParams(layout);
-        mBinding.video.setClipBounds(new android.graphics.Rect(box.clipLeft(), box.clipTop(), box.clipRight(), box.clipBottom()));
-        mBinding.video.setVisibility(box.visible() && !mReactDetailPanel ? View.VISIBLE : View.INVISIBLE);
+    private boolean mBuffering;
+    private Intent inlineIntent = new Intent();
+    private androidx.lifecycle.ViewModelStore inlineStore;
+    private List<QuickAdapter.Route> inlineRoutes = List.of();
+
+    private Intent videoIntent() {
+        return deferredContent() ? inlineIntent : getIntent();
     }
 
-    private boolean mWebStartupReady;
-    private List<QuickAdapter.Route> mWebRoutes = List.of();
-    private long mWebRevision;
-    private String mWebOptions = "";
-    private String mWebError = "";
-    private String mWebNetworkSpeed = "";
-    private boolean mWebBuffering;
-    private int mWebPreviousOrientation;
+    protected final View createInlinePlayer(Intent request) {
+        inlineIntent = request;
+        inlineStore = new androidx.lifecycle.ViewModelStore();
+        View root = getBinding().getRoot();
+        initView(null);
+        initEvent();
+        mClock.start();
+        return root;
+    }
+
+    protected final boolean handlePlayerBack() {
+        if (mBinding == null) return false;
+        if (mBinding.playbackFrame.isDrawerVisible(mBinding.sidebar)) mBinding.playbackFrame.closeDrawer(mBinding.sidebar);
+        else if (isLock()) showControl();
+        else if (isFullscreen()) exitFullscreen();
+        else return false;
+        return true;
+    }
+
+    protected void emitPlayerState(List<QuickAdapter.Route> routes, String key, String id, String flag, Episode episode, boolean favorite) {}
+
+    protected final void refreshInlinePreference(String key) {
+        if (mBinding == null || mHistory == null || !isBindingOwner()) return;
+        switch (key) {
+            case "favorite" -> checkKeepImg();
+            case "speed" -> player().setSpeed(SpeedSetting.getPlayback());
+            case "scale" -> onScale(PlayerSetting.getScale());
+            case "autoNext" -> setAutoNext(PlayerSetting.isAutoNext());
+            case "danmakuShow", "danmakuLoad" -> {
+                syncDanmakuEnabled();
+                checkDanmakuImg();
+            }
+            default -> { return; }
+        }
+        checkControl();
+    }
+
+    protected final void selectPlayback(org.json.JSONObject selection) {
+        if (mBinding == null || mVod == null || !isBindingOwner()) throw new IllegalArgumentException("播放器尚未就绪");
+        switch (selection.optString("mode")) {
+            case "choose" -> showSourceDialog();
+            case "switch" -> switchPlayback();
+            case "episode" -> {
+                if (mFlagAdapter.getItemCount() == 0) throw new IllegalStateException("线路加载中");
+                String flag = mFlagAdapter.get(mFlagAdapter.getPosition()).getFlag();
+                Episode episode = mEpisodeAdapter.getItems().stream()
+                        .filter(item -> item.stableId(getKey(), getId(), flag).equals(selection.optString("episodeId")))
+                        .findFirst().orElseThrow(() -> new IllegalArgumentException("选集已变化，请重新选择"));
+                onItemClick(episode);
+            }
+            case "route" -> {
+                QuickAdapter.Route route = inlineRoutes.stream()
+                        .filter(item -> item.source().getSiteKey().equals(selection.optString("siteKey"))
+                                && item.source().getId().equals(selection.optString("vodId"))
+                                && (item.flag() == null ? "" : item.flag().getFlag()).equals(selection.optString("flag")))
+                        .findFirst().orElseThrow(() -> new IllegalArgumentException("线路已变化，请重新选择"));
+                onRouteClick(route);
+            }
+            default -> throw new IllegalArgumentException("不支持的播放操作");
+        }
+    }
 
     public static void push(FragmentActivity activity, String text) {
         Uri uri = UrlUtil.uri(text);
@@ -324,26 +309,27 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private String getName() {
-        return Objects.toString(getIntent().getStringExtra("name"), "");
+        return Objects.toString(videoIntent().getStringExtra("name"), "");
     }
 
     private String getPic() {
-        return Objects.toString(getIntent().getStringExtra("pic"), "");
+        return Objects.toString(videoIntent().getStringExtra("pic"), "");
     }
 
     private String getMark() {
-        return Objects.toString(getIntent().getStringExtra("mark"), "");
+        return Objects.toString(videoIntent().getStringExtra("mark"), "");
     }
 
     private String getKey() {
-        return Objects.toString(getIntent().getStringExtra("key"), "");
+        return Objects.toString(videoIntent().getStringExtra("key"), "");
     }
 
     private String getId() {
-        return Objects.toString(getIntent().getStringExtra("id"), "");
+        return Objects.toString(videoIntent().getStringExtra("id"), "");
     }
 
     private boolean isSameVideo(Intent intent) {
+        if (!TextUtils.isEmpty(intent.getStringExtra("reactSourceId")) || !TextUtils.isEmpty(intent.getStringExtra("reactEpisodeId"))) return false;
         String key = Objects.toString(intent.getStringExtra("key"), "");
         String id = Objects.toString(intent.getStringExtra("id"), "");
         return TextUtils.equals(key, getKey()) && TextUtils.equals(id, getId());
@@ -370,7 +356,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public boolean isFromCollect() {
-        return getIntent().getBooleanExtra("collect", false);
+        return videoIntent().getBooleanExtra("collect", false);
     }
 
     private boolean isAutoRotate() {
@@ -408,12 +394,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     protected void onServiceConnected() {
         mVod.onPlaybackServiceReady();
-        checkLand();
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (deferredContent()) return;
         if (TextUtils.isEmpty(intent.getStringExtra("id"))) return;
         if (isSameVideo(intent)) {
             setIntent(intent);
@@ -421,10 +407,18 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             refreshWoggDetail(getKey(), getId());
             return;
         }
+        mBinding.playbackFrame.closeDrawer(mBinding.sidebar, false);
+        if (isFullscreen()) exitFullscreen();
         mBinding.swipeLayout.setRefreshing(true);
         saveHistory(true);
+        if (isAudioOnly()) {
+            if (isBindingOwner()) stopPlaybackForRefresh();
+            setAudioOnly(false);
+        }
         mVod.reset();
         setIntent(intent);
+        mBinding.windowTitle.setText(getName());
+        mBinding.windowEpisode.setText("");
         readSourceChoices();
         updateNavigationKey();
         checkControl();
@@ -435,10 +429,34 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-        ViewCompat.setOnApplyWindowInsetsListener(mBinding.getRoot(), (v, insets) -> setStatusBar(insets));
+        if (!deferredContent()) ViewCompat.setOnApplyWindowInsetsListener(mBinding.getRoot(), (v, insets) -> setStatusBar(insets));
         mKeyDown = CustomKeyDown.create(this, mBinding.player);
+        mFeedback = new PlaybackGestureFeedback(mBinding.widget.gesture);
         mKeyDown.setVodGestureSides();
-        mFrameParams = mBinding.video.getLayoutParams();
+        mBinding.playbackFrame.setScrimColor(0x59000000);
+        mBinding.playbackFrame.setDrawerTitle(Gravity.END, getString(R.string.mq_vod_sidebar));
+        mBinding.sidebar.addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (r - l != oldR - oldL) positionSidebarToggle(mBinding.playbackFrame.isDrawerOpen(view) ? 1f : 0f);
+        });
+        mBinding.playbackFrame.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerOpened(@NonNull View drawer) {
+                mBinding.sidebarToggle.setContentDescription(getString(R.string.mq_vod_close_sidebar));
+            }
+
+            @Override
+            public void onDrawerClosed(@NonNull View drawer) {
+                mBinding.sidebarToggle.setContentDescription(getString(R.string.mq_vod_open_sidebar));
+            }
+
+            @Override
+            public void onDrawerSlide(@NonNull View drawer, float offset) {
+                drawer.setAlpha(0.65f + 0.35f * offset);
+                positionSidebarToggle(offset);
+                if (offset > 0 && isVisible(mBinding.control.getRoot())) hideControl();
+            }
+        });
+        mBinding.windowTitle.setText(getName());
         updatePlaybackLayout();
         mBinding.progressLayout.showContent();
         mBinding.name.setText(getName());
@@ -455,242 +473,17 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         setViewModel();
         readSourceChoices();
         showProgress();
-        setAnimator();
         checkId();
-        if (embeddedReactDetail()) {
-            mBinding.playbackToolbar.setVisibility(View.GONE);
-            mBinding.swipeLayout.setVisibility(View.GONE);
-            mBinding.statusBar.setVisibility(View.GONE);
-            mBinding.video.setVisibility(View.INVISIBLE);
-        }
-        if (getIntent().getBooleanExtra("reactPlayback", false) && !embeddedReactDetail()) mBinding.video.post(() -> { if (!isFullscreen()) enterFullscreen(); });
-        NativePlayerControls.prepare(this, () -> {
-            if (isFinishing() || isDestroyed()) return;
-            mWebStartupReady = true;
-            if (getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) attachWebControls();
-        });
-    }
-
-    private void attachWebControls() {
-        if (!mWebStartupReady || mWebControls != null || isFinishing() || isDestroyed()) return;
-        mWebControls = NativePlayerControls.attach(this, mBinding.video, new NativePlayerControls.Host() {
-            @Override public JSONObject state() throws JSONException { return webPlayerState(); }
-            @Override public void command(JSONObject command) throws JSONException { webPlayerCommand(command); }
-            @Override public void ready() {
-                mBinding.control.getRoot().setVisibility(View.GONE);
-                mBinding.playbackTouch.setVisibility(View.GONE);
-                mBinding.progress.getRoot().setVisibility(View.GONE);
-                mBinding.widget.error.setVisibility(View.GONE);
-            }
-            @Override public void unavailable() {
-                if (getIntent().getBooleanExtra("reactPlayback", false)) {
-                    Notify.show("播放界面加载失败，请更新系统 WebView 后重试");
-                    finish();
-                    return;
-                }
-                endWebGesture();
-                mBinding.playbackTouch.setVisibility(View.VISIBLE);
-                if (mWebBuffering) showProgress();
-                if (!mWebError.isEmpty()) showError(mWebError);
-                showControl();
-            }
-        });
-        if (mWebControls != null) mWebControls.start();
-        attachReactDetail();
-    }
-
-    private boolean webControlsActive() { return mWebControls != null && mWebControls.active(); }
-
-    private JSONArray reactCastDevices() throws JSONException {
-        JSONArray result = new JSONArray();
-        if (mReactCastStarted) for (com.fongmi.android.tv.bean.Device item : com.fongmi.android.tv.dlna.DLNACastManager.get().getRegistered())
-            result.put(new JSONObject().put("id", item.getUuid()).put("name", item.getName()).put("selected", false).put("enabled", true));
-        return result;
-    }
-
-    private JSONArray reactQualityOptions() throws JSONException {
-        JSONArray result = new JSONArray();
-        for (int i = 0; i < mReactQuality.getUrl().getValues().size(); i++) result.put(new JSONObject()
-                .put("id", "quality:" + i + ":" + com.github.catvod.utils.Util.base64(mReactQuality.getUrl().n(i)))
-                .put("name", mReactQuality.getUrl().n(i)).put("selected", mReactQuality.getUrl().getPosition() == i).put("enabled", true));
-        return result;
-    }
-
-    private JSONObject webPlayerState() throws JSONException {
-        boolean connected = service() != null && controller() != null && isBindingOwner();
-        String flag = mFlagAdapter.getItemCount() == 0 ? "" : mFlagAdapter.get(mFlagAdapter.getPosition()).getFlag();
-        JSONArray sources = new JSONArray();
-        for (int i = 0; i < mWebRoutes.size(); i++) {
-            QuickAdapter.Route route = mWebRoutes.get(i);
-            String name = route.source().getSiteName().replaceAll("[\\s\\p{Z}]+", "");
-            if (name.isEmpty()) name = "当前来源";
-            name = name.substring(0, name.offsetByCodePoints(0, Math.min(4, name.codePointCount(0, name.length()))));
-            boolean selected = route.flag() != null && route.source().getSiteKey().equals(getKey())
-                    && route.source().getId().equals(getId()) && route.flag().getFlag().equals(flag);
-            sources.put(new JSONObject().put("id", "line:" + i).put("name", name + " · 线路" + route.line())
-                    .put("netdisk", QuickAdapter.isNetdisk(route)).put("selected", selected).put("enabled", route.flag() != null || !"加载中".equals(route.status())));
-        }
-        JSONArray episodes = new JSONArray();
-        String episodeTitle = "";
-        for (int i = 0; i < mEpisodeAdapter.getItemCount(); i++) {
-            Episode item = mEpisodeAdapter.getItems().get(i);
-            if (item.isSelected()) episodeTitle = item.getName();
-            episodes.put(new JSONObject().put("id", "episode:" + i).put("name", item.getName()).put("selected", item.isSelected()));
-        }
-        // List commands carry this revision so an old drawer cannot select an index
-        // that now belongs to a different source or episode list.
-        String options = getKey() + ":" + getId() + ":" + flag + sources + episodes;
-        if (!options.equals(mWebOptions)) { mWebOptions = options; mWebRevision++; }
-        long duration = connected ? Math.max(0, player().getDuration()) : 0;
-        String title = getName().startsWith("http://") || getName().startsWith("https://") ? "视频播放" : getName();
-        return new JSONObject().put("revision", mWebRevision).put("title", title)
-                .put("detail", new JSONObject().put("remark", mBinding.remark.getText().toString()).put("content", mBinding.content.getText().toString())
-                        .put("favorite", Keep.find(getHistoryKey()) != null).put("scanning", !mScanningSources.isEmpty()).put("scanError", mScanError).put("deviceProfile", getIntent().getStringExtra("reactDeviceProfile") != null ? getIntent().getStringExtra("reactDeviceProfile") : getResources().getConfiguration().smallestScreenWidthDp >= 600 ? "tablet" : "phone")).put("episodeTitle", episodeTitle)
-                .put("playing", connected && player().isPlaying()).put("positionMs", connected ? Math.max(0, player().getPosition()) : 0)
-                .put("playWhenReady", connected && controller().getPlayWhenReady())
-                .put("durationMs", duration).put("speed", connected ? player().getSpeed() : 1)
-                .put("fullscreen", isFullscreen()).put("buffering", mWebBuffering || connected && isBuffering()).put("error", mWebError)
-                .put("networkSpeed", mWebNetworkSpeed).put("gestureFeedback", mGestureFeedback).put("gestureSpeedActive", mGestureSpeed != null)
-                .put("canSeek", connected && duration > 0 && controller().isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM))
-                .put("canPrevious", connected && !mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() > 0)
-                .put("canNext", connected && !mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() < mEpisodeAdapter.getItemCount() - 1)
-                .put("sources", sources).put("episodes", episodes)
-                .put("castDevices", reactCastDevices()).put("castSupported", true).put("castStatus", mReactCastStatus)
-                .put("tracks", connected ? com.fongmi.android.tv.webui.ReactPlayerTracks.snapshot(player()) : new JSONArray())
-                .put("search", mReactSearch.snapshot())
-                .put("options", connected ? com.fongmi.android.tv.webui.ReactPlayerOptions.snapshot(player()).put("qualities", reactQualityOptions()) : new JSONObject())
-                .put("scaleName", ResUtil.getStringArray(R.array.select_scale)[getScale()])
-                .put("openingMs", mHistory == null ? 0 : Math.max(0, mHistory.getOpening()))
-                .put("endingMs", mHistory == null ? 0 : Math.max(0, mHistory.getEnding()));
-    }
-
-    private void webPlayerCommand(JSONObject command) throws JSONException {
-        String actionName = command.getString("action");
-        if (actionName.equals("detailBack")) { if (isFullscreen()) exitFullscreen(); else finish(); return; }
-        if (actionName.equals("viewport")) { updateReactViewport(command); return; }
-        if (actionName.equals("detailPanel")) {
-            mReactDetailPanel = command.getBoolean("open");
-            if (mReactDetailPanel) mBinding.video.setVisibility(View.INVISIBLE);
-            else if (mReactViewport != null) updateReactViewport(mReactViewport);
-            return;
-        }
-        if (service() == null || controller() == null || !isBindingOwner()) return;
-        switch (command.getString("action")) {
-            case "favorite" -> onKeep();
-            case "play" -> { if (!player().isPlaying()) checkPlay(); }
-            case "pause" -> onPaused();
-            case "previous" -> { if (!mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() > 0) checkPrev(); }
-            case "next" -> { if (!mEpisodeAdapter.isEmpty() && mEpisodeAdapter.getPosition() < mEpisodeAdapter.getItemCount() - 1) checkNext(); }
-            case "seek" -> {
-                double value = command.getDouble("value");
-                long duration = player().getDuration();
-                if (!Double.isFinite(value) || value < 0 || duration <= 0 || !controller().isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)) return;
-                if (mQuality != null) mQuality.seek(qualityNow());
-                controller().seekTo((long) Math.min(value, duration));
-            }
-            case "speed" -> {
-                double value = command.getDouble("value");
-                if (!Double.isFinite(value) || value < .5 || value > 2) return;
-                SpeedSetting.putPlayback(player().setSpeed((float) value));
-            }
-            case "gestureSpeedStart" -> {
-                if (player().isPlaying() && mGestureSpeed == null) {
-                    mGestureSpeed = player().getSpeed();
-                    player().setSpeed(2.0f);
-                    mGestureFeedback = "2× 倍速播放中";
-                }
-            }
-            case "gestureAdjust" -> {
-                String kind = command.getString("kind");
-                double delta = command.getDouble("delta");
-                if (!Double.isFinite(delta) || Math.abs(delta) > 2 || !(kind.equals("volume") || kind.equals("brightness"))) return;
-                AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
-                if (!kind.equals(mGestureKind)) {
-                    mGestureKind = kind;
-                    mGestureInitial = kind.equals("volume") ? (float) audio.getStreamVolume(AudioManager.STREAM_MUSIC) / audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) : Util.getBrightness(this);
-                }
-                float value = Math.max(0f, Math.min(1f, mGestureInitial + (float) delta));
-                if (kind.equals("volume")) audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(value * audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0);
-                else {
-                    android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
-                    attrs.screenBrightness = value;
-                    getWindow().setAttributes(attrs);
-                }
-                mGestureFeedback = (kind.equals("volume") ? "音量 " : "亮度 ") + Math.round(value * 100) + "%";
-            }
-            case "gestureEnd" -> endWebGesture();
-            case "fullscreen" -> { if (!isFullscreen()) enterFullscreen(); }
-            case "exitFullscreen" -> { if (isFullscreen()) exitFullscreen(); }
-            case "castDiscover" -> {
-                mReactCastStarted = true;
-                mReactCastStatus = "正在发现局域网投屏设备";
-                com.fongmi.android.tv.dlna.DLNACastManager.get().init(this);
-                com.fongmi.android.tv.dlna.DLNACastManager.get().search();
-            }
-            case "cast" -> {
-                if (!mReactCastStarted) return;
-                String identity = command.getString("id");
-                com.fongmi.android.tv.bean.Device target = com.fongmi.android.tv.dlna.DLNACastManager.get().getRegistered().stream().filter(item -> identity.equals(item.getUuid())).findFirst().orElse(null);
-                if (target == null) { mReactCastStatus = "设备已离线，请重新发现"; return; }
-                mReactCastStatus = "正在连接 " + target.getName();
-                var video = com.fongmi.android.tv.bean.CastVideo.create(player(), player().getPosition());
-                new com.fongmi.android.tv.dlna.DLNACast(video, () -> { mReactCastStatus = "投屏已开始"; onCasted(); }, error -> mReactCastStatus = "投屏失败：" + error).cast(target);
-            }
-            case "subtitleSearch" -> mReactSearch.search("subtitle", command.getString("keyword"));
-            case "danmakuSearch" -> mReactSearch.search("danmaku", command.getString("keyword"));
-            case "searchSelect" -> mReactSearch.select(command.getString("id"));
-            case "chooseSubtitle" -> mReactFiles.chooseSubtitle();
-            case "chooseDanmaku" -> mReactFiles.chooseDanmaku();
-            case "danmakuVisible" -> { boolean enabled = command.getBoolean("enabled"); DanmakuSetting.putShow(enabled); player().setDanmakuEnabled(enabled); }
-            case "danmaku", "chapter", "edition", "parse" -> com.fongmi.android.tv.webui.ReactPlayerOptions.select(player(), command.getString("action"), command.getString("id"), this::onParse);
-            case "quality" -> {
-                String identity = command.getString("id");
-                JSONArray options = reactQualityOptions();
-                for (int i = 0; i < options.length(); i++) if (identity.equals(options.getJSONObject(i).getString("id"))) {
-                    mReactQuality.getUrl().set(i);
-                    mVod.selectQuality(mReactQuality);
-                    break;
-                }
-            }
-            case "engine" -> { int value = command.getInt("value"); if (value == 0 || value == 1) player().setEngine(value); }
-            case "decode" -> player().toggleDecode();
-            case "replay" -> mVod.replay();
-            case "refresh" -> mVod.refresh();
-            case "track" -> com.fongmi.android.tv.webui.ReactPlayerTracks.select(player(), command.getString("id"));
-            case "scale" -> onScale();
-            case "opening" -> { if (mHistory != null) onOpening(); }
-            case "ending" -> { if (mHistory != null) onEnding(); }
-            case "resetOpening" -> { if (mHistory != null) onOpeningReset(); }
-            case "resetEnding" -> { if (mHistory != null) onEndingReset(); }
-            case "episode", "source" -> {
-                webPlayerState();
-                if (command.getLong("revision") != mWebRevision) return;
-                String action = command.getString("action"), id = command.getString("id");
-                String prefix = "episode".equals(action) ? "episode:" : "line:";
-                if (!id.startsWith(prefix)) return;
-                int index;
-                try { index = Integer.parseInt(id.substring(prefix.length())); }
-                catch (NumberFormatException invalid) { return; }
-                if (index < 0) return;
-                if ("episode".equals(action) && index < mEpisodeAdapter.getItemCount()) mVod.selectEpisode(mEpisodeAdapter.getItems().get(index));
-                else if ("source".equals(action) && index < mWebRoutes.size()) onRouteClick(mWebRoutes.get(index));
-            }
-        }
-    }
-
-    private void endWebGesture() {
-        if (mGestureSpeed != null && service() != null && controller() != null && isBindingOwner()) player().setSpeed(mGestureSpeed);
-        if (mSpeedHintBackground != null) PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        restoreSpeedHintBackground();
-        mGestureSpeed = null;
-        mGestureKind = "";
-        mGestureFeedback = "";
     }
 
     @Override
     @SuppressLint("ClickableViewAccessibility")
     protected void initEvent() {
-        mBinding.playbackBack.setOnClickListener(view -> onBackInvoked());
+        mBinding.sidebarToggle.setOnClickListener(view -> {
+            if (mBinding.playbackFrame.isDrawerVisible(mBinding.sidebar)) mBinding.playbackFrame.closeDrawer(mBinding.sidebar);
+            else mBinding.playbackFrame.openDrawer(mBinding.sidebar);
+        });
+        mBinding.closeDrawer.setOnClickListener(view -> mBinding.playbackFrame.closeDrawer(mBinding.sidebar));
         mBinding.switchPlay.setOnClickListener(view -> switchPlayback());
         mBinding.name.setOnClickListener(view -> onName());
         mBinding.more.setOnClickListener(view -> onMore());
@@ -713,7 +506,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.next.setOnClickListener(view -> checkNext());
         mBinding.control.prev.setOnClickListener(view -> checkPrev());
         mBinding.control.setting.setOnClickListener(view -> onSetting());
-        mBinding.control.title.setOnLongClickListener(view -> onChange());
+        mBinding.control.action.lines.setOnLongClickListener(view -> onChange());
         mBinding.control.right.lock.setOnClickListener(view -> onLock());
         mBinding.control.right.rotate.setOnClickListener(view -> onRotate());
         mBinding.control.danmaku.setOnClickListener(view -> onDanmakuShow());
@@ -731,22 +524,23 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.action.danmaku.setOnClickListener(view -> onDanmaku());
         mBinding.control.action.edition.setOnClickListener(view -> onEdition());
         mBinding.control.action.chapter.setOnClickListener(view -> onChapter());
-        mBinding.control.action.episodes.setOnClickListener(view -> onEpisodes());
+        mBinding.control.action.episodes.setOnClickListener(view -> {
+            if (hasSidebar()) mBinding.playbackFrame.openDrawer(mBinding.sidebar);
+            else onEpisodes();
+        });
+        mBinding.control.action.lines.setOnClickListener(view -> {
+            hideControl();
+            showSourceDialog();
+        });
         mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
         mBinding.control.action.ending.setOnLongClickListener(view -> onEndingReset());
         mBinding.control.action.opening.setOnLongClickListener(view -> onOpeningReset());
         mBinding.playbackTouch.setOnTouchListener((view, event) -> mKeyDown.onTouchEvent(event));
         mBinding.control.getRoot().setOnTouchListener((view, event) -> mKeyDown.onTouchEvent(event));
-        mBinding.control.action.getRoot().setOnTouchListener(this::onActionTouch);
         mBinding.swipeLayout.setOnRefreshListener(this::onSwipeRefresh);
     }
 
     private WindowInsetsCompat setStatusBar(WindowInsetsCompat insets) {
-        if (embeddedReactDetail()) {
-            var safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            mBinding.getRoot().setPadding(isFullscreen() ? 0 : safe.left, isFullscreen() ? 0 : safe.top, isFullscreen() ? 0 : safe.right, isFullscreen() ? 0 : safe.bottom);
-            return insets;
-        }
         int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
         ViewGroup.LayoutParams lp = mBinding.statusBar.getLayoutParams();
         lp.height = top;
@@ -758,29 +552,59 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         return insets;
     }
 
+    private boolean hasSidebar() {
+        return mBinding.swipeLayout.getParent() == mBinding.sidebar;
+    }
+
+    private void positionSidebarToggle(float offset) {
+        int direction = mBinding.playbackFrame.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
+        mBinding.sidebarToggle.setTranslationX(-direction * mBinding.sidebar.getWidth() * offset);
+        mBinding.sidebarToggle.setScaleX(direction);
+        mBinding.sidebarToggle.setImageLevel(offset < 0.5f ? 0 : 10000);
+    }
+
+    private void updateDrawerLock() {
+        boolean enabled = hasSidebar() && !isLock() && !isInPictureInPictureMode();
+        mBinding.sidebarToggle.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        View right = mBinding.control.right.getRoot();
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) right.getLayoutParams();
+        int inset = getResources().getDimensionPixelSize(R.dimen.mq_vod_inset);
+        params.setMarginEnd(enabled ? inset + getResources().getDimensionPixelSize(R.dimen.mq_vod_toggle_width) : inset);
+        right.setLayoutParams(params);
+        mBinding.playbackFrame.setDrawerLockMode(enabled ? DrawerLayout.LOCK_MODE_UNLOCKED
+                : DrawerLayout.LOCK_MODE_LOCKED_CLOSED, Gravity.END);
+    }
+
     private void updatePlaybackLayout() {
-        if (embeddedReactDetail()) {
-            if (mDetailHolder != null) mDetailHolder.post(() -> { if (mReactViewport != null) try { updateReactViewport(mReactViewport); } catch (JSONException | IllegalArgumentException ignored) {} });
-            return;
+        Configuration window = getResources().getConfiguration();
+        int width = window.screenWidthDp;
+        boolean pip = isInPictureInPictureMode();
+        boolean wide = !pip && width >= 600 && width > window.screenHeightDp && (!deferredContent() || isFullscreen());
+        boolean windowed = !isFullscreen() && !pip && !deferredContent();
+        if (windowed || deferredContent()) mBinding.getRoot().setTag(wide ? "land" : "port");
+        mBinding.statusBar.setVisibility(windowed ? View.VISIBLE : View.GONE);
+        mBinding.windowInfo.setVisibility(windowed && wide ? View.VISIBLE : View.GONE);
+
+        // Move only the details, never the player surface. Both layouts share selection and scroll state.
+        if (wide != hasSidebar()) {
+            mBinding.playbackFrame.closeDrawer(mBinding.sidebar, false);
+            ((ViewGroup) mBinding.swipeLayout.getParent()).removeView(mBinding.swipeLayout);
+            LinearLayout host = wide ? mBinding.sidebar : mBinding.getRoot();
+            host.addView(mBinding.swipeLayout, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         }
-        if (isFullscreen() || isInPictureInPictureMode()) return;
-        int width = getResources().getConfiguration().screenWidthDp;
-        boolean wide = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE || width >= 720;
-        mBinding.getRoot().setTag(wide ? "land" : "port");
-        int gap = ResUtil.dp2px(wide ? 16 : 12);
-        RelativeLayout.LayoutParams panel = new RelativeLayout.LayoutParams(wide ? ResUtil.dp2px(Math.min(340, width * 2 / 5)) : -1, -1);
-        panel.addRule(RelativeLayout.BELOW, wide ? R.id.playbackToolbar : R.id.video);
-        if (wide) panel.addRule(RelativeLayout.ALIGN_PARENT_END);
-        if (wide) panel.setMargins(0, gap, gap, gap);
-        mBinding.swipeLayout.setPadding(0, 0, 0, 0);
-        mBinding.swipeLayout.setLayoutParams(panel);
-        RelativeLayout.LayoutParams video = new RelativeLayout.LayoutParams(-1, wide ? -1 : ResUtil.dp2px(220));
-        video.addRule(RelativeLayout.BELOW, R.id.playbackToolbar);
         if (wide) {
-            video.addRule(RelativeLayout.START_OF, R.id.swipeLayout);
-            video.setMargins(gap, gap, gap, gap);
+            ViewGroup.LayoutParams panel = mBinding.sidebar.getLayoutParams();
+            panel.width = ResUtil.dp2px(Math.min(400, Math.max(300, width * 2 / 5)));
+            mBinding.sidebar.setLayoutParams(panel);
         }
-        mBinding.video.setLayoutParams(mFrameParams = video);
+        updateDrawerLock();
+        mBinding.swipeLayout.setVisibility(wide || windowed ? View.VISIBLE : View.GONE);
+
+        // DrawerLayout requires exact bounds even during the first measurement pass.
+        boolean inline = windowed && !wide;
+        int height = inline ? ResUtil.dp2px(Math.max(160, Math.min(width * 10 / 16, window.screenHeightDp * 2 / 5))) : 0;
+        LinearLayout.LayoutParams frame = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height, inline ? 0 : 1);
+        mBinding.playbackStage.setLayoutParams(frame);
     }
 
     private void setRecyclerView() {
@@ -792,12 +616,18 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.flag.setAdapter(mFlagAdapter = new FlagAdapter(this));
         mBinding.quick.setAdapter(mQuickAdapter = new QuickAdapter(this, true));
         mBinding.quick.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            if (right - left != oldRight - oldLeft) view.post(() -> mQuickAdapter.notifyDataSetChanged());
+            if (right - left != oldRight - oldLeft) view.post(mQuickAdapter::notifyDataSetChanged);
         });
         mBinding.episode.setHasFixedSize(true);
         mBinding.episode.setItemAnimator(null);
-        mBinding.episode.addItemDecoration(new SpaceItemDecoration(4, 8));
-        mBinding.episode.setLayoutManager(new GridLayoutManager(this, 4));
+        mBinding.episode.setLayoutManager(new GridLayoutManager(this, 5));
+        mBinding.episode.addItemDecoration(new SpaceItemDecoration(5, 8));
+        mBinding.episode.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            // DrawerLayout suppresses nested layout requests while laying out a resized panel.
+            if (right - left != oldRight - oldLeft) view.post(() -> {
+                if (mBinding != null && view == mBinding.episode) updateEpisodeGrid(mEpisodeAdapter.getItems());
+            });
+        });
         mBinding.episode.setAdapter(mEpisodeAdapter = new EpisodeAdapter(this, ViewType.GRID));
         mBinding.quality.setHasFixedSize(true);
         mBinding.quality.setItemAnimator(null);
@@ -806,39 +636,25 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setVideoView() {
-        mBinding.control.action.player.setVisibility(View.GONE);
-        mBinding.control.action.decode.setVisibility(View.GONE);
+        renderAutoNext();
+        mBinding.control.action.autoNext.setOnClickListener(view -> setAutoNext(!PlayerSetting.isAutoNext()));
         mBinding.control.action.danmaku.setVisibility(DanmakuSetting.isLoad() ? View.VISIBLE : View.GONE);
         mBinding.video.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> mPiP.update(this, view));
     }
 
-    private void setVideoView(boolean isInPictureInPictureMode) {
-        mBinding.swipeLayout.setVisibility(isInPictureInPictureMode ? View.GONE : View.VISIBLE);
-        mBinding.playbackToolbar.setVisibility(isInPictureInPictureMode ? View.GONE : View.VISIBLE);
-        if (isInPictureInPictureMode) {
-            mBinding.video.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT));
-        } else {
-            mBinding.video.setLayoutParams(mFrameParams);
-            updatePlaybackLayout();
-        }
+    private void setAutoNext(boolean enabled) {
+        mVod.setAutoNext(enabled);
+        renderAutoNext();
     }
 
-    private void setAnimator() {
-        mAnimator = new ValueAnimator();
-        mAnimator.setInterpolator(new DecelerateInterpolator());
-        mAnimator.addUpdateListener(animation -> {
-            if (isLand() || isFullscreen() || isInPictureInPictureMode()) return;
-            mFrameParams.height = (int) animation.getAnimatedValue();
-            mBinding.video.setLayoutParams(mFrameParams);
-        });
-    }
-
-    private void setPlaybackMode() {
-        PlaybackAction.setPlaybackMode(player(), mBinding.control.action.player, mBinding.control.action.decode);
+    private void renderAutoNext() {
+        int option = PlayerSetting.isAutoNext() ? R.string.setting_on : R.string.setting_off;
+        mBinding.control.action.autoNext.setText(getString(R.string.play_auto_next, getString(option)));
     }
 
     private void setViewModel() {
-        mViewModel = new ViewModelProvider(this).get(VideoViewModel.class);
+        androidx.lifecycle.ViewModelStoreOwner owner = deferredContent() ? () -> inlineStore : this;
+        mViewModel = new ViewModelProvider(owner).get(VideoViewModel.class);
         mVod = mViewModel.createPlaybackController(this);
         observeWhenServiceReady(mViewModel.getDetail(), this::onDetailObserved);
         observeWhenServiceReady(mViewModel.getSearch(), this::onSearchObserved);
@@ -874,7 +690,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void setVodId(String id) {
-        getIntent().putExtra("id", id);
+        videoIntent().putExtra("id", id);
     }
 
     @Override
@@ -900,12 +716,17 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public boolean isHostFinishing() {
-        return isFinishing() || isDestroyed();
+        return mBinding == null || isFinishing() || isDestroyed();
     }
 
     @Override
     public boolean isPlayerEmpty() {
         return player().isEmpty();
+    }
+
+    @Override
+    public boolean isRepeatOne() {
+        return service() != null && player().isRepeatOne();
     }
 
     @Override
@@ -945,32 +766,27 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void usePushId(String id) {
-        getIntent().putExtra("key", SiteApi.PUSH).putExtra("id", id);
+        videoIntent().putExtra("key", SiteApi.PUSH).putExtra("id", id);
     }
 
     @Override
     public void onPlaybackRequested() {
-        finishQuality(false);
-        mQuality = new com.fongmi.android.tv.quality.PlaybackQualitySession(qualityNow());
-        mQualitySite = getSite();
-        mQualityIncognito = com.fongmi.android.tv.setting.Setting.isIncognito();
         showProgress();
     }
 
     @Override
     public void prepareSource(Vod item) {
         mScanReadyIdentity = "";
-        mScanError = "";
-        getIntent().putExtra("key", item.getSiteKey());
-        getIntent().putExtra("id", item.getId());
-        getIntent().putExtra("name", item.getName());
+        videoIntent().putExtra("key", item.getSiteKey());
+        videoIntent().putExtra("id", item.getId());
+        videoIntent().putExtra("name", item.getName());
         updateSourceChoices();
         setEpisodeAdapter(List.of());
         renderFlags(List.of());
         setQualityVisible(false);
         mBinding.swipeLayout.setRefreshing(true);
         mBinding.swipeLayout.setEnabled(false);
-        if (!mDetailPresented) putPic(getIntent(), item.getPic());
+        if (!mDetailPresented) putPic(videoIntent(), item.getPic());
         mClock.setCallback(null);
         updateNavigationKey();
         player().reset();
@@ -988,7 +804,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void resetPlaybackForError(String msg) {
-        finishQuality(true);
         mBinding.swipeLayout.setEnabled(true);
         PlaybackReset.afterError(player(), () -> mClock.setCallback(null));
         showError(msg);
@@ -1032,7 +847,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.progressLayout.showContent();
         App.removeCallbacks(mR4);
         if (!mDetailPresented) {
-            mDescriptionExpanded = false;
+            mDescriptionExpanded = true;
             mBinding.content.setText("");
             mBinding.name.setText(item.getName());
             setArtwork(item.getPic());
@@ -1105,6 +920,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void renderEpisodeSelection(Episode item) {
+        if (deferredContent()) renderRouteChoices();
         notifyItemChanged(mBinding.episode, mEpisodeAdapter);
         scrollToPosition(mBinding.episode, mEpisodeAdapter.getPosition());
     }
@@ -1117,7 +933,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void renderQuality(Result result, boolean visible) {
-        mReactQuality = result;
         mBinding.swipeLayout.setRefreshing(false);
         mQualityAdapter.addAll(result);
         setQualityVisible(visible);
@@ -1135,6 +950,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             mSourceChoices.putIfAbsent(sourceIdentity(item), item);
         }
         updateSourceChoices();
+        PlaybackSources.save(VodConfig.getCid(), getName(), new ArrayList<>(mSourceChoices.values()));
+    }
+
+    @Override
+    public List<Vod> cachedSources() {
+        return new ArrayList<>(mSourceChoices.values());
     }
 
     private static String sourceIdentity(Vod item) {
@@ -1154,26 +975,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             mSourceFlags.clear();
             mSourceStatus.clear();
             mPendingScanDetails.clear();
-            mScanningSources.clear();
             mScanReadyIdentity = "";
-            mScanError = "";
             observeWoggDetails();
         }
-        ArrayList<Bundle> choices = getIntent().getParcelableArrayListExtra("playbackChoices");
-        if (choices != null) for (Bundle choice : choices) {
-            Site site = VodConfig.get().getSite(choice.getString("key", ""));
-            if (site.isEmpty()) continue;
-            Vod item = new Vod();
-            item.setSite(site);
-            item.setId(choice.getString("id", ""));
-            item.setName(choice.getString("name", ""));
+        for (Vod item : PlaybackSources.available(videoIntent(), getName()))
             mSourceChoices.putIfAbsent(sourceIdentity(item), item);
-        }
-        for (Vod item : PlaybackSources.load(VodConfig.getCid(), getName())) {
-            mSourceChoices.putIfAbsent(sourceIdentity(item), item);
-        }
         updateSourceChoices();
-        if (reset || mSourceChoices.size() < 2) restoreSources();
     }
 
     /** Observe progressive directory snapshots without replacing the running playback session. */
@@ -1186,9 +993,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             String identity = siteKey + "\u0000" + vodId;
             boolean current = siteKey.equals(getKey()) && vodId.equals(getId());
             if (!current && !mSourceChoices.containsKey(identity)) return;
-            if (current && complete) mScanError = error == null ? "" : error;
-            if (complete) mScanningSources.remove(identity);
-            else mScanningSources.add(identity);
             if (result != null && !result.getList().isEmpty()) {
                 Vod item = result.getVod();
                 item.setSite(VodConfig.get().getSite(siteKey));
@@ -1201,7 +1005,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             }
             mSourceStatus.put(identity, !complete ? "扫描中" : error == null || error.isEmpty() ? "" : error);
             renderRouteChoices();
-            publishScanDetail();
         }));
     }
 
@@ -1213,14 +1016,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void refreshWoggDetail(String siteKey, String vodId) {
-        if (siteKey.equals(getKey()) && vodId.equals(getId())) mScanError = "";
         com.fongmi.android.tv.api.netdisk.WoggSpider.refresh(siteKey, vodId);
-        if (com.fongmi.android.tv.api.netdisk.WoggSpider.isScanning(siteKey, vodId)) mScanningSources.add(siteKey + "\u0000" + vodId);
-    }
-
-    private void publishScanDetail() {
-        if (mDetailControls != null) mDetailControls.publish();
-        if (mWebControls != null) mWebControls.publish();
     }
 
     private void closeWoggDetails() {
@@ -1231,11 +1027,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mWoggDetails = null;
     }
 
-    private void restoreSources() {
+    private void discoverSources() {
         String title = PlaybackSources.title(getName());
         if (title.isEmpty() || SiteApi.PUSH.equals(getKey())) return;
         int cid = VodConfig.getCid();
-        mSourceSearch = new AllSourcesSearch(getName(), new SearchSession.Listener<>() {
+        mSourceSearch = new AllSourcesSearch(getName(), true, new SearchSession.Listener<>() {
             @Override
             public void onResult(Site site, Result result) {
                 if (cid == VodConfig.getCid() && title.equals(PlaybackSources.title(getName()))) renderSources(result.getList());
@@ -1262,11 +1058,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         current.setId(getId());
         current.setName(getName());
         mSourceChoices.putIfAbsent(sourceIdentity(current), current);
-        List<Vod> choices = new ArrayList<>(mSourceChoices.values());
-        PlaybackSources.save(VodConfig.getCid(), getName(), choices);
+
         renderRouteChoices();
         loadSourceRoutes();
-        int visibility = choices.isEmpty() ? View.GONE : View.VISIBLE;
+        int visibility = mSourceChoices.isEmpty() ? View.GONE : View.VISIBLE;
         mBinding.quick.setVisibility(visibility);
         mBinding.sourceHeader.setVisibility(visibility);
         updateSwitchPlayback();
@@ -1283,14 +1078,21 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             else for (int i = 0; i < flags.size(); i++) routes.add(new QuickAdapter.Route(source, flags.get(i), status.equals("加载中") ? "" : status, i + 1));
         }
         routes.sort(java.util.Comparator.comparing(route -> !QuickAdapter.isNetdisk(route)));
-        mWebRoutes = List.copyOf(routes);
         String flag = mFlagAdapter.getItemCount() == 0 ? "" : mFlagAdapter.get(mFlagAdapter.getPosition()).getFlag();
+        if (deferredContent()) {
+            inlineRoutes = routes;
+            emitPlayerState(routes, getKey(), getId(), flag, mEpisodeAdapter.isEmpty() ? null : mEpisodeAdapter.getActivated(),
+                    mBinding.control.keep.isSelected());
+        }
         mQuickAdapter.setItems(routes, getKey(), getId(), flag);
         if (mSourceDialogAdapter != null) mSourceDialogAdapter.setItems(routes, getKey(), getId(), flag);
     }
 
     private void showSourceDialog() {
         if (mSourceDialog != null && mSourceDialog.isShowing()) return;
+        // Only an explicit request for alternatives can expand discovery during healthy playback.
+        if (mSourceChoices.size() < 2 && mSourceSearch == null) discoverSources();
+        mSourceStatus.values().removeIf("点击加载"::equals);
         androidx.recyclerview.widget.RecyclerView list = new androidx.recyclerview.widget.RecyclerView(this);
         list.setLayoutManager(new GridLayoutManager(this, 2));
         list.addItemDecoration(new SpaceItemDecoration(2, 8));
@@ -1303,7 +1105,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         list.setAdapter(mSourceDialogAdapter);
         renderRouteChoices();
         int height = Math.min(ResUtil.getScreenHeight() / 2,
-                ResUtil.dp2px(Math.max(1, (mSourceDialogAdapter.getItemCount() + 1) / 2) * 44 + 16));
+                ResUtil.dp2px(Math.max(1, (mSourceDialogAdapter.getItemCount() + 1) / 2) * 52 + 8));
         android.widget.FrameLayout container = new android.widget.FrameLayout(this);
         container.addView(list, new android.widget.FrameLayout.LayoutParams(-1, height));
         mSourceDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
@@ -1314,13 +1116,21 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             mSourceDialog = null;
         });
         mSourceDialog.show();
+        loadSourceRoutes();
         if (mSourceDialog.getWindow() != null) {
-            int width = Math.min((int) (getResources().getDisplayMetrics().widthPixels * 0.94f), ResUtil.dp2px(640));
+            boolean side = ResUtil.isLand(this);
+            int width = Math.min(getResources().getDisplayMetrics().widthPixels, ResUtil.dp2px(side ? 420 : 640));
+            mSourceDialog.getWindow().setGravity(side ? Gravity.END : Gravity.BOTTOM);
+            mSourceDialog.getWindow().setDimAmount(0.15f);
             mSourceDialog.getWindow().setLayout(width, android.view.WindowManager.LayoutParams.WRAP_CONTENT);
         }
     }
 
     private void loadSourceRoutes() {
+        loadSourceRoutes(null);
+    }
+
+    private void loadSourceRoutes(Vod requested) {
         if (mRouteLoader != null || isFinishing() || isDestroyed()) return;
         List<Vod> pending = new ArrayList<>();
         for (Vod item : mSourceChoices.values()) {
@@ -1329,11 +1139,18 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         }
         if (pending.isEmpty()) return;
         for (Vod item : pending) mSourceStatus.put(sourceIdentity(item), "加载中");
+        boolean showAll = mSourceDialog != null;
+        var model = mViewModel;
         mRouteLoader = new SearchCoordinator<>(3, App::post);
         mRouteLoader.start(pending, 15000, source -> () -> {
             try {
-                List<Flag> flags = mViewModel.routeDetail(source.getSiteKey(), source.getId()).getVod().getFlags();
-                long latency = mViewModel.routeLatency(source.getSiteKey(), source.getId());
+                if (!showAll && requested != source) {
+                    var saved = VodDetails.cached(source.getSite(), source.getId());
+                    if (saved == null) return new RouteDetail(List.of(), "点击加载");
+                    return new RouteDetail(saved.result().getVod().getFlags(), saved.requestMs() + " ms");
+                }
+                List<Flag> flags = model.routeDetail(source.getSiteKey(), source.getId()).getVod().getFlags();
+                long latency = model.routeLatency(source.getSiteKey(), source.getId());
                 return new RouteDetail(flags, flags.isEmpty() ? "无线路" : latency >= 0 ? latency + " ms" : "");
             } catch (Exception e) {
                 return new RouteDetail(List.of(), "失败");
@@ -1345,7 +1162,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
                 if (!result.flags().isEmpty() && !(source.getSiteKey().equals(getKey()) && source.getId().equals(getId()) && mFlagAdapter.getItemCount() > 0))
                     mSourceFlags.put(identity, result.flags());
                 mSourceStatus.put(identity, result.status());
-                refreshWoggDetail(source.getSiteKey(), source.getId());
+                if (showAll || requested == source) refreshWoggDetail(source.getSiteKey(), source.getId());
                 renderRouteChoices();
             }
             @Override public void onProgress(int finished, int total, int failed) {
@@ -1368,8 +1185,9 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override public void onRouteClick(QuickAdapter.Route route) {
         if (route.flag() == null) {
+            if (mRouteLoader != null) return;
             mSourceStatus.remove(sourceIdentity(route.source()));
-            loadSourceRoutes();
+            loadSourceRoutes(route.source());
             renderRouteChoices();
         } else if (route.source().getSiteKey().equals(getKey()) && route.source().getId().equals(getId())) {
             mVod.selectFlag(route.flag());
@@ -1377,7 +1195,9 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void updateSwitchPlayback() {
-        mBinding.switchPlay.setVisibility(mSourceChoices.size() > 1 || mFlagAdapter.getItemCount() > 1 ? View.VISIBLE : View.GONE);
+        boolean available = mSourceChoices.size() > 1 || mFlagAdapter.getItemCount() > 1;
+        mBinding.switchPlay.setVisibility(available ? View.VISIBLE : View.GONE);
+        mBinding.control.action.lines.setVisibility(isFullscreen() && available ? View.VISIBLE : View.GONE);
     }
 
     private void switchPlayback() {
@@ -1398,17 +1218,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void renderHistory(History history) {
-        String requestedSource = getIntent().getStringExtra("reactSourceId");
-        if (requestedSource != null && !requestedSource.isEmpty()) {
-            getIntent().removeExtra("reactSourceId");
-            for (int i = 0; i < mFlagAdapter.getItemCount(); i++) {
-                Flag candidate = mFlagAdapter.get(i);
-                if (requestedSource.equals(candidate.getFlag()) || requestedSource.equals("line:" + i)) {
-                    history.setVodFlag(candidate.getFlag());
-                    break;
-                }
-            }
-        }
         mHistory = history;
         mBinding.control.action.opening.setText(history.getOpening() <= 0 ? getString(R.string.play_op) : Util.timeMs(history.getOpening()));
         mBinding.control.action.ending.setText(history.getEnding() <= 0 ? getString(R.string.play_ed) : Util.timeMs(history.getEnding()));
@@ -1435,8 +1244,15 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     public void renderPlaybackMetadata(MediaMetadata metadata) {
         if (service() != null && isOwner()) player().setMetadata(metadata);
-        mBinding.control.title.setText(metadata.displayTitle);
-        mBinding.control.title.setSelected(true);
+        mBinding.control.title.setText(TextUtils.isEmpty(metadata.title) ? metadata.displayTitle : metadata.title);
+        // VodPlaybackMedia stores the episode label in the artist field.
+        int visibility = TextUtils.isEmpty(metadata.artist) ? View.GONE : View.VISIBLE;
+        mBinding.control.episodeName.setText(metadata.artist);
+        mBinding.control.episodeName.setVisibility(visibility);
+        if (!TextUtils.isEmpty(mBinding.control.title.getText())) mBinding.windowTitle.setText(mBinding.control.title.getText());
+        mBinding.windowEpisode.setText(metadata.artist);
+        mBinding.currentEpisode.setText(metadata.artist);
+        mBinding.currentEpisode.setVisibility(visibility);
     }
 
     @Override
@@ -1491,15 +1307,14 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void finishVod() {
-        finish();
+        finishPlayback();
     }
 
     private void checkId() {
-        mVod.checkId();
-    }
-
-    private void checkLand() {
-        if (isPort() && ResUtil.isLand(this)) enterFullscreen();
+        Intent request = videoIntent();
+        mVod.checkId(request.getStringExtra("reactSourceId"), request.getStringExtra("reactEpisodeId"));
+        request.removeExtra("reactSourceId");
+        request.removeExtra("reactEpisodeId");
     }
 
     private void showEmpty() {
@@ -1522,7 +1337,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         view.setText(Sniffer.buildClickable(resId > 0 ? getString(resId, text) : text, this::clickableSpan), TextView.BufferType.SPANNABLE);
         view.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
         if (view == mBinding.content) setContentVisible();
-        view.setLinkTextColor(getColor(R.color.night_accent));
+        view.setLinkTextColor(com.fongmi.android.tv.ui.AppPalette.color(this, R.attr.mqAccent));
         CustomMovement.bind(view);
     }
 
@@ -1563,7 +1378,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void onItemClick(Episode item) {
-        if (shouldEnterFullscreen(item)) return;
+        if (hasSidebar()) mBinding.playbackFrame.closeDrawer(mBinding.sidebar);
+        if (item.isSelected()) return;
         mVod.selectEpisode(item);
     }
 
@@ -1577,29 +1393,36 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mVod.selectSource(item);
     }
 
+    private void updateEpisodeGrid(List<Episode> items) {
+        int width = mBinding.episode.getWidth();
+        if (items.isEmpty()) return;
+        if (width == 0) width = getResources().getDisplayMetrics().widthPixels;
+        int columns = EpisodeAdapter.columns(items, width);
+        GridLayoutManager grid = (GridLayoutManager) mBinding.episode.getLayoutManager();
+        if (grid.getSpanCount() != columns) {
+            grid.setSpanCount(columns);
+            mBinding.episode.removeItemDecorationAt(0);
+            mBinding.episode.addItemDecoration(new SpaceItemDecoration(columns, 8));
+        }
+        int rows = Math.min(5, (items.size() + columns - 1) / columns);
+        ViewGroup.LayoutParams params = mBinding.episode.getLayoutParams();
+        int height = ResUtil.dp2px(rows * 52 - 8);
+        if (params.height == height) return;
+        params.height = height;
+        mBinding.episode.setLayoutParams(params);
+    }
+
     private void setEpisodeAdapter(List<Episode> items) {
         mBinding.episodeCount.setText(getString(R.string.phone_playback_episode_count, items.size()));
-        ViewGroup.LayoutParams params = mBinding.episode.getLayoutParams();
-        params.height = ResUtil.dp2px(Math.max(0, Math.min(5, (items.size() + 3) / 4) * 44 - 8));
-        mBinding.episode.setLayoutParams(params);
-        mBinding.control.action.episodes.setVisibility(items.size() < 2 ? View.GONE : View.VISIBLE);
+        updateEpisodeGrid(items);
+        mBinding.control.action.episodes.setVisibility(isFullscreen() && items.size() > 1 ? View.VISIBLE : View.GONE);
         mBinding.control.next.setVisibility(items.size() < 2 ? View.GONE : View.VISIBLE);
         mBinding.control.prev.setVisibility(items.size() < 2 ? View.GONE : View.VISIBLE);
+        mBinding.reverse.setText(mHistory != null && mHistory.isRevSort() ? R.string.mq_vod_forward : R.string.mq_vod_reverse);
         mBinding.reverse.setVisibility(items.size() < 2 ? View.GONE : View.VISIBLE);
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(items.size() < 10 ? View.GONE : View.VISIBLE);
         mEpisodeAdapter.addAll(items);
-        String requestedEpisode = getIntent().getStringExtra("reactEpisodeId");
-        if (requestedEpisode != null && !items.isEmpty()) {
-            for (int i = 0; i < items.size(); i++) {
-                Episode selected = items.get(i);
-                if (requestedEpisode.equals(selected.getUrl()) || requestedEpisode.equals(selected.getName()) || requestedEpisode.equals("episode:" + i)) {
-                    getIntent().removeExtra("reactEpisodeId");
-                    mBinding.video.post(() -> mVod.selectEpisode(selected));
-                    break;
-                }
-            }
-        }
     }
 
     private void setQualityVisible(boolean visible) {
@@ -1614,7 +1437,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onMore() {
-        EpisodeGridDialog.create().reverse(mHistory.isRevSort()).episodes(mEpisodeAdapter.getItems()).show(this);
+        if (isLand()) onEpisodes();
+        else EpisodeGridDialog.create().reverse(mHistory.isRevSort()).episodes(mEpisodeAdapter.getItems()).show(this);
     }
 
     private void onActor() {
@@ -1647,7 +1471,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private void onBack() {
         if (isFullscreen()) exitFullscreen();
-        else finish();
+        else finishPlayback();
     }
 
     private void onCast() {
@@ -1664,6 +1488,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (keep != null) keep.delete();
         else createKeep();
         checkKeepImg();
+        if (deferredContent()) renderRouteChoices();
     }
 
     private void checkPlay() {
@@ -1695,6 +1520,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         setLock(!isLock());
         setRequestedOrientation(getLockOrient());
         mKeyDown.setLock(isLock());
+        updateDrawerLock();
         checkLockImg();
         showControl();
     }
@@ -1756,6 +1582,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private boolean onSpeedLong() {
         SpeedSetting.putPlayback(PlaybackAction.toggleSpeed(player(), mBinding.widget.message));
+        mBinding.control.action.speed.setText(SpeedSetting.format(player().getSpeed()));
         setR1Callback();
         return true;
     }
@@ -1814,12 +1641,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onEpisodes() {
+        hideControl();
         EpisodeListDialog.create().episodes(mEpisodeAdapter.getItems()).show(this);
-    }
-
-    private boolean onActionTouch(View v, MotionEvent e) {
-        setR1Callback();
-        return false;
     }
 
     private void onSwipeRefresh() {
@@ -1827,26 +1650,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mVod.requestDetail();
     }
 
-    private boolean shouldEnterFullscreen(Episode item) {
-        boolean enter = !isFullscreen() && item.isSelected();
-        if (enter) enterFullscreen();
-        return enter;
-    }
-
     private void enterFullscreen() {
         if (isFullscreen()) return;
-        setFullscreen(true);
-        if (embeddedReactDetail()) {
-            mBinding.video.setClipBounds(null);
-            mBinding.video.setVisibility(View.VISIBLE);
-            if (mDetailHolder != null) mDetailHolder.setVisibility(View.INVISIBLE);
-        }
         if (isLand() && !player().isPortrait()) setTransition();
-        mBinding.video.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT));
-        mWebPreviousOrientation = getRequestedOrientation();
-        setRequestedOrientation(webControlsActive() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                : PlaybackOrientation.getEnterFullscreenOrientation(player().isPortrait()));
-        mBinding.control.title.setVisibility(View.INVISIBLE);
+        setFullscreen(true);
+        setRequestedOrientation(PlaybackOrientation.getEnterFullscreenOrientation(player().isPortrait()));
+        mBinding.control.metadata.setVisibility(View.VISIBLE);
         setRotate(player().isPortrait());
         mKeyDown.resetScale();
         App.post(mR3, 2000);
@@ -1854,23 +1663,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void exitFullscreen() {
-        if (getIntent().getBooleanExtra("reactPlayback", false) && !embeddedReactDetail()) { finish(); return; }
         if (!isFullscreen()) return;
-        if (embeddedReactDetail()) {
-            setFullscreen(false);
-            setRequestedOrientation(mWebPreviousOrientation);
-            if (mDetailHolder != null) mDetailHolder.setVisibility(View.VISIBLE);
-            mBinding.video.setVisibility(View.INVISIBLE);
-            if (mDetailControls != null) mDetailControls.publish();
-            return;
-        }
-        setFullscreen(false);
         if (isLand() && !player().isPortrait()) setTransition();
-        setRequestedOrientation(webControlsActive() ? mWebPreviousOrientation : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-        mBinding.episode.postDelayed(() -> mBinding.episode.scrollToPosition(mEpisodeAdapter.getPosition()), 100);
-        mBinding.control.title.setVisibility(View.INVISIBLE);
-        mBinding.video.setLayoutParams(mFrameParams);
-        updatePlaybackLayout();
+        setFullscreen(false);
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        if (!deferredContent()) mBinding.episode.postDelayed(() -> mBinding.episode.scrollToPosition(mEpisodeAdapter.getPosition()), 100);
+        mBinding.control.metadata.setVisibility(View.GONE);
         mKeyDown.resetScale();
         App.post(mR3, 2000);
         setRotate(false);
@@ -1880,8 +1678,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private void setTransition() {
         ChangeBounds transition = new ChangeBounds();
         transition.setDuration(150);
-        ViewGroup parent = (ViewGroup) mBinding.video.getParent();
-        TransitionManager.beginDelayedTransition(parent, transition);
+        TransitionManager.beginDelayedTransition(mBinding.getRoot(), transition);
     }
 
     private int getLockOrient() {
@@ -1889,37 +1686,38 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void showProgress() {
-        if (!mWebBuffering) {
-            Traffic.reset();
-            mWebNetworkSpeed = "";
-        }
-        mWebBuffering = true;
-        mBinding.progress.getRoot().setVisibility(webControlsActive() ? View.GONE : View.VISIBLE);
+        if (!mBuffering) Traffic.reset();
+        mBuffering = true;
+        mBinding.progress.getRoot().setVisibility(View.VISIBLE);
         App.removeCallbacks(mR2);
         App.post(mR2, 0);
         hideError();
     }
 
     private void hideProgress() {
-        mWebBuffering = false;
-        mWebNetworkSpeed = "";
+        mBuffering = false;
         mBinding.progress.getRoot().setVisibility(View.GONE);
+        updateTransportControls();
         App.removeCallbacks(mR2);
         Traffic.reset();
     }
 
     private void showError(String text) {
-        mWebError = getString(R.string.phone_playback_try_line);
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        mBinding.widget.error.setVisibility(webControlsActive() ? View.GONE : View.VISIBLE);
+        mBinding.widget.error.setVisibility(View.VISIBLE);
         mBinding.widget.error.setText(R.string.phone_playback_try_line);
         hideProgress();
     }
 
     private void hideError() {
-        mWebError = "";
         mBinding.widget.error.setVisibility(View.GONE);
         mBinding.widget.error.setText("");
+        updateTransportControls();
+    }
+
+    private void updateTransportControls() {
+        boolean obscured = isLock() || mBuffering || isVisible(mBinding.widget.error);
+        mBinding.control.transport.setVisibility(obscured ? View.GONE : View.VISIBLE);
     }
 
     private void syncDanmakuEnabled() {
@@ -1930,36 +1728,37 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         player().setDanmakuEnabled(false);
     }
 
+    private void updateClockVisibility() {
+        boolean visible = isFullscreen() && getResources().getConfiguration().screenWidthDp >= 600;
+        mBinding.control.clock.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
     private void showControl() {
-        if (service() == null || isInPictureInPictureMode()) return;
-        if (webControlsActive()) {
-            mBinding.control.getRoot().setVisibility(View.GONE);
-            mWebControls.setVisible(true);
-            mWebControls.showControls();
-            mWebControls.publish();
-            return;
-        }
+        if (service() == null || isInPictureInPictureMode() || mBinding.playbackFrame.isDrawerVisible(mBinding.sidebar)) return;
         mBinding.control.danmaku.setVisibility(isLock() || !player().haveDanmaku() ? View.GONE : View.VISIBLE);
         mBinding.control.setting.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);
         mBinding.control.right.rotate.setVisibility(isFullscreen() && !isLock() ? View.VISIBLE : View.GONE);
-        mBinding.control.keep.setVisibility(mHistory == null || isFullscreen() ? View.GONE : View.VISIBLE);
-        mBinding.control.action.getRoot().setVisibility(View.GONE);
+        mBinding.control.keep.setVisibility(mHistory == null || (deferredContent() && !isFullscreen()) ? View.GONE : View.VISIBLE);
+        updateClockVisibility();
+        mBinding.control.action.speed.setText(SpeedSetting.format(player().getSpeed()));
+        mBinding.control.action.speed.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
+        mBinding.control.action.reset.setVisibility(isFullscreen() && mHistory != null ? View.VISIBLE : View.GONE);
+        mBinding.control.action.episodes.setVisibility(isFullscreen() && mEpisodeAdapter.getItemCount() > 1 ? View.VISIBLE : View.GONE);
+        updateSwitchPlayback();
         mBinding.control.right.lock.setVisibility(isFullscreen() ? View.VISIBLE : View.GONE);
         mBinding.control.action.parse.setVisibility(isUseParse() && !isFullscreen() ? View.VISIBLE : View.GONE);
         mBinding.control.info.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.cast.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
-        mBinding.control.center.setVisibility(isLock() ? View.GONE : View.VISIBLE);
+        updateTransportControls();
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
-        mBinding.control.back.setVisibility(isFullscreen() && !isLock() ? View.VISIBLE : View.GONE);
         mBinding.control.top.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.getRoot().bringToFront();
-        mBinding.control.getRoot().setVisibility(View.VISIBLE);
+        PlaybackBar.show(mBinding.control.getRoot());
         setR1Callback();
     }
 
     private void hideControl() {
-        mBinding.control.getRoot().setVisibility(View.GONE);
-        if (webControlsActive()) mWebControls.hideControls();
+        PlaybackBar.hide(mBinding.control.getRoot());
         App.removeCallbacks(mR1);
     }
 
@@ -1968,11 +1767,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setTraffic() {
-        if (!mWebBuffering) return;
-        mWebNetworkSpeed = Traffic.getSpeed();
-        mBinding.progress.traffic.setText(mWebNetworkSpeed);
-        mBinding.progress.traffic.setVisibility(mWebNetworkSpeed.isEmpty() ? View.GONE : View.VISIBLE);
-        if (webControlsActive()) mWebControls.publish();
+        if (!mBuffering) return;
+        String speed = Traffic.getSpeed();
+        mBinding.progress.traffic.setText(speed);
+        mBinding.progress.traffic.setVisibility(speed.isEmpty() ? View.GONE : View.VISIBLE);
         App.post(mR2, 1000);
     }
 
@@ -1982,24 +1780,14 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private void setR1Callback() {
         App.removeCallbacks(mR1);
-        if (isScrubbing() || !player().isPlaying()) return;
-        App.post(mR1, Constant.INTERVAL_HIDE);
+        if (isBarHeld() || isScrubbing() || !isVisible(mBinding.control.getRoot())) return;
+        App.post(mR1, PlaybackBar.IDLE_MS);
     }
 
     @Override
-    public boolean dispatchTouchEvent(MotionEvent event) {
-        // Keep controls stable for the entire press, including buttons and time-bar scrubbing.
-        if (mBinding != null && isVisible(mBinding.control.getRoot())) {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) App.removeCallbacks(mR1);
-            else if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) setR1Callback();
-        }
-        return super.dispatchTouchEvent(event);
-    }
-
-    @Override
-    protected void onScrubbingChanged(boolean scrubbing) {
-        if (scrubbing && mQuality != null) mQuality.seek(qualityNow());
-        if (scrubbing) App.removeCallbacks(mR1);
+    protected void onBarInteractionChanged(boolean held) {
+        if (mBinding == null) return;
+        if (held) App.removeCallbacks(mR1);
         else if (isVisible(mBinding.control.getRoot())) setR1Callback();
     }
 
@@ -2009,15 +1797,16 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setArtwork() {
+        PlayerView target = mBinding.player;
         ImgUtil.load(this, mHistory.getVodPic(), new CustomTarget<>() {
             @Override
             public void onResourceReady(@NonNull Drawable resource, @Nullable Transition<? super Drawable> transition) {
-                mBinding.player.setDefaultArtwork(resource);
+                target.setDefaultArtwork(resource);
             }
 
             @Override
             public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                mBinding.player.setDefaultArtwork(errorDrawable);
+                target.setDefaultArtwork(errorDrawable);
             }
         });
     }
@@ -2035,10 +1824,13 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void checkKeepImg() {
-        mBinding.control.keep.setImageResource(Keep.find(getHistoryKey()) == null ? R.drawable.ic_control_keep_off : R.drawable.ic_control_keep_on);
+        boolean kept = Keep.find(getHistoryKey()) != null;
+        mBinding.control.keep.setImageResource(kept ? R.drawable.ic_control_keep_on : R.drawable.ic_control_keep_off);
+        mBinding.control.keep.setSelected(kept);
     }
 
     private void checkLockImg() {
+        mBinding.control.right.lock.setContentDescription(getString(isLock() ? R.string.mq_unlock_controls : R.string.mq_lock_controls));
         mBinding.control.right.lock.setImageResource(isLock() ? R.drawable.ic_control_lock_on : R.drawable.ic_control_lock_off);
     }
 
@@ -2079,7 +1871,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
         @Override
         public void onStop() {
-            finish();
+            finishPlayback();
         }
 
         @Override
@@ -2089,8 +1881,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
         @Override
         public void onAudio() {
-            Util.moveToBackground(VideoActivity.this);
             setAudioOnly(true);
+            Util.moveToBackground(VideoActivity.this);
         }
     };
 
@@ -2101,18 +1893,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onPrepare() {
-        setPlaybackMode();
+        renderAutoNext();
         checkControl();
-    }
-
-    @Override
-    protected void onDecodeChanged() {
-        setPlaybackMode();
-    }
-
-    @Override
-    public void onPositionDiscontinuity(@NonNull Player.PositionInfo oldPosition, @NonNull Player.PositionInfo newPosition, int reason) {
-        if (reason == Player.DISCONTINUITY_REASON_SEEK && mQuality != null) mQuality.seek(qualityNow());
     }
 
     @Override
@@ -2127,7 +1909,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onError(String msg) {
-        finishQuality(true);
         mVod.playbackError(msg);
     }
 
@@ -2140,19 +1921,16 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     protected void onStateChanged(int state) {
         switch (state) {
             case Player.STATE_BUFFERING:
-                if (mQuality != null) mQuality.buffering(true, qualityNow());
                 showProgress();
                 mClock.setCallback(null);
                 break;
             case Player.STATE_READY:
-                if (mQuality != null) mQuality.buffering(false, qualityNow());
                 hideProgress();
                 checkControl();
                 player().reset();
                 mClock.setCallback(this);
                 break;
             case Player.STATE_ENDED:
-                finishQuality(false);
                 hideProgress();
                 setR1Callback();
                 mVod.playbackEnded();
@@ -2164,18 +1942,17 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onPlayingChanged(boolean isPlaying) {
-        if (mQuality != null) mQuality.playing(isPlaying, qualityNow());
         if (isPlaying || isPaused()) updatePlayControl(isPlaying);
     }
 
     private void updatePlayControl(boolean isPlaying) {
+        mBinding.control.play.setContentDescription(getString(isPlaying ? R.string.pause : R.string.play));
         mBinding.control.play.setImageResource(isPlaying ? androidx.media3.ui.R.drawable.exo_icon_pause : androidx.media3.ui.R.drawable.exo_icon_play);
         mPiP.update(this, isPlaying);
     }
 
     @Override
     protected void onSizeChanged(VideoSize size) {
-        changeHeight();
         checkOrientation();
     }
 
@@ -2190,12 +1967,14 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onCastEvent(CastEvent event) {
+        if (mBinding == null) return;
         if (isRedirect()) return;
         ReceiveDialog.create().event(event).show(this);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onRefreshEvent(RefreshEvent event) {
+        if (mBinding == null) return;
         if (isRedirect()) return;
         if (event.getType() == RefreshEvent.Type.DETAIL) mVod.requestDetail();
         else if (event.getType() == RefreshEvent.Type.PLAYER) mVod.refresh();
@@ -2210,7 +1989,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void checkOrientation() {
-        if (webControlsActive()) return;
         if (isFullscreen() && !isRotate() && player().isPortrait()) {
             setRequestedOrientation(PlaybackOrientation.getPortraitVideoSizeOrientation());
             setRotate(true);
@@ -2218,15 +1996,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             setRequestedOrientation(PlaybackOrientation.getLandscapeVideoSizeOrientation());
             setRotate(false);
         }
-    }
-
-    private void changeHeight() {
-        if (isLand() || isFullscreen() || isInPictureInPictureMode()) return;
-        int fixedHeight = ResUtil.dp2px(220);
-        if (mBinding.video.getHeight() == fixedHeight) return;
-        if (mAnimator.isRunning()) mAnimator.cancel();
-        mFrameParams.height = fixedHeight;
-        mBinding.video.setLayoutParams(mFrameParams);
     }
 
     private void setTrackVisible() {
@@ -2238,14 +2007,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onPaused() {
-        if (mQuality != null) mQuality.pause(qualityNow());
         controller().pause();
         showControl();
-        App.removeCallbacks(mR1);
     }
 
     private void onPlay() {
-        if (mQuality != null) mQuality.resume(qualityNow());
         if (mHistory != null && isEnded()) controller().seekTo(mHistory.getOpening());
         if (!player().isEmpty() && isIdle()) controller().prepare();
         controller().play();
@@ -2261,15 +2027,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         ViewCompat.requestApplyInsets(mBinding.getRoot());
         mBinding.control.fullscreen.setImageResource(fullscreen ? androidx.media3.ui.R.drawable.exo_icon_fullscreen_exit : androidx.media3.ui.R.drawable.exo_icon_fullscreen_enter);
         mBinding.control.fullscreen.setContentDescription(getString(fullscreen ? R.string.phone_fullscreen_exit : R.string.phone_fullscreen_enter));
-        if (embeddedReactDetail()) {
-            mBinding.swipeLayout.setVisibility(View.GONE);
-            mBinding.statusBar.setVisibility(View.GONE);
-            mBinding.playbackToolbar.setVisibility(View.GONE);
-            return;
-        }
-        mBinding.swipeLayout.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
-        mBinding.statusBar.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
-        mBinding.playbackToolbar.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
+        updatePlaybackLayout();
     }
 
     public boolean isUseParse() {
@@ -2316,44 +2074,24 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void onSpeedUp() {
-        if (!player().isPlaying()) return;
-        if (mGestureSpeed != null) return;
-        mGestureSpeed = player().getSpeed();
-        mSpeedHintBackground = mBinding.widget.message.getBackground();
-        mBinding.widget.message.setBackground(null);
-        PlaybackAction.showSpeedPress(mBinding.widget.message, player().setSpeed(2.0f));
+        if (!isBindingOwner()) return;
+        PlaybackAction.hideSpeedHint(mBinding.widget.message);
+        mFeedback.startSpeed(player());
     }
 
     @Override
     public void onSpeedEnd() {
-        PlaybackAction.hideSpeedHint(mBinding.widget.message);
-        if (mGestureSpeed != null) player().setSpeed(mGestureSpeed);
-        restoreSpeedHintBackground();
-        mGestureSpeed = null;
-    }
-
-    private void restoreSpeedHintBackground() {
-        if (mSpeedHintBackground == null) return;
-        mBinding.widget.message.setBackground(mSpeedHintBackground);
-        mSpeedHintBackground = null;
+        mFeedback.restoreSpeed(isBindingOwner() ? player() : null);
     }
 
     @Override
     public void onBright(int progress) {
-        mBinding.widget.bright.setVisibility(View.VISIBLE);
-        mBinding.widget.brightProgress.setProgress(progress);
-        if (progress < 35) mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_low);
-        else if (progress < 70) mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_medium);
-        else mBinding.widget.brightIcon.setImageResource(R.drawable.ic_widget_bright_high);
+        mFeedback.brightness(progress);
     }
 
     @Override
     public void onVolume(int progress) {
-        mBinding.widget.volume.setVisibility(View.VISIBLE);
-        mBinding.widget.volumeProgress.setProgress(progress);
-        if (progress < 35) mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_low);
-        else if (progress < 70) mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_medium);
-        else mBinding.widget.volumeIcon.setImageResource(R.drawable.ic_widget_volume_high);
+        mFeedback.volume(progress);
     }
 
     @Override
@@ -2370,17 +2108,16 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void onSeeking(long time) {
+        if (!isBindingOwner()) return;
         if (!isVisible(mBinding.control.getRoot())) showControl();
         App.removeCallbacks(mR1);
-        mBinding.widget.action.setImageResource(time > 0 ? R.drawable.ic_widget_forward : R.drawable.ic_widget_rewind);
-        mBinding.widget.time.setText(player().getPositionTime(time));
-        mBinding.widget.seek.setVisibility(View.VISIBLE);
+        mFeedback.seek(time, player().getPositionTime(time));
         hideProgress();
     }
 
     @Override
     public void onSeekEnd(long time) {
-        if (mQuality != null) mQuality.seek(qualityNow());
+        if (!isBindingOwner() || controller() == null) return;
         seekTo(time);
     }
 
@@ -2392,12 +2129,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void onDoubleTap() {
-        if (isLock()) return;
-        if (!isFullscreen()) {
-            enterFullscreen();
-        } else if (player().isPlaying()) {
-            showControl();
+        if (isLock() || service() == null || controller() == null) return;
+        if (player().isPlaying()) {
             onPaused();
+        } else if (player().isEmpty()) {
+            onRefresh();
         } else {
             hideControl();
             onPlay();
@@ -2407,23 +2143,30 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     public void onTouchEnd() {
         if (isVisible(mBinding.control.getRoot())) setR1Callback();
-        mBinding.widget.seek.setVisibility(View.GONE);
-        mBinding.widget.bright.setVisibility(View.GONE);
-        mBinding.widget.volume.setVisibility(View.GONE);
-        PlaybackAction.hideSpeedHint(mBinding.widget.message);
+        mFeedback.hide();
+    }
+
+    @Override
+    protected void onPause() {
+        if (mKeyDown != null) mKeyDown.cancelGesture();
+        super.onPause();
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode == RESULT_OK && requestCode == 1001) PlaybackIntent.onExternalResult(data, service()::dispatchNext, controller()::seekTo);
+        if (service() != null && resultCode == RESULT_OK && requestCode == 1001) PlaybackIntent.onExternalResult(data, service()::dispatchNext, controller()::seekTo);
     }
 
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
+        if (mBinding == null) return;
         if (isRedirect()) return;
-        if (isLock()) App.post(this::onLock, 500);
+        if (isLock()) {
+            var binding = mBinding;
+            App.post(() -> { if (mBinding == binding && isLock()) onLock(); }, 500);
+        }
         if (service() != null && player().haveTrack(C.TRACK_TYPE_VIDEO)) mPiP.enter(this, player().getVideoWidth(), player().getVideoHeight(), getScale());
     }
 
@@ -2436,23 +2179,24 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onEnterPictureInPicture() {
-        if (mWebControls != null) mWebControls.setVisible(false);
-        if (!isFullscreen()) setVideoView(true);
+        setAudioOnly(false);
+        updatePlaybackLayout();
         dismissDialogs();
         hideControl();
         hideDanmaku();
     }
 
     private void onExitPictureInPicture() {
-        if (mWebControls != null) mWebControls.setVisible(true);
-        if (!isFullscreen()) setVideoView(false);
+        updatePlaybackLayout();
         syncDanmakuEnabled();
-        if (isStop()) finish();
+        if (isStop()) finishPlayback();
     }
 
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        if (mBinding == null) return;
+        updateClockVisibility();
         updatePlaybackLayout();
         if (isAutoRotate() && newConfig.orientation == Configuration.ORIENTATION_PORTRAIT && !isRotate() && !isLock()) exitFullscreen();
         if (isFullscreen()) Util.hideSystemUI(this);
@@ -2467,23 +2211,15 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     protected void onStart() {
         super.onStart();
-        if (mWebControls != null) mWebControls.start();
-        else attachWebControls();
-        if (mDetailControls != null) mDetailControls.start();
-        if (mQuality != null) mQuality.resume(qualityNow());
+        if (mBinding == null) return;
         mClock.stop().start();
-        setAudioOnly(false);
         setStop(false);
     }
 
     @Override
     protected void onStop() {
-        endWebGesture();
-        if (mWebControls != null) mWebControls.stop();
-        if (mDetailControls != null) mDetailControls.stop();
-        if (mQuality != null) mQuality.pause(qualityNow());
-        finishQuality(false);
         super.onStop();
+        if (mBinding == null) return;
         saveHistory(false);
         if (PlayerSetting.isBackgroundOff()) mClock.stop();
         if (!isAudioOnly()) setStop(true);
@@ -2491,10 +2227,9 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onBackInvoked() {
-        if (mDetailControls != null && mDetailControls.closePanel()) return;
-        if (webControlsActive() && mWebControls.closePanel()) return;
-        if (webControlsActive() && isFullscreen()) { exitFullscreen(); return; }
-        if (isVisible(mBinding.control.getRoot())) {
+        if (mBinding.playbackFrame.isDrawerVisible(mBinding.sidebar)) {
+            mBinding.playbackFrame.closeDrawer(mBinding.sidebar);
+        } else if (isVisible(mBinding.control.getRoot())) {
             hideControl();
         } else if (isFullscreen() && !isLock()) {
             exitFullscreen();
@@ -2502,28 +2237,55 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             stopSourceSearch();
             stopRouteLoader();
             mViewModel.stopSearch();
-            if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            if (isTaskRoot()) startActivity(new Intent(this, NativeAppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             super.onBackInvoked();
         }
     }
 
-    @Override
-    protected void onDestroy() {
+    protected final void disposeVod() {
+        if (mBinding == null) return;
+        if (deferredContent() && isFullscreen()) exitFullscreen();
+        if (mKeyDown != null) mKeyDown.cancelGesture();
         closeWoggDetails();
-        mReactSearch.close();
-        if (mReactCastStarted) com.fongmi.android.tv.dlna.DLNACastManager.get().release(this);
-        if (mWebControls != null) mWebControls.close();
-        if (mDetailControls != null) mDetailControls.close();
-        finishQuality(false);
         if (mSourceDialog != null) mSourceDialog.dismiss();
         stopSourceSearch();
         stopRouteLoader();
-        mClock.release();
+        if (mClock != null) mClock.release();
+        if (mViewModel != null) mViewModel.stopSearch();
         saveHistory(true);
         Timer.get().reset();
         DanmakuApi.cancel();
         RefreshEvent.keep();
         App.removeCallbacks(mR1, mR2, mR3, mR4);
+        releasePlayback();
+        if (inlineStore != null) inlineStore.clear();
+        inlineStore = null;
+        inlineRoutes = List.of();
+        inlineIntent = new Intent();
+        mBinding = null;
+        mHistory = null;
+        mViewModel = null;
+        mVod = null;
+        mKeyDown = null;
+        mQuickAdapter = null;
+        mFlagAdapter = null;
+        mEpisodeAdapter = null;
+        mQualityAdapter = null;
+        mSourceDialog = null;
+        mSourceDialogAdapter = null;
+        mSourceChoices.clear();
+        mSourceFlags.clear();
+        mSourceStatus.clear();
+        mPendingScanDetails.clear();
+        mFeedback = null;
+        mClock = null;
+        mPiP = null;
+        fullscreen = rotate = useParse = mBuffering = false;
+    }
+
+    @Override
+    protected void onDestroy() {
+        disposeVod();
         super.onDestroy();
     }
 }

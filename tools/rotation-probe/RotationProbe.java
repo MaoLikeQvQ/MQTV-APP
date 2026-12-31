@@ -11,7 +11,7 @@ import androidx.fragment.app.Fragment;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.ui.activity.*;
-import com.google.android.material.navigation.NavigationBarView;
+import com.fongmi.android.tv.webui.NativeAppActivity;
 import java.lang.reflect.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
@@ -29,31 +29,37 @@ public class RotationProbe extends Instrumentation {
  }
  void shot(String name)throws Exception{Bitmap b=getUiAutomation().takeScreenshot();try(FileOutputStream f=new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null),name+".png"))){b.compress(Bitmap.CompressFormat.PNG,100,f);}b.recycle();}
  @Override public void onCreate(Bundle args){super.onCreate(args);start();}
- @Override public void onStart(){Bundle result=new Bundle();HomeActivity home=null;SearchActivity search=null;VideoActivity video=null;try{
-  home=(HomeActivity)startActivitySync(new Intent(getTargetContext(),HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));HomeActivity h=home;
+ @Override public void onStart(){Bundle result=new Bundle();NativeAppActivity home=null;SearchActivity search=null;VideoActivity video=null;try{
+  home=(NativeAppActivity)startActivitySync(new Intent(getTargetContext(),NativeAppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));NativeAppActivity h=home;
   rotate(h,ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-  main(()->{h.change(7);return null;});SystemClock.sleep(400);
-  Object fragment=main(()->h.getSupportFragmentManager().getPrimaryNavigationFragment());
+  long deadline=SystemClock.elapsedRealtime()+15000;
+  while(!main(()->(boolean)field(h,"ready")) && SystemClock.elapsedRealtime()<deadline)SystemClock.sleep(100);
+  check(main(()->(boolean)field(h,"ready")),"home did not start");
+  Object renderer=main(()->field(h,"renderer"));
+  String surface=renderer==null?"web":"renderer";
+  Object initial=main(()->field(h,surface));
+  check(initial!=null,"no home surface");
   rotate(h,ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-  check(main(()->h.findViewById(R.id.navigationRail).getVisibility()==View.VISIBLE),"rail visible");
-  check(main(()->((NavigationBarView)h.findViewById(R.id.navigationRail)).getSelectedItemId()==R.id.recent),"rail recent selection");
-  check(main(()->h.getSupportFragmentManager().getPrimaryNavigationFragment()==fragment),"home fragment retained");shot("rotation-home-land");
+  check(main(()->App.activity()==h && (boolean)field(h,"ready") && field(h,surface)==initial),"home recreated on landscape");
+  shot("rotation-home-land");
   rotate(h,ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-  check(main(()->((NavigationBarView)h.findViewById(R.id.navigation)).getSelectedItemId()==R.id.recent),"bottom recent selection");
-  check(main(()->h.getSupportFragmentManager().getPrimaryNavigationFragment()==fragment),"home fragment retained back");
-  result.putString("home","PASS: same fragment and selected tab, rail/bottom switching");
+  check(main(()->App.activity()==h && (boolean)field(h,"ready") && field(h,surface)==initial),"home recreated on portrait");
+  result.putString("home","PASS: retained ready host and rendering surface on both rotations");
   search=(SearchActivity)startActivitySync(new Intent(getTargetContext(),SearchActivity.class).putExtra("keyword","龙餐馆").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));SearchActivity s=search;
   Fragment collect=null;long until=SystemClock.elapsedRealtime()+15000;
   while(collect==null&&SystemClock.elapsedRealtime()<until){collect=main(()->s.getSupportFragmentManager().findFragmentByTag("CollectFragment"));SystemClock.sleep(100);}
   check(collect!=null,"collect fragment");Fragment c=collect;Object session=main(()->field(c,"mSearch"));
-  main(()->{s.findViewById(R.id.anime).performClick();return null;});Object buckets=main(()->field(c,"mBuckets"));
+  check(session!=null,"active search before rotation");
+  Object buckets=main(()->field(c,"mBuckets"));
+  Object selected=main(()->field(c,"mSelected"));
+  String query=main(()->((android.widget.EditText)s.findViewById(R.id.keyword)).getText().toString());
   rotate(s,ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
   check(main(()->((GridLayoutManager)((RecyclerView)s.findViewById(R.id.recycler)).getLayoutManager()).getSpanCount()==(s.getResources().getConfiguration().screenWidthDp>=1000?3:2)),"land grid");
-  check(main(()->field(c,"mSearch")==session&&field(c,"mBuckets")==buckets&&(int)field(c,"mCategory")==1),"search state retained");shot("rotation-search-land");
+  check(main(()->field(c,"mSearch")==session&&field(c,"mBuckets")==buckets&&field(c,"mSelected").equals(selected)&&query.contentEquals(((android.widget.EditText)s.findViewById(R.id.keyword)).getText())),"search state retained");shot("rotation-search-land");
   rotate(s,ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
   check(main(()->((GridLayoutManager)((RecyclerView)s.findViewById(R.id.recycler)).getLayoutManager()).getSpanCount()==3),"portrait grid");
   check(main(()->field(c,"mSearch")==session),"same search back");
-  result.putString("search","PASS: same session, buckets and category, portrait/landscape columns");
+  result.putString("search","PASS: same session, buckets, selection and keyword, portrait/landscape columns");
   video=(VideoActivity)startActivitySync(new Intent(getTargetContext(),VideoActivity.class).putExtra("key",com.fongmi.android.tv.api.config.VodConfig.get().getHome().getKey()).putExtra("id","rotation-probe").putExtra("name","横屏布局测试").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
   check(video!=null,"video opened");VideoActivity v=video;Object controller=main(()->field(v,"mVod"));View player=main(()->v.findViewById(R.id.player));
   rotate(v,ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
@@ -64,6 +70,6 @@ public class RotationProbe extends Instrumentation {
   check(main(()->field(v,"mVod")==controller&&v.findViewById(R.id.player)==player),"player/controller retained");
   result.putString("video","PASS: landscape split, fullscreen round trip, same player/controller");result.putString("result","PASS");
  }catch(Throwable e){result.putString("result","FAIL");result.putString("error",e.toString());try{shot("rotation-failure");}catch(Exception ignored){}}
- finally{try{if(video!=null){VideoActivity v=video;main(()->{v.setRequestedOrientation(-1);v.finish();return null;});}if(search!=null){SearchActivity s=search;main(()->{s.setRequestedOrientation(-1);s.finish();return null;});}if(home!=null){HomeActivity h=home;main(()->{h.setRequestedOrientation(-1);h.change(0);return null;});}}catch(Exception ignored){}finish(0,result);}
+ finally{try{if(video!=null){VideoActivity v=video;main(()->{v.setRequestedOrientation(-1);v.finish();return null;});}if(search!=null){SearchActivity s=search;main(()->{s.setRequestedOrientation(-1);s.finish();return null;});}if(home!=null){NativeAppActivity h=home;main(()->{h.setRequestedOrientation(-1);h.finish();return null;});}}catch(Exception ignored){}finish(0,result);}
  }
 }

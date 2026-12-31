@@ -6,4 +6,8 @@ final class NativePlatformLifecycle {
         controller.setAppearanceLightStatusBars(true);
         controller.setAppearanceLightNavigationBars(true);
     }
+
+    static void openReceiver(NativeAppActivity activity) {
+        throw new IllegalArgumentException("仅电视端支持接收投屏");
+    }
 }

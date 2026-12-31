@@ -4,7 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/progressLayout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/mq_background">
 
     <FrameLayout
         android:id="@+id/video"
@@ -38,13 +39,13 @@
             android:id="@+id/control"
             layout="@layout/view_control_vod"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_gravity="bottom"
             android:visibility="gone" />
 
         <include
             android:id="@+id/progress"
-            layout="@layout/view_progress"
+            layout="@layout/view_playback_progress"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 

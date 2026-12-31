@@ -56,6 +56,7 @@ public class DLNARendererService extends AndroidUpnpServiceImpl implements Servi
     private Player currentListenerPlayer;
     private Object dlnaOwner;
     private boolean bound;
+    private boolean registered;
 
     public static void start(Context context) {
         context.startService(new Intent(context, DLNARendererService.class));
@@ -89,6 +90,7 @@ public class DLNARendererService extends AndroidUpnpServiceImpl implements Servi
         try {
             LocalDevice device = new LocalDevice(identity, type, details, new LocalService[]{avTransport, connManager, renderControl});
             upnpService.getRegistry().addDevice(device);
+            registered = true;
         } catch (Exception ignored) {
         }
     }
@@ -161,6 +163,10 @@ public class DLNARendererService extends AndroidUpnpServiceImpl implements Servi
         bound = false;
         cleanupPlaybackRefs();
         unbindService(this);
+    }
+
+    public boolean isRegistered() {
+        return registered;
     }
 
     public void activateDlna(Object owner) {

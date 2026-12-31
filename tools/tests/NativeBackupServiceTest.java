@@ -9,6 +9,13 @@ public final class NativeBackupServiceTest {
   Path file=Files.createTempFile("backup-service-test-",".tv");
   try {
    BackupManager.fixture=file.toFile();NativeBackupService service=new NativeBackupService();
+   for(JSONObject params:new JSONObject[]{new JSONObject(),new JSONObject().put("confirmed",false)}) {
+    try {service.create(params);throw new AssertionError("unconfirmed backup accepted");}
+    catch(IllegalArgumentException expected) {}
+   }
+   if(BackupManager.requested!=0||BackupManager.writes!=0)throw new AssertionError("unconfirmed access");
+   service.create(new JSONObject().put("confirmed",true));
+   if(BackupManager.requested!=1||BackupManager.writes!=1)throw new AssertionError("confirmed export missing");
    String id=service.list().getJSONArray("items").getJSONObject(0).getString("id");
    AtomicBoolean restoring=new AtomicBoolean();AtomicInteger reset=new AtomicInteger();
    AtomicReference<Throwable> failure=new AtomicReference<>();CountDownLatch started=new CountDownLatch(1);
